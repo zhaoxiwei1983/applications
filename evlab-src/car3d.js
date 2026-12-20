@@ -490,16 +490,18 @@
   'use strict';
   const VL = window.VL;
   let stage = null, speed = 0, lastTs = 0, curPaint = 'bayblue';
+  let wrapEl = null, su7 = null, su7Active = false, su7Seq = 0;
   function loop(ts) {
     requestAnimationFrame(loop);
     if (!stage) return;
     const dt = Math.min(0.05, (ts - lastTs) / 1000 || 0.016); lastTs = ts;
-    stage.frame(dt, speed);
+    if (su7Active && su7 && su7.ready) su7.frame(dt, speed); else stage.frame(dt, speed);
   }
   VL.Car3D = {
     init(canvas, opts) {
       if (stage) return true;
       const wrap = canvas && canvas.parentElement; if (!wrap) return false;
+      wrapEl = wrap;
       const overlay = document.getElementById('stageOverlay');
       const handles = { L: document.getElementById('handleL'), W: document.getElementById('handleW'), H: document.getElementById('handleH') };
       if (!overlay || !handles.L) return false;
@@ -522,11 +524,27 @@
     setModel(m) {
       if (!stage || !m) return;
       curPaint = m.paint || curPaint;
-      stage.setPaint(curPaint);
-      stage.setModel({ dims: { L: m.specs.L, W: m.specs.W, H: m.specs.H }, specs: m.specs, extras: m.extras || {} });
+      const isSu7 = !!(m.name && /SU7/i.test(m.name) && !/Ultra/i.test(m.name));
+      if (isSu7 && wrapEl && VL.createSu7Viewer) {
+        const seq = ++su7Seq;
+        if (!su7) su7 = VL.createSu7Viewer({ wrap: wrapEl, specs: m.specs, onFail: () => { su7Active = false; if (wrapEl) wrapEl.classList.remove('su7-on'); } });
+        su7.setPaint(curPaint); su7.setSpecs(m.specs);
+        su7.load().then(() => {
+          if (seq !== su7Seq || !su7) return;
+          su7.setPaint(curPaint); su7.setSpecs(m.specs);
+          su7Active = true; su7.activate();
+        }).catch(() => { if (seq === su7Seq) { su7Active = false; if (wrapEl) wrapEl.classList.remove('su7-on'); } });
+      } else {
+        su7Seq++;
+        su7Active = false;
+        if (su7) su7.deactivate();
+        stage.setPaint(curPaint);
+        stage.setModel({ dims: { L: m.specs.L, W: m.specs.W, H: m.specs.H }, specs: m.specs, extras: m.extras || {} });
+      }
     },
     setSpeed(v) { speed = v || 0; },
-    setView() { if (stage) stage.resetView(); }
+    setPaint(id) { curPaint = id || curPaint; if (su7) su7.setPaint(curPaint); if (stage) stage.setPaint(curPaint); },
+    setView() { if (su7Active && su7) su7.resetView(); else if (stage) stage.resetView(); }
   };
 })();
 

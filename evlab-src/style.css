@@ -1263,3 +1263,15 @@ b.neg{color:#c24a22}
 .base-detail{font-style:normal;color:#aab3a6;font-family:var(--mono);font-size:11px;line-height:1.6;font-variant-numeric:tabular-nums}
 .tft-grid .base-detail{display:inline}
 .st-energy .base-detail{color:inherit;font-size:inherit;line-height:inherit;font-family:inherit}
+
+/* ================= v5.17 高精 SU7 GLB 模型 ================= */
+#su7Stage{position:absolute;inset:0;width:100%;height:100%;display:none;z-index:1;cursor:grab;touch-action:none}
+#su7Stage.grabbing{cursor:grabbing}
+.stage-wrap.su7-on #stage,.stage-wrap.su7-on #stageOverlay,.stage-wrap.su7-on .handle{display:none}
+.stage-wrap.su7-on #su7Stage{display:block}
+.su7-loading{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:4;padding:6px 12px;border-radius:999px;background:rgba(8,12,10,.72);border:1px solid rgba(255,255,255,.14);color:#d6ff4f;font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;display:none;pointer-events:none;white-space:nowrap}
+.stage-wrap.su7-on .su7-loading{display:block}
+.su7-credit{position:absolute;right:14px;bottom:10px;z-index:4;font-family:var(--mono);font-size:8.5px;color:rgba(238,241,234,.5);text-decoration:none;display:none;letter-spacing:.02em}
+.su7-credit:hover{color:#d6ff4f}
+.stage-wrap.su7-on .su7-credit{display:block}
+@media (max-width:560px){.su7-credit{right:10px;top:58px;bottom:auto;font-size:8px}.su7-loading{bottom:12px;font-size:9.5px}}

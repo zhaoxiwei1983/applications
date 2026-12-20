@@ -1145,13 +1145,13 @@
     const cv = $('#stage'); if (!cv || !VL.Car3D) return;
     stageReady = VL.Car3D.init(cv, { onFrame: function (box) { lastBox = box; positionDims(box); } });
     if (stageReady) {
-      VL.Car3D.setModel({ specs: specs, paint: state.paint, wheelStyle: state.wheelStyle, sideStep: state.sideStep, extras: state.extras, shape: state.shape, fit: true });
+      VL.Car3D.setModel({ name: (presetOf() && presetOf().name) || '', specs: specs, paint: state.paint, wheelStyle: state.wheelStyle, sideStep: state.sideStep, extras: state.extras, shape: state.shape, fit: true });
       VL.Car3D.setSpeed(0);
     }
   }
   function updateStage(fit) {
     if (!stageReady) return;
-    VL.Car3D.setModel({ specs: specs, paint: state.paint, wheelStyle: state.wheelStyle, sideStep: state.sideStep, extras: state.extras, shape: state.shape, fit: !!fit });
+    VL.Car3D.setModel({ name: (presetOf() && presetOf().name) || '', specs: specs, paint: state.paint, wheelStyle: state.wheelStyle, sideStep: state.sideStep, extras: state.extras, shape: state.shape, fit: !!fit });
   }
   function updateDimsLabels() {
     if (!specs) return;
