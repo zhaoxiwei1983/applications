@@ -1258,3 +1258,8 @@ b.neg{color:#c24a22}
 .tft-base-formula{display:inline;line-height:1.7;font-family:var(--mono);font-size:11px;color:#aab3a6;font-variant-numeric:tabular-nums}
 .tft-base-formula b{color:#eef1ea;font-weight:700}
 .tft-base-formula b.tft-base-total{color:#d6ff4f}
+
+/* v5.12 基准细分移入括号内 */
+.base-detail{font-style:normal;color:#aab3a6;font-family:var(--mono);font-size:11px;line-height:1.6;font-variant-numeric:tabular-nums}
+.tft-grid .base-detail{display:inline}
+.st-energy .base-detail{color:#8f978b;font-size:11px}
