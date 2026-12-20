@@ -1,0 +1,465 @@
+
+
+
+
+
+
+</head>
+<body>
+
+<!-- ================= HERO ================= -->
+<header class="hero">
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-mark"><span>EV</span></div>
+        <div class="brand-name">EV<em>LAB</em></div>
+        <div class="brand-sub">电耗实验室</div>
+      </div>
+      <div class="top-actions">
+        <span class="live-pill"><i></i>实时物理引擎 <b>LIVE</b></span>
+        <button class="tp-btn" id="btnShare" title="分享本页"><svg viewBox="0 0 16 16"><path d="M11.6 5.4a1.9 1.9 0 1 0 0-3.8 1.9 1.9 0 0 0 0 3.8zM4.4 9.9a1.9 1.9 0 1 0 0-3.8 1.9 1.9 0 0 0 0 3.8zM11.6 14.4a1.9 1.9 0 1 0 0-3.8 1.9 1.9 0 0 0 0 3.8zM5.9 7.1l4.2-2.1M5.9 8.9l4.2 2.1" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>分享</span></button>
+        <button class="tp-btn" id="btnMsg" title="站长留言"><svg viewBox="0 0 16 16"><path d="M2.5 3.2h11v7.4H7.3L4.2 13v-2.4H2.5z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M5 5.8h6M5 8.1h4" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg><span>留言</span></button>
+        <button class="tp-btn" id="btnImport" title="导入 JSON 方案"><svg viewBox="0 0 16 16"><path d="M8 2v8m0 0L5 7m3 3 3-3M3 12.5h10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>导入</span></button>
+        <button class="tp-btn" id="btnExport" title="导出 JSON 方案"><svg viewBox="0 0 16 16"><path d="M8 10V2m0 0L5 5m3-3 3 3M3 12.5h10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>导出</span></button>
+        <button class="tp-btn acid" id="btnSave" title="保存当前方案"><svg viewBox="0 0 16 16"><path d="M3 2.5h8.2L13.5 4.8V13.5H3z M5.5 2.5v3.2h4V2.5 M5.2 13.5V9.4h5.6v4.1" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg><span>保存方案</span></button>
+        <button class="tp-icon" id="btnReset" title="恢复默认设定（首次打开状态）" aria-label="恢复默认设定（首次打开状态）">↺</button>
+      </div>
+    </div>
+
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="ev-chip">EV</span> ENERGY STUDIO · V2 <i></i> NO. 002</div>
+        <h1>他们都不告诉你的，<br><em>我来说！</em></h1>
+        <p class="lede">从流行车型外观出发，或亲手定义外型与全部参数；实时调整车速、温度、湿度与海拔，看清每一度电的去向。</p>
+        <div class="hero-tags">
+          <span>110 款销量榜车型参照</span><span>全维度可编辑</span><span>温湿度 · 海拔 · 车速</span>
+        </div>
+        <div class="hero-now">
+          <span class="hn-label">当前电耗</span>
+          <b id="heroCons">13.7</b><i>kWh/100km</i>
+          <div class="hn-sub" id="heroSub">小米 SU7 · CLTC · 23°C</div>
+        </div>
+      </div>
+
+      <div class="stage-wrap" id="stageWrap">
+        <canvas id="stage"></canvas>
+        <canvas id="stageOverlay" aria-hidden="true"></canvas>
+        <div class="stage-watermark">EVLAB</div>
+        <div class="stage-card" id="stageCard">
+          <div class="sc-top">当前电耗 <i></i> <span id="scMode">CLTC</span></div>
+          <div class="sc-big"><b id="scCons">13.7</b><i>kWh/100km</i></div>
+          <div class="sc-line">续航 <b id="scRange">521</b> km <span>车速 <b id="scSpeed">0</b> km/h</span> <span>功率 <b id="scPower">0.5</b> kW</span></div>
+          <div class="sc-meta" id="scMeta">Cd 0.195 · A 2.34 m² · 1,980 kg</div>
+        </div>
+        <button class="view-reset" id="btnViewReset">↺ 视角复位</button>
+        <div class="handle" id="handleL" role="slider" tabindex="0" aria-label="车长" aria-valuemin="3000" aria-valuemax="5800" aria-valuenow="4997" title="左右拖动调整车长"><span class="h-ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h12M4.6 5.4 2 8l2.6 2.6M11.4 5.4 14 8l-2.6 2.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="h-name">长</span><span class="h-val">4,997</span><span class="h-unit">mm</span></div>
+        <div class="handle" id="handleW" role="slider" tabindex="0" aria-label="车宽" aria-valuemin="1450" aria-valuemax="2300" aria-valuenow="1963" title="拖动调整车宽"><span class="h-ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 11.6 12.8 4.4M3.2 11.6l.9-3.3M3.2 11.6l3.3-.4M12.8 4.4l-1 3.3M12.8 4.4l-3.3.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="h-name">宽</span><span class="h-val">1,963</span><span class="h-unit">mm</span></div>
+        <div class="handle" id="handleH" role="slider" tabindex="0" aria-label="车高" aria-valuemin="1150" aria-valuemax="2100" aria-valuenow="1455" title="上下拖动调整车高"><span class="h-ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M5.4 4.6 8 2l2.6 2.6M5.4 11.4 8 14l2.6-2.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="h-name">高</span><span class="h-val">1,455</span><span class="h-unit">mm</span></div>
+        <div class="stage-wind">WIND TUNNEL / 02</div>
+        <div class="stage-readouts"><span>密度 <b id="stRho">1.19</b> kg/m³</span><i></i><span>空调 <b id="stHvac">0.13</b> kW</span></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ================= PAPER SHEET ================= -->
+<main class="sheet">
+  <div class="wrap">
+
+    <div class="res-head">
+      <div class="rh-left">实时结果 <i></i> <span id="resCtx">小米 SU7 · CLTC · 23°C / 50% / 50m</span></div>
+      <span class="linked-pill"><i></i>参数已联动</span>
+    </div>
+
+    <div class="res-grid">
+      <div class="res-cell">
+        <div class="rc-label"><i></i>当前电耗 <em>CONSUMPTION</em></div>
+        <div class="rc-val"><b id="resCons">13.7</b><i>kWh/100km</i></div>
+        <div class="rc-sub" id="resConsSub">CLTC · 均速 29 km/h · 标准风格</div>
+      </div>
+      <div class="res-cell">
+        <div class="rc-label">预估续航 <em>RANGE</em></div>
+        <div class="rc-val"><b id="resRange">521</b><i>km</i></div>
+        <div class="rc-sub" id="resRangeSub">可用 73.6 kWh · 23°C / 50% / 50m</div>
+      </div>
+      <div class="res-cell">
+        <div class="rc-label">百公里电费 <em>COST</em></div>
+        <div class="rc-val"><b>¥ <span id="resCost">9.1</span></b><i>元</i></div>
+        <div class="rc-sub" id="resCostSub">按 ¥0.60/kWh 家充估算</div>
+      </div>
+    </div>
+
+    <div class="quick-nav">
+      <span class="qn-chip">快速定位</span>
+      <button data-goto="secModel">01 选流行车型或自定义外观</button>
+      <button data-goto="secSpecs">02 核对 / 修改全维度参数</button>
+      <button data-goto="secDrive">03 调车速、温湿度、海拔与路况</button>
+      <button data-goto="secGarage">04 保存方案，导出或导入 JSON</button>
+    </div>
+
+    <!-- ============ A 车型与外观 ============ -->
+    <section class="block" id="secModel">
+      <div class="block-head">
+        <span class="badge">A</span><h2>车型与外观</h2><span class="en">POPULAR MODELS · CUSTOM BODY</span>
+        <button class="reset-all" id="btnResetModel" title="恢复当前车型的出厂参数">↺ 恢复当前车型默认</button>
+      </div>
+      <div class="card model-card">
+        <div class="lib-tabs" id="libTabs"></div>
+        <div class="lib-subtabs" id="libSubTabs"></div>
+        <div class="lib-note" id="libNote"></div>
+        <div class="model-chips" id="libGrid"></div>
+        <div class="model-selected" id="libSelected"></div>
+        <div class="divider"></div>
+        <div class="model-split">
+          <div class="ms-left">
+            <div class="sub-label">车身形态 <em>BODY STYLE</em></div>
+            <div class="style-grid" id="styleChoices"></div>
+            <div class="shape-sliders" id="shapeFields"></div>
+          </div>
+          <div class="ms-right">
+            <div class="sub-label">细节与车漆 <em>DETAILS &amp; PAINT</em></div>
+            <div class="paint-dots" id="paintDots"></div>
+            <div class="paint-now" id="paintNow">当前车漆：海湾蓝 · 金属漆面实时渲染</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ B 全维度参数表 ============ -->
+    <section class="block" id="secSpecs">
+      <div class="block-head">
+        <span class="badge">B</span><h2>全维度参数表</h2><span class="en">ALL DIMENSIONS · LIVE EDIT</span>
+        <button class="reset-all" id="btnResetAll">↺ 全部恢复自动派生</button>
+      </div>
+      <div class="card specs-card">
+        <div class="spec-cols">
+          <div class="spec-group">
+            <div class="sub-label">外型尺寸 <em>DIMENSIONS</em></div>
+            <div class="spec-grid" id="dimSpecs"></div>
+          </div>
+          <div class="spec-group">
+            <div class="sub-label">气动 · 质量 · 三电 <em>AERO / MASS / POWERTRAIN</em></div>
+            <div class="spec-grid" id="aeroSpecs"></div>
+          </div>
+        </div>
+        <div class="spec-note" id="specNote"></div>
+      </div>
+    </section>
+
+    <!-- ============ C 电池与热管理 ============ -->
+    <section class="block" id="secBattery">
+      <div class="block-head">
+        <span class="badge">C</span><h2>电池与热管理</h2><span class="en">CHEMISTRY · BATTERY TEMP · PREHEAT</span>
+      </div>
+      <div class="card">
+        <div class="grid4">
+          <div class="pcard btype-card">
+            <div class="pc-head"><span class="pc-label">电池类型</span><span class="pc-tag">实时</span></div>
+            <div class="seg fill dark-seg" id="btypeSeg">
+              <button data-btype="lfp">磷酸铁锂 LFP</button>
+              <button data-btype="nmc">三元锂 NMC</button>
+            </div>
+            <div class="btype-foot" id="btypeFoot"></div>
+          </div>
+          <div class="pcard" id="preheatCard">
+            <div class="pc-head"><span class="pc-label">电池预热 <span class="pc-tag">2.0 kW 加热功率，目标 25°C，30 分钟</span></span></div>
+            <div class="preheat-line">
+              <span class="preheat-state" id="preheatState">已关闭</span>
+              <button class="switch" id="preheatToggle" role="switch" aria-label="电池预热"></button>
+            </div>
+            <div class="sub-note" id="preheatNote"></div>
+          </div>
+          <div id="btempField"></div>
+          <div id="usableField"></div>
+        </div>
+        <div class="summary-strip" id="batterySummary"></div>
+        <div class="note-line">带「自动」标签的数值由外型、电池与车漆/套件实时派生；直接输入即可改为「手动」锁定，点击 ↺ 可恢复自动。所有修改实时同步到 3D 模型、能耗、曲线与方案库。</div>
+        <div class="grid4 aging-row" id="agingFields"></div>
+        <div class="charge-method-row">
+          <span class="tt-label">充电方式与损耗</span>
+          <span class="seg dark-seg" id="chargeMethodSeg"></span>
+          <span class="tt-now" id="chargeMethodNow"></span>
+        </div>
+        <div class="note-line">新增：行驶里程与行驶年月联动电池健康度 SOH（LFP：0.26%/年 + 0.32%/万 km；NMC：0.30%/年 + 0.45%/万 km，下限 60%）；可用电量默认按 100% 基准 × SOH × 温度可用率计算，用于极限续航；电价与充电方式损耗用于折算百公里电费与每公里电费。</div>
+      </div>
+    </section>
+
+    <!-- ============ 01 行驶与环境 ============ -->
+    <section class="block" id="secDrive">
+      <div class="block-head"><span class="badge">01</span><h2>行驶与环境</h2></div>
+      <p class="block-desc">选择标准工况、自定义循环或定速巡航，再调节温度、湿度、海拔与路况，电耗实时重算。</p>
+      <div class="divider"></div>
+      <div class="drive-layout">
+        <div class="drive-row drive-row-1">
+          <div class="drive-pane drive-mode">
+            <div class="sub-label">行驶模式 <em>DRIVE MODE</em></div>
+            <div class="mode-row">
+              <span class="seg big dark-seg" id="modeSeg">
+                <button data-mode="cycle">循环工况</button>
+                <button data-mode="steady">定速巡航</button>
+              </span>
+            </div>
+            <div id="cycleBox">
+              <div class="std-box">
+                <div class="std-head">
+                  <span class="sub-label">标准工况 <em>STANDARD CYCLES</em></span>
+                  <span class="std-env" id="stdEnvNote"></span>
+                </div>
+                <div class="std-tabs seg dark-seg" id="stdTabs"></div>
+                <div class="std-subs" id="stdSubs"></div>
+              </div>
+              <div class="sub-label custom-label">自定义工况 <em>CUSTOM CYCLES</em></div>
+              <div class="cycle-grid" id="cycleChoices"></div>
+            </div>
+            <div id="steadyBox"><div id="speedField"></div></div>
+          </div>
+
+          <div class="trace-card" id="traceCard">
+            <div class="tc-head">
+              <div><div class="tc-en" id="traceEn">SPEED TRACE</div><div class="tc-title" id="traceTitle">工况速度曲线</div></div>
+              <span class="tc-chip" id="traceChip">CLTC</span>
+            </div>
+            <div class="tc-live"><b id="liveSpeedBig">0</b><span id="liveUnit">km/h</span><i id="liveLabel">实时车速</i><em id="tracePlayTag">×8 时移</em></div>
+            <div class="tc-chart"><canvas id="traceChart"></canvas></div>
+            <div class="tc-stats" id="tcStats">
+              <div><label id="stL1">时长</label><b><span id="stV1">30:00</span><i id="stU1"></i></b></div>
+              <div><label id="stL2">均速</label><b><span id="stV2">29.1</span><i id="stU2">km/h</i></b></div>
+              <div><label id="stL3">极速</label><b><span id="stV3">114</span><i id="stU3">km/h</i></b></div>
+              <div><label id="stL4">里程</label><b><span id="stV4">14.5</span><i id="stU4">km</i></b></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="drive-row drive-row-2">
+          <div class="drive-pane drive-env">
+            <div class="sub-label">环境与气候 <em>ENVIRONMENT &amp; CLIMATE</em></div>
+            <div class="hvac-row">
+              <div><b>座舱空调</b> · 热泵自动制冷 / 制热 / 除湿</div>
+              <button class="switch" id="hvacToggle" role="switch" aria-label="座舱空调"></button>
+            </div>
+            <div class="env-grid" id="envFields"></div>
+          </div>
+          <div class="drive-stack">
+            <div class="card flow-card">
+              <div class="fc-head">
+                <div><div class="tc-en dark">ENERGY FLOW</div><div class="fc-title">能量都去哪了？</div></div>
+                <span class="fc-chip">kWh/100km</span>
+              </div>
+              <div class="comp-bar" id="compBar"></div>
+              <div class="regen-row">
+                <span class="rr-label">↺ 制动能量回收</span>
+                <div class="rr-track"><i id="regenFill"></i></div>
+                <b id="regenVal">-4.9</b>
+              </div>
+              <div class="flow-list" id="compLegend"></div>
+              <div class="flow-total"><span>综合电耗</span><b><span id="flowCons">13.7</span><i>kWh/100km</i></b></div>
+              <div class="flow-note" id="flowNote">轮端净需求拆分；驱动效率 86.5%，制动回收效率 60%（随温度变化）</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 02 全工况电耗图谱 ============ -->
+    <section class="block" id="secAtlas">
+      <div class="atlas-dark">
+        <div class="ad-head">
+          <div class="ad-title-wrap">
+            <span class="ad-badge">02</span>
+            <div>
+              <h2>全工况电耗图谱</h2>
+              <p>同一台车，在不同气候、湿度与海拔下的表现。点击任意场景即可切换设定。</p>
+            </div>
+          </div>
+          <div class="ad-cur">
+            <span class="ad-cur-pill"><i></i>当前设定</span>
+            <div class="ad-cur-meta">固定载重 150 kg · 标准风格 · 空调 22°C · 电池温度跟随环境</div>
+          </div>
+        </div>
+        <div class="atlas-rows" id="scenarioRow"></div>
+        <div class="ad-foot">
+          <span>数值随车型、全维参数、胎压、电池类型与预热设定实时重算</span>
+          <span>RANGE = 可用电量 ÷ 电耗 × 100</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ D 轮毂 · 轮胎 · 踏板 ============ -->
+    <section class="block" id="secWheel">
+      <div class="block-head">
+        <span class="badge">D</span><h2>轮毂 · 轮胎 · 踏板</h2><span class="en">WHEELS · TIRES · SIDE STEPS</span>
+      </div>
+      <p class="block-desc">厂家常允许在默认轮毂轮胎之外选装更大轮毂、低风阻或多幅轮毂，以及电动 / 固定脚踏板；这里全部联动风阻、滚阻与整备质量。</p>
+      <div class="card">
+        <div class="grid4 wheel-grid">
+          <div id="rimField"></div>
+          <div class="pcard">
+            <div class="pc-head"><span class="pc-label">轮毂样式</span><span class="pc-tag">选装</span></div>
+            <div class="choice-grid c2" id="wheelChoices"></div>
+            <div class="wheel-foot" id="wheelFoot"></div>
+          </div>
+          <div class="pcard">
+            <div class="pc-head"><span class="pc-label">脚踏板</span><span class="pc-tag">选装</span></div>
+            <div class="choice-grid c3" id="stepChoices"></div>
+            <div class="wheel-foot" id="stepFoot"></div>
+          </div>
+          <div class="pcard">
+            <div class="pc-head"><span class="pc-label">外饰套件</span><span class="pc-tag">选装 · 含风阻</span></div>
+            <div class="toggle-chips extra-chips" id="extraChips"></div>
+            <div class="wheel-foot" id="extraFoot"></div>
+          </div>
+        </div>
+        <div class="tire-type-row wheel-tire-row">
+          <span class="tt-label">轮胎类型</span>
+          <span class="seg dark-seg" id="tireTypeSeg"></span>
+          <span class="tt-now" id="tireTypeNow"></span>
+        </div>
+        <div class="pcard derived-box" id="aeroDerived" style="margin-top:12px"></div>
+      </div>
+    </section>
+
+    <!-- ============ 03 方案库与数据 ============ -->
+    <section class="block" id="secGarage">
+      <div class="garage-dark">
+        <div class="gd-head">
+          <div class="gd-title-wrap">
+            <span class="ad-badge">03</span>
+            <div>
+              <h2>方案库与数据</h2>
+              <p>把不同车型、电池状态、气候与工况组合保存为方案；支持导出 JSON 备份与导入恢复。</p>
+            </div>
+          </div>
+          <div class="gd-actions">
+            <button class="gd-btn acid" id="btnGarageSave">保存当前方案</button>
+            <button class="gd-btn" id="btnExportAll">导出全部</button>
+            <button class="gd-btn" id="btnExport2">导出当前</button>
+            <button class="gd-btn" id="btnImport2">导入 JSON</button>
+          </div>
+        </div>
+        <div class="garage-list" id="garageList"></div>
+        <div class="gd-foot">
+          <span>方案保存在当前浏览器 localStorage，可导出 JSON 跨设备迁移</span>
+          <span id="garageCount">0 个方案</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 04 行程规划 ============ -->
+    <section class="block" id="secTrip">
+      <div class="block-head"><span class="badge">04</span><h2>行程规划</h2><span class="en">TRIP PLANNER · MAP · CHARGING</span></div>
+      <p class="block-desc">输入起点、终点与途经点，抓取沿途实时天气、湿度、海拔与风况，结合当前车型、电池温度与充电曲线，估算全程能耗、充电次数与充电时长。</p>
+      <div class="card trip-card">
+        <div class="trip-grid">
+          <div class="trip-form">
+            <div class="sub-label">路线 <em>ROUTE</em></div>
+            <div class="trip-loc-row"><span class="tl-dot start"></span><input id="tripStart" value="上海" placeholder="起点（城市 / 地址）" autocomplete="off"></div>
+            <div id="tripWaypoints"></div>
+            <div class="trip-loc-row"><span class="tl-dot end"></span><input id="tripEnd" value="北京" placeholder="终点（城市 / 地址）" autocomplete="off"></div>
+            <div class="trip-add-row">
+              <button class="btn-line" id="tripAddWaypoint">＋ 添加途经点</button>
+              <button class="btn-line" id="tripAddCharger">＋ 添加充电站</button>
+            </div>
+            <div class="divider"></div>
+            <div class="sub-label">电量与充电 <em>SOC &amp; CHARGING</em></div>
+            <div class="trip-fields">
+              <label class="trip-field"><span>出发时间</span><b><input id="tripDepart" type="datetime-local" class="dt"></b></label>
+              <label class="trip-field"><span>出发电量</span><b><input id="tripSocStart" type="number" value="100" min="5" max="100" step="1">%</b></label>
+              <label class="trip-field"><span>预留电量（低于即找桩）</span><b><input id="tripSocReserve" type="number" value="10" min="5" max="50" step="1">%</b></label>
+              <label class="trip-field"><span>充电到</span><b><input id="tripSocCharge" type="number" value="100" min="40" max="100" step="1">%</b></label>
+              <label class="trip-field"><span>充电桩功率上限</span><b><select id="tripPower"><option value="60">60 kW</option><option value="120">120 kW</option><option value="180" selected>180 kW</option><option value="250">250 kW</option><option value="350">350 kW</option><option value="480">480 kW</option><option value="1500">1500 kW（闪充）</option></select></b></label>
+              <label class="trip-field"><span>巡航均速</span><b><input id="tripSpeed" type="text" value="—" readonly>km/h</b></label>
+            </div>
+            <div class="trip-hint">出发时间用于沿途天气与到达充电站时的路况/温度；自动充电站按到达时剩余电量可行驶范围搜索，并取「绕行 + 充电」总用时最短的站点。</div>
+            <div class="trip-btn-row">
+              <button class="btn-dark" id="tripPlanBtn">开始规划</button>
+              <span class="trip-status" id="tripStatus">正在准备路线数据…</span>
+            </div>
+          </div>
+          <div class="trip-map-wrap">
+            <canvas id="tripMap"></canvas>
+            <div class="trip-map-zoom"><button id="mapZoomIn" title="放大" aria-label="放大">+</button><button id="mapZoomOut" title="缩小" aria-label="缩小">−</button><button id="mapZoomReset" title="复位" aria-label="复位">⟲</button></div>
+            <div class="trip-map-badge" id="tripMapBadge">地图 © OpenStreetMap</div>
+            <div class="trip-map-legend"><span><i class="lg-route"></i>路线</span><span><i class="lg-charge"></i>充电站</span><span><i class="lg-end"></i>起终点</span></div>
+          </div>
+        </div>
+        <div class="trip-results" id="tripResults"></div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="foot-box">
+      <div class="src">
+        <b>EVLAB 电耗实验室</b> · 车型销量结构：2026年11月纯电零售销量（易车 / 乘联会 / 太平洋汽车公开数据，细分品类前10，在售不足10款按实际数量）。整车参数来自厂家公开资料与公开报道，未公布 Cd 的车型由几何模型估算；3D 为参数化工程重建（非厂商授权模型，可替换为授权 glTF/OBJ），仅供工程模拟与横向对比参考。
+      </div>
+      <div>核心计算离线可用 · 行程规划联网抓取路线与天气（失败时自动离线估算）· 数据仅保存在本机浏览器</div>
+    </div>
+  </div>
+</footer>
+
+<!-- ================= 悬浮能耗条（随速动态显示） ================= -->
+<div class="dock" id="dock">
+  <input class="dock-scrub" id="dockScrub" type="range" min="0" max="1000" value="0" step="1" aria-label="行程进度" title="拖动查看行程任意位置">
+  <div class="dk-main"><label>当前电耗</label><div class="dk-v"><b id="dockCons">13.7</b><i>kWh/100km</i></div></div>
+  <div class="dk-item"><label>续航</label><div class="dk-v"><b id="dockRange">521</b><i>km</i></div></div>
+  <div class="dk-item"><label>实时车速</label><div class="dk-v"><b id="dockSpeed">0</b><i>km/h</i></div></div>
+  <div class="dk-item"><label>瞬时功率</label><div class="dk-v"><b id="dockPower">0.5</b><i>kW</i></div></div>
+  <button class="dk-save" id="btnDockSave">保存方案</button>
+</div>
+
+<!-- ================= 右侧悬浮分享 ================= -->
+<button class="float-share" id="btnFloatShare" aria-label="分享本页">
+  <svg viewBox="0 0 16 16"><path d="M11.6 5.4a1.9 1.9 0 1 0 0-3.8 1.9 1.9 0 0 0 0 3.8zM4.4 9.9a1.9 1.9 0 1 0 0-3.8 1.9 1.9 0 0 0 0 3.8zM11.6 14.4a1.9 1.9 0 1 0 0-3.8 1.9 1.9 0 0 0 0 3.8zM5.9 7.1l4.2-2.1M5.9 8.9l4.2 2.1" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+  <span>分享</span>
+</button>
+
+<!-- ================= 分享弹窗 ================= -->
+<div class="modal" id="shareModal" aria-hidden="true">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-label="分享本页">
+    <div class="modal-head">
+      <div><div class="tc-en dark">SHARE</div><div class="modal-title">分享本页</div></div>
+      <button class="modal-close" id="shareClose" aria-label="关闭">×</button>
+    </div>
+    <p class="modal-sub">分享给好友，一起算清每一度电。</p>
+    <div class="share-grid">
+      <button class="share-opt" data-sh="wechat"><i><svg viewBox="0 0 20 20" fill="currentColor"><path d="M8 4C4.7 4 2 6.2 2 9c0 1.6.9 3 2.4 3.9L4 14.6l2-1c.6.2 1.3.3 2 .3.3 0 .6 0 .9-.1-.2-.6-.3-1.2-.3-1.8 0-2.7 2.6-4.9 5.9-4.9.3 0 .6 0 .9.1C14.7 5.4 11.6 4 8 4zm-2 3.4a.8.8 0 1 1 0-1.6.8.8 0 0 1 0 1.6zm4 0a.8.8 0 1 1 0-1.6.8.8 0 0 1 0 1.6z"/><path d="M18 12.1c0-2.2-2.2-4-4.9-4s-4.9 1.8-4.9 4 2.2 4 4.9 4c.6 0 1.1-.1 1.6-.2l1.7.9-.5-1.5c1.3-.8 2.1-2 2.1-3.2zm-6.5-.9a.7.7 0 1 1 0-1.4.7.7 0 0 1 0 1.4zm3.2 0a.7.7 0 1 1 0-1.4.7.7 0 0 1 0 1.4z"/></svg></i><span>微信</span></button>
+      <button class="share-opt" data-sh="weibo"><i><svg viewBox="0 0 20 20" fill="currentColor"><path d="M8.3 15.6c-3.3 0-6-1.7-6-3.8 0-1.1.7-2.3 1.9-3.4C6 6.7 8 6.1 9.3 6.7c.5.2.6.7.4 1.4-.1.3 0 .4.3.3 1.3-.6 2.5-.9 2.9-.3.2.3.1.8-.1 1.4-.1.3 0 .3.2.3 1-.3 1.9-.3 2.2.3.3.6-.2 1.7-1.2 2.8-1.6 1.7-3.9 2.7-5.7 2.7zm-.4-4.8c-1.7.2-2.9 1.2-2.8 2.3.1 1.1 1.5 1.8 3.2 1.6 1.7-.2 2.9-1.2 2.8-2.3-.1-1.1-1.5-1.8-3.2-1.6z"/><path d="M15.8 5.6c-.3-.3-.7-.3-1 0-.2.3-.2.7 0 1 .7.7 1 1.6.8 2.5-.1.4.1.7.5.8.4.1.7-.1.8-.5.3-1.4-.2-2.8-1.1-3.8zM13.9 7.4c-.2-.2-.5-.2-.7 0-.2.2-.2.5 0 .7.3.3.4.7.3 1.1-.1.3.1.5.4.6.3.1.5-.1.6-.4.2-.7 0-1.5-.6-2z"/></svg></i><span>微博</span></button>
+      <button class="share-opt" data-sh="qq"><i><svg viewBox="0 0 20 20" fill="currentColor"><path d="M10 2.6c-2.5 0-4.4 1.9-4.4 4.5v1.3c-.8 1.2-1.4 2.8-1.2 3.8.2.9 1 .9 1.5.1.2-.3.3-.6.4-.9.3 1 .9 1.9 1.7 2.5-.8.3-1.5.8-1.5 1.4 0 .8 1.4 1.3 3.5 1.3s3.5-.5 3.5-1.3c0-.6-.7-1.1-1.5-1.4.8-.6 1.4-1.5 1.7-2.5.1.3.2.6.4.9.5.8 1.3.8 1.5-.1.2-1-.4-2.6-1.2-3.8V7.1c0-2.6-1.9-4.5-4.4-4.5z"/></svg></i><span>QQ</span></button>
+      <button class="share-opt" data-sh="copy"><i><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="9" height="9" rx="1.8"/><path d="M4 12V5.5A1.5 1.5 0 0 1 5.5 4H12"/></svg></i><span>复制链接</span></button>
+    </div>
+    <div class="share-qr" id="shareQr"></div>
+    <div class="modal-hint" id="shareHint"></div>
+  </div>
+</div>
+
+<!-- ================= 站长留言弹窗 ================= -->
+<div class="modal" id="msgModal" aria-hidden="true">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-label="站长留言">
+    <div class="modal-head">
+      <div><div class="tc-en dark">MESSAGE TO ADMIN</div><div class="modal-title">站长留言</div></div>
+      <button class="modal-close" id="msgClose" aria-label="关闭">×</button>
+    </div>
+    <p class="modal-sub">对车型数据、能耗模型或页面功能有建议？写下留言，提交后将自动发送至站长邮箱 zhaoxiwei@sina.com，同时在本机保留一份副本。</p>
+    <label class="modal-field"><span>称呼（必填）</span><input id="msgName" placeholder="怎么称呼你" required></label>
+    <label class="modal-field"><span>微信 / 邮箱（必填）</span><input id="msgContact" placeholder="微信 / 邮箱" required></label>
+    <label class="modal-field"><span>留言内容（必填）</span><textarea id="msgText" rows="4" placeholder="例如：希望增加某车型的官方轮胎规格 / 充电曲线数据…" required></textarea></label>
+    <div class="modal-actions">
+      <span class="modal-hint" id="msgHint"></span>
+      <button class="btn-line" id="msgCancel">取消</button>
+      <button class="btn-dark" id="msgSend">留言</button>
+    </div>
+  </div>
+</div>
+
+<div class="ac-list" id="tripAc"></div>
+<button class="float-reset" id="btnFloatReset" aria-label="恢复当前车型默认参数">
+  <svg viewBox="0 0 16 16"><path d="M13 8a5 5 0 1 1-1.5-3.5M13 2.8V5h-2.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <span>恢复默认</span>
+</button>
+<div class="toast" id="toast"></div>
+<input type="file" id="fileImport" accept=".json,application/json" hidden>
+<script>
