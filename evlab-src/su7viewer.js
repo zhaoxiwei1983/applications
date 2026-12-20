@@ -1,14 +1,15 @@
 /* ============================================================
-   VOLTLAB · su7viewer.js (v5.19 通用高精车型查看器)
-   Three.js + GLTFLoader + DRACOLoader + MeshoptDecoder
-   车型模型映射：SU7 / YU7 / Model 3 / 通用轿车 / 通用 SUV / MPV / 微型车
-   模型来源与许可见 VL.CAR_MODELS 及页面署名
+   VOLTLAB · su7viewer.js (v5.20 热门车型专属高精模型查看器)
+   Three.js + GLTFLoader + MeshoptDecoder
+   车型模型映射：SU7 / YU7 / Model 3 / Model Y / 理想MEGA / 小鹏MONA
+                / 元PLUS / 元UP / 宋Ultra / 海狮06 / 唐L EV
+   其余车型回退参数化 3D；模型来源与许可见 VL.CAR_MODELS 及页面署名
    ============================================================ */
 (function () {
   'use strict';
   const VL = window.VL;
 
-  // 车型 → 高精模型映射（paint 为车漆材质名列表；flip 用于统一车头朝 +X 方向）
+  // 热门车型 → 对应高精模型映射（paint 为车漆材质名列表；flip 用于统一车头朝 +X 方向）
   VL.CAR_MODELS = {
     su7: {
       label: '高精 SU7', url: '/assets/su7.glb', paint: ['Car_body'], flip: false,
@@ -25,45 +26,72 @@
       credit: 'Tesla 2018 Model 3：Ameer Studio · CC BY 4.0',
       creditUrl: 'https://sketchfab.com/3d-models/tesla-2018-model-3-5ef9b845aaf44203b6d04e2c677e444f'
     },
-    sedan: {
-      label: '高精轿车', url: '/assets/sedan.glb', paint: ['CarPaint'], flip: true,
-      credit: '2023 Chery Arrizo 8：Ddiaz Design · CC BY-NC-SA 4.0',
-      creditUrl: 'https://sketchfab.com/3d-models/2023-chery-arrizo-8-290t-e6b69aa7329347f4bcd431d13b7dc915'
+    modely: {
+      label: '高精 Model Y', url: '/assets/model_y.glb', paint: ['PaintSkybox'], flip: false,
+      hide: ['Parking_Light_Projection', 'BrakeLightProjection', 'GroundPlane', 'HeadLightProjection', 'Defrost_Front', 'Defrost_Rear', 'Headlights_Beam', 'FaceOnGlow', 'DRL', 'Fog_Light_On'],
+      credit: 'Tesla Model Y：tonielpro520 / TMC · CC BY 4.0',
+      creditUrl: 'https://sketchfab.com/3d-models/2021-tesla-model-y-59e2ead369984b1a85c800ff6cf6789d'
     },
-    suv: {
-      label: '高精 SUV', url: '/assets/suv.glb', paint: ['AO_CarPaint', 'AO_CarPaint_Int', 'AO_Carpaint_Door'], flip: true,
-      credit: '2023 Audi Q3：Ddiaz Design · CC BY-NC-SA 4.0',
-      creditUrl: 'https://sketchfab.com/3d-models/2023-audi-q3-40-tfsi-97dccbc18cfb4f1e973fc75e278c6f66'
+    mega: {
+      label: '高精 理想MEGA', url: '/assets/mega.glb', paint: ['Paint • Silver', 'Paint inset • Silver'], flip: true,
+      credit: '理想 MEGA Home 非官方 3D 模型：songyancui · 仅供演示',
+      creditUrl: 'https://github.com/songyancui/mega-home-3d'
     },
-    mpv: {
-      label: '高精 MPV', url: '/assets/mpv.glb', paint: [], flip: true,
-      credit: 'Electric Minivan 3D 模型：Mint.gg · CC0 1.0',
-      creditUrl: 'https://mint.gg/free-3d-models/electric-minivan'
+    mona: {
+      label: '高精 小鹏MONA', url: '/assets/mona.glb',
+      paint: ['[@vAttrib=mixIdx][@switch=out]outside_paint_L0', '[@vAttrib=mixIdx][@switch=out]outside_paint_L0.001'], flip: true,
+      wheels: {
+        url: '/assets/mona_wheels.glb', node: 'wheel_18',
+        corners: [
+          { x: 1.469, y: 0.345, z: -0.814, side: -1 }, { x: 1.469, y: 0.345, z: 0.814, side: 1 },
+          { x: -1.329, y: 0.349, z: -0.814, side: -1 }, { x: -1.329, y: 0.349, z: 0.814, side: 1 }
+        ]
+      },
+      credit: '小鹏 MONA M03 3D 素材：小鹏官网配置器（版权归小鹏汽车，仅演示）',
+      creditUrl: 'https://github.com/cjyhhstudio-glithh/xpeng-p7-assets'
     },
-    hatch: {
-      label: '高精两厢', url: '/assets/hatch.glb', paint: [], flip: true,
-      credit: 'Green Electric Hatchback 3D 模型：Mint.gg · CC0 1.0',
-      creditUrl: 'https://mint.gg/free-3d-models/green-electric-hatchback'
+    yuanplus: {
+      label: '高精 元PLUS', url: '/assets/yuanplus.glb', paint: ['CarPaint'], flip: true,
+      credit: '2024 BYD Atto 3（元PLUS）：Ddiaz Design · CC BY-NC-SA 4.0',
+      creditUrl: 'https://sketchfab.com/3d-models/2024-byd-atto-3-f7ef899186d445d48e4781ddfc84fddc'
+    },
+    yuanup: {
+      label: '高精 元UP', url: '/assets/yuanup.glb', paint: ['Atto2phong1SG1'], flip: true,
+      credit: '2024 BYD Atto 2（元UP）：Ddiaz Design · CC BY-NC-SA 4.0',
+      creditUrl: 'https://sketchfab.com/3d-models/2024-byd-atto-2-2e04b67017ed49e982a1f0737eb7f0ae'
+    },
+    songultra: {
+      label: '高精 宋Ultra', url: '/assets/songultra.glb', paint: ['CarPaint'], flip: true,
+      credit: '2024 BYD Seal U（宋Ultra / 宋PLUS 同系列）：Ddiaz Design · CC BY-NC-SA 4.0',
+      creditUrl: 'https://sketchfab.com/3d-models/2024-byd-seal-u-dda5d96fa79e42c290a279168126f247'
+    },
+    sealion06: {
+      label: '高精 海狮06', url: '/assets/sealion06.glb', paint: ['carpaint'], flip: true,
+      credit: '2024 BYD Sealion 7（海狮07，海狮06 同系列）：Ddiaz Design · CC BY-NC-SA 4.0',
+      creditUrl: 'https://sketchfab.com/3d-models/2024-byd-sealion-7-4eb4a93ae47b47f4b213dd89a0ad89f0'
+    },
+    tangl: {
+      label: '高精 唐L EV', url: '/assets/tangl.glb', paint: ['CarPaint'], flip: true,
+      credit: '2024 BYD Tang EV（唐 EV，唐L EV 同系列）：Ddiaz Design · CC BY-NC-SA 4.0',
+      creditUrl: 'https://sketchfab.com/3d-models/2024-byd-tang-0af7ffe7b3b64d7fb9e31d4f1bac10c1'
     }
   };
 
-  // 车型名 / 分类 → 模型 key
-  VL.resolveCarModel = function (name, cat, segment, style) {
-    const n = String(name || '');
+  // 热门车型名 → 模型 key；非热门车型返回 null（使用参数化 3D）
+  VL.resolveCarModel = function (name) {
+    const n = String(name || '').replace(/\s+/g, '');
     if (/SU7/i.test(n) && !/Ultra/i.test(n)) return 'su7';
     if (/YU7/i.test(n)) return 'yu7';
-    if (/Model\s*3/i.test(n)) return 'model3';
-    if (cat === 'mpv') return 'mpv';
-    if (cat === 'suv') return 'suv';
-    if (cat === 'sedan') return /微型|小型/.test(String(segment || '')) ? 'hatch' : 'sedan';
-    if (cat === 'custom') {
-      const s = String(style || '');
-      if (/mpv/i.test(s)) return 'mpv';
-      if (/suv/i.test(s)) return 'suv';
-      if (/hatch|mini|compact/i.test(s)) return 'hatch';
-      return 'sedan';
-    }
-    return 'sedan';
+    if (/Model3/i.test(n)) return 'model3';
+    if (/ModelY/i.test(n)) return 'modely';
+    if (/理想MEGA|MEGA/i.test(n)) return 'mega';
+    if (/小鹏?MONA|MONAL03/i.test(n)) return 'mona';
+    if (/元PLUS/i.test(n)) return 'yuanplus';
+    if (/元UP/i.test(n)) return 'yuanup';
+    if (/宋Ultra/i.test(n)) return 'songultra';
+    if (/海狮06/i.test(n)) return 'sealion06';
+    if (/唐L/i.test(n)) return 'tangl';
+    return null;
   };
 
   function loadScript(src) {
@@ -209,6 +237,11 @@
 
     function setupModel(rootObj, cfg) {
       const T = window.THREE;
+      if (cfg.hide && cfg.hide.length) {
+        const rm = [];
+        rootObj.traverse(function (o) { if (o.name && cfg.hide.indexOf(o.name) >= 0) rm.push(o); });
+        rm.forEach(function (o) { if (o.parent) o.parent.remove(o); });
+      }
       const mats = [], paintMap = new Map();
       const paintNames = cfg.paint || [];
       rootObj.traverse(function (o) {
@@ -249,7 +282,6 @@
     function ensureLibs() {
       return loadScript('/assets/three.min.js')
         .then(function () { return loadScript('/assets/GLTFLoader.js'); })
-        .then(function () { return loadScript('/assets/draco/DRACOLoader.js'); })
         .then(function () { return loadScript('/assets/draco/meshopt_decoder.js'); });
     }
 
@@ -263,12 +295,34 @@
         return new Promise(function (resolve, reject) {
           if (!window.THREE || !window.THREE.GLTFLoader) return reject(new Error('Three.js unavailable'));
           const loader = new window.THREE.GLTFLoader();
-          if (window.THREE.DRACOLoader) { const d = new window.THREE.DRACOLoader(); d.setDecoderPath('/assets/draco/'); loader.setDRACOLoader(d); }
           if (window.MeshoptDecoder) loader.setMeshoptDecoder(window.MeshoptDecoder);
           loader.load(cfg.url, function (gltf) { resolve(gltf); }, undefined, function (err) { reject(err); });
         });
       }).then(function (gltf) {
         const rootObj = gltf.scene;
+        if (!cfg.wheels) return rootObj;
+        return new Promise(function (resolve, reject) {
+          const loader = new window.THREE.GLTFLoader();
+          if (window.MeshoptDecoder) loader.setMeshoptDecoder(window.MeshoptDecoder);
+          loader.load(cfg.wheels.url, function (wg) {
+            const T = window.THREE;
+            const src = wg.scene.getObjectByName(cfg.wheels.node);
+            if (!src) return resolve(rootObj);
+            wg.scene.updateMatrixWorld(true);
+            cfg.wheels.corners.forEach(function (corner) {
+              const g = new T.Group();
+              g.position.set(corner.x, corner.y, corner.z);
+              const w = src.clone(true);
+              w.rotation.y += corner.side > 0 ? 0 : Math.PI;
+              w.updateMatrixWorld(true);
+              const c = new T.Box3().setFromObject(w).getCenter(new T.Vector3());
+              w.position.x -= c.x; w.position.y -= c.y; w.position.z -= c.z;
+              g.add(w); rootObj.add(g);
+            });
+            resolve(rootObj);
+          }, undefined, function () { resolve(rootObj); });
+        });
+      }).then(function (rootObj) {
         const mats = setupModel(rootObj, cfg);
         const entry = { root: rootObj, paintMats: mats, cfg: cfg };
         cache.set(key, entry);
