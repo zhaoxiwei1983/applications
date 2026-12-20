@@ -1055,6 +1055,8 @@ body.is-dragging .handle{pointer-events:none}
 .tft-head{font-family:var(--mono);font-size:8.5px;color:var(--muted);margin-bottom:6px;line-height:1.5}
 .tft-grid{display:flex;flex-wrap:wrap;gap:5px 8px;align-items:center}
 .tft-grid span{font-family:var(--mono);font-size:9px;color:#4b4a43;background:var(--card);border:1px solid var(--line);border-radius:7px;padding:3px 7px;white-space:nowrap}
+.tft-legend{font-family:var(--mono);font-size:8.5px;color:var(--muted);line-height:1.65;margin-top:6px}
+.tft-legend b{color:#1b1e1a;font-weight:600}
 .tft-grid span.tft-sum{background:#141a17;color:#fff;border-color:#141a17}
 .tft-grid span.tft-sum b{color:var(--acid)}
 .trip-row .tr-factors{grid-column:2/6;font-family:var(--mono);font-size:8.5px;color:var(--muted);line-height:1.55;margin-top:2px;white-space:normal}
@@ -1190,6 +1192,8 @@ b.neg{color:#c24a22}
 .trip-overview .trip-cond span b{color:#eef1ea}
 .trip-overview .trip-factor-total{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.08)}
 .trip-overview .tft-head{color:#8d968a}
+.trip-overview .tft-legend{color:#8d968a}
+.trip-overview .tft-legend b{color:#eef1ea}
 .trip-overview .tft-grid span{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.09);color:#aab2a7}
 .trip-overview .tft-grid span b{color:#fff}
 .trip-overview .tft-grid span.tft-sum{background:var(--acid);color:var(--ink);border-color:var(--acid)}

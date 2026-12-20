@@ -493,15 +493,20 @@
       '<span>数据源 <b>' + srcTxt + '</b></span>' +
       '</div>';
     const ft = trip.facTotal, sumDelta = trip.totalE - trip.baseTotal;
-    html += '<div class="trip-factor-total"><div class="tft-head">全程能耗分解（逐段累加 · 相对基准：23°C / 湿度 50% / 海平面 0 m / 无风 / 海拔按整车质量与高差计算势能 / 电池 23°C）</div><div class="tft-grid">' +
+    const facTip = {
+      temp: '温度偏离基准 23°C：座舱空调制热/制冷负荷、电池低温内阻与驱动效率变化带来的额外能耗（负值为收益）',
+      alt: '海拔按整车质量 × 重力加速度 × 高差计算势能：上坡耗电为正、下坡回收为负，并含空气密度变化',
+      wind: '逆风增大空气阻力（正值额外能耗），顺风降低阻力（负值收益）',
+      batt: '电池温度偏离 23°C 时驱动效率、动能回收受限，以及主动预热耗电（负值为收益）'
+    };
+    html += '<div class="trip-factor-total"><div class="tft-head">全程能耗分解（逐段累加 · 相对基准：23°C / 海平面 0 m / 无风 / 海拔按整车质量与高差计算势能 / 电池 23°C）</div><div class="tft-grid">' +
       '<span class="tft-sum">实际全程 <b>' + trip.totalE.toFixed(1) + ' kWh</b>（外界合计 <b class="' + facClass(sumDelta) + '">' + sgn(sumDelta) + ' kWh</b>）</span>' +
       '<span>基准能耗 <b>' + trip.baseTotal.toFixed(1) + ' kWh</b></span>' +
-      '<span>温度 <b class="' + facClass(ft.temp) + '">' + sgn(ft.temp) + ' kWh</b></span>' +
-      '<span>湿度 <b class="' + facClass(ft.hum) + '">' + sgn(ft.hum) + ' kWh</b></span>' +
-      '<span>海拔 <b class="' + facClass(ft.alt) + '">' + sgn(ft.alt) + ' kWh</b></span>' +
-      '<span>风（逆/顺风）<b class="' + facClass(ft.wind) + '">' + sgn(ft.wind) + ' kWh</b></span>' +
-      '<span>电池温度/预热 <b class="' + facClass(ft.batt) + '">' + sgn(ft.batt) + ' kWh</b></span>' +
-      '</div></div>';
+      '<span title="' + facTip.temp + '">温度 <b class="' + facClass(ft.temp) + '">' + sgn(ft.temp) + ' kWh</b></span>' +
+      '<span title="' + facTip.alt + '">海拔 <b class="' + facClass(ft.alt) + '">' + sgn(ft.alt) + ' kWh</b></span>' +
+      '<span title="' + facTip.wind + '">风（逆/顺风）<b class="' + facClass(ft.wind) + '">' + sgn(ft.wind) + ' kWh</b></span>' +
+      '<span title="' + facTip.batt + '">电池温度/预热 <b class="' + facClass(ft.batt) + '">' + sgn(ft.batt) + ' kWh</b></span>' +
+      '</div><div class="tft-legend">正值为额外能耗、负值为收益 · <b>温度</b>：空调制热/制冷 + 电池低温内阻与驱动效率变化 · <b>海拔</b>：上坡势能（车重×高差）耗电、下坡回收 · <b>风</b>：逆风增加风阻、顺风降低 · <b>电池温度/预热</b>：低温效率/回收受限与主动预热耗电</div></div>';
     html += '</div>'; // trip-overview
     // 子行程卡片
     html += '<div class="sub-trips">';
@@ -511,7 +516,7 @@
       const tTxt = st.tempStart == null ? '—' : (Math.round(st.tempStart) + '°C → ' + Math.round(st.tempEnd) + '°C（' + Math.round(st.tempMin) + '~' + Math.round(st.tempMax) + '°C）');
       const aTxt = st.altStart == null ? '—' : (Math.round(st.altStart) + ' → ' + Math.round(st.altEnd) + ' m（' + Math.round(st.altMin) + '~' + Math.round(st.altMax) + ' m）');
       html += '<div class="sub-trip-wrap"><div class="st-head"><span class="st-idx">子行程 ' + (i + 1) + '</span><b>' + st.startName + ' → ' + st.endName + '</b><span class="st-meta">' + Math.round(st.distKm) + ' km · ' + fmtHMS(st.driveSec) + '</span></div>' +
-        '<div class="sub-trip"><div class="st-energy">耗电总量 <b>' + st.energy.toFixed(1) + ' kWh</b> ＝ 基准 ' + st.baseE.toFixed(1) + ' · 温度 <b class="' + facClass(f.temp) + '">' + sgn(f.temp) + '</b> · 湿度 <b class="' + facClass(f.hum) + '">' + sgn(f.hum) + '</b> · 海拔 <b class="' + facClass(f.alt) + '">' + sgn(f.alt) + '</b> · 风 <b class="' + facClass(f.wind) + '">' + sgn(f.wind) + '</b> · 电池温 <b class="' + facClass(f.batt) + '">' + sgn(f.batt) + '</b> kWh</div>' +
+        '<div class="sub-trip"><div class="st-energy">耗电总量 <b>' + st.energy.toFixed(1) + ' kWh</b> ＝ 基准 ' + st.baseE.toFixed(1) + ' · 温度 <b class="' + facClass(f.temp) + '" title="' + facTip.temp + '">' + sgn(f.temp) + '</b> · 海拔 <b class="' + facClass(f.alt) + '" title="' + facTip.alt + '">' + sgn(f.alt) + '</b> · 风 <b class="' + facClass(f.wind) + '" title="' + facTip.wind + '">' + sgn(f.wind) + '</b> · 电池温 <b class="' + facClass(f.batt) + '" title="' + facTip.batt + '">' + sgn(f.batt) + '</b> kWh</div>' +
         '<div class="st-stats">' +
           '<div><label>平均电耗</label><b>' + st.avgCons.toFixed(1) + '<i>kWh/100km</i></b></div>' +
           '<div><label>行驶里程</label><b>' + st.distKm.toFixed(0) + '<i>km</i></b></div>' +
@@ -540,19 +545,20 @@
     const toSoc = st0 ? st0.socTo : trip.chargeTo;
     html += '<div class="trip-curve-box"><div><canvas id="tripCurveCanvas"></canvas></div>' +
       '<div class="trip-curve-note" id="tripCurveNote"></div></div>';
-    html += '<div class="trip-notes">说明：充电时长按当前车型的电池容量、化学体系（' + (trip.btype === 'lfp' ? 'LFP' : 'NMC') + '）、车型峰值充电功率（由官方快充时间校准）与锥度曲线、充电桩功率、电池温度衰减积分得到（实际功率取「充电桩功率」与「车型峰值」的较小值；比亚迪闪充车型采用闪充曲线，1500 kW 闪充下 10→97% 约 9 分钟）；行驶时长与能耗按路段限速分段模拟（根据 OSRM 道路名称/编号推断：高速 120、快速/高架/环路 100、国道 80、省道 70、城市道路 60–80 km/h），逐段计算能耗后求和得到总能耗、平均电耗与平均时速；温度 / 湿度 / 海拔 / 风 / 电池温度按逐段顺序分解，正值为额外能耗损失、负值为收益；海拔按整车质量与海拔变化计算势能（上坡耗电、下坡回收，并含空气密度变化）；电池温度按「行驶产热 + 车速相关风冷 + 充电升温 + 主动预热」动态演化，并联动低温驱动效率、回收功率与最大可用电量；沿途天气、海拔、风向风速来自 Open-Meteo，路线来自 OSRM，离线时回退到内置城市坐标与当前环境设定。</div>';
+    html += '<div class="trip-notes">说明：充电时长按当前车型的电池容量、化学体系（' + (trip.btype === 'lfp' ? 'LFP' : 'NMC') + '）、车型峰值充电功率（由官方快充时间校准）与锥度曲线、充电桩功率、电池温度衰减积分得到（实际功率取「充电桩功率」与「车型峰值」的较小值；比亚迪闪充车型采用闪充曲线，1500 kW 闪充下 10→97% 约 9 分钟）；行驶时长与能耗按路段限速分段模拟（根据 OSRM 道路名称/编号推断：高速 120、快速/高架/环路 100、国道 80、省道 70、城市道路 60–80 km/h），逐段计算能耗后求和得到总能耗、平均电耗与平均时速；温度 / 海拔 / 风 / 电池温度按逐段顺序分解，正值为额外能耗损失、负值为收益（温度：空调负荷与电池/驱动效率变化；海拔：车重×高差势能，上坡耗电、下坡回收；风：逆风增阻、顺风减阻；电池温度：低温效率/回收受限与主动预热）；电池温度按「行驶产热 + 车速相关风冷 + 充电升温 + 主动预热」动态演化，并联动低温驱动效率、回收功率与最大可用电量；沿途天气、海拔、风向风速来自 Open-Meteo，路线来自 OSRM，离线时回退到内置城市坐标与当前环境设定。</div>';
     box.innerHTML = html;
     const cv = $('#tripCurveCanvas');
     if (cv) drawChargeCurve(cv, trip, fromSoc, toSoc);
     const note = $('#tripCurveNote');
     if (note) {
       const effP = Math.min(trip.power, trip.carPeak), taper = trip.taper != null ? trip.taper : 1;
-      const r = VL.chargeTime(trip.nominal, fromSoc, toSoc, trip.btype, effP, trip.TbStart, trip.chargeEff, taper, trip.carPeak);
-      const full = VL.chargeCurve(trip.nominal, trip.btype, effP, trip.TbStart, trip.chargeEff, taper, trip.carPeak);
+      const tb0 = st0 ? st0.temp0 : trip.TbStart; // 与高亮区间一致的起始电池温度
+      const r = VL.chargeTime(trip.nominal, fromSoc, toSoc, trip.btype, effP, tb0, trip.chargeEff, taper, trip.carPeak);
+      const full = VL.chargeCurve(trip.nominal, trip.btype, effP, tb0, trip.chargeEff, taper, trip.carPeak);
       note.innerHTML = '车型充电曲线（' + (trip.btype === 'lfp' ? 'LFP' : 'NMC') + (taper === 'flash' ? ' · 闪充' : '') + ' · 车型峰值 ' + trip.carPeak + ' kW · 充电桩 ' + trip.power + ' kW → 实际 ' + effP + ' kW）<br>' +
         '高亮区间 <b>' + fromSoc.toFixed(0) + '% → ' + toSoc.toFixed(0) + '%</b>：约 <b>' + fmtHM(r.timeSec) + '</b> · 峰值 <b>' + r.peakKW.toFixed(0) + ' kW</b> · 平均 <b>' + r.avgKW.toFixed(0) + ' kW</b><br>' +
-        '0 → 100% 约 <b>' + fmtHM(full.fullTimeSec) + '</b> · 电池温升 <b>' + ((r.tempEnd - (st0 ? st0.temp0 : trip.TbStart)) >= 0 ? '+' : '') + (r.tempEnd - (st0 ? st0.temp0 : trip.TbStart)).toFixed(1) + '°C</b>' +
-        (taper === 'flash' ? '<br>闪充曲线：10% → 97% 约 <b>' + fmtHM(VL.chargeTime(trip.nominal, 10, 97, trip.btype, effP, trip.TbStart, trip.chargeEff, taper, trip.carPeak).timeSec) + '</b>' : '');
+        '0 → 100% 约 <b>' + fmtHM(full.fullTimeSec) + '</b> · 电池温升 <b>+' + Math.max(0, r.tempEnd - tb0).toFixed(1) + '°C</b>' +
+        (taper === 'flash' ? '<br>闪充曲线：10% → 97% 约 <b>' + fmtHM(VL.chargeTime(trip.nominal, 10, 97, trip.btype, effP, tb0, trip.chargeEff, taper, trip.carPeak).timeSec) + '</b>' : '');
     }
   }
 
@@ -562,7 +568,8 @@
     cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
     const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
     const effP = Math.min(trip.power, trip.carPeak || trip.power), taper = trip.taper != null ? trip.taper : 1;
-    const full = VL.chargeCurve(trip.nominal, trip.btype, effP, trip.TbStart, trip.chargeEff, taper, trip.carPeak);
+    const tbCurve = trip.stops && trip.stops.length ? trip.stops[0].temp0 : trip.TbStart;
+    const full = VL.chargeCurve(trip.nominal, trip.btype, effP, tbCurve, trip.chargeEff, taper, trip.carPeak);
     const pts = full.curve; if (!pts.length) return;
     const padL = 26, padR = 8, padT = 10, padB = 16, iw = w - padL - padR, ih = h - padT - padB;
     const maxP = Math.max(10, full.peakKW * 1.08);

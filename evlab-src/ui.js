@@ -316,7 +316,7 @@
       grad: 'linear-gradient(90deg,#d8c9a8,#b9d3d8,#4f8fb8)',
       rangeText: '0% ~ 100%',
       get: () => state.humidity, set: v => { state.humidity = v; },
-      hint: () => '影响除湿负荷与空气密度'
+      hint: () => '当前相对湿度 <b>' + state.humidity + '%</b>'
     });
     buildEparam(env, {
       key: 'altitude', label: '海拔', unit: 'm', min: -200, max: 5000, step: 50, btn: 100, dec: 0,
@@ -569,7 +569,17 @@
     const tabs = $('#libTabs'); tabs.innerHTML = '';
     keys.forEach(k => {
       const b = document.createElement('button'); b.textContent = tree[k].name; b.className = (k === libGroup ? 'on' : '');
-      b.onclick = () => { libGroup = k; renderLibrary(); };
+      b.onclick = () => {
+        libGroup = k; if (tree[k].segments[0]) libSeg[k] = tree[k].segments[0].id;
+        // 点击分类自动匹配代表车型：热门/轿车 → 小米SU7，SUV → Model Y，MPV → 理想MEGA
+        const want = k === 'suv' ? 'Model Y' : k === 'mpv' ? '理想MEGA' : '小米SU7';
+        const id = VL.findId ? VL.findId(want) : null, tp = id && VL.PRESETS[id];
+        if (tp) {
+          const seg = tree[k].segments.find(s => s.ids.indexOf(id) >= 0); if (seg) libSeg[k] = seg.id;
+          if (state.preset !== id) { selectPreset(id); return; }
+        }
+        renderLibrary();
+      };
       tabs.appendChild(b);
     });
     const grp = tree[libGroup], segs = grp.segments;
@@ -601,7 +611,7 @@
 
   function updateModelSelected() {
     const p = presetOf(), el = $('#libSelected'); if (!el) return;
-    const src = p.cdKnown ? 'Cd 为厂家公开值' : 'Cd 由几何模型估算';
+    const src = p.cdKnown ? 'Cd 为官方 / 公开渠道值' : 'Cd 由几何模型估算';
     const ver = p.version || '2026款 长续航版';
     el.innerHTML =
       '<span class="hl">' + p.segment + (p.rank ? ' #' + p.rank : '') + '</span>' +
@@ -1050,7 +1060,7 @@
     $('#stepFoot').innerHTML = '固定：+18 kg、Cd +0.010；电动：+28 kg、Cd +0.003（可收回）<br>当前 <b>' + VL.SIDE_STEPS[state.sideStep].name + '</b>';
     if ($('#extraFoot')) {
       const exOn = ['roofRails', 'rearBox', 'rugged'].filter(k => state.extras[k]).map(k => k === 'roofRails' ? '行李架' : k === 'rearBox' ? '外挂盒' : '越野包围');
-      $('#extraFoot').innerHTML = '车顶行李架 Cd +0.010 / +12 kg · 尾部外挂盒 Cd +0.016 / +25 kg · 越野包围 Cd +0.012 / +80 kg<br>当前 <b>' + (exOn.length ? exOn.join('、') : '未选装') + '</b> · 合计 Cd <b>+' + (specs.extrasCd || 0).toFixed(3) + '</b> / <b>+' + (specs.extrasMass || 0) + ' kg</b>';
+      $('#extraFoot').innerHTML = '车顶行李架 Cd +0.010 / +12 kg · 尾部外挂盒 Cd +0.016 / +25 kg · 越野包围 Cd +0.012 / +80 kg<br>当前 <b>' + (exOn.length ? exOn.join('、') : '未选装') + '</b> · 相对默认 Cd <b>+' + (specs.extrasCd || 0).toFixed(3) + '</b> / <b>+' + (specs.extrasMass || 0) + ' kg</b>';
     }
     $('#aeroDerived').innerHTML =
       '<div class="sub-label">选装派生汇总 <em>DERIVED</em></div>' +
@@ -1058,7 +1068,7 @@
       '<div class="kv-line"><span>基础 ' + specs.cdBase.toFixed(3) + ' · 轮毂 ' + fmtSigned(specs.wheelCd, 3) + ' · 踏板 ' + fmtSigned(specs.stepCd, 3) + '</span><b>CdA ' + specs.cdA.toFixed(3) + ' m²</b></div>' +
       '<div class="kv-line"><span>实际滚阻系数（胎压 × 轮毂）</span><b>' + specs.crrEff.toFixed(4) + '</b></div>' +
       '<div class="kv-line"><span>整备质量（含踏板 +' + (specs.stepMass || 0) + ' / 外饰 +' + (specs.extrasMass || 0) + ' kg）</span><b>' + specs.curbMass + ' kg</b></div>' +
-      '<div class="kv-line"><span>外饰套件风阻（行李架 / 外挂盒 / 越野包围）</span><b>Cd +' + (specs.extrasCd || 0).toFixed(3) + '</b></div>' +
+      '<div class="kv-line"><span>外饰套件风阻（相对默认，行李架 / 外挂盒 / 越野包围）</span><b>Cd ' + fmtSigned(specs.extrasCd || 0, 3) + '</b></div>' +
       '<div class="kv-line"><span>轮胎规格 · 类型 · 建议胎压</span><b>' + specs.tireSpec + ' · ' + VL.TIRES[state.tire].name + ' · ' + specs.recPressure.toFixed(1) + ' bar</b></div>' +
       '<div class="kv-line"><span>迎风面积 · 轮毂尺寸</span><b>' + specs.area.toFixed(2) + ' m² · ' + specs.rimSize + ' 英寸</b></div>';
   }

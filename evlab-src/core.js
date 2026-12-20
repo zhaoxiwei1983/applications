@@ -89,7 +89,7 @@
   VL.STYLE_ORDER.forEach(id => { const t = VL.STYLE_TRAITS[id]; VL.STYLE_SHAPES[id] = { style: id, fastback: t.fastback, hood: t.hood, tumble: t.tumble }; });
 
   // ---------- 2026-11 Yiche BEV retail ranking (segments) ----------
-  const YD = [{"g":"sedan","s":"微型车","items":[["宏光MINIEV",28711,"4.48-5.48万"],["奔腾小马",12522,"3.79-5.49万"],["熊猫",6775,"4.69-5.09万"],["smart精灵#2",2359,"10.29万"],["长安Lumin",1402,"4.49-6.19万"],["拾月",1274,"4.79-6.99万"],["易至EV2",661,"4.19-4.49万"],["埃尚",402,"3.98-5.28万"],["凌宝Uni",145,"3.48-4.18万"],["凌宝BOX",112,"4.19-6.19万"]]},{"g":"sedan","s":"小型车","items":[["星愿",58527,"6.48-9.48万"],["海豚",17902,"9.98-12.58万"],["缤果Pro",16713,"5.68-7.38万"],["奇瑞QQ3EV",14275,"5.89-8.89万"],["极狐 贝塔T1",13144,"5.20-13.58万"],["海鸥",11695,"6.59-9.99万"],["firefly萤火虫",10367,"11.98-15.03万"],["零跑A05",9204,"6.39-9.09万"],["缤果S",7252,"6.68-8.98万"],["长城欧拉好猫",2257,"6.98-9.98万"]]},{"g":"sedan","s":"紧凑型车","items":[["MG4",13782,"6.88-10.28万"],["小鹏MONA M03",6037,"11.98-15.18万"],["零跑B01",5156,"9.58-14.97万"],["AION RT",4930,"9.98-12.88万"],["零跑Lafa5",3467,"9.78-13.18万"],["秦PLUS",2198,"7.98-17.98万"],["AION UT",1749,"6.98-10.18万"],["荣威D6",1600,"9.98-11.98万"],["比亚迪e5",1346,"22.065-23.065万"],["AION S",1248,"12.58-15.68万"]]},{"g":"sedan","s":"中型车","items":[["Model 3",19252,"23.55-33.95万"],["MG 07",11743,"10.89-15.99万"],["极狐 贝塔S3",7119,"6.48-16.28万"],["海豹06",6531,"9.68-15.59万"],["深蓝L06",4931,"11.79-16.49万"],["极狐 阿尔法S5",4084,"10.48-17.38万"],["秦MAX",3801,"9.99-14.688万"],["捷达M6",3646,"7.98-9.98万"],["极氪007GT",3455,"20.39-24.39万"],["银河A7 EV",3165,"11.28-15.08万"]]},{"g":"sedan","s":"中大型车","items":[["小米SU7",11605,"21.99-30.39万"],["银河TT",10491,"13.99-19.59万"],["方程S",5032,"18.99-23.99万"],["海豹08",3257,"19.69-23.99万"],["海豹07",2479,"13.99-20.18万"],["尚界Z7",2263,"21.98-29.98万"],["领克10",2098,"17.58-24.99万"],["日产N7",1803,"11.99-15.89万"],["铂智7",1607,"16.98-22.98万"],["腾势Z9GT",1576,"26.98-36.98万"]]},{"g":"sedan","s":"大型车","items":[["大汉",3012,"23.59-27.59万"],["仰望U7",73,"65.80-88.80万"],["蔚来ET9",65,"76.80-83.80万"],["尊界S800",22,"72.80-138.80万"]]},{"g":"suv","s":"小型SUV","items":[["元UP",35836,"7.48-13.48万"],["零跑A10",24036,"6.58-9.28万"],["smart精灵#1",3046,"15.29-17.29万"],["宝骏悦也Plus",325,"7.68-11.68万"],["沃尔沃EX30",178,"20.38-26.38万"],["纳米06",116,"8.99-11.99万"]]},{"g":"suv","s":"紧凑型SUV","items":[["长安启源Q05",20384,"7.99-11.49万"],["元PLUS",18650,"11.99-14.99万"],["零跑B10",14178,"9.98-14.98万"],["AION i60",14028,"10.28-14.28万"],["小鹏MONA L03",12905,"12.38-15.68万"],["海狮05",11423,"9.79-16.38万"],["深蓝S05",10762,"11.99-17.99万"],["铂智3X",9251,"10.98-15.98万"],["银河E5",6933,"10.78-17.98万"],["钛3",4192,"14.38-16.98万"]]},{"g":"suv","s":"中型SUV","items":[["Model Y",35339,"26.35-36.90万"],["海狮06",14369,"12.99-19.98万"],["小鹏MONA L05",13277,"14.48-17.68万"],["零跑C10",11317,"12.58-14.28万"],["ID.AURA T6",11010,"12.99-16.69万"],["长安启源Q06",10313,"13.99-16.99万"],["宋Ultra",6651,"12.99-17.99万"],["极氪7X",5950,"22.98-26.98万"],["零跑C11",4080,"14.38-15.98万"],["深蓝S07",3585,"15.59-17.69万"]]},{"g":"suv","s":"中大型SUV","items":[["理想i6",21854,"24.98-26.98万"],["钛7",12234,"17.98-23.98万"],["极狐 阿尔法T7",9789,"13.68-17.28万"],["小米YU7",9105,"23.35-38.99万"],["北汽星钽5X",3843,"12.99-17.49万"],["问界M6",3611,"22.98-29.98万"],["海狮08",3591,"22.99-27.99万"],["零跑C16",3300,"14.58-16.98万"],["小鹏G9L",2748,"24.18-31.98万"],["岚图追光S",2600,"22.99-27.99万"]]},{"g":"suv","s":"大型SUV","items":[["大唐",10018,"23.99-30.99万"],["蔚来ES8",7499,"38.28-45.88万"],["蔚来ES9",6406,"49.80-62.80万"],["理想i9",4099,"36.98万"],["乐道L80",2638,"24.28-27.98万"],["问界M8",2409,"37.98-49.98万"],["乐道L90",1943,"26.58-29.98万"],["问界M9",1719,"47.98-65.98万"],["小鹏GX",1445,"27.98-35.98万"],["享界G9",1433,"42.98-54.98万"]]},{"g":"mpv","s":"MPV","items":[["理想MEGA",3621,"50.98万"],["星光730新能源",1922,"10.38-15.58万"],["岚图梦想家",1758,"32.99-70.99万"],["极氪009",1103,"43.98-139.90万"],["腾势D9",1046,"32.98-46.98万"],["零跑D99",324,"24.98-33.98万"],["瑞风E3",233,"13.49-20.88万"],["享界V8",198,"31.98-42.98万"],["锐胜王牌M7新能源",193,"8.28-24.98万"],["大家7",186,"18.99-21.69万"]]}];
+  const YD = [{"g":"sedan","s":"微型车","items":[["宏光MINIEV",28711,"4.48-5.48万"],["奔腾小马",12522,"3.79-5.49万"],["熊猫",6775,"4.69-5.09万"],["smart精灵#2",2359,"10.29万"],["长安Lumin",1402,"4.49-6.19万"],["拾月",1274,"4.79-6.99万"],["易至EV2",661,"4.19-4.49万"],["埃尚",402,"3.98-5.28万"],["凌宝Uni",145,"3.48-4.18万"],["凌宝BOX",112,"4.19-6.19万"]]},{"g":"sedan","s":"小型车","items":[["星愿",58527,"6.48-9.48万"],["海豚",17902,"9.98-12.58万"],["缤果Pro",16713,"5.68-7.38万"],["奇瑞QQ3EV",14275,"5.89-8.89万"],["极狐 贝塔T1",13144,"5.20-13.58万"],["海鸥",11695,"6.59-9.99万"],["firefly萤火虫",10367,"11.98-15.03万"],["零跑A05",9204,"6.39-9.09万"],["缤果S",7252,"6.68-8.98万"],["长城欧拉好猫",2257,"6.98-9.98万"]]},{"g":"sedan","s":"紧凑型车","items":[["MG4",13782,"6.88-10.28万"],["小鹏MONA M03",6037,"11.98-15.18万"],["零跑B01",5156,"9.58-14.97万"],["AION RT",4930,"9.98-12.88万"],["零跑Lafa5",3467,"9.78-13.18万"],["秦PLUS",2198,"7.98-17.98万"],["AION UT",1749,"6.98-10.18万"],["荣威D6",1600,"9.98-11.98万"],["比亚迪e5",1346,"22.065-23.065万"],["AION S",1248,"12.58-15.68万"]]},{"g":"sedan","s":"中型车","items":[["Model 3",19252,"23.55-33.95万"],["MG 07",11743,"10.89-15.99万"],["极狐 贝塔S3",7119,"6.48-16.28万"],["海豹06",6531,"9.68-15.59万"],["深蓝L06",4931,"11.79-16.49万"],["极狐 阿尔法S5",4084,"10.48-17.38万"],["秦MAX",3801,"9.99-14.688万"],["捷达M6",3646,"7.98-9.98万"],["极氪007GT",3455,"20.39-24.39万"],["银河A7 EV",3165,"11.28-15.08万"]]},{"g":"sedan","s":"中大型车","items":[["小米SU7",11605,"21.99-30.39万"],["银河TT",10491,"13.99-19.59万"],["方程S",5032,"18.99-23.99万"],["海豹08",3257,"19.69-23.99万"],["海豹07",2479,"13.99-20.18万"],["尚界Z7",2263,"21.98-29.98万"],["领克10",2098,"17.58-24.99万"],["日产N7",1803,"11.99-15.89万"],["铂智7",1607,"16.98-22.98万"],["腾势Z9GT",1576,"26.98-36.98万"],["唐L EV",0,"23.98-28.58万"]]},{"g":"sedan","s":"大型车","items":[["大汉",3012,"23.59-27.59万"],["仰望U7",73,"65.80-88.80万"],["蔚来ET9",65,"76.80-83.80万"],["尊界S800",22,"72.80-138.80万"]]},{"g":"suv","s":"小型SUV","items":[["元UP",35836,"7.48-13.48万"],["零跑A10",24036,"6.58-9.28万"],["smart精灵#1",3046,"15.29-17.29万"],["宝骏悦也Plus",325,"7.68-11.68万"],["沃尔沃EX30",178,"20.38-26.38万"],["纳米06",116,"8.99-11.99万"]]},{"g":"suv","s":"紧凑型SUV","items":[["长安启源Q05",20384,"7.99-11.49万"],["元PLUS",18650,"11.99-14.99万"],["零跑B10",14178,"9.98-14.98万"],["AION i60",14028,"10.28-14.28万"],["小鹏MONA L03",12905,"12.38-15.68万"],["海狮05",11423,"9.79-16.38万"],["深蓝S05",10762,"11.99-17.99万"],["铂智3X",9251,"10.98-15.98万"],["银河E5",6933,"10.78-17.98万"],["钛3",4192,"14.38-16.98万"]]},{"g":"suv","s":"中型SUV","items":[["Model Y",35339,"26.35-36.90万"],["海狮06",14369,"12.99-19.98万"],["小鹏MONA L05",13277,"14.48-17.68万"],["零跑C10",11317,"12.58-14.28万"],["ID.AURA T6",11010,"12.99-16.69万"],["长安启源Q06",10313,"13.99-16.99万"],["宋Ultra",6651,"12.99-17.99万"],["极氪7X",5950,"22.98-26.98万"],["零跑C11",4080,"14.38-15.98万"],["深蓝S07",3585,"15.59-17.69万"]]},{"g":"suv","s":"中大型SUV","items":[["理想i6",21854,"24.98-26.98万"],["钛7",12234,"17.98-23.98万"],["极狐 阿尔法T7",9789,"13.68-17.28万"],["小米YU7",9105,"23.35-38.99万"],["北汽星钽5X",3843,"12.99-17.49万"],["问界M6",3611,"22.98-29.98万"],["海狮08",3591,"22.99-27.99万"],["零跑C16",3300,"14.58-16.98万"],["小鹏G9L",2748,"24.18-31.98万"],["岚图追光S",2600,"22.99-27.99万"]]},{"g":"suv","s":"大型SUV","items":[["大唐",10018,"23.99-30.99万"],["蔚来ES8",7499,"38.28-45.88万"],["蔚来ES9",6406,"49.80-62.80万"],["理想i9",4099,"36.98万"],["乐道L80",2638,"24.28-27.98万"],["问界M8",2409,"37.98-49.98万"],["乐道L90",1943,"26.58-29.98万"],["问界M9",1719,"47.98-65.98万"],["小鹏GX",1445,"27.98-35.98万"],["享界G9",1433,"42.98-54.98万"]]},{"g":"mpv","s":"MPV","items":[["理想MEGA",3621,"50.98万"],["星光730新能源",1922,"10.38-15.58万"],["岚图梦想家",1758,"32.99-70.99万"],["极氪009",1103,"43.98-139.90万"],["腾势D9",1046,"32.98-46.98万"],["零跑D99",324,"24.98-33.98万"],["瑞风E3",233,"13.49-20.88万"],["享界V8",198,"31.98-42.98万"],["锐胜王牌M7新能源",193,"8.28-24.98万"],["大家7",186,"18.99-21.69万"]]}];
   const SEG_DEF = {
     '微型车': { id: 'micro', group: 'sedan', style: 'mini', L: 3.25, W: 1.52, H: 1.58, wb: 2.05, batt: 20, motor: 35, curb: 850, cd: 0.35, rim: 14, tireW: 165, aspect: 60, pressure: 2.2, paint: 'white' },
     '小型车': { id: 'small', group: 'sedan', style: 'hatch', L: 4.05, W: 1.76, H: 1.56, wb: 2.62, batt: 42, motor: 80, curb: 1260, cd: 0.30, rim: 16, tireW: 185, aspect: 55, pressure: 2.3, paint: 'ice' },
@@ -161,7 +161,107 @@
     '极氪009': ['mpv', 'graphite', 5.217, 2.024, 1.812, 3.205, 116, 400, 2830, 0.27, 'nmc', { wheelDia: 0.80, wheelStyle: 'multi' }],
     '腾势D9': ['mpv', 'ocean', 5.250, 1.960, 1.920, 3.110, 103, 230, 2780, null, 'nmc', { wheelDia: 0.81 }],
     '大家7': ['mpv', 'silver', 4.907, 1.885, 1.768, 2.975, 77.0, 180, 2200, null, 'nmc', { wheelDia: 0.75 }],
-    '锐胜王牌M7新能源': ['mpv', 'silver', 5.240, 1.870, 1.950, 3.200, 65.0, 90, 2050, null, 'lfp', { wheelDia: 0.74 }]
+    '锐胜王牌M7新能源': ['mpv', 'silver', 5.240, 1.870, 1.950, 3.200, 65.0, 90, 2050, null, 'lfp', { wheelDia: 0.74 }],
+    '唐L EV': ['suv', 'graphite', 5.040, 1.996, 1.760, 2.950, 100.53, 500, 2675, 0.262, 'lfp', { wheelDia: 0.763, wheelStyle: 'multi', shape: { fastback: 0.46, hood: 0.30, tumble: 0.18 } }]
+  };
+  // 官方/公开渠道风阻系数 Cd：优先厂家官方发布，其次百度百科，再次公开汽车媒体（默认状态下显示值即该 Cd）
+  const CD_DATA = {
+    'smart精灵#2': 0.29,
+    '易至EV2': 0.32,
+    '星愿': 0.287,
+    '海豚': 0.29,
+    '奇瑞QQ3EV': 0.28,
+    '海鸥': 0.28,
+    'firefly萤火虫': 0.287,
+    '零跑A05': 0.28,
+    '缤果S': 0.306,
+    '长城欧拉好猫': 0.294,
+    'MG4': 0.27,
+    '小鹏MONA M03': 0.194,
+    '零跑B01': 0.197,
+    'AION RT': 0.208,
+    '零跑Lafa5': 0.256,
+    '秦PLUS': 0.233,
+    'AION UT': 0.32,
+    '荣威D6': 0.27,
+    'AION S': 0.211,
+    'Model 3': 0.219,
+    'MG 07': 0.23,
+    '极狐 贝塔S3': 0.23,
+    '海豹06': 0.219,
+    '深蓝L06': 0.23,
+    '极狐 阿尔法S5': 0.1925,
+    '秦MAX': 0.212,
+    '捷达M6': 0.208,
+    '极氪007GT': 0.23,
+    '银河A7 EV': 0.23,
+    '小米SU7': 0.195,
+    '银河TT': 0.22,
+    '方程S': 0.22,
+    '海豹08': 0.207,
+    '海豹07': 0.217,
+    '尚界Z7': 0.22,
+    '领克10': 0.198,
+    '日产N7': 0.208,
+    '铂智7': 0.23,
+    '腾势Z9GT': 0.23,
+    '大汉': 0.197,
+    '仰望U7': 0.195,
+    '蔚来ET9': 0.243,
+    '尊界S800': 0.206,
+    '元UP': 0.3,
+    '零跑A10': 0.28,
+    'smart精灵#1': 0.29,
+    '宝骏悦也Plus': 0.33,
+    '沃尔沃EX30': 0.28,
+    '纳米06': 0.28,
+    '长安启源Q05': 0.265,
+    '元PLUS': 0.29,
+    '零跑B10': 0.265,
+    'AION i60': 0.28,
+    '小鹏MONA L03': 0.228,
+    '海狮05': 0.28,
+    '深蓝S05': 0.25,
+    '铂智3X': 0.27,
+    '银河E5': 0.269,
+    '钛3': 0.29,
+    'Model Y': 0.22,
+    '海狮06': 0.28,
+    '零跑C10': 0.268,
+    'ID.AURA T6': 0.245,
+    '长安启源Q06': 0.27,
+    '宋Ultra': 0.28,
+    '极氪7X': 0.247,
+    '零跑C11': 0.28,
+    '深蓝S07': 0.258,
+    '理想i6': 0.231,
+    '钛7': 0.29,
+    '极狐 阿尔法T7': 0.251,
+    '小米YU7': 0.245,
+    '问界M6': 0.239,
+    '海狮08': 0.26,
+    '零跑C16': 0.298,
+    '小鹏G9L': 0.238,
+    '岚图追光S': 0.24,
+    '大唐': 0.28,
+    '蔚来ES8': 0.25,
+    '蔚来ES9': 0.26,
+    '理想i9': 0.215,
+    '乐道L80': 0.25,
+    '问界M8': 0.254,
+    '乐道L90': 0.25,
+    '问界M9': 0.249,
+    '小鹏GX': 0.255,
+    '享界G9': 0.279,
+    '理想MEGA': 0.215,
+    '星光730新能源': 0.276,
+    '岚图梦想家': 0.281,
+    '极氪009': 0.27,
+    '腾势D9': 0.27,
+    '零跑D99': 0.27,
+    '享界V8': 0.226,
+    '大家7': 0.268,
+    '唐L EV': 0.262
   };
   // 厂家轮毂 / 轮胎规格 / 出厂建议胎压（bar）联动数据
   const TIRE_DATA = {
@@ -200,7 +300,8 @@
     '岚图梦想家': { rim: 19, tireW: 255, pressureBar: 2.8, wheelDia: 0.780 },
     '极氪009': { rim: 19, tireW: 255, pressureBar: 2.8, wheelDia: 0.780 },
     '腾势D9': { rim: 18, tireW: 235, pressureBar: 2.8, wheelDia: 0.720 },
-    '大家7': { rim: 18, tireW: 235, pressureBar: 2.7, wheelDia: 0.730 }
+    '大家7': { rim: 18, tireW: 235, pressureBar: 2.7, wheelDia: 0.730 },
+    '唐L EV': { rim: 20, tireW: 255, pressureBar: 2.6, wheelDia: 0.763 }
   };
   // 2026 款在售「最长续航版本」参数（逐车抓取自懂车帝/易车公开车型库，按 CLTC 纯电续航最高版本选取）
   const TRIM_DATA = {
@@ -313,7 +414,8 @@
     "瑞风E3": {"version": "2026款 商贸版", "range": 520, "battery": 76.5, "motor": 85, "curb": 2035, "btype": "lfp", "L": 5.145, "W": 1.765, "H": 1.9, "wb": 3.11, "track": 1.488, "clearance": 0.145, "rim": 15, "tireW": 195, "chargePeak": 168, "taper": 0.96, "price": "13.49万", "aspect": 70, "chargeMinutes": 42.0, "chargeFrom": 15, "chargeTo": 80},
     "享界V8": {"version": "2026款 纯电 Max后驱", "range": 830, "battery": 120.0, "motor": 227, "curb": 2760, "btype": "nmc", "L": 5.335, "W": 2.005, "H": 1.825, "wb": 3.25, "track": 1.727, "clearance": null, "rim": 19, "tireW": 255, "chargePeak": 360, "taper": 1.04, "price": "34.98万", "aspect": 55, "chargeMinutes": 15.0, "chargeFrom": 30, "chargeTo": 80},
     "锐胜王牌M7新能源": {"version": "2026款 505KM 旗舰型 7座", "range": 505, "battery": 81.0, "motor": 170, "curb": 2210, "btype": "lfp", "L": 5.24, "W": 1.87, "H": 1.95, "wb": 3.2, "track": 1.61, "clearance": 0.15, "rim": 17, "tireW": 215, "chargePeak": 178, "taper": 0.96, "price": "16.68万", "aspect": 60, "chargeMinutes": 50.0, "chargeFrom": 20, "chargeTo": 90},
-    "大家7": {"version": "2025款 森林加长续航版", "range": 605, "battery": 90.0, "motor": 180, "curb": 2280, "btype": "nmc", "L": 4.907, "W": 1.885, "H": 1.768, "wb": 2.975, "track": 1.623, "clearance": null, "rim": 18, "tireW": 225, "chargePeak": 270, "taper": 1.04, "price": "25.98万", "aspect": 55}
+    "大家7": {"version": "2025款 森林加长续航版", "range": 605, "battery": 90.0, "motor": 180, "curb": 2280, "btype": "nmc", "L": 4.907, "W": 1.885, "H": 1.768, "wb": 2.975, "track": 1.623, "clearance": null, "rim": 18, "tireW": 225, "chargePeak": 270, "taper": 1.04, "price": "25.98万", "aspect": 55},
+    "唐L EV": {"version": "2025款 EV 670km 后驱激光雷达尊享型", "range": 670, "battery": 100.53, "motor": 500, "curb": 2675, "btype": "lfp", "L": 5.04, "W": 1.996, "H": 1.76, "wb": 2.95, "track": 1.716, "clearance": null, "rim": 20, "tireW": 255, "chargePeak": 1000, "taper": 0.96, "price": "23.98万", "aspect": 50, "chargeMinutes": 6.0, "chargeFrom": 10, "chargeTo": 70}
   };
   function hashStr(s) { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; }
   const SEG_STYLE_OVERRIDE = { '紧凑型车': ['sedan', 'hatch'], '中型车': ['sleek', 'sedan'], '中大型车': ['sleek', 'shooting'], '中型SUV': ['suv'], '中大型SUV': ['suv'], 'MPV': ['mpv'] };
@@ -337,6 +439,7 @@
         curb = Math.round(def.curb * (0.95 + f(7) * 0.12) / 10) * 10; cdKnown = null; btype = (seg.g === 'mpv' || def.id === 'full' || def.id === 'suvFull') ? 'nmc' : 'lfp'; opts = { est: true };
         if (seg.s === '大型车' || seg.s === '大型SUV') { btype = 'nmc'; }
       }
+      if (CD_DATA[name] != null) cdKnown = CD_DATA[name];
       const tr = VL.STYLE_TRAITS[style];
       const trd = TRIM_DATA[name] || {};
       if (trd.L != null) L = trd.L; if (trd.W != null) W = trd.W; if (trd.H != null) H = trd.H; if (trd.wb != null) wb = trd.wb;
@@ -491,10 +594,19 @@
     const wheelStyle = state.wheelStyle === 'multi' ? 'multi' : 'aero', wsDef = VL.WHEEL_STYLES[wheelStyle];
     const rimSize = clamp(v.rimSize != null ? v.rimSize : 18, 12, 23), rimDelta = rimSize - 18;
     const preP = VL.PRESETS[state.preset], knownCd = preP && preP.cdKnown ? clamp(preP.vehicle.cd, 0.15, 0.65) : null;
-    const cdBase = ovr.cd ? clamp(v.cd * (1 + shapeCdDelta), 0.15, 0.65) : (knownCd != null ? clamp(knownCd * (1 + shapeCdDelta), 0.12, 0.70) : cdAuto);
+    // 已知官方 Cd 的车型：以该车型默认形态 / 轮毂 / 套件为基准计算增量，默认状态下显示值即官方 Cd，改动后才产生变化
+    const baseShape = preP && preP.shape ? preP.shape : null;
+    const shapeDeltaKnown = baseShape ? (-0.45 * (profile.fastback - baseShape.fastback) - 0.35 * (profile.tumble - baseShape.tumble) - 0.12 * (profile.hood - baseShape.hood)) : shapeCdDelta;
+    const cdBase = ovr.cd ? clamp(v.cd * (1 + shapeCdDelta), 0.15, 0.65) : (knownCd != null ? clamp(knownCd * (1 + shapeDeltaKnown), 0.12, 0.70) : cdAuto);
     const extrasCd = (extras.roofRails ? 0.010 : 0) + (extras.rearBox ? 0.016 : 0) + (extras.rugged ? 0.012 : 0);
     const extrasMass = (extras.roofRails ? 12 : 0) + (extras.rearBox ? 25 : 0) + (extras.rugged ? 80 : 0);
-    const wheelCd = wsDef.cd + rimDelta * 0.0015, cd = clamp(cdBase + wheelCd + stepDef.cd + extrasCd, 0.14, 0.72);
+    const baseExtras = preP && preP.extras ? preP.extras : {};
+    const extrasCdRel = ((extras.roofRails ? 0.010 : 0) - (baseExtras.roofRails ? 0.010 : 0)) + ((extras.rearBox ? 0.016 : 0) - (baseExtras.rearBox ? 0.016 : 0)) + ((extras.rugged ? 0.012 : 0) - (baseExtras.rugged ? 0.012 : 0));
+    const baseWs = preP && preP.wheelStyle ? VL.WHEEL_STYLES[preP.wheelStyle] : null;
+    const baseRim = preP && preP.vehicle && preP.vehicle.rimSize != null ? preP.vehicle.rimSize : 18;
+    const wheelCdRel = (baseWs ? wsDef.cd - baseWs.cd : wsDef.cd) + (baseWs ? rimSize - baseRim : rimDelta) * 0.0015;
+    const wheelCd = knownCd != null ? wheelCdRel : (wsDef.cd + rimDelta * 0.0015);
+    const cd = clamp(cdBase + (knownCd != null ? wheelCdRel : (wsDef.cd + rimDelta * 0.0015)) + stepDef.cd + (knownCd != null ? extrasCdRel : extrasCd), 0.14, 0.72);
     const curbAuto = preP && preP.curbKnown
       ? Math.round(preP.vehicle.curbMass + (v.battery - preP.vehicle.battery) * 6.0 + extrasMass)
       : Math.round(540 + 76 * L * W + 52 * H + v.battery * 6.0 + extrasMass);
@@ -508,7 +620,7 @@
     return {
       L, W, H, wb, track, clearance, wheelDia, wheelR: R, tireWidth, cd, cdBase, cdAuto, area, areaAuto, curbMass, curbBase, curbAuto, cdA: cd * area,
       tirePressure, pressureKPa: tirePressure * 100, recPressure: preP && preP.recPressure != null ? preP.recPressure : 2.5,
-      crr, crrEff, pressureFactor, rimSize, rimRatio, wheelStyle, sideStep, stepMass: stepDef.mass, stepCd: stepDef.cd, wheelCd, extrasCd, extrasMass, tireSpec, profile,
+      crr, crrEff, pressureFactor, rimSize, rimRatio, wheelStyle, sideStep, stepMass: stepDef.mass, stepCd: stepDef.cd, wheelCd, extrasCd: knownCd != null ? extrasCdRel : extrasCd, extrasMass, tireSpec, profile,
       chargePeakKW: preP && preP.chargePeakKW ? preP.chargePeakKW : Math.round(clamp(v.battery * ((state.batteryType || 'lfp') === 'lfp' ? 2.2 : 3.0), 50, 520)),
       chargeTaper: preP && preP.chargeTaper != null ? preP.chargeTaper : ((state.batteryType || 'lfp') === 'lfp' ? 0.96 : 1.04),
       auto: { wb: wbAuto, track: trackAuto, clearance: clearanceAuto, wheelDia: wheelDiaAuto, cd: cdAuto, area: areaAuto, curbMass: curbAuto },
@@ -801,7 +913,7 @@
     const Cb = Math.max(0.03, batteryKWh * 0.00145), e = eff != null ? eff : 0.93;
     const peakCar = carPeakKW != null ? carPeakKW : chargerKW;
     const amb = ambientC != null ? ambientC : (tempC != null ? tempC : 20);
-    let Tb = tempC != null ? tempC : 20, tH = 0, grid = 0, batt = 0, loss = 0, peak = 0, curve = [];
+    let Tb = tempC != null ? tempC : 20, tbStart = Tb, tH = 0, grid = 0, batt = 0, loss = 0, peak = 0, curve = [];
     const lo = Math.min(fromSoc, toSoc), hi = Math.max(fromSoc, toSoc);
     for (let soc = lo; soc < hi - 1e-6; soc += 1) {
       const taper = chargeTaper(soc + 0.5, btype, taperExp), tempF = chargeTempFactor(Tb, btype);
@@ -811,7 +923,9 @@
       const dGrid = Pgrid * dt, dLoss = dGrid - dE;
       const heat = dE * (0.010 + 0.016 * Math.sqrt(Math.max(0, Pgrid) / 150)) * (taperExp === 'flash' ? 0.65 : 1);
       const cool = 12 * (Tb - amb) * (dt * 3600) / (Cb * 3.6e6); // 驻车充电时电池包向环境散热
-      Tb = Math.min(45, Tb + heat / Cb * 0.80 - cool);
+      // 充电过程中电池只升温不降温（散热最多抵消产热，不会低于起始温度）
+      const dT = heat / Cb * 0.80 - cool;
+      Tb = Math.max(tbStart, Math.min(48, Tb + Math.max(0, dT)));
       tH += dt; grid += dGrid; batt += dE; loss += dLoss; if (Pgrid > peak) peak = Pgrid;
       curve.push({ soc: Math.min(hi, soc + 1), kw: Pgrid, tb: Tb });
     }
