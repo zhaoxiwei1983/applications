@@ -1243,3 +1243,14 @@ b.neg{color:#c24a22}
 .share-qr img{width:168px;height:168px;border-radius:10px;border:1px solid var(--line2);background:#fff}
 .modal-actions .btn-dark:disabled{opacity:.55;cursor:not-allowed}
 
+
+/* ================= v5.10 修复回放状态换行下移 / 负功率宽度 / 基准细分 ================= */
+.trip-btn-row{flex-wrap:nowrap}
+.trip-status{flex:1 1 0;min-width:0;height:17px;line-height:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:560px){.trip-btn-row{flex-wrap:wrap}.trip-status{flex:1 1 100%;height:16px;line-height:16px}}
+.dk-item{flex:0 0 auto}
+#dockPower{min-width:74px;white-space:nowrap}
+.dk-main b,#dockCons{white-space:nowrap}
+.tft-base{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:9px;padding-top:9px;border-top:1px solid rgba(255,255,255,.1);font-family:var(--mono);font-size:11px;color:#aab3a6}
+.tft-base-head{color:#d6ff4f;letter-spacing:.04em}
+.tft-base span b{color:#eef1ea;font-weight:700;font-variant-numeric:tabular-nums}

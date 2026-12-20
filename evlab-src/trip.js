@@ -313,7 +313,9 @@
     // 基准 E0~E5 不启用预热（仅 actual 启用），避免基准里的预热耗电被算进“低温效率”
     const carBase = Object.assign({}, carP, { preheat: false, preheatLeft: 0 });
     const base = { distKm: distKm, speedKmh: speed, speedEndKmh: sg.speedEndKmh, temp: 23, humidity: 50, altitude: 0, headwind: 0, slopePct: 0, startTb: 23 };
-    const E0 = VL.tripSegment(base, carBase).energyKWh;
+    const r0 = VL.tripSegment(base, carBase), E0 = r0.energyKWh;
+    const baseAccel = Math.max(0, E0 - r0.aeroKWh - r0.rollKWh - r0.driveLossKWh - r0.auxKWh + r0.regenKWh);
+    const baseParts = { aero: r0.aeroKWh, roll: r0.rollKWh, drive: r0.driveLossKWh, aux: r0.auxKWh, accel: baseAccel, regen: -r0.regenKWh };
     const t1 = Object.assign({}, base, { temp: sg.temp }), E1 = VL.tripSegment(t1, carBase).energyKWh;
     const t2 = Object.assign({}, t1, { humidity: sg.humidity }), E2 = VL.tripSegment(t2, carBase).energyKWh;
     const t3 = Object.assign({}, t2, { altitude: sg.altitude }), E3 = VL.tripSegment(t3, carBase).energyKWh;
@@ -340,7 +342,7 @@
     const dAlt = (sg.slopePct || 0) / 100 * distKm * 1000;
     const altUp = dAlt >= 0 ? r5.altKWh : 0, altDown = dAlt < 0 ? r5.altKWh : 0;
     const heater = actual.heaterKWh || 0, batt = heater;
-    return { actual: actual, baseE: E0, factors: { temp: temp, tempHvac: tempHvac, tempOther: tempOther, tempWind: tempWind, tempDrive: tempDrive, tempRegen: tempRegen, hum: E2 - E1, air: E3 - E2, alt: E5 - E4, altUp: altUp, altDown: altDown, climbM: dAlt > 0 ? dAlt : 0, descM: dAlt < 0 ? -dAlt : 0, wind: E4 - E3, grade: 0, batt: batt, heater: heater, battOther: 0, headKm: (sg.headwind || 0) * distKm } };
+    return { actual: actual, baseE: E0, baseParts: baseParts, factors: { temp: temp, tempHvac: tempHvac, tempOther: tempOther, tempWind: tempWind, tempDrive: tempDrive, tempRegen: tempRegen, hum: E2 - E1, air: E3 - E2, alt: E5 - E4, altUp: altUp, altDown: altDown, climbM: dAlt > 0 ? dAlt : 0, descM: dAlt < 0 ? -dAlt : 0, wind: E4 - E3, grade: 0, batt: batt, heater: heater, battOther: 0, headKm: (sg.headwind || 0) * distKm } };
   }
   function computeTrip(st, specs, opts) {
     const data = routeData; if (!data || !st || !specs) return null;
@@ -362,7 +364,7 @@
     let timeSec = 0, driveSec = 0, chargeSec = 0, totalE = 0, baseTotal = 0, gridTotal = 0, lossTotal = 0, distKm = 0;
     const facKeys = ['temp', 'tempHvac', 'tempOther', 'tempWind', 'tempDrive', 'tempRegen', 'hum', 'air', 'alt', 'altUp', 'altDown', 'climbM', 'descM', 'wind', 'grade', 'batt', 'heater', 'battOther', 'headKm'];
     const zeroFac = () => { const o = {}; facKeys.forEach(k => { o[k] = 0; }); return o; };
-    const facTotal = zeroFac();
+    const facTotal = zeroFac(), basePartsTotal = { aero: 0, roll: 0, drive: 0, aux: 0, accel: 0, regen: 0 };
     const rows = [], stops = [], subTrips = [];
     const depart = data.env.departAt || new Date();
     let curSub = null;
@@ -372,6 +374,7 @@
     function addDriveSeg(sg, kmStart, kmEnd, speed, ev, dtSec) {
       if (!curSub) startSub(names[sg.leg] || '起点', kmStart, Tb);
       curSub.energy += ev.actual.energyKWh; curSub.baseE += ev.baseE; curSub.driveSec += dtSec;
+      if (ev.baseParts) Object.keys(basePartsTotal).forEach(k => { basePartsTotal[k] += ev.baseParts[k]; });
       Object.keys(curSub.factors).forEach(k => { curSub.factors[k] += ev.factors[k]; });
       if (curSub.tempStart == null) { curSub.tempStart = sg.temp; curSub.altStart = sg.altitude; }
       curSub.tempEnd = sg.temp; curSub.altEnd = sg.altitude;
@@ -468,7 +471,7 @@
     if (subTrips.length && curSub) subTrips.push(curSub);
     const avgCons = distKm > 0 ? totalE / distKm * 100 : 0;
     return {
-      rows: rows, stops: stops, subTrips: subTrips, nominal: nominal, soh: soh, btype: btype, reserveSoc: reserveSoc, chargeTo: opts.chargeTo, power: opts.power, carPeak: carPeak, taper: taper, speed: routeAvgSpeed, chargeEff: chargeEff,
+      rows: rows, stops: stops, subTrips: subTrips, baseParts: basePartsTotal, nominal: nominal, soh: soh, btype: btype, reserveSoc: reserveSoc, chargeTo: opts.chargeTo, power: opts.power, carPeak: carPeak, taper: taper, speed: routeAvgSpeed, chargeEff: chargeEff,
       distKm: distKm, driveSec: driveSec, chargeSec: chargeSec, totalSec: driveSec + chargeSec, totalE: totalE, baseTotal: baseTotal, facTotal: facTotal, avgCons: avgCons,
       gridTotal: gridTotal, lossTotal: lossTotal,
       startSoc: opts.startSoc, arriveSoc: socPct, TbStart: TbStart, TbEnd: Tb, usablePctStart: VL.tempUsableFactor(btype, TbStart) * 100, usablePctEnd: VL.tempUsableFactor(btype, Tb) * 100, departAt: depart, env: data.env, hvacOn: st.hvacOn, hvacSet: st.hvacSet
@@ -552,7 +555,19 @@
       '<span title="' + facTip.alt + '">海拔 <b class="' + facClass(ft.alt) + '">' + sgn(ft.alt) + ' kWh</b><em>（爬升 ' + Math.round(ft.climbM || 0) + ' m / 下降 ' + Math.round(ft.descM || 0) + ' m）</em></span>' +
       '<span title="' + facTip.wind + '">风（逆/顺风）<b class="' + facClass(ft.wind) + '">' + sgn(ft.wind) + ' kWh</b><em>（风速 ' + (avgHead >= 0 ? '+' : '') + avgHead.toFixed(1) + ' m/s）</em></span>' +
       (Math.abs(ft.heater || 0) >= 0.05 ? '<span title="' + facTip.batt + '">电池预热 <b class="' + facClass(ft.heater) + '">' + sgn(ft.heater) + ' kWh</b><em>（2.0 kW 加热，30 分钟上限/至 25°C）</em></span>' : '') +
-      '</div></div>';
+      '</div>' +
+      (function () {
+        const bp = trip.baseParts || {};
+        const sum = (bp.aero || 0) + (bp.roll || 0) + (bp.drive || 0) + (bp.aux || 0) + (bp.accel || 0) + (bp.regen || 0);
+        return '<div class="tft-base"><span class="tft-base-head">基准细分（合计 ' + sum.toFixed(1) + ' kWh）</span>' +
+          '<span>空气阻力 <b>' + (bp.aero || 0).toFixed(1) + '</b></span>' +
+          '<span>滚动阻力 <b>' + (bp.roll || 0).toFixed(1) + '</b></span>' +
+          '<span>驱动损耗 <b>' + (bp.drive || 0).toFixed(1) + '</b></span>' +
+          '<span>加速 <b>' + (bp.accel || 0).toFixed(1) + '</b></span>' +
+          '<span>制动回收 <b>' + (bp.regen || 0).toFixed(1) + '</b></span>' +
+          '<span>电器/空调 <b>' + (bp.aux || 0).toFixed(1) + '</b></span></div>';
+      })() +
+      '</div>';
     html += '</div>'; // trip-overview
     // 子行程卡片
     html += '<div class="sub-trips">';
