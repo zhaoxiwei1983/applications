@@ -1029,9 +1029,9 @@
     if (state.preheat) {
       if (t0 >= VL.HEATER_TARGET) pn.innerHTML = '电池 ' + t0.toFixed(0) + '°C 已达 25°C 目标，<b>预热器不启动</b>，不额外耗电。' + heatInfo;
       else if (r.preheatReachSec >= 0) {
-        pn.innerHTML = '已开启 · 2.0 kW 加热 · 第 <b>' + fmtHMS3(r.preheatReachSec) + '</b> 达到 25°C 后停止 · 预热耗电 <b>' + r.heaterEnergy.toFixed(2) + ' kWh</b> · 电池 <b>' + t0.toFixed(0) + '°C → 25°C</b> · ' + heatInfo + ' · 可用电量 <b>' + r.usablePctStart.toFixed(0) + '% → 100%</b>（行程平均 ' + r.usablePctAvg.toFixed(0) + '%）';
+        pn.innerHTML = '已开启 · 2.0 kW 加热 · 预热第 <b>' + fmtHMS3(r.preheatReachSec) + '</b> 达到 25°C 后停止 · 预热耗电 <b>' + r.heaterEnergy.toFixed(2) + ' kWh</b> · 电池 <b>' + t0.toFixed(0) + '°C → 25°C</b> · ' + heatInfo + ' · 可用电量 <b>' + r.usablePctStart.toFixed(0) + '% → 100%</b>（行程平均 ' + r.usablePctAvg.toFixed(0) + '%）';
       } else {
-        pn.innerHTML = '已开启 · 2.0 kW 加热 · 30 分钟上限（本次工况 ' + fmtHMS3(r.dur) + '）· 预热耗电 <b>' + r.heaterEnergy.toFixed(2) + ' kWh</b> · 电池 <b>' + t0.toFixed(0) + '°C → ' + r.batteryTempEnd.toFixed(1) + '°C</b>（2 kW×30 分钟最多升温 ' + maxRise.toFixed(1) + '°C；升至 25°C 理论需 ' + fmtHMS3(tFull) + '）· ' + heatInfo + ' · 可用电量 <b>' + r.usablePctStart.toFixed(0) + '% → ' + r.usablePctEnd.toFixed(0) + '%</b>（行程平均 ' + r.usablePctAvg.toFixed(0) + '%）';
+        pn.innerHTML = '已开启 · 2.0 kW 加热 · 30 分钟上限 · 预热耗电 <b>' + r.heaterEnergy.toFixed(2) + ' kWh</b> · 电池 <b>' + t0.toFixed(0) + '°C → ' + r.batteryTempEnd.toFixed(1) + '°C</b>（2 kW×30 分钟最多升温 ' + maxRise.toFixed(1) + '°C；升至 25°C 理论需 ' + fmtHMS3(tFull) + '）· ' + heatInfo + ' · 可用电量 <b>' + r.usablePctStart.toFixed(0) + '% → ' + r.usablePctEnd.toFixed(0) + '%</b>（行程平均 ' + r.usablePctAvg.toFixed(0) + '%）';
       }
     } else if (t0 < VL.HEATER_TARGET) {
       pn.innerHTML = '关闭中 · 若开启：2.0 kW 加热 30 分钟耗电 ' + maxE.toFixed(2) + ' kWh，约升温 ' + maxRise.toFixed(1) + '°C（' + t0.toFixed(0) + '°C → ' + (t0 + maxRise).toFixed(1) + '°C，未达 25°C 则 30 分钟后停止；升至 25°C 理论需 ' + fmtHMS3(tFull) + '）· ' + heatInfo + ' · 本次行程电池约 ' + t0.toFixed(0) + ' → ' + r.batteryTempEnd.toFixed(0) + '°C，可用电量 ' + r.usablePctStart.toFixed(0) + '% → ' + r.usablePctEnd.toFixed(0) + '%（行程平均 ' + r.usablePctAvg.toFixed(0) + '%）';

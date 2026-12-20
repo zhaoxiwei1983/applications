@@ -790,18 +790,24 @@
     const parts = { aero: 0, roll: 0, accel: 0, grade: 0, gradeDown: 0 }, n = v.length, instPower = new Float32Array(n), instCons = new Float32Array(n);
     instPower[0] = VL.AUX_BASE; instCons[0] = -1;
     let usableFactorSum = 0, preheatReachSec = -1;
-    if (p.preheat && Tb >= VL.HEATER_TARGET) preheatReachSec = 0;
+    // 电池预热为出发前的独立阶段：2.0 kW 加热，目标 25°C，最长 30 分钟（不随工况时长截断）
+    if (p.preheat) {
+      if (Tb >= VL.HEATER_TARGET) preheatReachSec = 0;
+      else {
+        for (let k = 1; k <= VL.HEATER_MAX_SEC && Tb < VL.HEATER_TARGET; k++) {
+          const eStep = Math.min(VL.HEATER_POWER * dt / 3600, Math.max(0, VL.HEATER_TARGET - Tb) * Cb);
+          if (eStep <= 0) break;
+          Eheater += eStep; Eaux += eStep; heaterTime += dt; heaterDist = 0;
+          Tb = Math.min(VL.HEATER_TARGET, Tb + eStep / Cb);
+          Tb += (p.temp - Tb) * 0.000012 * dt; // 预热期间环境散热
+          if (preheatReachSec < 0 && Tb >= VL.HEATER_TARGET - 1e-6) { preheatReachSec = k; break; }
+        }
+      }
+    }
     for (let i = 1; i < n; i++) {
       const vm = (v[i - 1] + v[i]) / 2, a = (v[i] - v[i - 1]) / dt; dist += vm * dt;
       usableFactorSum += tempUsableFactor(bType, Tb);
-      let heaterKW = 0;
-      if (p.preheat && Tb < VL.HEATER_TARGET && heaterTime < VL.HEATER_MAX_SEC) {
-        const maxE = VL.HEATER_POWER * dt / 3600, needE = Math.max(0, VL.HEATER_TARGET - Tb) * Cb;
-        const eStep = Math.min(maxE, needE);
-        heaterKW = eStep / (dt / 3600);
-        if (heaterKW > 0) { heaterTime += dt; heaterDist = dist; }
-      }
-      const auxKW = VL.AUX_BASE + hvac.kw + heaterKW; Eaux += auxKW * dt / 3600; Eheater += heaterKW * dt / 3600;
+      const auxKW = VL.AUX_BASE + hvac.kw; Eaux += auxKW * dt / 3600;
       let Pbatt = auxKW; const etaRegenStep = VL.REGEN_BASE * regenTempFactor(Tb, bType);
       if (vm > 0.01) {
         const vrel = vm + p.wind, Fa = 0.5 * rho * p.cd * p.area * vrel * Math.abs(vrel), Fr = mass * g * p.crr * Math.cos(theta), Fg = mass * g * Math.sin(theta), Fi = mass * a, F = Fa + Fr + Fg + Fi, E = F * vm * dt / 3.6e6;
@@ -810,10 +816,6 @@
         const kmh = vm * 3.6; instCons[i] = kmh >= 8 ? Pbatt / kmh * 100 : -1;
       }
       instPower[i] = Pbatt;
-      if (heaterKW > 0) {
-        Tb = Math.min(VL.HEATER_TARGET, Tb + (heaterKW * dt / 3600) / Cb);
-        if (preheatReachSec < 0 && Tb >= VL.HEATER_TARGET - 1e-6) preheatReachSec = i;
-      }
       Tb += (p.temp - Tb) * 0.000012 * dt;
       if (vm > 0.01) Tb += Math.min(0.012, Math.abs(Pbatt) * 0.015 * dt / 3600 / Cb);
     }

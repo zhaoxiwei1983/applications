@@ -294,16 +294,18 @@
   function chargeEffFor(power) { return power <= 22 ? 0.90 : (power <= 200 ? VL.CHARGE_METHODS.dc.eff : VL.CHARGE_METHODS.super.eff); }
   function segEval(sg, car, distKm, speed, startTb, preheatLeft) {
     const carP = preheatLeft != null ? Object.assign({}, car, { preheatLeft: preheatLeft }) : car;
+    // 基准 E0~E5 不启用预热（仅 actual 启用），避免基准里的预热耗电被算进“低温效率”
+    const carBase = Object.assign({}, carP, { preheat: false, preheatLeft: 0 });
     const base = { distKm: distKm, speedKmh: speed, temp: 23, humidity: 50, altitude: 0, headwind: 0, slopePct: 0, startTb: 23 };
-    const E0 = VL.tripSegment(base, carP).energyKWh;
-    const t1 = Object.assign({}, base, { temp: sg.temp }), E1 = VL.tripSegment(t1, carP).energyKWh;
-    const t2 = Object.assign({}, t1, { humidity: sg.humidity }), E2 = VL.tripSegment(t2, carP).energyKWh;
-    const t3 = Object.assign({}, t2, { altitude: sg.altitude }), E3 = VL.tripSegment(t3, carP).energyKWh;
-    const t4 = Object.assign({}, t3, { headwind: sg.headwind }), E4 = VL.tripSegment(t4, carP).energyKWh;
-    const t5 = Object.assign({}, t4, { slopePct: sg.slopePct }), r5 = VL.tripSegment(t5, carP), E5 = r5.energyKWh;
+    const E0 = VL.tripSegment(base, carBase).energyKWh;
+    const t1 = Object.assign({}, base, { temp: sg.temp }), E1 = VL.tripSegment(t1, carBase).energyKWh;
+    const t2 = Object.assign({}, t1, { humidity: sg.humidity }), E2 = VL.tripSegment(t2, carBase).energyKWh;
+    const t3 = Object.assign({}, t2, { altitude: sg.altitude }), E3 = VL.tripSegment(t3, carBase).energyKWh;
+    const t4 = Object.assign({}, t3, { headwind: sg.headwind }), E4 = VL.tripSegment(t4, carBase).energyKWh;
+    const t5 = Object.assign({}, t4, { slopePct: sg.slopePct }), r5 = VL.tripSegment(t5, carBase), E5 = r5.energyKWh;
     const actual = VL.tripSegment(Object.assign({}, t5, { startTb: startTb }), carP);
-    // 温度拆分：空调（座舱 HVAC）与电池/空气密度等其它温度效应
-    const carNoHvac = Object.assign({}, carP, { hvacOn: false });
+    // 温度拆分：空调（座舱 HVAC）与电池低温/空气密度等其它温度效应
+    const carNoHvac = Object.assign({}, carBase, { hvacOn: false });
     const E0h = VL.tripSegment(base, carNoHvac).energyKWh, E1h = VL.tripSegment(t1, carNoHvac).energyKWh;
     const tempHvac = (E1 - E0) - (E1h - E0h), tempOther = E1h - E0h;
     // 海拔只计势能 m·g·Δh（上坡耗电、下坡回收）；空气密度效应单独列示，避免高原稀薄空气把海拔项拉成负值
@@ -506,8 +508,8 @@
       '</div>';
     const ft = trip.facTotal, sumDelta = trip.totalE - trip.baseTotal;
     const facTip = {
-      temp: '公式：温度 = E(实际气温, 含空调) − E(23°C, 含空调)。其中 空调 = [E(气温,空调开)−E(23°C,空调开)] − [E(气温,空调关)−E(23°C,空调关)]，空调功率 = 热负荷 / COP（制热 COP=clamp(3.5−0.058ΔT,1.55,3.5)；制冷 COP=clamp(3.7−0.028ΔT,2.1,3.7)）；电池低温/密度 = 空调关闭时 E(气温)−E(23°C)，含空气密度 ρ 与低温驱动效率 η=η0×(1−max(0,12−Tb)×0.0035)',
-      air: '公式：空气密度 = E(实际海拔, 空调关) − E(海平面, 空调关)；ρ=p/(287.058T)+pv/(461.495T)，p=101325×(1−2.25577e−5·h)^5.25588',
+      temp: '公式：温度 = E(实际气温, 含空调) − E(23°C, 含空调)。其中 空调 = [E(气温,空调开)−E(23°C,空调开)] − [E(气温,空调关)−E(23°C,空调关)]，空调功率 = 热负荷 / COP（制热 COP=clamp(3.5−0.058ΔT,1.55,3.5)；制冷 COP=clamp(3.7−0.028ΔT,2.1,3.7)）；电池低温/空气密度 = 空调关闭时 E(气温)−E(23°C)，含空气密度 ρ 与低温驱动效率 η=η0×(1−max(0,12−Tb)×0.0035)',
+      air: '公式：空气密度 = 同一温度与空调状态下 E(实际海拔) − E(海平面)；ρ=p/(287.058T)+pv/(461.495T)，p=101325×(1−2.25577e−5·h)^5.25588',
       alt: '公式：海拔势能 = Σ m·g·Δh/η（上坡耗电）；下坡回收 = Σ m·g·Δh×η_reg×k_regen×0.92（Δh<0）',
       wind: '公式：风 = E(实际逆风) − E(无风)，气动阻力 Fa=0.5·ρ·Cd·A·(v+v_wind)²，逆风 v_wind>0 增阻、顺风减小',
       batt: '公式：电池温度/预热 = E(实际起始电池温度) − E(23°C)；预热 = 2.0 kW × 加热时长（最长 30 分钟或至 25°C）；低温效率 = 上式 − 预热（含低温驱动效率、回收系数与电池温升演化）'
@@ -516,8 +518,8 @@
     html += '<div class="trip-factor-total"><div class="tft-head">全程能耗分解（逐段累加 · 相对基准：23°C / 海平面 0 m / 无风 / 电池 23°C）</div><div class="tft-grid">' +
       '<span class="tft-sum">实际全程 <b>' + trip.totalE.toFixed(1) + ' kWh</b>（外界合计 <b class="' + facClass(sumDelta) + '">' + sgn(sumDelta) + ' kWh</b>）</span>' +
       '<span>基准能耗 <b>' + trip.baseTotal.toFixed(1) + ' kWh</b></span>' +
-      '<span title="' + facTip.temp + '">温度 <b class="' + facClass(ft.temp) + '">' + sgn(ft.temp) + ' kWh</b><em>（空调 ' + sgn(ft.tempHvac || 0) + ' · 电池低温/密度 ' + sgn(ft.tempOther || 0) + '）</em></span>' +
-      (Math.abs(ft.air || 0) >= 0.05 ? '<span title="' + facTip.air + '">空气密度 <b class="' + facClass(ft.air) + '">' + sgn(ft.air) + ' kWh</b><em>（高原空气稀薄，风阻降低）</em></span>' : '') +
+      '<span title="' + facTip.temp + '">温度 <b class="' + facClass(ft.temp) + '">' + sgn(ft.temp) + ' kWh</b><em>（空调 ' + sgn(ft.tempHvac || 0) + ' · 电池低温/空气密度 ' + sgn(ft.tempOther || 0) + '）</em></span>' +
+      (Math.abs(ft.air || 0) >= 0.05 ? '<span title="' + facTip.air + '">空气密度 <b class="' + facClass(ft.air) + '">' + sgn(ft.air) + ' kWh</b><em>（空气密度降低，风阻减小）</em></span>' : '') +
       '<span title="' + facTip.alt + '">海拔 <b class="' + facClass(ft.alt) + '">' + sgn(ft.alt) + ' kWh</b><em>（爬升 ' + Math.round(ft.climbM || 0) + ' m / 下降 ' + Math.round(ft.descM || 0) + ' m）</em></span>' +
       '<span title="' + facTip.wind + '">风（逆/顺风）<b class="' + facClass(ft.wind) + '">' + sgn(ft.wind) + ' kWh</b><em>（均逆风 ' + (avgHead >= 0 ? '+' : '') + avgHead.toFixed(1) + ' m/s，' + (avgHead >= 0 ? '逆风增阻' : '顺风减阻') + '）</em></span>' +
       '<span title="' + facTip.batt + '">电池温度/预热 <b class="' + facClass(ft.batt) + '">' + sgn(ft.batt) + ' kWh</b><em>（低温效率 ' + sgn(ft.battOther || 0) + ' · 预热 ' + sgn(ft.heater || 0) + '）</em></span>' +
@@ -534,8 +536,8 @@
       const sHead = st.distKm > 0 ? (f.headKm || 0) / st.distKm : 0;
       html += '<div class="sub-trip-wrap"><div class="st-head"><span class="st-idx">子行程 ' + (i + 1) + '</span><span class="st-soc">' + socTxt + '</span><span class="st-km">' + Math.round(st.distKm) + ' km</span><span class="st-dur">' + fmtHM2(st.driveSec) + '</span><b>' + st.startName + ' → ' + st.endName + '</b></div>' +
         '<div class="sub-trip"><div class="st-energy">耗电总量 <b>' + st.energy.toFixed(1) + ' kWh</b> ＝ 基准 ' + st.baseE.toFixed(1) +
-          ' · 温度 <b class="' + facClass(f.temp) + '" title="' + facTip.temp + '">' + sgn(f.temp) + '</b><em>（空调 ' + sgn(f.tempHvac || 0) + ' · 电池低温/密度 ' + sgn(f.tempOther || 0) + '）</em>' +
-          (Math.abs(f.air || 0) >= 0.05 ? ' · 空气密度 <b class="' + facClass(f.air) + '" title="' + facTip.air + '">' + sgn(f.air) + '</b><em>（高原空气稀薄，风阻降低）</em>' : '') +
+          ' · 温度 <b class="' + facClass(f.temp) + '" title="' + facTip.temp + '">' + sgn(f.temp) + '</b><em>（空调 ' + sgn(f.tempHvac || 0) + ' · 电池低温/空气密度 ' + sgn(f.tempOther || 0) + '）</em>' +
+          (Math.abs(f.air || 0) >= 0.05 ? ' · 空气密度 <b class="' + facClass(f.air) + '" title="' + facTip.air + '">' + sgn(f.air) + '</b><em>（空气密度降低，风阻减小）</em>' : '') +
           ' · 海拔 <b class="' + facClass(f.alt) + '" title="' + facTip.alt + '">' + sgn(f.alt) + '</b><em>（爬升 ' + Math.round(f.climbM || 0) + ' m / 下降 ' + Math.round(f.descM || 0) + ' m）</em>' +
           ' · 风 <b class="' + facClass(f.wind) + '" title="' + facTip.wind + '">' + sgn(f.wind) + '</b><em>（均逆风 ' + (sHead >= 0 ? '+' : '') + sHead.toFixed(1) + ' m/s，' + (sHead >= 0 ? '逆风增阻' : '顺风减阻') + '）</em>' +
           ' · 电池温 <b class="' + facClass(f.batt) + '" title="' + facTip.batt + '">' + sgn(f.batt) + '</b><em>（低温效率 ' + sgn(f.battOther || 0) + ' · 预热 ' + sgn(f.heater || 0) + '）</em> kWh</div>' +
@@ -567,7 +569,7 @@
     const toSoc = st0 ? st0.socTo : trip.chargeTo;
     html += '<div class="trip-curve-box"><div><canvas id="tripCurveCanvas"></canvas></div>' +
       '<div class="trip-curve-note" id="tripCurveNote"></div></div>';
-    html += '<div class="trip-notes">说明：充电时长按当前车型的电池容量、化学体系（' + (trip.btype === 'lfp' ? 'LFP' : 'NMC') + '）、车型峰值充电功率（由官方快充时间校准）与锥度曲线、充电桩功率、电池温度衰减积分得到（实际功率取「充电桩功率」与「车型峰值」的较小值；比亚迪闪充车型采用闪充曲线，1500 kW 闪充下 10→97% 约 9 分钟）；行驶时长与能耗按路段限速分段模拟（根据 OSRM 道路名称/编号推断：高速 120、快速/高架/环路 100、国道 80、省道 70、城市道路 60–80 km/h），逐段计算能耗后求和得到总能耗、平均电耗与平均时速；温度 / 空气密度 / 海拔 / 风 / 电池温度按逐段顺序分解，正值为额外能耗损失、负值为收益（温度：空调负荷与电池/驱动效率变化；空气密度：高原空气稀薄降低风阻；海拔：车重×高差势能，上坡耗电、下坡回收；风：逆风增阻、顺风减阻；电池温度：低温效率/回收受限与主动预热）；电池温度按「行驶产热 + 车速相关风冷 + 充电升温 + 主动预热」动态演化，并联动低温驱动效率、回收功率与最大可用电量；计算式：温度 = E(实际气温) − E(23°C)（空调项取 HVAC 功率差，电池低温/密度项取空调关闭时的差异），电池温度/预热 = E(实际电池起始温度) − E(23°C)（预热 = 2.0 kW × 时长，≤30 分钟或至 25°C，其余为低温效率与回收损失）；沿途天气、海拔、风向风速来自 Open-Meteo，路线来自 OSRM，离线时回退到内置城市坐标与当前环境设定。</div>';
+    html += '<div class="trip-notes">说明：充电时长按当前车型的电池容量、化学体系（' + (trip.btype === 'lfp' ? 'LFP' : 'NMC') + '）、车型峰值充电功率（由官方快充时间校准）与锥度曲线、充电桩功率、电池温度衰减积分得到（实际功率取「充电桩功率」与「车型峰值」的较小值；比亚迪闪充车型采用闪充曲线，1500 kW 闪充下 10→97% 约 9 分钟）；行驶时长与能耗按路段限速分段模拟（根据 OSRM 道路名称/编号推断：高速 120、快速/高架/环路 100、国道 80、省道 70、城市道路 60–80 km/h），逐段计算能耗后求和得到总能耗、平均电耗与平均时速；温度 / 空气密度 / 海拔 / 风 / 电池温度按逐段顺序分解，正值为额外能耗损失、负值为收益（温度：空调负荷与电池/驱动效率变化；空气密度：海拔升高、空气密度降低，风阻减小；海拔：车重×高差势能，上坡耗电、下坡回收；风：逆风增阻、顺风减阻；电池温度：低温效率/回收受限与主动预热）；电池温度按「行驶产热 + 车速相关风冷 + 充电升温 + 主动预热」动态演化，并联动低温驱动效率、回收功率与最大可用电量；计算式：温度 = E(实际气温) − E(23°C)（空调项取 HVAC 功率差，电池低温/空气密度项取空调关闭时的差异），电池温度/预热 = E(实际电池起始温度) − E(23°C)（预热 = 2.0 kW × 时长，≤30 分钟或至 25°C，其余为低温效率与回收损失）；沿途天气、海拔、风向风速来自 Open-Meteo，路线来自 OSRM，离线时回退到内置城市坐标与当前环境设定。</div>';
     box.innerHTML = html;
     const cv = $('#tripCurveCanvas');
     if (cv) drawChargeCurve(cv, trip, fromSoc, toSoc);
