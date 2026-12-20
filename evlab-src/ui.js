@@ -495,7 +495,7 @@
       hint: () => {
         const tb = state.batteryTempMode === 'manual' ? state.batteryTemp : state.temp;
         const pct = VL.tempUsableFactor(state.batteryType || 'lfp', tb) * 100;
-        const extra = ' · 当前电池温度最大可用电量 <b>' + pct.toFixed(0) + '%</b> · 行程平均 <b>' + (current && current.res ? current.res.usablePctAvg.toFixed(0) : pct.toFixed(0)) + '%</b>';
+        const extra = ' · 当前电池温度最大可用电量 <b>' + pct.toFixed(0) + '%</b> · 行程平均 <b>' + (current && current.res ? current.res.usablePctAvg.toFixed(0) : pct.toFixed(0)) + '%</b>（容量下降只影响可用电量/续航，不计入电耗；低温内阻热损耗已计入电耗的「内阻损耗」项）';
         return (state.batteryTempMode === 'manual'
           ? '手动 <b>' + state.batteryTemp + '°C</b>（环境 ' + state.temp + '°C）'
           : '随环境 ' + state.temp + '°C 自动跟随') + extra;
@@ -514,7 +514,7 @@
       hint: () => {
         const r = current.res, pct = r.usable / state.vehicle.battery * 100;
         if (state.usableMode === 'manual') return '手动基准 <b>' + state.usableManual.toFixed(1) + ' kWh</b>（25°C / SOH 100%）· 当前 SOH ' + r.soh.toFixed(0) + '% × 温度可用 ' + (r.usableFactorAvg * 100).toFixed(0) + '% → 实际 <b>' + r.usable.toFixed(1) + ' kWh</b>（' + pct.toFixed(0) + '%）· 自动值 ' + r.usableAuto.toFixed(1) + ' kWh';
-        return '按电池温度曲线与 SOH 自动计算：<b>' + r.usable.toFixed(1) + ' kWh</b>（' + pct.toFixed(0) + '%）· 电池 ' + r.batteryTempStart.toFixed(0) + '→' + r.batteryTempEnd.toFixed(0) + '°C';
+        return '按电池温度曲线与 SOH 自动计算：<b>' + r.usable.toFixed(1) + ' kWh</b>（' + pct.toFixed(0) + '%）· 电池 ' + r.batteryTempStart.toFixed(0) + '→' + r.batteryTempEnd.toFixed(0) + '°C · 低温容量下降（可逆）只影响可用电量与续航，不计入百公里电耗；内阻热损耗已计入电耗';
       }
     });
     const aging = $('#agingFields');
@@ -1037,7 +1037,7 @@
       $('#stL3').textContent = '极速'; $('#stV3').textContent = r.maxSpeed.toFixed(1); $('#stU3').textContent = 'km/h';
       $('#stL4').textContent = '里程'; $('#stV4').textContent = r.distKm.toFixed(1); $('#stU4').textContent = 'km';
     }
-    $('#flowNote').textContent = '轮端净需求拆分；驱动效率 ' + (r.etaDrive * 100).toFixed(1) + '%，制动回收效率 ' + (r.etaRegen * 100).toFixed(0) + '%（随温度变化）' + (r.comp.accel < -0.02 ? ' · 加速 / 爬坡为负值表示下坡势能收益' : '') + (state.mode === 'steady' && Math.abs(state.slope) < 0.05 ? ' · 定速巡航速度不变、加速度为 0，故无加速能耗；设置坡度后计入爬坡能耗' : '');
+    $('#flowNote').textContent = '轮端净需求拆分；驱动效率 ' + (r.etaDrive * 100).toFixed(1) + '%，制动回收效率 ' + (r.etaRegen * 100).toFixed(0) + '%（随电池温度变化）· 内阻损耗 = I²R(Tb) 热损耗，低温内阻升高时计入电耗；低温最大可用电量下降只影响续航，不计入电耗（温度回升后可恢复）' + (r.comp.accel < -0.02 ? ' · 加速 / 爬坡为负值表示下坡势能收益' : '') + (state.mode === 'steady' && Math.abs(state.slope) < 0.05 ? ' · 定速巡航速度不变、加速度为 0，故无加速能耗；设置坡度后计入爬坡能耗' : '');
     updateDimsLabels();
   }
 
@@ -1047,9 +1047,9 @@
     setSeg('#btypeSeg', 'btype', state.batteryType);
     setSeg('#tireTypeSeg', 'tire', state.tire);
     setSeg('#chargeMethodSeg', 'cm', state.chargeMethod);
-    $('#btypeFoot').innerHTML = state.batteryType === 'lfp'
+    $('#btypeFoot').innerHTML = (state.batteryType === 'lfp'
       ? '<b>LFP：</b>基准可用 100%、耐高温、低温衰减与回收受限更明显'
-      : '<b>NMC：</b>基准可用 100%、低温保持率更好、高温衰减略高';
+      : '<b>NMC：</b>基准可用 100%、低温保持率更好、高温衰减略高') + '；低温容量下降只影响可用电量，内阻热损耗计入电耗';
     $('#tireTypeNow').textContent = specs.tireSpec + ' · ' + VL.TIRES[state.tire].name + ' · 基准 Crr ' + VL.TIRES[state.tire].crr.toFixed(4);
     const cm = VL.CHARGE_METHODS[state.chargeMethod] || VL.CHARGE_METHODS.home;
     $('#chargeMethodNow').textContent = cm.name + ' ' + cm.sub + ' · 充电效率 η ' + Math.round(cm.eff * 100) + '% · 含损耗百公里电费 ¥' + r.cost100.toFixed(2);
@@ -1086,15 +1086,16 @@
       ' · 电价 <b>' + state.price.toFixed(2) + ' 元/kWh</b>';
   }
 
-  const COMP_COLORS = { aero: '#1b1e1a', roll: '#c9bfa8', accel: '#f0a23a', aux: '#f26a3a', preheat: '#b23a48', drive: '#5a6b7d' };
-  const COMP_NAMES = { aero: '空气阻力', roll: '滚动阻力', accel: '加速 / 爬坡', aux: '空调与电器', preheat: '电池预热', drive: '驱动损耗' };
+  const COMP_COLORS = { aero: '#1b1e1a', roll: '#c9bfa8', accel: '#f0a23a', aux: '#f26a3a', preheat: '#b23a48', drive: '#5a6b7d', ohmic: '#8a5a9e' };
+  const COMP_NAMES = { aero: '空气阻力', roll: '滚动阻力', accel: '加速 / 爬坡', aux: '空调与电器', preheat: '电池预热', drive: '驱动损耗', ohmic: '内阻损耗' };
   const COMP_ICONS = {
     aero: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9h4.5a2.2 2.2 0 1 0-2-3"/><path d="M1.5 12h5.5M4 6h2.5"/><path d="M7.5 14.5h7.5l2.2-2.6V9.6h-3.2"/><circle cx="9.6" cy="15.2" r="1.3"/><circle cx="14.3" cy="15.2" r="1.3"/></svg>',
     roll: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="11" cy="10" r="5.2"/><circle cx="11" cy="10" r="1.9"/><path d="M11 4.8v2M11 13.2v2M5.8 10h2M14.2 10h2"/><path d="M2 6.5h2.4M1.4 10h2.8M2 13.5h2.4"/></svg>',
     accel: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 16.5h16"/><path d="M3 16.5L15.5 5"/><path d="M11 5h4.5v4.5"/><path d="M3.5 12.5h4"/></svg>',
     aux: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M10 2.2v15.6M2.6 6.2l14.8 7.6M17.4 6.2L2.6 13.8"/><path d="M7.8 3.4L10 5.6l2.2-2.2M7.8 16.6L10 14.4l2.2 2.2"/></svg>',
     preheat: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 13V7.5A2 2 0 0 1 6.5 5.5h7a2 2 0 0 1 2 2V13"/><path d="M2 16h16M7 13v3M13 13v3"/><path d="M8 8.2c0 .9.7 1.1.7 1.9M11.3 8.2c0 .9.7 1.1.7 1.9"/></svg>',
-    drive: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="10" cy="10" r="3"/><path d="M10 2.2v2.4M10 15.4v2.4M2.2 10h2.4M15.4 10h2.4M4.5 4.5l1.7 1.7M13.8 13.8l1.7 1.7M15.5 4.5l-1.7 1.7M6.2 13.8l-1.7 1.7"/></svg>'
+    drive: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="10" cy="10" r="3"/><path d="M10 2.2v2.4M10 15.4v2.4M2.2 10h2.4M15.4 10h2.4M4.5 4.5l1.7 1.7M13.8 13.8l1.7 1.7M15.5 4.5l-1.7 1.7M6.2 13.8l-1.7 1.7"/></svg>',
+    ohmic: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9.5h2.8l1.1-2.5 2 5 2-7 2 8.4 1.5-3.9h4.6"/><path d="M4.5 16.4c1.1-.9 2.2-.9 3.3 0s2.2.9 3.3 0 2.2-.9 3.3 0 2.2.9 3.3 0"/></svg>'
   };
   const REGEN_ICON = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.4" y="6" width="12.2" height="8" rx="1.6"/><path d="M17 8.6v2.8"/><path d="M7.2 10.6l2.6-2.6v5.2l2.6-2.6"/><path d="M4.8 10h1.8"/></svg>';
   function updateDrivePanel() {
@@ -1113,7 +1114,7 @@
     $('#hvacToggle').classList.toggle('on', state.hvacOn);
 
     // energy flow
-    const c = r.comp, pos = Math.max(0.01, r.posTotal), order = ['aero', 'roll', 'accel', 'aux', 'preheat', 'drive'];
+    const c = r.comp, pos = Math.max(0.01, r.posTotal), order = ['aero', 'roll', 'accel', 'aux', 'preheat', 'drive', 'ohmic'];
     const bar = $('#compBar'); bar.innerHTML = '';
     order.forEach(k => {
       const v = Math.max(0, c[k]); if (v < 0.02) return;

@@ -315,7 +315,7 @@
     const base = { distKm: distKm, speedKmh: speed, speedEndKmh: sg.speedEndKmh, temp: 23, humidity: 50, altitude: 0, headwind: 0, slopePct: 0, startTb: 23 };
     const r0 = VL.tripSegment(base, carBase), E0 = r0.energyKWh;
     const baseAccel = r0.accelKWh != null ? r0.accelKWh : Math.max(0, E0 - r0.aeroKWh - r0.rollKWh - r0.driveLossKWh - r0.auxKWh + r0.regenKWh);
-    const baseParts = { aero: r0.aeroKWh, roll: r0.rollKWh, drive: r0.driveLossKWh, aux: r0.auxKWh, accel: baseAccel, regen: -r0.regenKWh };
+    const baseParts = { aero: r0.aeroKWh, roll: r0.rollKWh, drive: r0.driveLossKWh, ohmic: r0.ohmicKWh || 0, aux: r0.auxKWh, accel: baseAccel, regen: -r0.regenKWh };
     const t1 = Object.assign({}, base, { temp: sg.temp }), E1 = VL.tripSegment(t1, carBase).energyKWh;
     const t2 = Object.assign({}, t1, { humidity: sg.humidity }), E2 = VL.tripSegment(t2, carBase).energyKWh;
     const t3 = Object.assign({}, t2, { altitude: sg.altitude }), E3 = VL.tripSegment(t3, carBase).energyKWh;
@@ -336,18 +336,19 @@
     const tempWind = t1NoCold - baseNoCold;
     const tempDrive = (actualRegenOff.energyKWh - actualNoCold.energyKWh) + (t1RegenOff - t1NoCold);
     const tempRegen = (actual.energyKWh - actualRegenOff.energyKWh) + (E1h - t1RegenOff);
-    const tempOther = tempWind + tempDrive + tempRegen;
+    const tempOhmic = (actual.ohmicKWh || 0) - (r0.ohmicKWh || 0); // 低温内阻升高带来的热损耗增量（计入电耗）
+    const tempOther = tempWind + tempDrive + tempRegen + tempOhmic;
     const temp = tempHvac + tempOther;
     // 海拔只计势能 m·g·Δh（上坡耗电、下坡回收）；空气密度效应单独列示，避免高原稀薄空气把海拔项拉成负值
     const dAlt = (sg.slopePct || 0) / 100 * distKm * 1000;
     const altUp = dAlt >= 0 ? r5.altKWh : 0, altDown = dAlt < 0 ? r5.altKWh : 0;
     const heater = actual.heaterKWh || 0, batt = heater;
-    return { actual: actual, baseE: E0, baseParts: baseParts, factors: { temp: temp, tempHvac: tempHvac, tempOther: tempOther, tempWind: tempWind, tempDrive: tempDrive, tempRegen: tempRegen, hum: E2 - E1, air: E3 - E2, alt: E5 - E4, altUp: altUp, altDown: altDown, climbM: dAlt > 0 ? dAlt : 0, descM: dAlt < 0 ? -dAlt : 0, wind: E4 - E3, grade: 0, batt: batt, heater: heater, battOther: 0, headKm: (sg.headwind || 0) * distKm } };
+    return { actual: actual, baseE: E0, baseParts: baseParts, factors: { temp: temp, tempHvac: tempHvac, tempOther: tempOther, tempWind: tempWind, tempDrive: tempDrive, tempRegen: tempRegen, tempOhmic: tempOhmic, hum: E2 - E1, air: E3 - E2, alt: E5 - E4, altUp: altUp, altDown: altDown, climbM: dAlt > 0 ? dAlt : 0, descM: dAlt < 0 ? -dAlt : 0, wind: E4 - E3, grade: 0, batt: batt, heater: heater, battOther: 0, headKm: (sg.headwind || 0) * distKm } };
   }
   function computeTrip(st, specs, opts) {
     const data = routeData; if (!data || !st || !specs) return null;
     const soh = VL.currentSoh(st), nominal = st.vehicle.battery * soh / 100, btype = st.batteryType || 'lfp';
-    const car = { cd: specs.cd, area: specs.area, crr: specs.crrEff, mass: specs.curbMass + st.payload, battery: st.vehicle.battery, batteryType: btype, hvacOn: st.hvacOn, hvacSet: st.hvacSet, preheat: !!st.preheat };
+    const car = { cd: specs.cd, area: specs.area, crr: specs.crrEff, mass: specs.curbMass + st.payload, battery: st.vehicle.battery, batteryType: btype, hvacOn: st.hvacOn, hvacSet: st.hvacSet, preheat: !!st.preheat, taperExp: specs.chargeTaper };
     const carPeak = specs.chargePeakKW || 999, taper = specs.chargeTaper != null ? specs.chargeTaper : 1;
     const segs = data.env.segments, names = data.names, wpTypes = data.waypointTypes;
     let _sd = 0, _st = 0;
@@ -362,14 +363,14 @@
     let socPct = clamp(opts.startSoc, 0, 100), ambientNow = amb0;
     const chargeEff = chargeEffFor(Math.min(opts.power, carPeak));
     let timeSec = 0, driveSec = 0, chargeSec = 0, totalE = 0, baseTotal = 0, gridTotal = 0, lossTotal = 0, distKm = 0;
-    const facKeys = ['temp', 'tempHvac', 'tempOther', 'tempWind', 'tempDrive', 'tempRegen', 'hum', 'air', 'alt', 'altUp', 'altDown', 'climbM', 'descM', 'wind', 'grade', 'batt', 'heater', 'battOther', 'headKm'];
+    const facKeys = ['temp', 'tempHvac', 'tempOther', 'tempWind', 'tempDrive', 'tempRegen', 'tempOhmic', 'hum', 'air', 'alt', 'altUp', 'altDown', 'climbM', 'descM', 'wind', 'grade', 'batt', 'heater', 'battOther', 'headKm'];
     const zeroFac = () => { const o = {}; facKeys.forEach(k => { o[k] = 0; }); return o; };
-    const facTotal = zeroFac(), basePartsTotal = { aero: 0, roll: 0, drive: 0, aux: 0, accel: 0, regen: 0 };
+    const facTotal = zeroFac(), basePartsTotal = { aero: 0, roll: 0, drive: 0, ohmic: 0, aux: 0, accel: 0, regen: 0 };
     const rows = [], stops = [], subTrips = [];
     const depart = data.env.departAt || new Date();
     let curSub = null;
     function startSub(name, km, tb) {
-      curSub = { startName: name || '起点', endName: '', kmStart: km, kmEnd: km, distKm: 0, driveSec: 0, energy: 0, baseE: 0, baseParts: { aero: 0, roll: 0, drive: 0, aux: 0, accel: 0, regen: 0 }, avgSpeed: 0, avgCons: 0, factors: zeroFac(), tempStart: null, tempEnd: null, tempMin: Infinity, tempMax: -Infinity, altStart: null, altEnd: null, altMin: Infinity, altMax: -Infinity, tbStart: tb, tbEnd: tb, socStart: socPct, arriveSoc: 0, points: [], charge: null };
+      curSub = { startName: name || '起点', endName: '', kmStart: km, kmEnd: km, distKm: 0, driveSec: 0, energy: 0, baseE: 0, baseParts: { aero: 0, roll: 0, drive: 0, ohmic: 0, aux: 0, accel: 0, regen: 0 }, avgSpeed: 0, avgCons: 0, factors: zeroFac(), tempStart: null, tempEnd: null, tempMin: Infinity, tempMax: -Infinity, altStart: null, altEnd: null, altMin: Infinity, altMax: -Infinity, tbStart: tb, tbEnd: tb, socStart: socPct, arriveSoc: 0, points: [], charge: null };
     }
     function addDriveSeg(sg, kmStart, kmEnd, speed, ev, dtSec) {
       if (!curSub) startSub(names[sg.leg] || '起点', kmStart, Tb);
@@ -542,22 +543,22 @@
       '</div>';
     const ft = trip.facTotal, sumDelta = trip.totalE - trip.baseTotal;
     const facTip = {
-      temp: '公式：温度 = E(实际气温, 含空调) − E(23°C, 含空调)。其中 空调 = [E(气温,空调开)−E(23°C,空调开)] − [E(气温,空调关)−E(23°C,空调关)]，空调功率 = 热负荷 / COP（制热 COP=clamp(3.5−0.058ΔT,1.55,3.5)；制冷 COP=clamp(3.7−0.028ΔT,2.1,3.7)）；温度项另拆三项：驱动效率 = 低温下 η=η0×(1−max(0,12−Tb)×0.0035) 下降带来的额外耗电；动能回收效率 = 低温回收系数 clamp(1−max(0,12−Tb)×(0.026 LFP/0.018 NMC),0.35,1) 下降减少的回收；温度风阻 = 气温偏离 23°C 使空气密度 ρ 变化导致的风阻差',
+      temp: '公式：温度 = E(实际气温, 含空调) − E(23°C, 含空调)。其中 空调 = [E(气温,空调开)−E(23°C,空调开)] − [E(气温,空调关)−E(23°C,空调关)]，空调功率 = 热负荷 / COP（制热 COP=clamp(3.5−0.058ΔT,1.55,3.5)；制冷 COP=clamp(3.7−0.028ΔT,2.1,3.7)）；温度项另拆四项：驱动效率 = 低温下 η=η0×(1−max(0,12−Tb)×0.0035) 下降带来的额外耗电；动能回收效率 = 低温回收系数 clamp(1−max(0,12−Tb)×(0.026 LFP/0.018 NMC),0.35,1) 下降减少的回收；温度风阻 = 气温偏离 23°C 使空气密度 ρ 变化导致的风阻差；低温内阻 = 行驶内阻热损耗 I²R(Tb) 随温度的变化（低温内阻升高，变成热的化学能计入电耗；可逆容量下降只影响可用电量/续航，不计入电耗）',
       air: '公式：空气密度 = 同一温度与空调状态下 E(实际海拔) − E(海平面)；ρ=p/(287.058T)+pv/(461.495T)，p=101325×(1−2.25577e−5·h)^5.25588',
       alt: '公式：海拔势能 = Σ m·g·Δh/η（上坡耗电）；下坡回收 = Σ m·g·Δh×η_reg×k_regen×0.92（Δh<0）',
       wind: '公式：风 = E(实际逆风) − E(无风)，气动阻力 Fa=0.5·ρ·Cd·A·(v+v_wind)²，逆风 v_wind>0 增阻、顺风减小',
-      batt: '公式：电池预热 = 2.0 kW × 加热时长（最长 30 分钟或至 25°C）；低温对驱动效率与动能回收的影响已分别计入温度项的「驱动效率」「动能回收效率」'
+      batt: '公式：电池预热 = 2.0 kW × 加热时长（最长 30 分钟或至 25°C）；低温对驱动效率、动能回收与内阻热损耗的影响已分别计入温度项的「驱动效率」「动能回收效率」「低温内阻」；低温下最大可用电量下降（可逆）只影响可用电量与续航，不计入百公里电耗，温度回升后可恢复'
     };
     const avgHead = trip.distKm > 0 ? (ft.headKm || 0) / trip.distKm : 0;
     const baseBreak = (bp, total) => {
       bp = bp || {};
       const term = v => (v < -0.05 ? '−' + Math.abs(v).toFixed(1) : v.toFixed(1));
-      return '（空气阻力 ' + term(bp.aero || 0) + ' + 滚动阻力 ' + term(bp.roll || 0) + ' + 驱动损耗 ' + term(bp.drive || 0) + ' + 加速 ' + term(bp.accel || 0) + ' + 制动回收 ' + term(bp.regen || 0) + ' + 电器/空调 ' + term(bp.aux || 0) + ' = ' + total.toFixed(1) + ' kWh）';
+      return '（空气阻力 ' + term(bp.aero || 0) + ' + 滚动阻力 ' + term(bp.roll || 0) + ' + 驱动损耗 ' + term(bp.drive || 0) + ' + 内阻损耗 ' + term(bp.ohmic || 0) + ' + 加速 ' + term(bp.accel || 0) + ' + 制动回收 ' + term(bp.regen || 0) + ' + 电器/空调 ' + term(bp.aux || 0) + ' = ' + total.toFixed(1) + ' kWh）';
     };
     html += '<div class="trip-factor-total"><div class="tft-head">全程能耗分解（逐段累加 · 基准能耗环境标准：23°C / 海平面 0 m / 无风 / 电池 23°C）</div><div class="tft-grid">' +
       '<span class="tft-sum">实际全程 <b>' + trip.totalE.toFixed(1) + ' kWh</b>（外界合计 <b class="' + facClass(sumDelta) + '">' + sgn(sumDelta) + ' kWh</b>）</span>' +
-      '<span title="基准能耗：按 23°C、湿度 50%、海平面 0 m、无风、平路、电池 23°C、不预热，并保持当前空调开关状态，按实际路段车速与里程逐段计算的能耗（含空气阻力、滚动阻力、加速/回收、驱动损耗、基础电器与 23°C 下的空调负荷）">基准能耗 <b>' + trip.baseTotal.toFixed(1) + ' kWh</b><em class="base-detail">' + baseBreak(trip.baseParts, trip.baseTotal) + '</em></span>' +
-      '<span title="' + facTip.temp + '">温度 <b class="' + facClass(ft.temp) + '">' + sgn(ft.temp) + ' kWh</b><em>（空调 ' + sgn(ft.tempHvac || 0) + ' · 驱动效率 ' + sgn(ft.tempDrive || 0) + ' · 动能回收效率 ' + sgn(ft.tempRegen || 0) + ' · 温度风阻 ' + sgn(ft.tempWind || 0) + '）</em></span>' +
+      '<span title="基准能耗：按 23°C、湿度 50%、海平面 0 m、无风、平路、电池 23°C、不预热，并保持当前空调开关状态，按实际路段车速与里程逐段计算的能耗（含空气阻力、滚动阻力、加速/回收、驱动损耗、常温内阻损耗、基础电器与 23°C 下的空调负荷）">基准能耗 <b>' + trip.baseTotal.toFixed(1) + ' kWh</b><em class="base-detail">' + baseBreak(trip.baseParts, trip.baseTotal) + '</em></span>' +
+      '<span title="' + facTip.temp + '">温度 <b class="' + facClass(ft.temp) + '">' + sgn(ft.temp) + ' kWh</b><em>（空调 ' + sgn(ft.tempHvac || 0) + ' · 驱动效率 ' + sgn(ft.tempDrive || 0) + ' · 动能回收效率 ' + sgn(ft.tempRegen || 0) + ' · 温度风阻 ' + sgn(ft.tempWind || 0) + ' · 低温内阻 ' + sgn(ft.tempOhmic || 0) + '）</em></span>' +
       (Math.abs(ft.air || 0) >= 0.05 ? '<span title="' + facTip.air + '">空气密度 <b class="' + facClass(ft.air) + '">' + sgn(ft.air) + ' kWh</b><em>（空气密度降低，风阻减小）</em></span>' : '') +
       '<span title="' + facTip.alt + '">海拔 <b class="' + facClass(ft.alt) + '">' + sgn(ft.alt) + ' kWh</b><em>（爬升 ' + Math.round(ft.climbM || 0) + ' m / 下降 ' + Math.round(ft.descM || 0) + ' m）</em></span>' +
       '<span title="' + facTip.wind + '">风（逆/顺风）<b class="' + facClass(ft.wind) + '">' + sgn(ft.wind) + ' kWh</b><em>（风速 ' + (avgHead >= 0 ? '+' : '') + avgHead.toFixed(1) + ' m/s）</em></span>' +
@@ -575,7 +576,7 @@
       const sHead = st.distKm > 0 ? (f.headKm || 0) / st.distKm : 0;
       html += '<div class="sub-trip-wrap"><div class="st-head"><span class="st-idx">子行程 ' + (i + 1) + '</span><span class="st-soc">' + socTxt + '</span><span class="st-km">' + Math.round(st.distKm) + ' km</span><span class="st-dur">' + fmtHM2(st.driveSec) + '</span><b>' + st.startName + ' → ' + st.endName + '</b></div>' +
         '<div class="sub-trip"><div class="st-energy">耗电总量 <b>' + st.energy.toFixed(1) + ' kWh</b> ＝ 基准能耗 ' + st.baseE.toFixed(1) + '<em class="base-detail">' + baseBreak(st.baseParts, st.baseE) + '</em>' +
-          ' · 温度 <b class="' + facClass(f.temp) + '" title="' + facTip.temp + '">' + sgn(f.temp) + '</b><em>（空调 ' + sgn(f.tempHvac || 0) + ' · 驱动效率 ' + sgn(f.tempDrive || 0) + ' · 动能回收效率 ' + sgn(f.tempRegen || 0) + ' · 温度风阻 ' + sgn(f.tempWind || 0) + '）</em>' +
+          ' · 温度 <b class="' + facClass(f.temp) + '" title="' + facTip.temp + '">' + sgn(f.temp) + '</b><em>（空调 ' + sgn(f.tempHvac || 0) + ' · 驱动效率 ' + sgn(f.tempDrive || 0) + ' · 动能回收效率 ' + sgn(f.tempRegen || 0) + ' · 温度风阻 ' + sgn(f.tempWind || 0) + ' · 低温内阻 ' + sgn(f.tempOhmic || 0) + '）</em>' +
           (Math.abs(f.air || 0) >= 0.05 ? ' · 空气密度 <b class="' + facClass(f.air) + '" title="' + facTip.air + '">' + sgn(f.air) + '</b><em>（空气密度降低，风阻减小）</em>' : '') +
           ' · 海拔 <b class="' + facClass(f.alt) + '" title="' + facTip.alt + '">' + sgn(f.alt) + '</b><em>（爬升 ' + Math.round(f.climbM || 0) + ' m / 下降 ' + Math.round(f.descM || 0) + ' m）</em>' +
           ' · 风 <b class="' + facClass(f.wind) + '" title="' + facTip.wind + '">' + sgn(f.wind) + '</b><em>（风速 ' + (sHead >= 0 ? '+' : '') + sHead.toFixed(1) + ' m/s）</em>' +
