@@ -587,7 +587,7 @@
           '<div><label>行驶时长</label><b>' + fmtHMS(st.driveSec) + '</b></div>' +
           '<div><label>行驶区间段</label><b>' + rangeTxt + '</b></div>' +
           '<div><label>到达电量</label><b>' + st.arriveSoc.toFixed(1) + '<i>%</i></b></div>' +
-          '<div><label>电池温度</label><b>' + (st.tbStart != null ? st.tbStart.toFixed(0) + '→' + st.tbEnd.toFixed(0) + '<i>°C</i>' : '—') + '</b></div>' +
+          '<div><label>电池温度</label><b>' + (st.tbStart != null ? (Math.abs(st.tbStart) < 0.05 ? 0 : st.tbStart).toFixed(1) + '→' + (Math.abs(st.tbEnd) < 0.05 ? 0 : st.tbEnd).toFixed(1) + '<i>°C</i>' : '—') + '</b></div>' +
         '</div>' +
         '<div class="st-charts">' +
           '<div class="st-chart"><label>时速图（X 公里 · Y km/h）</label>' + sparkSvg(st.points, 'speed', '#1b1e1a', '', st.kmStart, st.kmEnd) + '</div>' +
@@ -599,7 +599,7 @@
         const atTxt = c.at ? String(c.at.getHours()).padStart(2, '0') + ':' + String(c.at.getMinutes()).padStart(2, '0') : '';
         const cname = c.label.replace(/^充电(站)?\s*·?\s*/, '');
         html += '<div class="sub-charge"><div class="sc-head"><span class="sc-ico">⚡</span><b>充电 ' + fmtHM(c.timeSec) + '</b><span class="sc-name">' + cname + '</span><span class="sc-time">到达 ' + atTxt + '</span></div>' +
-          '<div class="sc-body"><span>电量 <b>' + c.socFrom.toFixed(0) + '% → ' + c.socTo.toFixed(0) + '%</b></span><span>桩 <b>' + (c.chargerKW || c.power) + ' kW</b> → 实际 <b>' + c.power + ' kW</b> / 车型峰值 ' + c.carPeak + ' kW</span><span>时长 <b>' + fmtHM(c.timeSec) + '</b></span><span>电网 <b>' + c.gridKWh.toFixed(1) + ' kWh</b>（损耗 ' + c.lossKWh.toFixed(1) + '）</span><span>电池 <b>' + c.temp0.toFixed(0) + '→' + c.temp1.toFixed(0) + '°C</b></span></div></div>';
+          '<div class="sc-body"><span>电量 <b>' + c.socFrom.toFixed(0) + '% → ' + c.socTo.toFixed(0) + '%</b></span><span>桩 <b>' + (c.chargerKW || c.power) + ' kW</b> → 实际 <b>' + c.power + ' kW</b> / 车型峰值 ' + c.carPeak + ' kW</span><span>时长 <b>' + fmtHM(c.timeSec) + '</b></span><span>电网 <b>' + c.gridKWh.toFixed(1) + ' kWh</b>（损耗 ' + c.lossKWh.toFixed(1) + '）</span><span>电池 <b>' + (Math.abs(c.temp0) < 0.05 ? 0 : c.temp0).toFixed(1) + '→' + (Math.abs(c.temp1) < 0.05 ? 0 : c.temp1).toFixed(1) + '°C</b>（温升 +' + Math.max(0, c.temp1 - c.temp0).toFixed(1) + '°C）</span></div></div>';
       }
     });
     html += '</div>';
