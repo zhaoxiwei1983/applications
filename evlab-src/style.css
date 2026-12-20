@@ -1262,4 +1262,4 @@ b.neg{color:#c24a22}
 /* v5.12 基准细分移入括号内 */
 .base-detail{font-style:normal;color:#aab3a6;font-family:var(--mono);font-size:11px;line-height:1.6;font-variant-numeric:tabular-nums}
 .tft-grid .base-detail{display:inline}
-.st-energy .base-detail{color:#8f978b;font-size:11px}
+.st-energy .base-detail{color:inherit;font-size:inherit;line-height:inherit;font-family:inherit}
