@@ -956,22 +956,35 @@
     const amb = ambientC != null ? ambientC : (tempC != null ? tempC : 20);
     let Tb = tempC != null ? tempC : 20, tbStart = Tb, tH = 0, grid = 0, batt = 0, loss = 0, peak = 0, curve = [];
     const lo = Math.min(fromSoc, toSoc), hi = Math.max(fromSoc, toSoc);
+    const Cj = Cb * 3.6e6; // 电池热容 J/K
+    const Vpack = btype === 'lfp' ? 350 : 380; // 电池包标称电压 V（LFP 350V / NMC 380V）
+    const R25 = 0.020 * (100 / Math.max(20, batteryKWh)) * (taperExp === 'flash' ? 0.45 : 1); // 25°C 电池包内阻 Ω（100 kWh 普通 ≈ 0.020 Ω、闪充 ≈ 0.009 Ω，容量越大内阻越小）
+    let heaterKWh = 0, heaterSec = 0;
     for (let soc = lo; soc < hi - 1e-6; soc += 1) {
       const taper = chargeTaper(soc + 0.5, btype, taperExp), tempF = chargeTempFactor(Tb, btype);
       const accept = peakCar * taper * tempF; // 车辆当前 SOC/温度下能接受的最大功率
       const Pgrid = Math.max(0.5, Math.min(chargerKW, accept)), Pbatt = Pgrid * e;
       const dE = batteryKWh * 0.01, dt = dE / Pbatt;
       const dGrid = Pgrid * dt, dLoss = dGrid - dE;
-      const heat = dE * (0.010 + 0.016 * Math.sqrt(Math.max(0, Pgrid) / 150)) * (taperExp === 'flash' ? 0.65 : 1);
-      const chillerW = Tb > 35 ? 3000 * clamp((Tb - 35) / 10, 0, 1) : 0; // Tb>35°C 主动冷却
-      const cool = (25 * (Tb - amb) + chillerW) * (dt * 3600) / (Cb * 3.6e6); // 驻车充电散热（UA=25 W/K + 主动冷却）
-      // 充电过程中电池只升温不降温（散热/冷却最多抵消产热，不会低于起始温度）
-      const dT = heat / Cb * 0.80 - cool;
-      Tb = Math.max(tbStart, Math.min(48, Tb + Math.max(0, dT)));
-      tH += dt; grid += dGrid; batt += dE; loss += dLoss; if (Pgrid > peak) peak = Pgrid;
+      // 低温主动加热：Tb<25°C 时 2.0 kW 加热（由充电桩供电），到 25°C 停止
+      const heaterKW = Tb < VL.HEATER_TARGET ? VL.HEATER_POWER : 0;
+      const dHeater = heaterKW * dt;
+      // 内阻产热：Q = I²R，I = Pbatt / Vpack；低温内阻上升，高温略升
+      const R = R25 * (Tb < 25 ? 1 + 0.008 * (25 - Tb) : 1 + 0.002 * (Tb - 25));
+      const I = (Pbatt * 1000) / Vpack;
+      const qRes = I * I * R / 1000; // kW
+      const heatKW = qRes + heaterKW;
+      // 散热：驻车 UA=25 W/K；Tb>35°C 主动冷却（35→40°C 线性升至 5 kW）
+      const chillerW = Tb > 35 ? 5000 * clamp((Tb - 35) / 5, 0, 1) : 0;
+      const coolKW = (25 * (Tb - amb) + chillerW) / 1000;
+      // 充电中电池温度不下降（散热最多抵消产热）
+      const dT = Math.max(0, (heatKW - coolKW) * 1000 * dt * 3600 / Cj);
+      Tb = Math.min(48, Math.max(tbStart, Tb + dT));
+      if (heaterKW > 0) { heaterKWh += dHeater; heaterSec += dt * 3600; }
+      tH += dt; grid += dGrid + dHeater; batt += dE; loss += dLoss + dHeater; if (Pgrid > peak) peak = Pgrid;
       curve.push({ soc: Math.min(hi, soc + 1), kw: Pgrid, tb: Tb });
     }
-    return { timeSec: tH * 3600, gridKWh: grid, battKWh: batt, lossKWh: loss, tempEnd: Tb, peakKW: peak, avgKW: tH > 0 ? grid / tH : 0, curve };
+    return { timeSec: tH * 3600, gridKWh: grid, battKWh: batt, lossKWh: loss, tempEnd: Tb, peakKW: peak, avgKW: tH > 0 ? grid / tH : 0, curve, heaterKWh, heaterSec };
   };
   // 完整 0-100% 充电曲线采样（用于展示）
   VL.chargeCurve = function (batteryKWh, btype, chargerKW, tempC, eff, taperExp, carPeakKW) {
