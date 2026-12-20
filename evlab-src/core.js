@@ -987,9 +987,9 @@
     return { timeSec: tH * 3600, gridKWh: grid, battKWh: batt, lossKWh: loss, tempEnd: Tb, peakKW: peak, avgKW: tH > 0 ? grid / tH : 0, curve, heaterKWh, heaterSec };
   };
   // 完整 0-100% 充电曲线采样（用于展示）
-  VL.chargeCurve = function (batteryKWh, btype, chargerKW, tempC, eff, taperExp, carPeakKW) {
-    const r = VL.chargeTime(batteryKWh, 0, 100, btype, chargerKW, tempC, eff, taperExp, carPeakKW);
-    return { curve: r.curve, fullTimeSec: r.timeSec, peakKW: r.peakKW };
+  VL.chargeCurve = function (batteryKWh, btype, chargerKW, tempC, eff, taperExp, carPeakKW, ambientC) {
+    const r = VL.chargeTime(batteryKWh, 0, 100, btype, chargerKW, tempC, eff, taperExp, carPeakKW, ambientC);
+    return { curve: r.curve, fullTimeSec: r.timeSec, peakKW: r.peakKW, tempEnd: r.tempEnd };
   };
   // 用官方快充时间（如 10-80% 21 分钟）反推车型峰值充电功率，使曲线与厂家数据一致
   Object.keys(VL.PRESETS).forEach(id => {

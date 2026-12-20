@@ -406,7 +406,7 @@
       const tb0 = Tb; Tb = r.tempEnd;
       const pos = pointAtKm(data.points, data.cum, frac * data.cum[data.cum.length - 1]);
       const chargerKW = powerOverride || opts.power;
-      const stop = { lat: pos.lat, lon: pos.lon, frac: frac, label: label, socFrom: socNow, socTo: opts.chargeTo, timeSec: r.timeSec, gridKWh: r.gridKWh, lossKWh: r.lossKWh, battKWh: r.battKWh, temp0: tb0, temp1: Tb, peakKW: r.peakKW, avgKW: r.avgKW, power: usePower, chargerKW: chargerKW, carPeak: carPeak, auto: !isWaypoint, at: at };
+      const stop = { lat: pos.lat, lon: pos.lon, frac: frac, label: label, socFrom: socNow, socTo: opts.chargeTo, timeSec: r.timeSec, gridKWh: r.gridKWh, lossKWh: r.lossKWh, battKWh: r.battKWh, temp0: tb0, temp1: Tb, ambientC: ambientNow, peakKW: r.peakKW, avgKW: r.avgKW, power: usePower, chargerKW: chargerKW, carPeak: carPeak, auto: !isWaypoint, at: at };
       stops.push(stop);
       rows.push({ type: 'charge', idx: rows.length + 1, label: label, socFrom: socNow, socTo: opts.chargeTo, power: usePower, chargerKW: chargerKW, carPeak: carPeak, timeSec: r.timeSec, gridKWh: r.gridKWh, lossKWh: r.lossKWh, battKWh: r.battKWh, temp0: tb0, temp1: Tb, peakKW: r.peakKW, avgKW: r.avgKW });
       return stop;
@@ -616,8 +616,9 @@
     if (note) {
       const effP = Math.min(trip.power, trip.carPeak), taper = trip.taper != null ? trip.taper : 1;
       const tb0 = st0 ? st0.temp0 : trip.TbStart; // 与高亮区间一致的起始电池温度
-      const r = VL.chargeTime(trip.nominal, fromSoc, toSoc, trip.btype, effP, tb0, trip.chargeEff, taper, trip.carPeak);
-      const full = VL.chargeCurve(trip.nominal, trip.btype, effP, tb0, trip.chargeEff, taper, trip.carPeak);
+      const amb0 = st0 && st0.ambientC != null ? st0.ambientC : (trip.env && trip.env.segments && trip.env.segments.length ? trip.env.segments[0].temp : tb0);
+      const r = VL.chargeTime(trip.nominal, fromSoc, toSoc, trip.btype, effP, tb0, trip.chargeEff, taper, trip.carPeak, amb0);
+      const full = VL.chargeCurve(trip.nominal, trip.btype, effP, tb0, trip.chargeEff, taper, trip.carPeak, amb0);
       note.innerHTML = '车型充电曲线（' + (trip.btype === 'lfp' ? 'LFP' : 'NMC') + (taper === 'flash' ? ' · 闪充' : '') + ' · 车型峰值 ' + trip.carPeak + ' kW · 充电桩 ' + trip.power + ' kW → 实际 ' + effP + ' kW）<br>' +
         '高亮区间 <b>' + fromSoc.toFixed(0) + '% → ' + toSoc.toFixed(0) + '%</b>：约 <b>' + fmtHM(r.timeSec) + '</b> · 峰值 <b>' + r.peakKW.toFixed(0) + ' kW</b> · 平均 <b>' + r.avgKW.toFixed(0) + ' kW</b><br>' +
         '0 → 100% 约 <b>' + fmtHM(full.fullTimeSec) + '</b> · 电池温升 <b>+' + Math.max(0, r.tempEnd - tb0).toFixed(1) + '°C</b>' +
@@ -632,7 +633,8 @@
     const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
     const effP = Math.min(trip.power, trip.carPeak || trip.power), taper = trip.taper != null ? trip.taper : 1;
     const tbCurve = trip.stops && trip.stops.length ? trip.stops[0].temp0 : trip.TbStart;
-    const full = VL.chargeCurve(trip.nominal, trip.btype, effP, tbCurve, trip.chargeEff, taper, trip.carPeak);
+    const ambCurve = trip.stops && trip.stops.length && trip.stops[0].ambientC != null ? trip.stops[0].ambientC : (trip.env && trip.env.segments && trip.env.segments.length ? trip.env.segments[0].temp : tbCurve);
+    const full = VL.chargeCurve(trip.nominal, trip.btype, effP, tbCurve, trip.chargeEff, taper, trip.carPeak, ambCurve);
     const pts = full.curve; if (!pts.length) return;
     const padL = 26, padR = 8, padT = 10, padB = 16, iw = w - padL - padR, ih = h - padT - padB;
     const maxP = Math.max(10, full.peakKW * 1.08);
