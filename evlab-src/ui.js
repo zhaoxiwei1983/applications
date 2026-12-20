@@ -565,22 +565,56 @@
   }
 
   // ---------------- model library / style / paint ----------------
+  function selectLibGroup(k) {
+    const tree = VL.LIB_TREE;
+    libGroup = k; if (tree[k].segments[0]) libSeg[k] = tree[k].segments[0].id;
+    // 点击分类自动匹配代表车型：热门/轿车 → 小米SU7，SUV → Model Y，MPV → 理想MEGA
+    const want = k === 'suv' ? 'Model Y' : k === 'mpv' ? '理想MEGA' : '小米SU7';
+    const id = VL.findId ? VL.findId(want) : null, tp = id && VL.PRESETS[id];
+    if (tp) {
+      const seg = tree[k].segments.find(s => s.ids.indexOf(id) >= 0); if (seg) libSeg[k] = seg.id;
+      if (state.preset !== id) { selectPreset(id); return; }
+    }
+    renderLibrary();
+  }
+  function renderLibDock() {
+    const tabs = $('#libDockTabs'), chips = $('#libDockChips');
+    if (!tabs || !chips) return;
+    const tree = VL.LIB_TREE, keys = ['hot', 'sedan', 'suv', 'mpv'];
+    tabs.innerHTML = '';
+    keys.forEach(k => {
+      const b = document.createElement('button'); b.textContent = tree[k].name; b.className = (k === libGroup ? 'on' : '');
+      b.onclick = () => selectLibGroup(k);
+      tabs.appendChild(b);
+    });
+    const grp = tree[libGroup], segs = grp.segments;
+    const seg = segs.find(s => s.id === libSeg[libGroup]) || segs[0];
+    chips.innerHTML = '';
+    seg.ids.forEach(id => {
+      const p = VL.PRESETS[id]; if (!p) return;
+      const b = document.createElement('button');
+      b.className = 'm-chip' + (id === state.preset ? ' on' : '');
+      b.setAttribute('data-id', id);
+      const hex = (VL.PAINT_MAP[p.paint] || VL.PAINTS[0]).hex;
+      b.innerHTML = '<i style="background:' + hex + '"></i><b>' + p.name + '</b><em>' + p.segment + '</em>';
+      b.onclick = () => selectPreset(id);
+      chips.appendChild(b);
+    });
+    updateLibDock();
+  }
+  function updateLibDock() {
+    const dock = $('#libDock'), grid = $('#libGrid');
+    if (!dock || !grid) return;
+    const show = grid.getBoundingClientRect().bottom < 0 && window.scrollY > 0;
+    dock.classList.toggle('show', show);
+    dock.setAttribute('aria-hidden', show ? 'false' : 'true');
+  }
   function renderLibrary() {
     const tree = VL.LIB_TREE, keys = ['hot', 'sedan', 'suv', 'mpv'];
     const tabs = $('#libTabs'); tabs.innerHTML = '';
     keys.forEach(k => {
       const b = document.createElement('button'); b.textContent = tree[k].name; b.className = (k === libGroup ? 'on' : '');
-      b.onclick = () => {
-        libGroup = k; if (tree[k].segments[0]) libSeg[k] = tree[k].segments[0].id;
-        // 点击分类自动匹配代表车型：热门/轿车 → 小米SU7，SUV → Model Y，MPV → 理想MEGA
-        const want = k === 'suv' ? 'Model Y' : k === 'mpv' ? '理想MEGA' : '小米SU7';
-        const id = VL.findId ? VL.findId(want) : null, tp = id && VL.PRESETS[id];
-        if (tp) {
-          const seg = tree[k].segments.find(s => s.ids.indexOf(id) >= 0); if (seg) libSeg[k] = seg.id;
-          if (state.preset !== id) { selectPreset(id); return; }
-        }
-        renderLibrary();
-      };
+      b.onclick = () => selectLibGroup(k);
       tabs.appendChild(b);
     });
     const grp = tree[libGroup], segs = grp.segments;
@@ -608,6 +642,7 @@
       grid.appendChild(b);
     });
     updateModelSelected();
+    renderLibDock();
   }
 
   function updateModelSelected() {
@@ -820,9 +855,9 @@
     if ($('#shareClose')) $('#shareClose').onclick = closeShare;
     if ($('#shareModal')) $('#shareModal').addEventListener('click', e => { if (e.target === $('#shareModal')) closeShare(); });
     $$('#shareModal .share-opt').forEach(b => { b.onclick = () => handleShare(b.dataset.sh); });
-    window.addEventListener('scroll', () => { syncFloatButtons(); computeDockMode(); }, { passive: true });
-    window.addEventListener('resize', () => { syncFloatButtons(); computeDockMode(); });
-    syncFloatButtons(); computeDockMode();
+    window.addEventListener('scroll', () => { syncFloatButtons(); computeDockMode(); updateLibDock(); }, { passive: true });
+    window.addEventListener('resize', () => { syncFloatButtons(); computeDockMode(); updateLibDock(); });
+    syncFloatButtons(); computeDockMode(); updateLibDock();
 
     // quick nav
     $$('.quick-nav button').forEach(b => b.onclick = () => {
@@ -1145,13 +1180,15 @@
     const cv = $('#stage'); if (!cv || !VL.Car3D) return;
     stageReady = VL.Car3D.init(cv, { onFrame: function (box) { lastBox = box; positionDims(box); } });
     if (stageReady) {
-      VL.Car3D.setModel({ name: (presetOf() && presetOf().name) || '', specs: specs, paint: state.paint, wheelStyle: state.wheelStyle, sideStep: state.sideStep, extras: state.extras, shape: state.shape, fit: true });
+      const p = presetOf();
+      VL.Car3D.setModel({ name: (p && p.name) || '', cat: (p && p.cat) || '', segment: (p && p.segment) || '', specs: specs, paint: state.paint, wheelStyle: state.wheelStyle, sideStep: state.sideStep, extras: state.extras, shape: state.shape, fit: true });
       VL.Car3D.setSpeed(0);
     }
   }
   function updateStage(fit) {
     if (!stageReady) return;
-    VL.Car3D.setModel({ name: (presetOf() && presetOf().name) || '', specs: specs, paint: state.paint, wheelStyle: state.wheelStyle, sideStep: state.sideStep, extras: state.extras, shape: state.shape, fit: !!fit });
+    const p = presetOf();
+    VL.Car3D.setModel({ name: (p && p.name) || '', cat: (p && p.cat) || '', segment: (p && p.segment) || '', specs: specs, paint: state.paint, wheelStyle: state.wheelStyle, sideStep: state.sideStep, extras: state.extras, shape: state.shape, fit: !!fit });
   }
   function updateDimsLabels() {
     if (!specs) return;

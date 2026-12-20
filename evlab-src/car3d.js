@@ -490,12 +490,19 @@
   'use strict';
   const VL = window.VL;
   let stage = null, speed = 0, lastTs = 0, curPaint = 'bayblue';
-  let wrapEl = null, su7 = null, su7Active = false, su7Seq = 0;
+  let wrapEl = null, viewer = null, viewerActive = false, viewerSeq = 0, lastModel = null;
   function loop(ts) {
     requestAnimationFrame(loop);
     if (!stage) return;
     const dt = Math.min(0.05, (ts - lastTs) / 1000 || 0.016); lastTs = ts;
-    if (su7Active && su7 && su7.ready) su7.frame(dt, speed); else stage.frame(dt, speed);
+    if (viewerActive && viewer) viewer.frame(dt); else stage.frame(dt, speed);
+  }
+  function fallbackStage() {
+    viewerActive = false;
+    if (wrapEl) wrapEl.classList.remove('su7-on');
+    if (!stage || !lastModel) return;
+    stage.setPaint(curPaint);
+    stage.setModel({ dims: { L: lastModel.specs.L, W: lastModel.specs.W, H: lastModel.specs.H }, specs: lastModel.specs, extras: lastModel.extras || {} });
   }
   VL.Car3D = {
     init(canvas, opts) {
@@ -524,27 +531,31 @@
     setModel(m) {
       if (!stage || !m) return;
       curPaint = m.paint || curPaint;
-      const isSu7 = !!(m.name && /SU7/i.test(m.name) && !/Ultra/i.test(m.name));
-      if (isSu7 && wrapEl && VL.createSu7Viewer) {
-        const seq = ++su7Seq;
-        if (!su7) su7 = VL.createSu7Viewer({ wrap: wrapEl, specs: m.specs, onFail: () => { su7Active = false; if (wrapEl) wrapEl.classList.remove('su7-on'); } });
-        su7.setPaint(curPaint); su7.setSpecs(m.specs);
-        su7.load().then(() => {
-          if (seq !== su7Seq || !su7) return;
-          su7.setPaint(curPaint); su7.setSpecs(m.specs);
-          su7Active = true; su7.activate();
-        }).catch(() => { if (seq === su7Seq) { su7Active = false; if (wrapEl) wrapEl.classList.remove('su7-on'); } });
+      lastModel = m;
+      const key = VL.resolveCarModel ? VL.resolveCarModel(m.name, m.cat, m.segment, m.shape && m.shape.style) : null;
+      if (key && VL.createCarViewer && wrapEl && VL.CAR_MODELS && VL.CAR_MODELS[key]) {
+        const seq = ++viewerSeq;
+        if (!viewer) viewer = VL.createCarViewer({ wrap: wrapEl, onFail: fallbackStage });
+        viewer.setPaint(curPaint);
+        viewer.show(key, m.specs).then(function () {
+          if (seq !== viewerSeq) return;
+          viewerActive = true;
+          viewer.activate();
+        }).catch(function () {
+          if (seq !== viewerSeq) return;
+          fallbackStage();
+        });
       } else {
-        su7Seq++;
-        su7Active = false;
-        if (su7) su7.deactivate();
+        viewerSeq++;
+        viewerActive = false;
+        if (viewer) viewer.deactivate();
         stage.setPaint(curPaint);
         stage.setModel({ dims: { L: m.specs.L, W: m.specs.W, H: m.specs.H }, specs: m.specs, extras: m.extras || {} });
       }
     },
     setSpeed(v) { speed = v || 0; },
-    setPaint(id) { curPaint = id || curPaint; if (su7) su7.setPaint(curPaint); if (stage) stage.setPaint(curPaint); },
-    setView() { if (su7Active && su7) su7.resetView(); else if (stage) stage.resetView(); }
+    setPaint(id) { curPaint = id || curPaint; if (viewer) viewer.setPaint(curPaint); if (stage) stage.setPaint(curPaint); },
+    setView() { if (viewerActive && viewer) viewer.resetView(); else if (stage) stage.resetView(); }
   };
 })();
 

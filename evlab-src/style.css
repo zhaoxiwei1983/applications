@@ -1271,7 +1271,23 @@ b.neg{color:#c24a22}
 .stage-wrap.su7-on #su7Stage{display:block}
 .su7-loading{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:4;padding:6px 12px;border-radius:999px;background:rgba(8,12,10,.72);border:1px solid rgba(255,255,255,.14);color:#d6ff4f;font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;display:none;pointer-events:none;white-space:nowrap}
 .stage-wrap.su7-on .su7-loading{display:block}
-.su7-credit{position:absolute;right:14px;bottom:10px;z-index:4;font-family:var(--mono);font-size:8.5px;color:rgba(238,241,234,.5);text-decoration:none;display:none;letter-spacing:.02em}
+.su7-credit{position:absolute;right:14px;bottom:10px;z-index:4;font-family:var(--mono);font-size:8.5px;color:rgba(238,241,234,.5);text-decoration:none;display:none;letter-spacing:.02em;max-width:min(360px,46vw);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .su7-credit:hover{color:#d6ff4f}
 .stage-wrap.su7-on .su7-credit{display:block}
-@media (max-width:560px){.su7-credit{right:10px;top:58px;bottom:auto;font-size:8px}.su7-loading{bottom:12px;font-size:9.5px}}
+@media (max-width:560px){.su7-credit{right:10px;top:58px;bottom:auto;font-size:8px;max-width:200px}.su7-loading{bottom:12px;font-size:9.5px}}
+
+/* ================= v5.18 车型库磁吸悬浮窗 ================= */
+.lib-dock{position:fixed;top:0;left:0;right:0;z-index:76;background:rgba(247,245,237,.97);backdrop-filter:blur(10px);border-bottom:1px solid rgba(27,30,26,.12);box-shadow:0 8px 24px rgba(11,14,13,.10);transform:translateY(-102%);opacity:0;pointer-events:none;transition:transform .22s ease,opacity .18s ease}
+.lib-dock.show{transform:translateY(0);opacity:1;pointer-events:auto}
+.lib-dock-inner{max-width:1320px;margin:0 auto;padding:7px 16px;display:flex;align-items:center;gap:10px}
+.lib-dock-tabs{display:inline-flex;gap:2px;background:#ece8dc;border-radius:8px;padding:2px;flex:0 0 auto}
+.lib-dock-tabs button{height:24px;padding:0 10px;border-radius:6px;font-size:10.5px;color:var(--muted);font-weight:500;transition:all .15s}
+.lib-dock-tabs button:hover{color:#1b1e1a}
+.lib-dock-tabs button.on{background:#141a17;color:var(--acid);font-weight:700}
+.lib-dock-chips{display:flex;flex-wrap:nowrap;gap:6px;flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none}
+.lib-dock-chips::-webkit-scrollbar{display:none}
+.lib-dock-chips .m-chip{height:24px;padding:0 9px 0 7px;border-radius:12px;font-size:10.5px;gap:5px;flex:0 0 auto}
+.lib-dock-chips .m-chip i{width:7px;height:7px}
+.lib-dock-chips .m-chip em{display:none}
+.lib-dock-chips .m-chip:hover{transform:none}
+@media (max-width:560px){.lib-dock-inner{padding:6px 10px;gap:8px}.lib-dock-tabs button{height:22px;padding:0 8px;font-size:10px}.lib-dock-chips .m-chip{height:22px;font-size:10px;padding:0 8px 0 6px}}
