@@ -314,7 +314,7 @@
     const carBase = Object.assign({}, carP, { preheat: false, preheatLeft: 0 });
     const base = { distKm: distKm, speedKmh: speed, speedEndKmh: sg.speedEndKmh, temp: 23, humidity: 50, altitude: 0, headwind: 0, slopePct: 0, startTb: 23 };
     const r0 = VL.tripSegment(base, carBase), E0 = r0.energyKWh;
-    const baseAccel = Math.max(0, E0 - r0.aeroKWh - r0.rollKWh - r0.driveLossKWh - r0.auxKWh + r0.regenKWh);
+    const baseAccel = r0.accelKWh != null ? r0.accelKWh : Math.max(0, E0 - r0.aeroKWh - r0.rollKWh - r0.driveLossKWh - r0.auxKWh + r0.regenKWh);
     const baseParts = { aero: r0.aeroKWh, roll: r0.rollKWh, drive: r0.driveLossKWh, aux: r0.auxKWh, accel: baseAccel, regen: -r0.regenKWh };
     const t1 = Object.assign({}, base, { temp: sg.temp }), E1 = VL.tripSegment(t1, carBase).energyKWh;
     const t2 = Object.assign({}, t1, { humidity: sg.humidity }), E2 = VL.tripSegment(t2, carBase).energyKWh;
@@ -559,13 +559,9 @@
       (function () {
         const bp = trip.baseParts || {};
         const sum = (bp.aero || 0) + (bp.roll || 0) + (bp.drive || 0) + (bp.aux || 0) + (bp.accel || 0) + (bp.regen || 0);
-        return '<div class="tft-base"><span class="tft-base-head">基准细分（合计 ' + sum.toFixed(1) + ' kWh）</span>' +
-          '<span>空气阻力 <b>' + (bp.aero || 0).toFixed(1) + '</b></span>' +
-          '<span>滚动阻力 <b>' + (bp.roll || 0).toFixed(1) + '</b></span>' +
-          '<span>驱动损耗 <b>' + (bp.drive || 0).toFixed(1) + '</b></span>' +
-          '<span>加速 <b>' + (bp.accel || 0).toFixed(1) + '</b></span>' +
-          '<span>制动回收 <b>' + (bp.regen || 0).toFixed(1) + '</b></span>' +
-          '<span>电器/空调 <b>' + (bp.aux || 0).toFixed(1) + '</b></span></div>';
+        const term = v => (v < -0.05 ? '−' + Math.abs(v).toFixed(1) : v.toFixed(1));
+        return '<div class="tft-base"><span class="tft-base-head">基准细分</span><span class="tft-base-formula">' +
+          '空气阻力 <b>' + term(bp.aero || 0) + '</b> + 滚动阻力 <b>' + term(bp.roll || 0) + '</b> + 驱动损耗 <b>' + term(bp.drive || 0) + '</b> + 加速 <b>' + term(bp.accel || 0) + '</b> + 制动回收 <b>' + term(bp.regen || 0) + '</b> + 电器/空调 <b>' + term(bp.aux || 0) + '</b> = <b class="tft-base-total">' + sum.toFixed(1) + ' kWh</b></span></div>';
       })() +
       '</div>';
     html += '</div>'; // trip-overview

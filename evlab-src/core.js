@@ -880,7 +880,7 @@
     const dAlt = (seg.slopePct || 0) / 100 * seg.distKm * 1000; // 本段海拔变化（m），上坡为正
     const UA = 25 + 0.8 * ((speed1 + speed2) / 2); // 电池包对环境的散热系数 W/K（风冷：25 + 0.8×车速）
     let preLeft = car.preheatLeft != null ? car.preheatLeft : (car.preheat ? VL.HEATER_MAX_SEC : 0);
-    let Tb = seg.startTb != null ? seg.startTb : seg.temp, energy = 0, aeroE = 0, rollE = 0, gradeE = 0, altE = 0, auxE = 0, heaterE = 0, regenE = 0, driveLoss = 0;
+    let Tb = seg.startTb != null ? seg.startTb : seg.temp, energy = 0, aeroE = 0, rollE = 0, accelE = 0, gradeE = 0, altE = 0, auxE = 0, heaterE = 0, regenE = 0, driveLoss = 0;
     for (let i = 0; i < steps; i++) {
       let heaterKW = 0;
       if (car.preheat && Tb < VL.HEATER_TARGET && preLeft > 0) {
@@ -905,8 +905,8 @@
       if (Pw >= 0) {
         const Ew = Pw * dtH, Ed = Ew / eta;
         driveLoss += Ed - Ew; stepE = Ed + auxKW * dtH;
-        const s = Math.max(1e-6, Math.max(Fa, 0) + Math.max(Fr, 0));
-        aeroE += Ew * Math.max(Fa, 0) / s; rollE += Ew * Math.max(Fr, 0) / s;
+        const pA = Math.max(Fa, 0), pR = Math.max(Fr, 0), pI = Math.max(Fi, 0), s = Math.max(1e-6, pA + pR + pI);
+        aeroE += Ew * pA / s; rollE += Ew * pR / s; accelE += Ew * pI / s;
         lossHeat = (Ed - Ew) * 0.55;
         if (dEp >= 0) { const Ec = dEp / eta; altE += Ec; stepE += Ec; lossHeat += Ec * 0.015; }
         else { const Er = dEp * VL.REGEN_BASE * rtf * 0.92; altE += Er; stepE += Er; regenE += -Er; }
@@ -924,7 +924,7 @@
       Tb += (lossHeat * 3.6e6 - UA * (Tb - seg.temp) * dtS - chiller) / Cj;
       Tb = clamp(Tb, -35, 55);
     }
-    return { energyKWh: energy, tbEnd: Tb, aeroKWh: aeroE, rollKWh: rollE, gradeKWh: gradeE, altKWh: altE, auxKWh: auxE, heaterKWh: heaterE, heaterSec: heaterE / VL.HEATER_POWER * 3600, regenKWh: regenE, driveLossKWh: driveLoss, auxKW: VL.AUX_BASE + hvac.kw, hvacKW: hvac.kw, hours };
+    return { energyKWh: energy, tbEnd: Tb, aeroKWh: aeroE, rollKWh: rollE, accelKWh: accelE, gradeKWh: gradeE, altKWh: altE, auxKWh: auxE, heaterKWh: heaterE, heaterSec: heaterE / VL.HEATER_POWER * 3600, regenKWh: regenE, driveLossKWh: driveLoss, auxKW: VL.AUX_BASE + hvac.kw, hvacKW: hvac.kw, hours };
   };
 
   // 充电功率曲线（按 SOC 分段线性；低功率交流桩几乎不衰减）
