@@ -905,7 +905,7 @@
       toast('发送失败：留言已复制，请发至 zhaoxiwei@sina.com');
     };
     const ctrl = new AbortController(), timer = setTimeout(() => { try { ctrl.abort(); } catch (e) { } }, 6000);
-    fetch('https://formsubmit.co/ajax/zhaoxiwei@sina.com', {
+    fetch('https://formsubmit.co/ajax/f2b3d74c36a4ed9118338bf4bb9e4066', {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, signal: ctrl.signal,
       body: JSON.stringify({ name: name, contact: contact, message: text, _subject: 'EVLAB 站长留言 · ' + name, _template: 'table', 页面: location.href, 时间: new Date().toLocaleString('zh-CN') })
     }).then(r => r.json()).then(j => { clearTimeout(timer); finish(!!(j && (j.success === true || j.success === 'true')), '返回异常'); })
@@ -1029,7 +1029,7 @@
     const heatInfo = '电池包约 ' + Math.round(ti.massKg) + ' kg · 比热 ' + ti.cp.toFixed(2) + ' kJ/(kg·K) · 热容 ' + Cb.toFixed(3) + ' kWh/K';
     const maxE = VL.HEATER_POWER * VL.HEATER_MAX_SEC / 3600, maxRise = maxE / Cb;
     const tFull = (VL.HEATER_TARGET - t0) * Cb / VL.HEATER_POWER * 3600;
-    const foldTxt = r.heaterEnergy > 0.005 ? ' · 一次性出发前耗电：本次行程总能耗 +' + r.heaterEnergy.toFixed(2) + ' kWh，不计入百公里电耗（续航已扣除）' : '';
+    const foldTxt = r.heaterEnergy > 0.005 && r.distKm > 0 ? ' · 已计入百公里电耗（按本次工况里程 ' + r.distKm.toFixed(1) + ' km 折合 +' + (r.heaterEnergy / r.distKm * 100).toFixed(1) + ' kWh/100km）' : '';
     if (state.preheat) {
       if (t0 >= VL.HEATER_TARGET) pn.innerHTML = '电池 ' + t0.toFixed(0) + '°C 已达 25°C 目标，<b>预热器不启动</b>，不额外耗电。' + heatInfo;
       else if (r.preheatReachSec >= 0) {
@@ -1078,7 +1078,7 @@
     $('#hvacToggle').classList.toggle('on', state.hvacOn);
 
     // energy flow
-    const c = r.comp, pos = Math.max(0.01, r.posTotal), order = ['aero', 'roll', 'accel', 'aux', 'drive'];
+    const c = r.comp, pos = Math.max(0.01, r.posTotal), order = ['aero', 'roll', 'accel', 'aux', 'preheat', 'drive'];
     const bar = $('#compBar'); bar.innerHTML = '';
     order.forEach(k => {
       const v = Math.max(0, c[k]); if (v < 0.02) return;

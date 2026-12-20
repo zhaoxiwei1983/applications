@@ -529,7 +529,7 @@
     const avgHead = trip.distKm > 0 ? (ft.headKm || 0) / trip.distKm : 0;
     html += '<div class="trip-factor-total"><div class="tft-head">全程能耗分解（逐段累加 · 相对基准：23°C / 海平面 0 m / 无风 / 电池 23°C）</div><div class="tft-grid">' +
       '<span class="tft-sum">实际全程 <b>' + trip.totalE.toFixed(1) + ' kWh</b>（外界合计 <b class="' + facClass(sumDelta) + '">' + sgn(sumDelta) + ' kWh</b>）</span>' +
-      '<span>基准能耗 <b>' + trip.baseTotal.toFixed(1) + ' kWh</b></span>' +
+      '<span title="基准能耗：按 23°C、湿度 50%、海平面 0 m、无风、平路、电池 23°C、不预热，并保持当前空调开关状态，按实际路段车速与里程逐段计算的能耗（含空气阻力、滚动阻力、加速/回收、驱动损耗、基础电器与 23°C 下的空调负荷）">基准能耗 <b>' + trip.baseTotal.toFixed(1) + ' kWh</b></span>' +
       '<span title="' + facTip.temp + '">温度 <b class="' + facClass(ft.temp) + '">' + sgn(ft.temp) + ' kWh</b><em>（空调 ' + sgn(ft.tempHvac || 0) + ' · 驱动效率 ' + sgn(ft.tempDrive || 0) + ' · 动能回收效率 ' + sgn(ft.tempRegen || 0) + ' · 温度风阻 ' + sgn(ft.tempWind || 0) + '）</em></span>' +
       (Math.abs(ft.air || 0) >= 0.05 ? '<span title="' + facTip.air + '">空气密度 <b class="' + facClass(ft.air) + '">' + sgn(ft.air) + ' kWh</b><em>（空气密度降低，风阻减小）</em></span>' : '') +
       '<span title="' + facTip.alt + '">海拔 <b class="' + facClass(ft.alt) + '">' + sgn(ft.alt) + ' kWh</b><em>（爬升 ' + Math.round(ft.climbM || 0) + ' m / 下降 ' + Math.round(ft.descM || 0) + ' m）</em></span>' +
@@ -581,7 +581,7 @@
     const toSoc = st0 ? st0.socTo : trip.chargeTo;
     html += '<div class="trip-curve-box"><div><canvas id="tripCurveCanvas"></canvas></div>' +
       '<div class="trip-curve-note" id="tripCurveNote"></div></div>';
-    html += '<div class="trip-notes">说明：充电时长按当前车型的电池容量、化学体系（' + (trip.btype === 'lfp' ? 'LFP' : 'NMC') + '）、车型峰值充电功率（由官方快充时间校准）与锥度曲线、充电桩功率、电池温度衰减积分得到（实际功率取「充电桩功率」与「车型峰值」的较小值；比亚迪闪充车型采用闪充曲线，1500 kW 闪充下 10→97% 约 9 分钟）；行驶时长与能耗按路段限速分段模拟（根据 OSRM 道路名称/编号推断：高速 120、快速/高架/环路 100、国道 80、省道 70、城市道路 60–80 km/h），逐段计算能耗后求和得到总能耗、平均电耗与平均时速；温度 / 空气密度 / 海拔 / 风 / 电池温度按逐段顺序分解，正值为额外能耗损失、负值为收益（温度：空调负荷与电池/驱动效率变化；空气密度：海拔升高、空气密度降低，风阻减小；海拔：车重×高差势能，上坡耗电、下坡回收；风：逆风增阻、顺风减阻；电池温度：低温效率/回收受限与主动预热）；电池温度按「行驶产热 + 车速相关风冷 + 充电升温 + 主动预热」动态演化，并联动低温驱动效率、回收功率与最大可用电量；计算式：温度 = E(实际气温) − E(23°C)（空调项取 HVAC 功率差；驱动效率、动能回收效率、温度风阻三项按低温 η、低温回收系数与气温→空气密度分别对比基准）；电池预热 = 2.0 kW × 加热时长（≤30 分钟或至 25°C），沿途天气、海拔、风向风速来自 Open-Meteo，路线来自 OSRM，离线时回退到内置城市坐标与当前环境设定。</div>';
+    html += '<div class="trip-notes">说明：充电时长按当前车型的电池容量、化学体系（' + (trip.btype === 'lfp' ? 'LFP' : 'NMC') + '）、车型峰值充电功率（由官方快充时间校准）与锥度曲线、充电桩功率、电池温度衰减积分得到（实际功率取「充电桩功率」与「车型峰值」的较小值；比亚迪闪充车型采用闪充曲线，1500 kW 闪充下 10→97% 约 9 分钟）；行驶时长与能耗按路段限速分段模拟（根据 OSRM 道路名称/编号推断：高速 120、快速/高架/环路 100、国道 80、省道 70、城市道路 60–80 km/h），逐段计算能耗后求和得到总能耗、平均电耗与平均时速；温度 / 空气密度 / 海拔 / 风 / 电池温度按逐段顺序分解，正值为额外能耗损失、负值为收益（温度：空调负荷与电池/驱动效率变化；空气密度：海拔升高、空气密度降低，风阻减小；海拔：车重×高差势能，上坡耗电、下坡回收；风：逆风增阻、顺风减阻；电池温度：低温效率/回收受限与主动预热）；电池温度按「行驶产热 + 车速相关风冷 + 充电升温 + 主动预热」动态演化，并联动低温驱动效率、回收功率与最大可用电量；计算式：温度 = E(实际气温) − E(23°C)（空调项取 HVAC 功率差；驱动效率、动能回收效率、温度风阻三项按低温 η、低温回收系数与气温→空气密度分别对比基准）；电池预热 = 2.0 kW × 加热时长（≤30 分钟或至 25°C），基准能耗 = 按 23°C / 湿度 50% / 海平面 0 m / 无风 / 平路 / 电池 23°C / 不预热（保持当前空调开关状态）逐段计算的能耗，包含空气阻力、滚动阻力、加速与回收、驱动损耗、基础电器及 23°C 下的空调负荷；实际全程 = 基准 + 温度（空调/驱动效率/动能回收效率/温度风阻）+ 空气密度 + 海拔 + 风 + 电池预热；沿途天气、海拔、风向风速来自 Open-Meteo，路线来自 OSRM，离线时回退到内置城市坐标与当前环境设定。</div>';
     box.innerHTML = html;
     const cv = $('#tripCurveCanvas');
     if (cv) drawChargeCurve(cv, trip, fromSoc, toSoc);

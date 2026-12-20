@@ -763,7 +763,8 @@
   }
   VL.getTrace = getTrace;
   function steadyTrace(speedKmh, durOverride) {
-    const sp = Math.max(5, speedKmh), dur = durOverride || 121, vms = new Array(dur).fill(sp / 3.6), v = new Array(dur).fill(sp);
+    // 定速工况默认按 30 分钟（1800 秒）计算，使出发前一次性预热（最长 30 分钟）按同尺度里程折算
+    const sp = Math.max(5, speedKmh), dur = durOverride || 1800, vms = new Array(dur).fill(sp / 3.6), v = new Array(dur).fill(sp);
     return { cycle: 'steady', style: 'normal', v, vms, dur, avg: sp, max: sp, distKm: (sp / 3.6) * dur / 1000 };
   }
   VL.steadyTrace = steadyTrace;
@@ -825,17 +826,17 @@
   function simulate(trace, p) {
     const base = simulateCore(trace, p); let regen = base.regenRaw, rawBatt = base.gross - regen;
     if (p.slope < -0.2) { const flatCore = simulateCore(trace, Object.assign({}, p, { slope: 0 })), flatBatt = flatCore.gross - flatCore.regenRaw, floor = 0.25 * flatBatt; if (rawBatt < floor) regen = Math.max(0, base.gross - floor); rawBatt = base.gross - regen; }
-    // 预热为一次行程一次的出发前耗电：计入总能耗与续航扣除，但不计入工况百公里电耗
-    const cons = (rawBatt - base.Eheater) / base.distKm * 100, k = 100 / base.distKm;
-    const comp = { aero: base.parts.aero * k, roll: base.parts.roll * k, accel: (base.parts.accel + base.parts.grade + base.parts.gradeDown) * k, aux: (base.Eaux - base.Eheater) * k, drive: base.Epos * (1 / base.etaDrive - 1) * k, regen: -regen * k };
-    const posTotal = comp.aero + comp.roll + comp.accel + comp.aux + comp.drive;
+    // 预热为一次行程一次的出发前耗电：计入总能耗与百公里电耗（能量流单独列「电池预热」）
+    const cons = rawBatt / base.distKm * 100, k = 100 / base.distKm;
+    const comp = { aero: base.parts.aero * k, roll: base.parts.roll * k, accel: (base.parts.accel + base.parts.grade + base.parts.gradeDown) * k, aux: (base.Eaux - base.Eheater) * k, preheat: base.Eheater * k, drive: base.Epos * (1 / base.etaDrive - 1) * k, regen: -regen * k };
+    const posTotal = comp.aero + comp.roll + comp.accel + comp.aux + comp.preheat + comp.drive;
     const soh = p.soh != null ? p.soh : 100;
     const usableFactorAvg = base.usableFactorAvg != null ? base.usableFactorAvg : tempUsableFactor(p.batteryType, base.TbEnd);
     const usableAuto = p.battery * (soh / 100) * usableFactorAvg;
     const usable = p.usableMode === 'manual' ? clamp(p.usableManual, 0, 200) * (soh / 100) * usableFactorAvg : usableAuto;
     const usableStart = p.battery * (soh / 100) * tempUsableFactor(p.batteryType, base.TbStart);
     const usableEnd = p.battery * (soh / 100) * tempUsableFactor(p.batteryType, base.TbEnd);
-    const range = Math.max(0, usable - base.Eheater) / Math.max(cons, 0.2) * 100, price = p.price != null ? p.price : VL.DEFAULT_PRICE, chargeEff = p.chargeEff != null ? p.chargeEff : 1;
+    const range = usable / Math.max(cons, 0.2) * 100, price = p.price != null ? p.price : VL.DEFAULT_PRICE, chargeEff = p.chargeEff != null ? p.chargeEff : 1;
     return {
       cons, range, usable, usableAuto, usableStart, usableEnd, usableFactorAvg, usablePctAvg: usableAuto / Math.max(0.1, p.battery * soh / 100) * 100, usablePctStart: usableStart / Math.max(0.1, p.battery * soh / 100) * 100, usablePctEnd: usableEnd / Math.max(0.1, p.battery * soh / 100) * 100, distKm: base.distKm, avgSpeed: trace.avg, maxSpeed: trace.max, dur: trace.dur, comp, posTotal, regenAbs: -comp.regen, instPower: base.instPower, instCons: base.instCons,
       hvacKW: base.hvac.kw, hvac: base.hvac, auxKW: base.auxKW, heaterEnergy: base.Eheater, heaterTimeSec: base.heaterTime, heaterDistKm: base.heaterDistKm,
@@ -858,7 +859,7 @@
     return { trace, baseTrace: trace, res, specs, params, mode: state.mode };
   }
   VL.computeAll = computeAll;
-  function simulateSteady(state, specs, speedKmh) { const params = simParams(state, specs); const base = steadyTrace(speedKmh); return simulate(base, params); }
+  function simulateSteady(state, specs, speedKmh) { const params = simParams(state, specs); const base = steadyTrace(speedKmh, 121); return simulate(base, params); }
   VL.simulateSteady = simulateSteady;
 
   // ---------- 行程规划：分段能耗 / 电池热模型 / 充电曲线 ----------
