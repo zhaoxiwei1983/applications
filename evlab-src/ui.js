@@ -893,20 +893,23 @@
     if (!text) { toast('请填写留言内容'); const el = $('#msgText'); if (el) el.focus(); return; }
     const rec = { at: new Date().toISOString(), name, contact, text };
     try { const arr = JSON.parse(localStorage.getItem('evlab_messages') || '[]'); arr.unshift(rec); localStorage.setItem('evlab_messages', JSON.stringify(arr.slice(0, 50))); } catch (e) { /* ignore */ }
-    const btn = $('#msgSend'), oldTxt = btn ? btn.textContent : '留言';
+    const btn = $('#msgSend'), oldTxt = btn ? btn.textContent : '留言', hint = $('#msgHint');
     if (btn) { btn.disabled = true; btn.textContent = '发送中…'; }
-    const done = (ok) => {
+    if (hint) hint.textContent = '正在发送留言…';
+    const finish = (ok, reason) => {
       if (btn) { btn.disabled = false; btn.textContent = oldTxt || '留言'; }
       if (ok) { closeMsg(); toast('留言已发送至站长邮箱'); return; }
-      const subject = encodeURIComponent('EVLAB 站长留言 · ' + name);
-      const body = encodeURIComponent(text + '\n\n— ' + name + ' · ' + contact + '\n' + location.href);
-      try { window.location.href = 'mailto:zhaoxiwei@sina.com?subject=' + subject + '&body=' + body; } catch (e) { /* ignore */ }
-      closeMsg(); toast('已保存到本机，并尝试打开邮件客户端发送至 zhaoxiwei@sina.com');
+      const full = '称呼：' + name + '\n联系方式：' + contact + '\n留言内容：' + text + '\n页面：' + location.href;
+      try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(full).catch(() => { }); } catch (e) { /* ignore */ }
+      if (hint) hint.textContent = '自动发送失败（' + (reason || '网络受限') + '）：留言已保存到本机并复制到剪贴板，请发送至 zhaoxiwei@sina.com';
+      toast('发送失败：留言已复制，请发至 zhaoxiwei@sina.com');
     };
+    const ctrl = new AbortController(), timer = setTimeout(() => { try { ctrl.abort(); } catch (e) { } }, 6000);
     fetch('https://formsubmit.co/ajax/zhaoxiwei@sina.com', {
-      method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, signal: ctrl.signal,
       body: JSON.stringify({ name: name, contact: contact, message: text, _subject: 'EVLAB 站长留言 · ' + name, _template: 'table', 页面: location.href, 时间: new Date().toLocaleString('zh-CN') })
-    }).then(r => r.json()).then(j => done(!!(j && (j.success === true || j.success === 'true')))).catch(() => done(false));
+    }).then(r => r.json()).then(j => { clearTimeout(timer); finish(!!(j && (j.success === true || j.success === 'true')), '返回异常'); })
+      .catch(err => { clearTimeout(timer); finish(false, err && err.name === 'AbortError' ? '请求超时' : '网络受限'); });
   }
 
   // ---------------- scenarios（图七 暗卡 7 行） ----------------
@@ -1026,7 +1029,7 @@
     const heatInfo = '电池包约 ' + Math.round(ti.massKg) + ' kg · 比热 ' + ti.cp.toFixed(2) + ' kJ/(kg·K) · 热容 ' + Cb.toFixed(3) + ' kWh/K';
     const maxE = VL.HEATER_POWER * VL.HEATER_MAX_SEC / 3600, maxRise = maxE / Cb;
     const tFull = (VL.HEATER_TARGET - t0) * Cb / VL.HEATER_POWER * 3600;
-    const foldTxt = r.heaterEnergy > 0.005 && r.distKm > 0 ? ' · 已计入总能耗（按本次工况里程 ' + r.distKm.toFixed(1) + ' km 折合 +' + (r.heaterEnergy / r.distKm * 100).toFixed(1) + ' kWh/100km）' : '';
+    const foldTxt = r.heaterEnergy > 0.005 ? ' · 一次性出发前耗电：本次行程总能耗 +' + r.heaterEnergy.toFixed(2) + ' kWh，不计入百公里电耗（续航已扣除）' : '';
     if (state.preheat) {
       if (t0 >= VL.HEATER_TARGET) pn.innerHTML = '电池 ' + t0.toFixed(0) + '°C 已达 25°C 目标，<b>预热器不启动</b>，不额外耗电。' + heatInfo;
       else if (r.preheatReachSec >= 0) {
@@ -1075,7 +1078,7 @@
     $('#hvacToggle').classList.toggle('on', state.hvacOn);
 
     // energy flow
-    const c = r.comp, pos = Math.max(0.01, r.posTotal), order = ['aero', 'roll', 'accel', 'aux', 'preheat', 'drive'];
+    const c = r.comp, pos = Math.max(0.01, r.posTotal), order = ['aero', 'roll', 'accel', 'aux', 'drive'];
     const bar = $('#compBar'); bar.innerHTML = '';
     order.forEach(k => {
       const v = Math.max(0, c[k]); if (v < 0.02) return;

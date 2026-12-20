@@ -825,16 +825,17 @@
   function simulate(trace, p) {
     const base = simulateCore(trace, p); let regen = base.regenRaw, rawBatt = base.gross - regen;
     if (p.slope < -0.2) { const flatCore = simulateCore(trace, Object.assign({}, p, { slope: 0 })), flatBatt = flatCore.gross - flatCore.regenRaw, floor = 0.25 * flatBatt; if (rawBatt < floor) regen = Math.max(0, base.gross - floor); rawBatt = base.gross - regen; }
-    const cons = rawBatt / base.distKm * 100, k = 100 / base.distKm;
-    const comp = { aero: base.parts.aero * k, roll: base.parts.roll * k, accel: (base.parts.accel + base.parts.grade + base.parts.gradeDown) * k, aux: (base.Eaux - base.Eheater) * k, preheat: base.Eheater * k, drive: base.Epos * (1 / base.etaDrive - 1) * k, regen: -regen * k };
-    const posTotal = comp.aero + comp.roll + comp.accel + comp.aux + comp.preheat + comp.drive;
+    // 预热为一次行程一次的出发前耗电：计入总能耗与续航扣除，但不计入工况百公里电耗
+    const cons = (rawBatt - base.Eheater) / base.distKm * 100, k = 100 / base.distKm;
+    const comp = { aero: base.parts.aero * k, roll: base.parts.roll * k, accel: (base.parts.accel + base.parts.grade + base.parts.gradeDown) * k, aux: (base.Eaux - base.Eheater) * k, drive: base.Epos * (1 / base.etaDrive - 1) * k, regen: -regen * k };
+    const posTotal = comp.aero + comp.roll + comp.accel + comp.aux + comp.drive;
     const soh = p.soh != null ? p.soh : 100;
     const usableFactorAvg = base.usableFactorAvg != null ? base.usableFactorAvg : tempUsableFactor(p.batteryType, base.TbEnd);
     const usableAuto = p.battery * (soh / 100) * usableFactorAvg;
     const usable = p.usableMode === 'manual' ? clamp(p.usableManual, 0, 200) * (soh / 100) * usableFactorAvg : usableAuto;
     const usableStart = p.battery * (soh / 100) * tempUsableFactor(p.batteryType, base.TbStart);
     const usableEnd = p.battery * (soh / 100) * tempUsableFactor(p.batteryType, base.TbEnd);
-    const range = usable / Math.max(cons, 0.2) * 100, price = p.price != null ? p.price : VL.DEFAULT_PRICE, chargeEff = p.chargeEff != null ? p.chargeEff : 1;
+    const range = Math.max(0, usable - base.Eheater) / Math.max(cons, 0.2) * 100, price = p.price != null ? p.price : VL.DEFAULT_PRICE, chargeEff = p.chargeEff != null ? p.chargeEff : 1;
     return {
       cons, range, usable, usableAuto, usableStart, usableEnd, usableFactorAvg, usablePctAvg: usableAuto / Math.max(0.1, p.battery * soh / 100) * 100, usablePctStart: usableStart / Math.max(0.1, p.battery * soh / 100) * 100, usablePctEnd: usableEnd / Math.max(0.1, p.battery * soh / 100) * 100, distKm: base.distKm, avgSpeed: trace.avg, maxSpeed: trace.max, dur: trace.dur, comp, posTotal, regenAbs: -comp.regen, instPower: base.instPower, instCons: base.instCons,
       hvacKW: base.hvac.kw, hvac: base.hvac, auxKW: base.auxKW, heaterEnergy: base.Eheater, heaterTimeSec: base.heaterTime, heaterDistKm: base.heaterDistKm,
