@@ -1026,12 +1026,13 @@
     const heatInfo = '电池包约 ' + Math.round(ti.massKg) + ' kg · 比热 ' + ti.cp.toFixed(2) + ' kJ/(kg·K) · 热容 ' + Cb.toFixed(3) + ' kWh/K';
     const maxE = VL.HEATER_POWER * VL.HEATER_MAX_SEC / 3600, maxRise = maxE / Cb;
     const tFull = (VL.HEATER_TARGET - t0) * Cb / VL.HEATER_POWER * 3600;
+    const foldTxt = r.heaterEnergy > 0.005 && r.distKm > 0 ? ' · 已计入总能耗（按本次工况里程 ' + r.distKm.toFixed(1) + ' km 折合 +' + (r.heaterEnergy / r.distKm * 100).toFixed(1) + ' kWh/100km）' : '';
     if (state.preheat) {
       if (t0 >= VL.HEATER_TARGET) pn.innerHTML = '电池 ' + t0.toFixed(0) + '°C 已达 25°C 目标，<b>预热器不启动</b>，不额外耗电。' + heatInfo;
       else if (r.preheatReachSec >= 0) {
-        pn.innerHTML = '已开启 · 2.0 kW 加热 · 预热第 <b>' + fmtHMS3(r.preheatReachSec) + '</b> 达到 25°C 后停止 · 预热耗电 <b>' + r.heaterEnergy.toFixed(2) + ' kWh</b> · 电池 <b>' + t0.toFixed(0) + '°C → 25°C</b> · ' + heatInfo + ' · 可用电量 <b>' + r.usablePctStart.toFixed(0) + '% → 100%</b>（行程平均 ' + r.usablePctAvg.toFixed(0) + '%）';
+        pn.innerHTML = '已开启 · 2.0 kW 加热 · 预热第 <b>' + fmtHMS3(r.preheatReachSec) + '</b> 达到 25°C 后停止 · 预热耗电 <b>' + r.heaterEnergy.toFixed(2) + ' kWh</b> · 电池 <b>' + t0.toFixed(0) + '°C → 25°C</b> · ' + heatInfo + ' · 可用电量 <b>' + r.usablePctStart.toFixed(0) + '% → 100%</b>（行程平均 ' + r.usablePctAvg.toFixed(0) + '%）' + foldTxt;
       } else {
-        pn.innerHTML = '已开启 · 2.0 kW 加热 · 30 分钟上限 · 预热耗电 <b>' + r.heaterEnergy.toFixed(2) + ' kWh</b> · 电池 <b>' + t0.toFixed(0) + '°C → ' + r.batteryTempEnd.toFixed(1) + '°C</b>（2 kW×30 分钟最多升温 ' + maxRise.toFixed(1) + '°C；升至 25°C 理论需 ' + fmtHMS3(tFull) + '）· ' + heatInfo + ' · 可用电量 <b>' + r.usablePctStart.toFixed(0) + '% → ' + r.usablePctEnd.toFixed(0) + '%</b>（行程平均 ' + r.usablePctAvg.toFixed(0) + '%）';
+        pn.innerHTML = '已开启 · 2.0 kW 加热 · 30 分钟上限 · 预热耗电 <b>' + r.heaterEnergy.toFixed(2) + ' kWh</b> · 电池 <b>' + t0.toFixed(0) + '°C → ' + r.batteryTempEnd.toFixed(1) + '°C</b>（2 kW×30 分钟最多升温 ' + maxRise.toFixed(1) + '°C；升至 25°C 理论需 ' + fmtHMS3(tFull) + '）· ' + heatInfo + ' · 可用电量 <b>' + r.usablePctStart.toFixed(0) + '% → ' + r.usablePctEnd.toFixed(0) + '%</b>（行程平均 ' + r.usablePctAvg.toFixed(0) + '%）' + foldTxt;
       }
     } else if (t0 < VL.HEATER_TARGET) {
       pn.innerHTML = '关闭中 · 若开启：2.0 kW 加热 30 分钟耗电 ' + maxE.toFixed(2) + ' kWh，约升温 ' + maxRise.toFixed(1) + '°C（' + t0.toFixed(0) + '°C → ' + (t0 + maxRise).toFixed(1) + '°C，未达 25°C 则 30 分钟后停止；升至 25°C 理论需 ' + fmtHMS3(tFull) + '）· ' + heatInfo + ' · 本次行程电池约 ' + t0.toFixed(0) + ' → ' + r.batteryTempEnd.toFixed(0) + '°C，可用电量 ' + r.usablePctStart.toFixed(0) + '% → ' + r.usablePctEnd.toFixed(0) + '%（行程平均 ' + r.usablePctAvg.toFixed(0) + '%）';
@@ -1047,13 +1048,14 @@
       ' · 电价 <b>' + state.price.toFixed(2) + ' 元/kWh</b>';
   }
 
-  const COMP_COLORS = { aero: '#1b1e1a', roll: '#c9bfa8', accel: '#f0a23a', aux: '#f26a3a', drive: '#5a6b7d' };
-  const COMP_NAMES = { aero: '空气阻力', roll: '滚动阻力', accel: '加速 / 爬坡', aux: '空调与电器', drive: '驱动损耗' };
+  const COMP_COLORS = { aero: '#1b1e1a', roll: '#c9bfa8', accel: '#f0a23a', aux: '#f26a3a', preheat: '#b23a48', drive: '#5a6b7d' };
+  const COMP_NAMES = { aero: '空气阻力', roll: '滚动阻力', accel: '加速 / 爬坡', aux: '空调与电器', preheat: '电池预热', drive: '驱动损耗' };
   const COMP_ICONS = {
     aero: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9h4.5a2.2 2.2 0 1 0-2-3"/><path d="M1.5 12h5.5M4 6h2.5"/><path d="M7.5 14.5h7.5l2.2-2.6V9.6h-3.2"/><circle cx="9.6" cy="15.2" r="1.3"/><circle cx="14.3" cy="15.2" r="1.3"/></svg>',
     roll: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="11" cy="10" r="5.2"/><circle cx="11" cy="10" r="1.9"/><path d="M11 4.8v2M11 13.2v2M5.8 10h2M14.2 10h2"/><path d="M2 6.5h2.4M1.4 10h2.8M2 13.5h2.4"/></svg>',
     accel: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 16.5h16"/><path d="M3 16.5L15.5 5"/><path d="M11 5h4.5v4.5"/><path d="M3.5 12.5h4"/></svg>',
     aux: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M10 2.2v15.6M2.6 6.2l14.8 7.6M17.4 6.2L2.6 13.8"/><path d="M7.8 3.4L10 5.6l2.2-2.2M7.8 16.6L10 14.4l2.2 2.2"/></svg>',
+    preheat: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 13V7.5A2 2 0 0 1 6.5 5.5h7a2 2 0 0 1 2 2V13"/><path d="M2 16h16M7 13v3M13 13v3"/><path d="M8 8.2c0 .9.7 1.1.7 1.9M11.3 8.2c0 .9.7 1.1.7 1.9"/></svg>',
     drive: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="10" cy="10" r="3"/><path d="M10 2.2v2.4M10 15.4v2.4M2.2 10h2.4M15.4 10h2.4M4.5 4.5l1.7 1.7M13.8 13.8l1.7 1.7M15.5 4.5l-1.7 1.7M6.2 13.8l-1.7 1.7"/></svg>'
   };
   const REGEN_ICON = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.4" y="6" width="12.2" height="8" rx="1.6"/><path d="M17 8.6v2.8"/><path d="M7.2 10.6l2.6-2.6v5.2l2.6-2.6"/><path d="M4.8 10h1.8"/></svg>';
@@ -1073,7 +1075,7 @@
     $('#hvacToggle').classList.toggle('on', state.hvacOn);
 
     // energy flow
-    const c = r.comp, pos = Math.max(0.01, r.posTotal), order = ['aero', 'roll', 'accel', 'aux', 'drive'];
+    const c = r.comp, pos = Math.max(0.01, r.posTotal), order = ['aero', 'roll', 'accel', 'aux', 'preheat', 'drive'];
     const bar = $('#compBar'); bar.innerHTML = '';
     order.forEach(k => {
       const v = Math.max(0, c[k]); if (v < 0.02) return;

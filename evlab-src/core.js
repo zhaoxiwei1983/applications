@@ -826,8 +826,8 @@
     const base = simulateCore(trace, p); let regen = base.regenRaw, rawBatt = base.gross - regen;
     if (p.slope < -0.2) { const flatCore = simulateCore(trace, Object.assign({}, p, { slope: 0 })), flatBatt = flatCore.gross - flatCore.regenRaw, floor = 0.25 * flatBatt; if (rawBatt < floor) regen = Math.max(0, base.gross - floor); rawBatt = base.gross - regen; }
     const cons = rawBatt / base.distKm * 100, k = 100 / base.distKm;
-    const comp = { aero: base.parts.aero * k, roll: base.parts.roll * k, accel: (base.parts.accel + base.parts.grade + base.parts.gradeDown) * k, aux: base.Eaux * k, drive: base.Epos * (1 / base.etaDrive - 1) * k, regen: -regen * k };
-    const posTotal = comp.aero + comp.roll + comp.accel + comp.aux + comp.drive;
+    const comp = { aero: base.parts.aero * k, roll: base.parts.roll * k, accel: (base.parts.accel + base.parts.grade + base.parts.gradeDown) * k, aux: (base.Eaux - base.Eheater) * k, preheat: base.Eheater * k, drive: base.Epos * (1 / base.etaDrive - 1) * k, regen: -regen * k };
+    const posTotal = comp.aero + comp.roll + comp.accel + comp.aux + comp.preheat + comp.drive;
     const soh = p.soh != null ? p.soh : 100;
     const usableFactorAvg = base.usableFactorAvg != null ? base.usableFactorAvg : tempUsableFactor(p.batteryType, base.TbEnd);
     const usableAuto = p.battery * (soh / 100) * usableFactorAvg;
@@ -866,6 +866,7 @@
     const speed = Math.max(20, seg.speedKmh), v = speed / 3.6, hours = seg.distKm / speed, steps = Math.max(3, Math.ceil(seg.distKm / 2));
     const dtH = hours / steps, dtS = dtH * 3600, rho = airDensity(seg.temp, seg.humidity, seg.altitude);
     const hvac = hvacInfo(seg.temp, seg.humidity, car.hvacSet, car.hvacOn), bType = car.batteryType || 'lfp';
+    const coldEtaOff = !!car.coldEtaOff, regenColdOff = !!car.regenColdOff;
     const Cb = VL.batteryThermalKWhPerK(car.battery, bType), Cj = Cb * 3.6e6, theta = Math.atan((seg.slopePct || 0) / 100), mass = car.mass;
     const dAlt = (seg.slopePct || 0) / 100 * seg.distKm * 1000; // 本段海拔变化（m），上坡为正
     const UA = 12 + 0.55 * speed; // 电池包对环境的散热系数 W/K（车速越高风冷越强）
@@ -886,7 +887,8 @@
       const vrel = v + (seg.headwind || 0);
       const Fa = 0.5 * rho * car.cd * car.area * vrel * Math.abs(vrel), Fr = mass * 9.81 * car.crr * Math.cos(theta);
       const Pw = (Fa + Fr) * v / 1000; // kW 轮端（不含海拔势能）
-      const coldPenalty = Math.max(0, 12 - Tb) * 0.0035, eta = Math.max(0.68, VL.ETA_DRIVE * (1 - coldPenalty));
+      const coldPenalty = coldEtaOff ? 0 : Math.max(0, 12 - Tb) * 0.0035, eta = Math.max(0.68, VL.ETA_DRIVE * (1 - coldPenalty));
+      const rtf = regenColdOff ? 1 : regenTempFactor(Tb, bType);
       const dEp = mass * 9.81 * dAlt / steps / 3.6e6; // 单步海拔势能（kWh 轮端，m·g·Δh）
       let stepE, lossHeat = 0;
       if (Pw >= 0) {
@@ -896,12 +898,12 @@
         aeroE += Ew * Math.max(Fa, 0) / s; rollE += Ew * Math.max(Fr, 0) / s;
         lossHeat = (Ed - Ew) * 0.55;
         if (dEp >= 0) { const Ec = dEp / eta; altE += Ec; stepE += Ec; lossHeat += Ec * 0.015; }
-        else { const Er = dEp * VL.REGEN_BASE * regenTempFactor(Tb, bType) * 0.92; altE += Er; stepE += Er; regenE += -Er; }
+        else { const Er = dEp * VL.REGEN_BASE * rtf * 0.92; altE += Er; stepE += Er; regenE += -Er; }
       } else {
-        const rg = -Pw * dtH * VL.REGEN_BASE * regenTempFactor(Tb, bType) * 0.92;
+        const rg = -Pw * dtH * VL.REGEN_BASE * rtf * 0.92;
         regenE += rg; stepE = rg + auxKW * dtH;
         if (dEp >= 0) { const Ec = dEp / eta; altE += Ec; stepE += Ec; }
-        else { const Er = dEp * VL.REGEN_BASE * regenTempFactor(Tb, bType) * 0.92; altE += Er; stepE += Er; regenE += -Er; }
+        else { const Er = dEp * VL.REGEN_BASE * rtf * 0.92; altE += Er; stepE += Er; regenE += -Er; }
       }
       energy += stepE;
       lossHeat += Math.abs(stepE) * 0.012;
