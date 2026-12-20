@@ -279,6 +279,22 @@
       });
       if (endsLeg) leg++;
     }
+    // 跨越限速区间时按舒适加减速（加速 0.8 m/s²、减速 1.0 m/s²）插入过渡段，积分计算加速/动能回收能耗
+    const A_ACC = 0.8, A_DEC = 1.0, segsOut = [];
+    let prevSp = null;
+    segments.forEach(sg => {
+      const sp = sg.speedKmh;
+      if (prevSp != null && Math.abs(sp - prevSp) > 0.5 && sg.distKm > 0.3) {
+        const vA = prevSp / 3.6, vB = sp / 3.6, a = sp > prevSp ? A_ACC : A_DEC, dT = Math.abs(vB * vB - vA * vA) / (2 * a) / 1000; // km
+        if (dT > 0.004 && sg.distKm > dT + 0.2) {
+          const fT = (dT / sg.distKm) * (sg.endFrac - sg.startFrac);
+          segsOut.push(Object.assign({}, sg, { distKm: dT, speedKmh: prevSp, speedEndKmh: sp, startFrac: sg.startFrac, endFrac: sg.startFrac + fT, endsLeg: false }));
+          sg.startFrac += fT; sg.distKm -= dT;
+        }
+      }
+      segsOut.push(sg); prevSp = sp;
+    });
+    segments.length = 0; segsOut.forEach(x => segments.push(x));
     const temps = enriched.map(s => s.temp), hums = enriched.map(s => s.humidity), alts = enriched.map(s => s.altitude), winds = enriched.map(s => s.headwind);
     return {
       segments: segments, samples: enriched, source: online ? 'online' : 'offline', departAt: depart,
@@ -296,7 +312,7 @@
     const carP = preheatLeft != null ? Object.assign({}, car, { preheatLeft: preheatLeft }) : car;
     // 基准 E0~E5 不启用预热（仅 actual 启用），避免基准里的预热耗电被算进“低温效率”
     const carBase = Object.assign({}, carP, { preheat: false, preheatLeft: 0 });
-    const base = { distKm: distKm, speedKmh: speed, temp: 23, humidity: 50, altitude: 0, headwind: 0, slopePct: 0, startTb: 23 };
+    const base = { distKm: distKm, speedKmh: speed, speedEndKmh: sg.speedEndKmh, temp: 23, humidity: 50, altitude: 0, headwind: 0, slopePct: 0, startTb: 23 };
     const E0 = VL.tripSegment(base, carBase).energyKWh;
     const t1 = Object.assign({}, base, { temp: sg.temp }), E1 = VL.tripSegment(t1, carBase).energyKWh;
     const t2 = Object.assign({}, t1, { humidity: sg.humidity }), E2 = VL.tripSegment(t2, carBase).energyKWh;
@@ -333,7 +349,7 @@
     const carPeak = specs.chargePeakKW || 999, taper = specs.chargeTaper != null ? specs.chargeTaper : 1;
     const segs = data.env.segments, names = data.names, wpTypes = data.waypointTypes;
     let _sd = 0, _st = 0;
-    segs.forEach(sg => { const sp = clamp(sg.speedKmh || 90, 15, 140); _sd += sg.distKm; _st += sg.distKm / sp; });
+    segs.forEach(sg => { const a0 = sg.speedKmh || 90, a1 = sg.speedEndKmh != null ? sg.speedEndKmh : a0, sp = clamp((a0 + a1) / 2, 15, 140); _sd += sg.distKm; _st += sg.distKm / sp; });
     const routeAvgSpeed = _st > 0 ? _sd / _st : 90;
     let reserveSoc = Math.min(opts.reserveSoc, opts.chargeTo - 10); if (reserveSoc < 5) reserveSoc = 5;
     // 出发电池温度：自动模式按环境温度 + 停放热惯性（±4°C）取值，不再简单等于气温
@@ -396,6 +412,7 @@
       ambientNow = sg.temp;
       const legName = (names[sg.leg] || ('路段' + (sg.leg + 1))) + ' → ' + (names[sg.leg + 1] || '终点');
       const speed = clamp(sg.speedKmh || routeAvgSpeed, 15, 140);
+      const spLabel = sg.speedEndKmh != null ? Math.round(sg.speedKmh) + '→' + Math.round(sg.speedEndKmh) : speed.toFixed(0);
       const isChargerLeg = wpTypes[sg.leg + 1] === 'charger';
       const reserveE = usableAt(Tb) * reserveSoc / 100;
       const segReserve = isChargerLeg ? Math.min(reserveE, usableAt(Tb) * 0.02) : reserveE;
@@ -411,7 +428,7 @@
           Object.keys(facTotal).forEach(k => { facTotal[k] += evFull.factors[k]; });
           const dtSec = full.hours * 3600; driveSec += dtSec; timeSec += dtSec;
           addDriveSeg(sg, distKm, distKm + distLeft, speed, evFull, dtSec);
-          rows.push({ type: 'drive', idx: rows.length + 1, label: '行驶 · ' + legName, sub: speed.toFixed(0) + ' km/h · ' + distLeft.toFixed(1) + ' km', env: { temp: sg.temp, humidity: sg.humidity, altitude: sg.altitude, headwind: sg.headwind, slope: sg.slopePct, precip: sg.precip }, energy: full.energyKWh, baseE: evFull.baseE, factors: evFull.factors, socArrive: socPct, tb: Tb, distKm: distLeft, speed: speed, hours: full.hours });
+          rows.push({ type: 'drive', idx: rows.length + 1, label: '行驶 · ' + legName, sub: spLabel + ' km/h · ' + distLeft.toFixed(1) + ' km', env: { temp: sg.temp, humidity: sg.humidity, altitude: sg.altitude, headwind: sg.headwind, slope: sg.slopePct, precip: sg.precip }, energy: full.energyKWh, baseE: evFull.baseE, factors: evFull.factors, socArrive: socPct, tb: Tb, distKm: distLeft, speed: speed, hours: full.hours });
           distKm += distLeft; distLeft = 0;
         } else {
           const fracUse = clamp(availE / Math.max(full.energyKWh, 0.01), 0, 1);
@@ -421,7 +438,7 @@
           Object.keys(facTotal).forEach(k => { facTotal[k] += evPart.factors[k]; });
           const dtSec = part.hours * 3600; driveSec += dtSec; timeSec += dtSec;
           addDriveSeg(sg, distKm, distKm + partDist, speed, evPart, dtSec);
-          rows.push({ type: 'drive', idx: rows.length + 1, label: '行驶 · ' + legName, sub: speed.toFixed(0) + ' km/h · ' + partDist.toFixed(1) + ' km', env: { temp: sg.temp, humidity: sg.humidity, altitude: sg.altitude, headwind: sg.headwind, slope: sg.slopePct, precip: sg.precip }, energy: part.energyKWh, baseE: evPart.baseE, factors: evPart.factors, socArrive: socPct, tb: Tb, distKm: partDist, speed: speed, hours: part.hours });
+          rows.push({ type: 'drive', idx: rows.length + 1, label: '行驶 · ' + legName, sub: spLabel + ' km/h · ' + partDist.toFixed(1) + ' km', env: { temp: sg.temp, humidity: sg.humidity, altitude: sg.altitude, headwind: sg.headwind, slope: sg.slopePct, precip: sg.precip }, energy: part.energyKWh, baseE: evPart.baseE, factors: evPart.factors, socArrive: socPct, tb: Tb, distKm: partDist, speed: speed, hours: part.hours });
           distKm += partDist;
           const stopFrac = fracStart + fracPerKm * partDist;
           const stopLabel = '自动充电（预留 ' + reserveSoc.toFixed(0) + '% 触发）';
@@ -509,7 +526,7 @@
     html += '<div class="trip-cond">' +
       '<span>出发时间 <b>' + depTxt + '</b></span>' +
       '<span>座舱空调 <b>' + (trip.hvacOn ? '开 ' + trip.hvacSet.toFixed(0) + '°C' : '关（随页面设定）') + '</b></span>' +
-      '<span>沿途气温 <b>' + env.tempMin.toFixed(0) + '~' + env.tempMax.toFixed(0) + '°C</b></span>' +
+      '<span>沿途气温（最低~最高） <b>' + env.tempMin.toFixed(0) + '~' + env.tempMax.toFixed(0) + '°C</b></span>' +
       '<span>平均湿度 <b>' + env.humAvg.toFixed(0) + '%</b></span>' +
       '<span>海拔 <b>' + env.altMin.toFixed(0) + '~' + env.altMax.toFixed(0) + ' m</b></span>' +
       '<span>平均逆风 <b>' + (env.headwindAvg >= 0 ? '+' : '') + env.headwindAvg.toFixed(1) + ' m/s</b></span>' +
@@ -527,7 +544,7 @@
       batt: '公式：电池预热 = 2.0 kW × 加热时长（最长 30 分钟或至 25°C）；低温对驱动效率与动能回收的影响已分别计入温度项的「驱动效率」「动能回收效率」'
     };
     const avgHead = trip.distKm > 0 ? (ft.headKm || 0) / trip.distKm : 0;
-    html += '<div class="trip-factor-total"><div class="tft-head">全程能耗分解（逐段累加 · 相对基准：23°C / 海平面 0 m / 无风 / 电池 23°C）</div><div class="tft-grid">' +
+    html += '<div class="trip-factor-total"><div class="tft-head">全程能耗分解（逐段累加 · 基准能耗环境标准：23°C / 海平面 0 m / 无风 / 电池 23°C）</div><div class="tft-grid">' +
       '<span class="tft-sum">实际全程 <b>' + trip.totalE.toFixed(1) + ' kWh</b>（外界合计 <b class="' + facClass(sumDelta) + '">' + sgn(sumDelta) + ' kWh</b>）</span>' +
       '<span title="基准能耗：按 23°C、湿度 50%、海平面 0 m、无风、平路、电池 23°C、不预热，并保持当前空调开关状态，按实际路段车速与里程逐段计算的能耗（含空气阻力、滚动阻力、加速/回收、驱动损耗、基础电器与 23°C 下的空调负荷）">基准能耗 <b>' + trip.baseTotal.toFixed(1) + ' kWh</b></span>' +
       '<span title="' + facTip.temp + '">温度 <b class="' + facClass(ft.temp) + '">' + sgn(ft.temp) + ' kWh</b><em>（空调 ' + sgn(ft.tempHvac || 0) + ' · 驱动效率 ' + sgn(ft.tempDrive || 0) + ' · 动能回收效率 ' + sgn(ft.tempRegen || 0) + ' · 温度风阻 ' + sgn(ft.tempWind || 0) + '）</em></span>' +

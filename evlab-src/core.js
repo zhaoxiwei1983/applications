@@ -865,13 +865,18 @@
   // ---------- 行程规划：分段能耗 / 电池热模型 / 充电曲线 ----------
   // 单段稳态行驶：携带电池温度，随环境温度与负荷变化；低温影响驱动效率、回收与可用电量
   VL.tripSegment = function (seg, car) {
-    const speed = Math.max(20, seg.speedKmh), v = speed / 3.6, hours = seg.distKm / speed, steps = Math.max(3, Math.ceil(seg.distKm / 2));
+    const speed1 = Math.max(20, seg.speedKmh), speed2 = seg.speedEndKmh != null ? Math.max(20, seg.speedEndKmh) : speed1;
+    const v1 = speed1 / 3.6, v2 = speed2 / 3.6, vAvg = (v1 + v2) / 2;
+    const isRamp = seg.speedEndKmh != null && Math.abs(speed2 - speed1) > 0.05;
+    const hours = seg.distKm / Math.max(5, vAvg * 3.6);
+    const steps = isRamp ? Math.max(8, Math.min(60, Math.ceil(seg.distKm / 0.02))) : Math.max(3, Math.ceil(seg.distKm / 2));
     const dtH = hours / steps, dtS = dtH * 3600, rho = airDensity(seg.temp, seg.humidity, seg.altitude);
+    const accel = hours > 0 ? (v2 - v1) / (hours * 3600) : 0; // m/s²，正=加速、负=减速回收
     const hvac = hvacInfo(seg.temp, seg.humidity, car.hvacSet, car.hvacOn), bType = car.batteryType || 'lfp';
     const coldEtaOff = !!car.coldEtaOff, regenColdOff = !!car.regenColdOff;
     const Cb = VL.batteryThermalKWhPerK(car.battery, bType), Cj = Cb * 3.6e6, theta = Math.atan((seg.slopePct || 0) / 100), mass = car.mass;
     const dAlt = (seg.slopePct || 0) / 100 * seg.distKm * 1000; // 本段海拔变化（m），上坡为正
-    const UA = 12 + 0.55 * speed; // 电池包对环境的散热系数 W/K（车速越高风冷越强）
+    const UA = 12 + 0.55 * ((speed1 + speed2) / 2); // 电池包对环境的散热系数 W/K（车速越高风冷越强）
     let preLeft = car.preheatLeft != null ? car.preheatLeft : (car.preheat ? VL.HEATER_MAX_SEC : 0);
     let Tb = seg.startTb != null ? seg.startTb : seg.temp, energy = 0, aeroE = 0, rollE = 0, gradeE = 0, altE = 0, auxE = 0, heaterE = 0, regenE = 0, driveLoss = 0;
     for (let i = 0; i < steps; i++) {
@@ -886,9 +891,11 @@
         }
       }
       const auxKW = VL.AUX_BASE + hvac.kw + heaterKW; auxE += auxKW * dtH;
+      const v = isRamp ? v1 + (v2 - v1) * ((i + 0.5) / steps) : v1;
       const vrel = v + (seg.headwind || 0);
       const Fa = 0.5 * rho * car.cd * car.area * vrel * Math.abs(vrel), Fr = mass * 9.81 * car.crr * Math.cos(theta);
-      const Pw = (Fa + Fr) * v / 1000; // kW 轮端（不含海拔势能）
+      const Fi = isRamp ? mass * accel : 0; // 变速段：惯性力（加速耗电、减速回收）
+      const Pw = (Fa + Fr + Fi) * v / 1000; // kW 轮端（不含海拔势能）
       const coldPenalty = coldEtaOff ? 0 : Math.max(0, 12 - Tb) * 0.0035, eta = Math.max(0.68, VL.ETA_DRIVE * (1 - coldPenalty));
       const rtf = regenColdOff ? 1 : regenTempFactor(Tb, bType);
       const dEp = mass * 9.81 * dAlt / steps / 3.6e6; // 单步海拔势能（kWh 轮端，m·g·Δh）
@@ -902,8 +909,9 @@
         if (dEp >= 0) { const Ec = dEp / eta; altE += Ec; stepE += Ec; lossHeat += Ec * 0.015; }
         else { const Er = dEp * VL.REGEN_BASE * rtf * 0.92; altE += Er; stepE += Er; regenE += -Er; }
       } else {
-        const rg = -Pw * dtH * VL.REGEN_BASE * rtf * 0.92;
-        regenE += rg; stepE = rg + auxKW * dtH;
+        // Pw<0：轮端负功，按回收效率折减后应减少电池能耗（rg 为负值）
+        const rg = Pw * dtH * VL.REGEN_BASE * rtf * 0.92;
+        regenE += -rg; stepE = rg + auxKW * dtH;
         if (dEp >= 0) { const Ec = dEp / eta; altE += Ec; stepE += Ec; }
         else { const Er = dEp * VL.REGEN_BASE * rtf * 0.92; altE += Er; stepE += Er; regenE += -Er; }
       }
