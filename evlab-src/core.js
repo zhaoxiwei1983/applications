@@ -800,7 +800,7 @@
           if (eStep <= 0) break;
           Eheater += eStep; Eaux += eStep; heaterTime += dt; heaterDist = 0;
           Tb = Math.min(VL.HEATER_TARGET, Tb + eStep / Cb);
-          Tb += (p.temp - Tb) * 0.000012 * dt; // 预热期间环境散热
+          Tb += (p.temp - Tb) * 25 * dt / (Cb * 3.6e6); // 预热期间驻车散热（UA=25 W/K）
           if (preheatReachSec < 0 && Tb >= VL.HEATER_TARGET - 1e-6) { preheatReachSec = k; break; }
         }
       }
@@ -817,7 +817,9 @@
         const kmh = vm * 3.6; instCons[i] = kmh >= 8 ? Pbatt / kmh * 100 : -1;
       }
       instPower[i] = Pbatt;
-      Tb += (p.temp - Tb) * 0.000012 * dt;
+      // 电池热平衡：UA(v)=25+0.8v 风冷 + Tb>35°C 主动冷却 3 kW（按超温比例）
+      const UA = 25 + 0.8 * vm * 3.6, chiller = Tb > 35 ? 3000 * clamp((Tb - 35) / 10, 0, 1) : 0;
+      Tb -= ((Tb - p.temp) * UA + chiller) * dt / (Cb * 3.6e6);
       if (vm > 0.01) Tb += Math.min(0.012, Math.abs(Pbatt) * 0.015 * dt / 3600 / Cb);
     }
     const distKm = dist / 1000, gross = Epos / etaDrive + Eaux, regenRaw = EnegBatt;
@@ -876,7 +878,7 @@
     const coldEtaOff = !!car.coldEtaOff, regenColdOff = !!car.regenColdOff;
     const Cb = VL.batteryThermalKWhPerK(car.battery, bType), Cj = Cb * 3.6e6, theta = Math.atan((seg.slopePct || 0) / 100), mass = car.mass;
     const dAlt = (seg.slopePct || 0) / 100 * seg.distKm * 1000; // 本段海拔变化（m），上坡为正
-    const UA = 12 + 0.55 * ((speed1 + speed2) / 2); // 电池包对环境的散热系数 W/K（车速越高风冷越强）
+    const UA = 25 + 0.8 * ((speed1 + speed2) / 2); // 电池包对环境的散热系数 W/K（风冷：25 + 0.8×车速）
     let preLeft = car.preheatLeft != null ? car.preheatLeft : (car.preheat ? VL.HEATER_MAX_SEC : 0);
     let Tb = seg.startTb != null ? seg.startTb : seg.temp, energy = 0, aeroE = 0, rollE = 0, gradeE = 0, altE = 0, auxE = 0, heaterE = 0, regenE = 0, driveLoss = 0;
     for (let i = 0; i < steps; i++) {
@@ -917,8 +919,9 @@
       }
       energy += stepE;
       lossHeat += Math.abs(stepE) * 0.012;
-      // 电池热平衡：驱动/附件产热 − 车速相关风冷（高速行驶外部空气带走热量）
-      Tb += (lossHeat * 3.6e6 - UA * (Tb - seg.temp) * dtS) / Cj;
+      // 电池热平衡：驱动/附件产热 − 车速相关风冷 − Tb>35°C 主动冷却（3 kW 按超温比例）
+      const chiller = Tb > 35 ? 3000 * clamp((Tb - 35) / 10, 0, 1) * dtS : 0;
+      Tb += (lossHeat * 3.6e6 - UA * (Tb - seg.temp) * dtS - chiller) / Cj;
       Tb = clamp(Tb, -35, 55);
     }
     return { energyKWh: energy, tbEnd: Tb, aeroKWh: aeroE, rollKWh: rollE, gradeKWh: gradeE, altKWh: altE, auxKWh: auxE, heaterKWh: heaterE, heaterSec: heaterE / VL.HEATER_POWER * 3600, regenKWh: regenE, driveLossKWh: driveLoss, auxKW: VL.AUX_BASE + hvac.kw, hvacKW: hvac.kw, hours };
@@ -960,8 +963,9 @@
       const dE = batteryKWh * 0.01, dt = dE / Pbatt;
       const dGrid = Pgrid * dt, dLoss = dGrid - dE;
       const heat = dE * (0.010 + 0.016 * Math.sqrt(Math.max(0, Pgrid) / 150)) * (taperExp === 'flash' ? 0.65 : 1);
-      const cool = 12 * (Tb - amb) * (dt * 3600) / (Cb * 3.6e6); // 驻车充电时电池包向环境散热
-      // 充电过程中电池只升温不降温（散热最多抵消产热，不会低于起始温度）
+      const chillerW = Tb > 35 ? 3000 * clamp((Tb - 35) / 10, 0, 1) : 0; // Tb>35°C 主动冷却
+      const cool = (25 * (Tb - amb) + chillerW) * (dt * 3600) / (Cb * 3.6e6); // 驻车充电散热（UA=25 W/K + 主动冷却）
+      // 充电过程中电池只升温不降温（散热/冷却最多抵消产热，不会低于起始温度）
       const dT = heat / Cb * 0.80 - cool;
       Tb = Math.max(tbStart, Math.min(48, Tb + Math.max(0, dT)));
       tH += dt; grid += dGrid; batt += dE; loss += dLoss; if (Pgrid > peak) peak = Pgrid;

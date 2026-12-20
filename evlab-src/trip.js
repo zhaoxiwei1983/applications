@@ -354,7 +354,7 @@
     let reserveSoc = Math.min(opts.reserveSoc, opts.chargeTo - 10); if (reserveSoc < 5) reserveSoc = 5;
     // 出发电池温度：自动模式按环境温度 + 停放热惯性（±4°C）取值，不再简单等于气温
     const amb0 = segs[0].temp;
-    let Tb = st.batteryTempMode === 'manual' ? st.batteryTemp : amb0 + clamp((15 - amb0) * 0.18, -4, 4), TbStart = Tb;
+    let Tb = st.batteryTempMode === 'manual' ? st.batteryTemp : amb0, TbStart = Tb; // 出发默认等于环境温度（停放足够久）
     let preheatLeft = st.preheat ? VL.HEATER_MAX_SEC : 0; // 单次预热最长 30 分钟
     const usableAt = tb => nominal * VL.tempUsableFactor(btype, tb); // 温度联动最大可用电量
     let socPct = clamp(opts.startSoc, 0, 100), ambientNow = amb0;
