@@ -421,8 +421,12 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acid);outline-o
 .fc-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}
 .fc-title{font-size:19px;font-weight:800;color:#151815;margin-top:2px;line-height:1.2}
 .fc-chip{font-family:var(--mono);font-size:9px;color:var(--muted);border:1px solid rgba(27,30,26,.18);padding:4px 8px;border-radius:8px;background:var(--card);white-space:nowrap}
-.comp-bar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:rgba(27,30,26,.08);gap:2px}
-.comp-seg{height:100%;min-width:2px;border-radius:2px;transition:flex-grow .35s ease}
+.comp-bar{display:flex;align-items:stretch;min-height:26px;border-radius:8px;overflow:hidden;background:rgba(27,30,26,.08);gap:2px}
+.comp-seg{height:auto;min-width:2px;border-radius:3px;transition:flex-grow .35s ease;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.comp-seg-txt{font-family:var(--cjk);font-size:9.5px;font-weight:700;white-space:nowrap;padding:0 4px;line-height:1;letter-spacing:.02em}
+.comp-seg-txt.light{color:rgba(255,255,255,.94);text-shadow:0 1px 1px rgba(0,0,0,.28)}
+.comp-seg-txt.dark{color:rgba(20,24,20,.88)}
+@media (max-width:820px){.comp-bar{min-height:22px;border-radius:7px}.comp-seg-txt{font-size:8.5px;padding:0 3px;letter-spacing:0}}
 .regen-row{display:flex;align-items:center;gap:10px;margin:10px 0 4px;font-size:10.5px;color:var(--muted)}
 .rr-label{white-space:nowrap}
 .rr-track{flex:1;height:5px;border-radius:3px;background:rgba(27,30,26,.1);overflow:hidden}
@@ -1128,7 +1132,7 @@ b.neg{color:#c24a22}
 .st-stats label{display:block;font-family:var(--mono);font-size:8px;color:var(--faint);white-space:nowrap;margin-bottom:2px}
 .st-stats b{font-family:var(--cond);font-weight:700;font-size:18px;color:#151815;white-space:nowrap}
 .st-stats b.sm{font-family:var(--mono);font-size:9px;font-weight:600;white-space:normal;line-height:1.45;display:block}
-.st-stats b i{font-style:normal;font-family:var(--mono);font-size:7.5px;color:var(--muted);margin-left:2px;font-weight:400}
+.st-stats b i{display:block;font-style:normal;font-family:var(--mono);font-size:9px;color:var(--muted);margin:2px 0 0;font-weight:500;line-height:1.25;white-space:normal;letter-spacing:.01em}
 .st-charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px;border-top:1px dashed var(--line);padding-top:9px}
 .st-chart{min-width:0}
 .st-chart label{display:block;font-family:var(--mono);font-size:8px;color:var(--muted);margin-bottom:3px;white-space:nowrap}
@@ -1227,7 +1231,9 @@ b.neg{color:#c24a22}
 .st-head{width:100%;margin:0;padding:8px 12px;border-radius:10px;background:#141a17;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .st-head .st-meta{margin-left:0;font-family:var(--mono);font-size:10px;color:#aab2a7;white-space:nowrap}
 .st-head .st-soc,.st-head .st-km,.st-head .st-dur{font-family:var(--cjk);font-size:13px;font-weight:700;color:#fff;white-space:nowrap}
-@media (max-width:820px){.st-head .st-soc,.st-head .st-km,.st-head .st-dur{font-size:12px}}
+.st-head .st-used{font-family:var(--mono);font-size:11.5px;font-weight:700;color:var(--acid);white-space:nowrap;background:rgba(214,255,79,.12);border:1px solid rgba(214,255,79,.28);border-radius:999px;padding:2px 9px}
+.sc-head .sc-kwh{font-family:var(--mono);font-size:10.5px;font-weight:700;color:#8fe0b4;background:rgba(47,158,119,.16);border:1px solid rgba(127,224,184,.3);border-radius:999px;padding:2px 9px;white-space:nowrap}
+@media (max-width:820px){.st-head .st-soc,.st-head .st-km,.st-head .st-dur{font-size:12px}.st-head .st-used{font-size:10.5px;padding:2px 7px}.sc-head .sc-kwh{font-size:10px;padding:2px 7px}}
 .sub-trip{padding:12px 14px 10px}
 .sc-name{color:#eef1ea;font-weight:600;font-size:12px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
 .sc-head .sc-time{margin-left:auto}
@@ -1674,7 +1680,7 @@ b.neg{color:#c24a22}
             <div class="btype-foot" id="btypeFoot"></div>
           </div>
           <div class="pcard" id="preheatCard">
-            <div class="pc-head"><span class="pc-label">电池预热 <span class="pc-tag">2.0 kW 加热功率，目标 25°C，30 分钟</span></span></div>
+            <div class="pc-head"><span class="pc-label">电池预热 <span class="pc-tag" id="preheatTag">2.0 kW 加热功率，目标 25°C，30 分钟</span></span></div>
             <div class="preheat-line">
               <span class="preheat-state" id="preheatState">已关闭</span>
               <button class="switch" id="preheatToggle" role="switch" aria-label="电池预热"></button>
@@ -1757,11 +1763,6 @@ b.neg{color:#c24a22}
                 <span class="fc-chip">kWh/100km</span>
               </div>
               <div class="comp-bar" id="compBar"></div>
-              <div class="regen-row">
-                <span class="rr-label">↺ 制动能量回收</span>
-                <div class="rr-track"><i id="regenFill"></i></div>
-                <b id="regenVal">-4.9</b>
-              </div>
               <div class="flow-list" id="compLegend"></div>
               <div class="flow-total"><span>综合电耗</span><b><span id="flowCons">13.7</span><i>kWh/100km</i></b></div>
               <div class="flow-note" id="flowNote">轮端净需求拆分；驱动效率 86.5%，制动回收效率 60%（随温度变化）</div>
@@ -2549,7 +2550,7 @@ b.neg{color:#c24a22}
       const td = TIRE_DATA[name] || {};
       const rimSize = trd.rim != null ? trd.rim : (td.rim != null ? td.rim : (opts.rim != null ? opts.rim : (def.rim != null ? def.rim : 18)));
       const tireW = trd.tireW != null ? trd.tireW : (td.tireW != null ? td.tireW : (opts.tireW != null ? opts.tireW : (def.tireW || 235)));
-      const pressureBar = trd.pressureBar != null ? trd.pressureBar : (td.pressureBar != null ? td.pressureBar : (opts.pressureBar != null ? opts.pressureBar : (def.pressure || 2.5)));
+      const pressureBar = 2.9; // v5.30 全系默认冷胎胎压 2.9 bar（行驶滚阻按热胎 +0.15 bar，见 VL.HOT_PRESSURE_DELTA）
       const aspectDef = def.aspect || 50;
       const wheelDia = (trd.aspect != null && trd.rim != null && trd.tireW != null) ? +((trd.rim * 25.4 + 2 * trd.aspect / 100 * trd.tireW) / 1000).toFixed(3) : (trd.wheelDia != null ? trd.wheelDia : (td.wheelDia != null ? td.wheelDia : (opts.wheelDia != null ? opts.wheelDia : +((rimSize * 25.4 + 2 * aspectDef / 100 * tireW) / 1000).toFixed(3))));
       const estRange = Math.round((battery / (btype === 'lfp' ? 0.110 : 0.120)) / 5) * 5;
@@ -2561,8 +2562,8 @@ b.neg{color:#c24a22}
       const shape = Object.assign({ style, fastback: tr.fastback, hood: tr.hood, tumble: tr.tumble, wbRatio: +(wb / L).toFixed(5), trackRatio: tr.trackRatio, clearanceRatio: tr.clearanceRatio, wheelDiaRatio: +(wheelDia / H).toFixed(5) }, opts.shape || {});
       if (opts.traits) shape.overrides = Object.assign({}, opts.traits);
       const extras = Object.assign({ roofRails: false, rearBox: false, rugged: false }, opts.extras || {});
-      const tire = opts.tire || (btype === 'lfp' && curb > 2300 ? 'comfort' : 'low');
-      const wheelStyle = opts.wheelStyle || (/GT|性能|领克|极氪|仰望|腾势|问界|理想|钛|smart|沃尔沃/.test(name) ? 'multi' : 'aero');
+      const tire = opts.tire || 'low'; // v5.30 全系默认低滚阻轮胎
+      const wheelStyle = opts.wheelStyle || 'aero'; // v5.30 全系默认低风阻轮毂
       const realTrack = trd.track != null ? trd.track : +(W * shape.trackRatio).toFixed(3);
       const realClear = trd.clearance != null ? trd.clearance : +(H * shape.clearanceRatio).toFixed(3);
       shape.trackRatio = +(realTrack / W).toFixed(5); shape.clearanceRatio = +(realClear / H).toFixed(5); shape.wbRatio = +(wb / L).toFixed(5);
@@ -2583,12 +2584,12 @@ b.neg{color:#c24a22}
   });
   // 自定义车型（可自由修改外观与全部参数）
   (function () {
-    const v = { L: 4.900, W: 1.920, H: 1.460, wb: 2.950, track: 1.650, clearance: 0.135, wheelDia: 0.705, rimSize: 19, tireWidth: 0.245, cd: 0.22, area: 0, curbMass: 2000, battery: 80, motorPower: 250, crr: 0.0095, tirePressure: 2.5 };
+    const v = { L: 4.900, W: 1.920, H: 1.460, wb: 2.950, track: 1.650, clearance: 0.135, wheelDia: 0.705, rimSize: 19, tireWidth: 0.245, cd: 0.22, area: 0, curbMass: 2000, battery: 80, motorPower: 250, crr: 0.0095, tirePressure: 2.9 };
     const sh = Object.assign({}, VL.STYLE_SHAPES.sleek, { wbRatio: +(v.wb / v.L).toFixed(5), trackRatio: +(v.track / v.W).toFixed(5), clearanceRatio: +(v.clearance / v.H).toFixed(5), wheelDiaRatio: +(v.wheelDia / v.H).toFixed(5) });
     VL.PRESETS.custom = {
       id: 'custom', name: '自定义车型', cat: 'custom', segment: '自定义', segId: 'custom', rank: 0, sales: 0, price: '', note: '自由定义外观与全部参数',
       paint: 'bayblue', tire: 'low', batteryType: 'lfp', wheelStyle: 'aero', cdKnown: false, shape: sh,
-      extras: { roofRails: false, rearBox: false, rugged: false }, vehicle: v, recPressure: 2.5, tireWidthMM: 245,
+      extras: { roofRails: false, rearBox: false, rugged: false }, vehicle: v, recPressure: 2.9, tireWidthMM: 245,
       version: '自定义车型 · 自由参数', rangeCLTC: 725, chargePeakKW: 180, chargeTaper: 0.96, curbKnown: false,
       overrides: { wb: false, track: false, clearance: false, wheelDia: false, cd: false, area: false, curbMass: false }, estimated: true
     };
@@ -2669,6 +2670,7 @@ b.neg{color:#c24a22}
 
   function pressureCrrFactor(kPa) { return clamp(Math.pow(VL.tuneVal('pressureRef') / clamp(kPa, VL.tuneVal('pressureKPaMin'), VL.tuneVal('pressureKPaMax')), VL.tuneVal('pressureExp')), VL.tuneVal('pressureMin'), VL.tuneVal('pressureMax')); }
   VL.pressureCrrFactor = pressureCrrFactor;
+  VL.HOT_PRESSURE_DELTA = 0.15; // v5.30 行驶热胎相对冷胎的胎压增量（bar），滚阻按热胎压力计算
   function tempUsableFactor(type, tempC) {
     const lfp = type === 'lfp', coldRate = lfp ? VL.tuneVal('usableColdLfp') : VL.tuneVal('usableColdNmc'), hotRate = lfp ? VL.tuneVal('usableHotLfp') : VL.tuneVal('usableHotNmc');
     return clamp(1 - Math.max(0, VL.tuneVal('usableColdT') - tempC) * coldRate - Math.max(0, tempC - VL.tuneVal('usableHotT')) * hotRate, VL.tuneVal('usableMin'), 1);
@@ -2717,14 +2719,15 @@ b.neg{color:#c24a22}
       : Math.round(VL.tuneVal('massBase') + VL.tuneVal('massLW') * L * W + VL.tuneVal('massH') * H + v.battery * VL.tuneVal('massBatt') + extrasMass);
     const curbBase = ovr.curbMass ? clamp(v.curbMass, 600, 4500) : curbAuto, curbMass = Math.round(curbBase + stepDef.mass + (ovr.curbMass ? extrasMass : 0));
     const tireWidth = clamp(v.tireWidth != null ? v.tireWidth : 0.235 * (wheelDia / 0.72), 0.145, 0.335);
-    const tirePressure = clamp(v.tirePressure != null ? v.tirePressure : 2.5, 1.6, 3.8); // bar（厂家建议值）
-    const crr = clamp(v.crr, 0.005, 0.03), pressureFactor = pressureCrrFactor(tirePressure * 100), crrEff = clamp(crr * pressureFactor * wsDef.crr * (1 + rimDelta * VL.tuneVal('rimCrrK')), 0.003, 0.04);
+    const tirePressure = clamp(v.tirePressure != null ? v.tirePressure : 2.9, 1.6, 3.8); // bar（v5.30 冷胎默认 2.9）
+    const hotPressure = +(tirePressure + VL.HOT_PRESSURE_DELTA).toFixed(2); // 行驶热胎 = 冷胎 + 0.15 bar，滚阻按此计算
+    const crr = clamp(v.crr, 0.005, 0.03), pressureFactor = pressureCrrFactor(hotPressure * 100), crrEff = clamp(crr * pressureFactor * wsDef.crr * (1 + rimDelta * VL.tuneVal('rimCrrK')), 0.003, 0.04);
     const rimRatio = clamp((rimSize * 25.4) / (wheelDia * 1000), 0.48, 0.84);
     const twMM = clamp(Math.round(tireWidth * 1000 / 5) * 5, 145, 325), aspect = clamp(Math.round(((wheelDia * 1000 - rimSize * 25.4) / 2) / twMM * 100 / 5) * 5, 25, 80), tireSpec = twMM + '/' + aspect + ' R' + rimSize;
     const R = wheelDia / 2, halfTrack = track / 2, outerZ = halfTrack + tireWidth / 2, archZ = outerZ - 0.065, tF = 0.5 + wb / (2 * L), tR = 0.5 - wb / (2 * L);
     return {
       L, W, H, wb, track, clearance, wheelDia, wheelR: R, tireWidth, cd, cdBase, cdAuto, area, areaAuto, curbMass, curbBase, curbAuto, cdA: cd * area,
-      tirePressure, pressureKPa: tirePressure * 100, recPressure: preP && preP.recPressure != null ? preP.recPressure : 2.5,
+      tirePressure, hotPressure, pressureKPa: tirePressure * 100, recPressure: preP && preP.recPressure != null ? preP.recPressure : 2.9,
       crr, crrEff, pressureFactor, rimSize, rimRatio, wheelStyle, sideStep, stepMass: stepDef.mass, stepCd: stepDef.cd, wheelCd, extrasCd: knownCd != null ? extrasCdRel : extrasCd, extrasMass, tireSpec, profile,
       chargePeakKW: preP && preP.chargePeakKW ? preP.chargePeakKW : Math.round(clamp(v.battery * ((state.batteryType || 'lfp') === 'lfp' ? 2.2 : 3.0), 50, 520)),
       chargeTaper: preP && preP.chargeTaper != null ? preP.chargeTaper : ((state.batteryType || 'lfp') === 'lfp' ? 0.96 : 1.04),
@@ -3137,12 +3140,12 @@ b.neg{color:#c24a22}
     const res = current.res, tips = [], startT = res.batteryTempStart, endT = res.batteryTempEnd, bType = state.batteryType || 'lfp';
     const hms = sec => { sec = Math.max(0, Math.round(sec)); const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s2 = sec % 60; return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(s2).padStart(2, '0'); };
     if (state.preheat) {
-      if (startT >= VL.HEATER_TARGET) {
-        tips.push({ t: '电池预热（目标 25°C）', d: '当前电池 ' + startT.toFixed(0) + '°C 已达 25°C，预热器不启动、不额外耗电；行程平均可用电量 ' + res.usablePctAvg.toFixed(0) + '%。' });
+      if (startT >= VL.tuneVal('heaterTarget')) {
+        tips.push({ t: '电池预热（目标 ' + VL.tuneVal('heaterTarget') + '°C）', d: '当前电池 ' + startT.toFixed(0) + '°C 已达 ' + VL.tuneVal('heaterTarget') + '°C，预热器不启动、不额外耗电；行程平均可用电量 ' + res.usablePctAvg.toFixed(0) + '%。' });
       } else if (res.preheatReachSec >= 0) {
-        tips.push({ t: '电池预热已开启（目标 25°C）', d: '2.0 kW 加热：行程第 ' + hms(res.preheatReachSec) + ' 电池达到 25°C 后自动停止，预热耗电 ' + res.heaterEnergy.toFixed(2) + ' kWh；电池 ' + startT.toFixed(0) + '°C → 25°C；可用电量随时间从 ' + res.usablePctStart.toFixed(0) + '% 升至 100%，行程平均 ' + res.usablePctAvg.toFixed(0) + '%；综合电耗 ' + res.cons.toFixed(1) + ' kWh/100km。' });
+        tips.push({ t: '电池预热已开启（目标 ' + VL.tuneVal('heaterTarget') + '°C）', d: VL.tuneVal('heaterPower').toFixed(1) + ' kW 加热：行程第 ' + hms(res.preheatReachSec) + ' 电池达到 ' + VL.tuneVal('heaterTarget') + '°C 后自动停止，预热耗电 ' + res.heaterEnergy.toFixed(2) + ' kWh；电池 ' + startT.toFixed(0) + '°C → ' + VL.tuneVal('heaterTarget') + '°C；可用电量随时间从 ' + res.usablePctStart.toFixed(0) + '% 升至 100%，行程平均 ' + res.usablePctAvg.toFixed(0) + '%；综合电耗 ' + res.cons.toFixed(1) + ' kWh/100km。' });
       } else {
-        tips.push({ t: '电池预热已开启（行程内未达 25°C）', d: '本次行程时长 ' + hms(res.dur) + '，2.0 kW 加热使电池 ' + startT.toFixed(0) + '°C → ' + endT.toFixed(0) + '°C，预热耗电 ' + res.heaterEnergy.toFixed(2) + ' kWh；可用电量从 ' + res.usablePctStart.toFixed(0) + '% 升至 ' + res.usablePctEnd.toFixed(0) + '%，行程平均 ' + res.usablePctAvg.toFixed(0) + '%；综合电耗 ' + res.cons.toFixed(1) + ' kWh/100km。' });
+        tips.push({ t: '电池预热已开启（行程内未达 ' + VL.tuneVal('heaterTarget') + '°C）', d: '本次行程时长 ' + hms(res.dur) + '，' + VL.tuneVal('heaterPower').toFixed(1) + ' kW 加热使电池 ' + startT.toFixed(0) + '°C → ' + endT.toFixed(0) + '°C，预热耗电 ' + res.heaterEnergy.toFixed(2) + ' kWh；可用电量从 ' + res.usablePctStart.toFixed(0) + '% 升至 ' + res.usablePctEnd.toFixed(0) + '%，行程平均 ' + res.usablePctAvg.toFixed(0) + '%；综合电耗 ' + res.cons.toFixed(1) + ' kWh/100km。' });
       }
     } else if (startT <= 8) {
       tips.push({ t: '电池处于低温区间', d: '电池 ' + startT.toFixed(0) + '°C，' + (bType === 'lfp' ? 'LFP' : 'NMC') + ' 可用电量 ' + res.usableAuto.toFixed(1) + ' kWh；开启预热会额外耗电，但可把电池加热到 25°C，改善回收与可用电量。' });
@@ -4131,8 +4134,10 @@ b.neg{color:#c24a22}
     // pointer orbit / zoom
     const ptrs = new Map();
     let pinch0 = 0, dist0 = 0;
+    let lastOrbitTs = -1e4; // v5.30 交互后暂停自动旋转
     canvas.addEventListener('pointerdown', function (e) {
       if (!ready) return;
+      lastOrbitTs = performance.now();
       e.preventDefault();
       if (canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId);
       ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -4143,6 +4148,7 @@ b.neg{color:#c24a22}
     });
     canvas.addEventListener('pointermove', function (e) {
       if (!ready || !ptrs.has(e.pointerId)) return;
+      lastOrbitTs = performance.now();
       const prev = ptrs.get(e.pointerId);
       ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (ptrs.size === 1) {
@@ -4159,14 +4165,19 @@ b.neg{color:#c24a22}
     canvas.addEventListener('pointercancel', endPtr);
     canvas.addEventListener('pointerleave', function (e) { if (e.buttons === 0) endPtr(e); });
     canvas.addEventListener('wheel', function (e) {
-      if (!ready) return; e.preventDefault();
+      if (!ready) return; lastOrbitTs = performance.now(); e.preventDefault();
       tDist = Math.min(13, Math.max(3.2, tDist * (1 + Math.sign(e.deltaY) * 0.09)));
     }, { passive: false });
-    canvas.addEventListener('dblclick', function () { resetView(); });
+    canvas.addEventListener('dblclick', function () { resetView(); lastOrbitTs = performance.now(); });
 
     function resetView() { tYaw = 0.72; tPitch = 0.22; tDist = baseDist; needsRender = true; }
     function frame(dt) {
       if (!ready || !renderer) return;
+      // v5.30 闲置自动旋转：无拖拽/缩放且停止操作 2.2s 后缓慢环绕展示
+      if (ptrs.size === 0 && performance.now() - lastOrbitTs > 2200) {
+        tYaw += Math.min(0.05, dt) * 0.22;
+        needsRender = true;
+      }
       const k = Math.min(1, dt * 9);
       const dy = tYaw - yaw, dp = tPitch - pitch, dd = tDist - dist;
       if (Math.abs(dy) < 0.0006 && Math.abs(dp) < 0.0006 && Math.abs(dd) < 0.0006) {
@@ -4306,6 +4317,10 @@ b.neg{color:#c24a22}
     v.crr = num(v.crr, base.vehicle.crr, 0.005, 0.03);
     if (v.tirePressure > 10) v.tirePressure = v.tirePressure / 100; // 旧版 kPa → bar 迁移
     v.tirePressure = num(v.tirePressure, base.vehicle.tirePressure, 1.6, 3.8);
+    // v5.30 首次载入新出厂默认：全系冷胎 2.9 bar、低滚阻轮胎、低风阻轮毂（只强制一次，之后尊重用户调整）
+    if (!out.defaultsV530) {
+      v.tirePressure = 2.9; out.tire = 'low'; out.wheelStyle = 'aero'; out.defaultsV530 = true;
+    }
     out.usableManual = num(out.usableManual, 0, 0, 200);
     if (out.usableMode === 'manual' && out.usableManual <= 0) out.usableMode = 'auto';
     return out;
@@ -5541,20 +5556,22 @@ b.neg{color:#c24a22}
     ps.classList.toggle('on', state.preheat);
     ps.innerHTML = state.preheat ? '<b>已开启</b>' : '已关闭';
     const ti = VL.batteryThermalInfo(state.vehicle.battery, state.batteryType || 'lfp'), Cb = ti.kWhPerK, t0 = r.batteryTempStart;
+    const hpKw = VL.tuneVal('heaterPower'), htC = VL.tuneVal('heaterTarget'), hmSec = VL.tuneVal('heaterMaxSec');
+    const tagEl = $('#preheatTag'); if (tagEl) tagEl.textContent = hpKw.toFixed(1) + ' kW 加热功率，目标 ' + htC + '°C，' + Math.round(hmSec / 60) + ' 分钟';
     const heatInfo = '电池包约 ' + Math.round(ti.massKg) + ' kg · 比热 ' + ti.cp.toFixed(2) + ' kJ/(kg·K) · 热容 ' + Cb.toFixed(3) + ' kWh/K';
-    const maxE = VL.HEATER_POWER * VL.HEATER_MAX_SEC / 3600, maxRise = maxE / Cb;
-    const tFull = (VL.HEATER_TARGET - t0) * Cb / VL.HEATER_POWER * 3600;
+    const maxE = hpKw * hmSec / 3600, maxRise = maxE / Cb;
+    const tFull = (htC - t0) * Cb / hpKw * 3600;
     const foldTxt = r.heaterEnergy > 0.005 && r.distKm > 0 ? ' · 已计入百公里电耗（按本次工况里程 ' + r.distKm.toFixed(1) + ' km 折合 +' + (r.heaterEnergy / r.distKm * 100).toFixed(1) + ' kWh/100km）' : '';
     if (state.preheat) {
-      if (t0 >= VL.HEATER_TARGET) pn.innerHTML = '电池 ' + t0.toFixed(0) + '°C 已达 25°C 目标，<b>预热器不启动</b>，不额外耗电。' + heatInfo;
+      if (t0 >= htC) pn.innerHTML = '电池 ' + t0.toFixed(0) + '°C 已达 ' + htC + '°C 目标，<b>预热器不启动</b>，不额外耗电。' + heatInfo;
       else if (r.preheatReachSec >= 0) {
-        pn.innerHTML = '已开启 · 2.0 kW 加热 · 预热第 <b>' + fmtHMS3(r.preheatReachSec) + '</b> 达到 25°C 后停止 · 预热耗电 <b>' + r.heaterEnergy.toFixed(2) + ' kWh</b> · 电池 <b>' + t0.toFixed(0) + '°C → 25°C</b> · ' + heatInfo + ' · 可用电量 <b>' + r.usablePctStart.toFixed(0) + '% → 100%</b>（行程平均 ' + r.usablePctAvg.toFixed(0) + '%）' + foldTxt;
+        pn.innerHTML = '已开启 · ' + hpKw.toFixed(1) + ' kW 加热 · 预热第 <b>' + fmtHMS3(r.preheatReachSec) + '</b> 达到 ' + htC + '°C 后停止 · 预热耗电 <b>' + r.heaterEnergy.toFixed(2) + ' kWh</b> · 电池 <b>' + t0.toFixed(0) + '°C → ' + htC + '°C</b> · ' + heatInfo + ' · 可用电量 <b>' + r.usablePctStart.toFixed(0) + '% → 100%</b>（行程平均 ' + r.usablePctAvg.toFixed(0) + '%）' + foldTxt;
       } else {
-        pn.innerHTML = '已开启 · 2.0 kW 加热 · 30 分钟上限 · 预热耗电 <b>' + r.heaterEnergy.toFixed(2) + ' kWh</b> · 电池 <b>' + t0.toFixed(0) + '°C → ' + r.batteryTempEnd.toFixed(1) + '°C</b>（2 kW×30 分钟最多升温 ' + maxRise.toFixed(1) + '°C；升至 25°C 理论需 ' + fmtHMS3(tFull) + '）· ' + heatInfo + ' · 可用电量 <b>' + r.usablePctStart.toFixed(0) + '% → ' + r.usablePctEnd.toFixed(0) + '%</b>（行程平均 ' + r.usablePctAvg.toFixed(0) + '%）' + foldTxt;
+        pn.innerHTML = '已开启 · ' + hpKw.toFixed(1) + ' kW 加热 · ' + Math.round(hmSec / 60) + ' 分钟上限 · 预热耗电 <b>' + r.heaterEnergy.toFixed(2) + ' kWh</b> · 电池 <b>' + t0.toFixed(0) + '°C → ' + r.batteryTempEnd.toFixed(1) + '°C</b>（' + hpKw.toFixed(1) + ' kW×' + Math.round(hmSec / 60) + ' 分钟最多升温 ' + maxRise.toFixed(1) + '°C；升至 ' + htC + '°C 理论需 ' + fmtHMS3(tFull) + '）· ' + heatInfo + ' · 可用电量 <b>' + r.usablePctStart.toFixed(0) + '% → ' + r.usablePctEnd.toFixed(0) + '%</b>（行程平均 ' + r.usablePctAvg.toFixed(0) + '%）' + foldTxt;
       }
-    } else if (t0 < VL.HEATER_TARGET) {
-      pn.innerHTML = '关闭中 · 若开启：2.0 kW 加热 30 分钟耗电 ' + maxE.toFixed(2) + ' kWh，约升温 ' + maxRise.toFixed(1) + '°C（' + t0.toFixed(0) + '°C → ' + (t0 + maxRise).toFixed(1) + '°C，未达 25°C 则 30 分钟后停止；升至 25°C 理论需 ' + fmtHMS3(tFull) + '）· ' + heatInfo + ' · 本次行程电池约 ' + t0.toFixed(0) + ' → ' + r.batteryTempEnd.toFixed(0) + '°C，可用电量 ' + r.usablePctStart.toFixed(0) + '% → ' + r.usablePctEnd.toFixed(0) + '%（行程平均 ' + r.usablePctAvg.toFixed(0) + '%）';
-    } else pn.innerHTML = '当前电池 ' + t0.toFixed(0) + '°C 已高于 25°C，无需预热。' + heatInfo;
+    } else if (t0 < htC) {
+      pn.innerHTML = '关闭中 · 若开启：' + hpKw.toFixed(1) + ' kW 加热 ' + Math.round(hmSec / 60) + ' 分钟耗电 ' + maxE.toFixed(2) + ' kWh，约升温 ' + maxRise.toFixed(1) + '°C（' + t0.toFixed(0) + '°C → ' + (t0 + maxRise).toFixed(1) + '°C，未达 ' + htC + '°C 则 ' + Math.round(hmSec / 60) + ' 分钟后停止；升至 ' + htC + '°C 理论需 ' + fmtHMS3(tFull) + '）· ' + heatInfo + ' · 本次行程电池约 ' + t0.toFixed(0) + ' → ' + r.batteryTempEnd.toFixed(0) + '°C，可用电量 ' + r.usablePctStart.toFixed(0) + '% → ' + r.usablePctEnd.toFixed(0) + '%（行程平均 ' + r.usablePctAvg.toFixed(0) + '%）';
+    } else pn.innerHTML = '当前电池 ' + t0.toFixed(0) + '°C 已高于 ' + htC + '°C，无需预热。' + heatInfo;
 
     const usablePct = r.usable / state.vehicle.battery * 100;
     $('#batterySummary').innerHTML =
@@ -5562,7 +5579,7 @@ b.neg{color:#c24a22}
       ' · 电池温度 <b>' + r.batteryTempStart.toFixed(0) + '°C → ' + r.batteryTempEnd.toFixed(0) + '°C</b>' +
       ' · 可用电量（按温度曲线逐秒积分）<b>' + r.usable.toFixed(1) + ' kWh（行程平均 ' + usablePct.toFixed(0) + '% · 起 ' + r.usablePctStart.toFixed(0) + '% → 末 ' + r.usablePctEnd.toFixed(0) + '%）</b>' +
       ' · SOH <b>' + r.soh.toFixed(0) + '%</b>' +
-      ' · 实际滚阻 <b>' + specs.crrEff.toFixed(4) + '</b>（胎压 ' + specs.tirePressure.toFixed(1) + ' bar，系数 ×' + specs.pressureFactor.toFixed(3) + '）' +
+      ' · 实际滚阻 <b>' + specs.crrEff.toFixed(4) + '</b>（冷胎 ' + specs.tirePressure.toFixed(1) + ' bar · 热胎 ' + specs.hotPressure.toFixed(2) + ' bar，滚阻系数 ×' + specs.pressureFactor.toFixed(3) + '）' +
       ' · 电价 <b>' + state.price.toFixed(2) + ' 元/kWh</b>';
   }
 
@@ -5596,15 +5613,25 @@ b.neg{color:#c24a22}
     // energy flow
     const c = r.comp, pos = Math.max(0.01, r.posTotal), order = ['aero', 'roll', 'accel', 'aux', 'preheat', 'drive', 'ohmic'];
     const bar = $('#compBar'); bar.innerHTML = '';
+    // v5.30 能量条分段直接标注名称 + 百分比（过窄分段仅保留悬停 title，避免裁切）
+    const COMP_SHORT = { aero: '风阻', roll: '滚阻', accel: '加/爬', aux: '空调', preheat: '预热', drive: '驱动', ohmic: '内阻' };
+    const COMP_LIGHT_TXT = { aero: 1, preheat: 1, drive: 1, ohmic: 1, aux: 1 };
     order.forEach(k => {
       const v = Math.max(0, c[k]); if (v < 0.02) return;
+      const pct = Math.round(v / pos * 100);
       const d = document.createElement('div'); d.className = 'comp-seg';
       d.style.background = COMP_COLORS[k]; d.style.flexGrow = String(v / pos); d.style.flexBasis = '0';
+      d.title = COMP_NAMES[k] + ' · ' + v.toFixed(1) + ' kWh/100km · ' + pct + '%';
       bar.appendChild(d);
+      if (pct >= 5) {
+        const s = document.createElement('span');
+        s.className = 'comp-seg-txt' + (COMP_LIGHT_TXT[k] ? ' light' : ' dark');
+        s.textContent = COMP_SHORT[k] + ' ' + pct + '%';
+        d.appendChild(s);
+        // 实际像素放不下（窄屏/小占比）时移除段内文字，避免裁切；完整名称与百分比仍可在下方列表/悬停查看
+        if (s.scrollWidth > d.clientWidth - 2) s.remove();
+      }
     });
-    const regenPct = r.regenAbs / (pos + r.regenAbs) * 100;
-    $('#regenFill').style.width = clamp(regenPct * 1.6, 0, 100).toFixed(0) + '%';
-    $('#regenVal').textContent = '-' + r.regenAbs.toFixed(1);
     const lg = $('#compLegend'); lg.innerHTML = '';
     order.forEach(k => {
       const v = c[k]; if (Math.abs(v) < 0.02) return;
@@ -5636,7 +5663,7 @@ b.neg{color:#c24a22}
       '<div class="kv-line"><span>实际滚阻系数（胎压 × 轮毂）</span><b>' + specs.crrEff.toFixed(4) + '</b></div>' +
       '<div class="kv-line"><span>整备质量（含踏板 +' + (specs.stepMass || 0) + ' / 外饰 +' + (specs.extrasMass || 0) + ' kg）</span><b>' + specs.curbMass + ' kg</b></div>' +
       '<div class="kv-line"><span>外饰套件风阻（相对默认，行李架 / 外挂盒 / 越野包围）</span><b>Cd ' + fmtSigned(specs.extrasCd || 0, 3) + '</b></div>' +
-      '<div class="kv-line"><span>轮胎规格 · 类型 · 建议胎压</span><b>' + specs.tireSpec + ' · ' + VL.TIRES[state.tire].name + ' · ' + specs.recPressure.toFixed(1) + ' bar</b></div>' +
+      '<div class="kv-line"><span>轮胎规格 · 类型 · 胎压（冷胎 / 行驶热胎 +0.15）</span><b>' + specs.tireSpec + ' · ' + VL.TIRES[state.tire].name + ' · ' + specs.tirePressure.toFixed(1) + ' / ' + specs.hotPressure.toFixed(2) + ' bar</b></div>' +
       '<div class="kv-line"><span>迎风面积 · 轮毂尺寸</span><b>' + specs.area.toFixed(2) + ' m² · ' + specs.rimSize + ' 英寸</b></div>';
   }
 
@@ -6171,25 +6198,33 @@ b.neg{color:#c24a22}
   }
 
   // ---------- route ----------
+  function parseOsrmRoute(j, sourceLabel) {
+    if (!j || !j.routes || !j.routes[0]) return null;
+    const r = j.routes[0], coords = (r.geometry && r.geometry.coordinates) || [];
+    if (coords.length < 2) return null;
+    const points = coords.map(c => ({ lon: c[0], lat: c[1] })), distanceKm = r.distance / 1000;
+    const steps = [], stepList = [];
+    (r.legs || []).forEach(lg => (lg.steps || []).forEach(st => {
+      const nm = ((st.ref || '') + ' ' + (st.name || '')).trim(), cs = (st.geometry && st.geometry.coordinates) || [];
+      const limit = inferLimit(nm, st.distance || 0, st.duration || 0);
+      stepList.push({ name: nm, distM: st.distance || 0, limit: limit });
+      if (nm && cs.length) steps.push({ name: st.ref || st.name, pts: cs.map(c => ({ lat: c[1], lon: c[0] })) });
+    }));
+    const limits = mergeLimits(stepList, distanceKm);
+    return { points: points, distanceKm: distanceKm, durationSec: durationFromLimits(limits), online: true, source: sourceLabel || 'OSRM', steps: steps, limits: limits, limitSteps: stepList.length };
+  }
   async function getRoute(places) {
     const coordStr = places.map(p => p.lon.toFixed(5) + ',' + p.lat.toFixed(5)).join(';');
+    // v5.30：优先同源高德驾车路线代理（GCJ-02 坐标与高德底图对齐，国内路径/时长/途经点更稳）
+    try {
+      const aj = await fetchJSON('/api/route?coords=' + encodeURIComponent(coordStr), 12000);
+      const parsedAmap = parseOsrmRoute(aj, '高德路线');
+      if (parsedAmap) return parsedAmap;
+    } catch (e) { /* 代理不可用时回退 OSRM */ }
     try {
       const j = await fetchJSON('https://router.project-osrm.org/route/v1/driving/' + coordStr + '?overview=full&geometries=geojson&steps=true&annotations=duration,distance', 9000);
-      if (j && j.routes && j.routes[0]) {
-        const r = j.routes[0], coords = (r.geometry && r.geometry.coordinates) || [];
-        if (coords.length > 1) {
-          const points = coords.map(c => ({ lon: c[0], lat: c[1] })), distanceKm = r.distance / 1000;
-          const steps = [], stepList = [];
-          (r.legs || []).forEach(lg => (lg.steps || []).forEach(st => {
-            const nm = ((st.ref || '') + ' ' + (st.name || '')).trim(), cs = (st.geometry && st.geometry.coordinates) || [];
-            const limit = inferLimit(nm, st.distance || 0, st.duration || 0);
-            stepList.push({ name: nm, distM: st.distance || 0, limit: limit });
-            if (nm && cs.length) steps.push({ name: st.ref || st.name, pts: cs.map(c => ({ lat: c[1], lon: c[0] })) });
-          }));
-          const limits = mergeLimits(stepList, distanceKm);
-          return { points: points, distanceKm: distanceKm, durationSec: durationFromLimits(limits), online: true, steps: steps, limits: limits, limitSteps: stepList.length };
-        }
-      }
+      const parsed = parseOsrmRoute(j, 'OSRM');
+      if (parsed) return parsed;
     } catch (e) { /* offline */ }
     // 离线兜底：每段直线 + 12% 绕行 + 弧线
     const points = [], legEnds = [];
@@ -6206,7 +6241,7 @@ b.neg{color:#c24a22}
     const distKm = raw * 1.12;
     const limits = mergeLimits([{ name: '城市道路', distM: distKm * 1000 * 0.08, limit: 60 }, { name: '高速', distM: distKm * 1000 * 0.84, limit: 120 }, { name: '城市道路', distM: distKm * 1000 * 0.08, limit: 60 }], distKm);
     const durationSec = durationFromLimits(limits);
-    return { points: points, distanceKm: distKm, durationSec: durationSec, online: false, legEnds: legEnds, limits: limits, limitSteps: 3 };
+    return { points: points, distanceKm: distKm, durationSec: durationSec, online: false, source: '离线估算', legEnds: legEnds, limits: limits, limitSteps: 3 };
   }
   function buildCum(points) {
     const cum = [0]; for (let i = 1; i < points.length; i++) cum.push(cum[i - 1] + haversine(points[i - 1], points[i]));
@@ -6595,31 +6630,31 @@ b.neg{color:#c24a22}
       (Math.abs(ft.air || 0) >= 0.05 ? '<span title="' + facTip.air + '">空气密度 <b class="' + facClass(ft.air) + '">' + sgn(ft.air) + ' kWh</b><em>（空气密度降低，风阻减小）</em></span>' : '') +
       '<span title="' + facTip.alt + '">海拔 <b class="' + facClass(ft.alt) + '">' + sgn(ft.alt) + ' kWh</b><em>（爬升 ' + Math.round(ft.climbM || 0) + ' m / 下降 ' + Math.round(ft.descM || 0) + ' m）</em></span>' +
       '<span title="' + facTip.wind + '">风（逆/顺风）<b class="' + facClass(ft.wind) + '">' + sgn(ft.wind) + ' kWh</b><em>（风速 ' + (avgHead >= 0 ? '+' : '') + avgHead.toFixed(1) + ' m/s）</em></span>' +
-      (Math.abs(ft.heater || 0) >= 0.05 ? '<span title="' + facTip.batt + '">电池预热 <b class="' + facClass(ft.heater) + '">' + sgn(ft.heater) + ' kWh</b><em>（2.0 kW 加热，30 分钟上限/至 25°C）</em></span>' : '') +
+      (Math.abs(ft.heater || 0) >= 0.05 ? '<span title="' + facTip.batt + '">电池预热 <b class="' + facClass(ft.heater) + '">' + sgn(ft.heater) + ' kWh</b><em>（' + VL.tuneVal('heaterPower').toFixed(1) + ' kW 加热，' + Math.round(VL.tuneVal('heaterMaxSec') / 60) + ' 分钟上限/至 ' + VL.tuneVal('heaterTarget') + '°C）</em></span>' : '') +
       '</div></div>';
     html += '</div>'; // trip-overview
     // 子行程卡片
     html += '<div class="sub-trips">';
     trip.subTrips.forEach((st, i) => {
       const f = st.factors || {};
-      const rangeTxt = Math.round(st.kmStart) + '–' + Math.round(st.kmEnd) + ' km';
+      const rangeNum = Math.round(st.kmStart) + '–' + Math.round(st.kmEnd);
       const tTxt = st.tempStart == null ? '—' : (Math.round(st.tempStart) + '°C → ' + Math.round(st.tempEnd) + '°C（' + Math.round(st.tempMin) + '~' + Math.round(st.tempMax) + '°C）');
       const aTxt = st.altStart == null ? '—' : (Math.round(st.altStart) + ' → ' + Math.round(st.altEnd) + ' m（' + Math.round(st.altMin) + '~' + Math.round(st.altMax) + ' m）');
       const socTxt = Math.round(st.socStart != null ? st.socStart : trip.startSoc) + '%→' + Math.round(st.arriveSoc) + '%';
       const sHead = st.distKm > 0 ? (f.headKm || 0) / st.distKm : 0;
-      html += '<div class="sub-trip-wrap"><div class="st-head"><span class="st-idx">子行程 ' + (i + 1) + '</span><span class="st-soc">' + socTxt + '</span><span class="st-km">' + Math.round(st.distKm) + ' km</span><span class="st-dur">' + fmtHM2(st.driveSec) + '</span><b>' + st.startName + ' → ' + st.endName + '</b></div>' +
+      html += '<div class="sub-trip-wrap"><div class="st-head"><span class="st-idx">子行程 ' + (i + 1) + '</span><span class="st-soc">' + socTxt + '</span><span class="st-used" title="本子行程耗电量">' + st.energy.toFixed(1) + ' kWh</span><span class="st-km">' + Math.round(st.distKm) + ' km</span><span class="st-dur">' + fmtHM2(st.driveSec) + '</span><b>' + st.startName + ' → ' + st.endName + '</b></div>' +
         '<div class="sub-trip"><div class="st-energy">耗电总量 <b>' + st.energy.toFixed(1) + ' kWh</b> ＝ 基准能耗 ' + st.baseE.toFixed(1) + '<em class="base-detail">' + baseBreak(st.baseParts, st.baseE) + '</em>' +
           ' · 温度 <b class="' + facClass(f.temp) + '" title="' + facTip.temp + '">' + sgn(f.temp) + '</b><em>（空调 ' + sgn(f.tempHvac || 0) + ' · 驱动效率 ' + sgn(f.tempDrive || 0) + ' · 动能回收效率 ' + sgn(f.tempRegen || 0) + ' · 温度风阻 ' + sgn(f.tempWind || 0) + ' · 低温内阻 ' + sgn(f.tempOhmic || 0) + '）</em>' +
           (Math.abs(f.air || 0) >= 0.05 ? ' · 空气密度 <b class="' + facClass(f.air) + '" title="' + facTip.air + '">' + sgn(f.air) + '</b><em>（空气密度降低，风阻减小）</em>' : '') +
           ' · 海拔 <b class="' + facClass(f.alt) + '" title="' + facTip.alt + '">' + sgn(f.alt) + '</b><em>（爬升 ' + Math.round(f.climbM || 0) + ' m / 下降 ' + Math.round(f.descM || 0) + ' m）</em>' +
           ' · 风 <b class="' + facClass(f.wind) + '" title="' + facTip.wind + '">' + sgn(f.wind) + '</b><em>（风速 ' + (sHead >= 0 ? '+' : '') + sHead.toFixed(1) + ' m/s）</em>' +
-          (Math.abs(f.heater || 0) >= 0.05 ? ' · 电池预热 <b class="' + facClass(f.heater) + '" title="' + facTip.batt + '">' + sgn(f.heater) + '</b><em>（2.0 kW 加热，30 分钟上限/至 25°C）</em>' : '') + ' kWh</div>' +
+          (Math.abs(f.heater || 0) >= 0.05 ? ' · 电池预热 <b class="' + facClass(f.heater) + '" title="' + facTip.batt + '">' + sgn(f.heater) + '</b><em>（' + VL.tuneVal('heaterPower').toFixed(1) + ' kW 加热，' + Math.round(VL.tuneVal('heaterMaxSec') / 60) + ' 分钟上限/至 ' + VL.tuneVal('heaterTarget') + '°C）</em>' : '') + ' kWh</div>' +
         '<div class="st-stats">' +
           '<div><label>平均电耗</label><b>' + st.avgCons.toFixed(1) + '<i>kWh/100km</i></b></div>' +
           '<div><label>行驶里程</label><b>' + st.distKm.toFixed(0) + '<i>km</i></b></div>' +
           '<div><label>平均时速</label><b>' + st.avgSpeed.toFixed(0) + '<i>km/h</i></b></div>' +
           '<div><label>行驶时长</label><b>' + fmtHMS(st.driveSec) + '</b></div>' +
-          '<div><label>行驶区间段</label><b>' + rangeTxt + '</b></div>' +
+          '<div><label>行驶区间段</label><b>' + rangeNum + '<i>km</i></b></div>' +
           '<div><label>到达电量</label><b>' + st.arriveSoc.toFixed(1) + '<i>%</i></b></div>' +
           '<div><label>电池温度</label><b>' + (st.tbStart != null ? (Math.abs(st.tbStart) < 0.05 ? 0 : st.tbStart).toFixed(1) + '→' + (Math.abs(st.tbEnd) < 0.05 ? 0 : st.tbEnd).toFixed(1) + '<i>°C</i>' : '—') + '</b></div>' +
         '</div>' +
@@ -6632,7 +6667,8 @@ b.neg{color:#c24a22}
       if (c) {
         const atTxt = c.at ? String(c.at.getHours()).padStart(2, '0') + ':' + String(c.at.getMinutes()).padStart(2, '0') : '';
         const cname = c.label.replace(/^充电(站)?\s*·?\s*/, '');
-        html += '<div class="sub-charge"><div class="sc-head"><span class="sc-ico">⚡</span><b>充电 ' + fmtHM(c.timeSec) + '</b><span class="sc-name">' + cname + '</span><span class="sc-time">到达 ' + atTxt + '</span></div>' +
+        const chargeKwh = c.battKWh != null ? c.battKWh : c.gridKWh;
+        html += '<div class="sub-charge"><div class="sc-head"><span class="sc-ico">⚡</span><b>充电 ' + fmtHM(c.timeSec) + '</b><span class="sc-kwh" title="本次充入电池的电量">' + chargeKwh.toFixed(1) + ' kWh</span><span class="sc-name">' + cname + '</span><span class="sc-time">到达 ' + atTxt + '</span></div>' +
           '<div class="sc-body"><span>电量 <b>' + c.socFrom.toFixed(0) + '% → ' + c.socTo.toFixed(0) + '%</b></span><span>桩 <b>' + (c.chargerKW || c.power) + ' kW</b> → 实际 <b>' + c.power + ' kW</b> / 车型峰值 ' + c.carPeak + ' kW</span><span>时长 <b>' + fmtHM(c.timeSec) + '</b></span><span>电网 <b>' + c.gridKWh.toFixed(1) + ' kWh</b>（损耗 ' + c.lossKWh.toFixed(1) + '）</span><span>电池 <b>' + (Math.abs(c.temp0) < 0.05 ? 0 : c.temp0).toFixed(1) + '→' + (Math.abs(c.temp1) < 0.05 ? 0 : c.temp1).toFixed(1) + '°C</b>（温升 +' + Math.max(0, c.temp1 - c.temp0).toFixed(1) + '°C）</span></div></div>';
       }
     });
@@ -6642,7 +6678,7 @@ b.neg{color:#c24a22}
     const toSoc = st0 ? st0.socTo : trip.chargeTo;
     html += '<div class="trip-curve-box"><div><canvas id="tripCurveCanvas"></canvas></div>' +
       '<div class="trip-curve-note" id="tripCurveNote"></div></div>';
-    html += '<div class="trip-notes">说明：充电时长按当前车型的电池容量、化学体系（' + (trip.btype === 'lfp' ? 'LFP' : 'NMC') + '）、车型峰值充电功率（由官方快充时间校准）与锥度曲线、充电桩功率、电池温度衰减积分得到（实际功率取「充电桩功率」与「车型峰值」的较小值；比亚迪闪充车型采用闪充曲线，1500 kW 闪充下 10→97% 约 9 分钟）；行驶时长与能耗按路段限速分段模拟（根据 OSRM 道路名称/编号推断：高速 120、快速/高架/环路 100、国道 80、省道 70、城市道路 60–80 km/h），逐段计算能耗后求和得到总能耗、平均电耗与平均时速；温度 / 空气密度 / 海拔 / 风 / 电池温度按逐段顺序分解，正值为额外能耗损失、负值为收益（温度：空调负荷与电池/驱动效率变化；空气密度：海拔升高、空气密度降低，风阻减小；海拔：车重×高差势能，上坡耗电、下坡回收；风：逆风增阻、顺风减阻；电池温度：低温效率/回收受限与主动预热）；电池温度按「行驶产热 + 车速相关风冷 + 充电升温 + 主动预热」动态演化，并联动低温驱动效率、回收功率与最大可用电量；计算式：温度 = E(实际气温) − E(23°C)（空调项取 HVAC 功率差；驱动效率、动能回收效率、温度风阻三项按低温 η、低温回收系数与气温→空气密度分别对比基准）；电池预热 = 2.0 kW × 加热时长（≤30 分钟或至 25°C），基准能耗 = 按 23°C / 湿度 50% / 海平面 0 m / 无风 / 平路 / 电池 23°C / 不预热（保持当前空调开关状态）逐段计算的能耗，包含空气阻力、滚动阻力、加速与回收、驱动损耗、基础电器及 23°C 下的空调负荷；实际全程 = 基准 + 温度（空调/驱动效率/动能回收效率/温度风阻）+ 空气密度 + 海拔 + 风 + 电池预热；沿途天气、海拔、风向风速来自 Open-Meteo，路线来自 OSRM，离线时回退到内置城市坐标与当前环境设定。</div>';
+    html += '<div class="trip-notes">说明：充电时长按当前车型的电池容量、化学体系（' + (trip.btype === 'lfp' ? 'LFP' : 'NMC') + '）、车型峰值充电功率（由官方快充时间校准）与锥度曲线、充电桩功率、电池温度衰减积分得到（实际功率取「充电桩功率」与「车型峰值」的较小值；比亚迪闪充车型采用闪充曲线，1500 kW 闪充下 10→97% 约 9 分钟）；行驶时长与能耗按路段限速分段模拟（根据 OSRM 道路名称/编号推断：高速 120、快速/高架/环路 100、国道 80、省道 70、城市道路 60–80 km/h），逐段计算能耗后求和得到总能耗、平均电耗与平均时速；温度 / 空气密度 / 海拔 / 风 / 电池温度按逐段顺序分解，正值为额外能耗损失、负值为收益（温度：空调负荷与电池/驱动效率变化；空气密度：海拔升高、空气密度降低，风阻减小；海拔：车重×高差势能，上坡耗电、下坡回收；风：逆风增阻、顺风减阻；电池温度：低温效率/回收受限与主动预热）；电池温度按「行驶产热 + 车速相关风冷 + 充电升温 + 主动预热」动态演化，并联动低温驱动效率、回收功率与最大可用电量；计算式：温度 = E(实际气温) − E(23°C)（空调项取 HVAC 功率差；驱动效率、动能回收效率、温度风阻三项按低温 η、低温回收系数与气温→空气密度分别对比基准）；电池预热 = ' + VL.tuneVal('heaterPower').toFixed(1) + ' kW × 加热时长（≤' + Math.round(VL.tuneVal('heaterMaxSec') / 60) + ' 分钟或至 ' + VL.tuneVal('heaterTarget') + '°C），基准能耗 = 按 23°C / 湿度 50% / 海平面 0 m / 无风 / 平路 / 电池 23°C / 不预热（保持当前空调开关状态）逐段计算的能耗，包含空气阻力、滚动阻力、加速与回收、驱动损耗、基础电器及 23°C 下的空调负荷；实际全程 = 基准 + 温度（空调/驱动效率/动能回收效率/温度风阻）+ 空气密度 + 海拔 + 风 + 电池预热；沿途天气、海拔、风向风速来自 Open-Meteo，路线来自 OSRM，离线时回退到内置城市坐标与当前环境设定。</div>';
     box.innerHTML = html;
     try { enhanceTripCards(box); } catch (e) { /* v5.27 卡片详情增强不阻塞主流程 */ }
     const cv = $('#tripCurveCanvas');
@@ -6854,7 +6890,7 @@ b.neg{color:#c24a22}
       ctx.restore();
     }
     const badge = $('#tripMapBadge');
-    if (badge) badge.textContent = (loaded > 0 ? (provUsed === 0 ? '底图 © 高德地图' : '底图 © OpenStreetMap') : (pending ? '底图加载中…' : '离线示意底图')) + (hasRoute ? ' · 路线 OSRM' : ' · 双指缩放');
+    if (badge) badge.textContent = (loaded > 0 ? (provUsed === 0 ? '底图 © 高德地图' : '底图 © OpenStreetMap') : (pending ? '底图加载中…' : '离线示意底图')) + (hasRoute ? ' · 路线 ' + ((routeData && routeData.routeSrc) || 'OSRM') : ' · 双指缩放');
   }
 
   // ---------- waypoints UI ----------
@@ -6962,8 +6998,30 @@ b.neg{color:#c24a22}
     return bd < 12 ? best : '';
   }
 
-  // ---------- 自动充电站搜索（Overpass） ----------
+  // ---------- 自动充电站搜索（v5.30 优先高德充电站 POI，回退 Overpass） ----------
+  function amapPowerFromName(name) {
+    const m = String(name || '').match(/(\d{2,4})\s*kW/i);
+    if (m) return Math.round(clamp(+m[1], 30, 600));
+    if (/闪充|超充|超级充电|S4|极速|华为.*液冷/.test(name)) return 240;
+    if (/快充|直流/.test(name)) return 120;
+    return 120;
+  }
+  async function findStationsAmap(lat, lon, radiusKm) {
+    try {
+      const j = await fetchJSON('/api/chargers?lat=' + (+lat).toFixed(6) + '&lon=' + (+lon).toFixed(6) + '&radius=' + Math.round(radiusKm * 1000), 6500);
+      if (j && Array.isArray(j.items) && j.items.length) {
+        return j.items.slice(0, 8).map(s => ({
+          name: s.name || '高德充电站', lat: +s.lat, lon: +s.lon,
+          power: Math.round(clamp(+s.power || amapPowerFromName(s.name), 30, 600)),
+          tags: {}, dist: +s.dist || 0, address: s.address || '', rating: s.rating || null, src: 'amap'
+        }));
+      }
+    } catch (e) { /* 回退 Overpass */ }
+    return null;
+  }
   async function findStations(lat, lon, radiusKm) {
+    const amapList = await findStationsAmap(lat, lon, radiusKm);
+    if (amapList && amapList.length) return amapList;
     const q = '[out:json][timeout:10];(node(around:' + Math.round(radiusKm * 1000) + ',' + lat + ',' + lon + ')["amenity"="charging_station"];way(around:' + Math.round(radiusKm * 1000) + ',' + lat + ',' + lon + ')["amenity"="charging_station"];);out center 30;';
     if (overpassDown) return [];
     const hosts = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
@@ -7082,6 +7140,14 @@ b.neg{color:#c24a22}
       const range = remainE / Math.max(cons, 1) * 100;
       const km = clamp(driven, 0, totalDist), pos = pointAtKm(routeData.points, routeData.cum, km / Math.max(0.01, totalDist) * totalKm);
       playback.progress = p; playback.speed = speed; playback.power = power; playback.cons = cons; playback.range = range; playback.distKm = driven; playback.charging = charging; playback.lat = pos.lat; playback.lon = pos.lon;
+      // v5.30 回放循环直接驱动底部滑块，避免另一套 UI tick 因 dockMode/焦点判断导致“黄点在动、滑块不动”
+      const dockEl9 = $('#dock'); if (dockEl9 && (playback.active || playback.hold)) dockEl9.classList.add('show-scrub');
+      const scrubEl = $('#dockScrub');
+      if (scrubEl && document.activeElement !== scrubEl) {
+        const sv = Math.round(p * 1000);
+        if (+scrubEl.value !== sv) scrubEl.value = String(sv);
+        scrubEl.style.setProperty('--p', (p * 100).toFixed(1) + '%');
+      }
       const stEl = $('#tripStatus');
       if (stEl && playback.active) stEl.textContent = '行程回放 ' + (p * 30).toFixed(1) + 's / 30s · 已行驶 ' + Math.round(driven) + ' / ' + Math.round(totalDist) + ' km' + (charging ? ' · 充电中 ' + Math.round(-power) + ' kW' : ' · ' + Math.round(speed) + ' km/h');
       const now = performance.now();
@@ -7157,7 +7223,8 @@ b.neg{color:#c24a22}
       routeData = {
         points: route.points, cum: cum, totalKm: cum[cum.length - 1], distanceKm: route.distanceKm, durationSec: route.durationSec,
         names: pNames, waypointTypes: types, waypointPowers: powers, places: places, env: env,
-        source: (route.online ? '在线路线 OSRM' : '离线估算路线') + ' · ' + (env.source === 'online' ? '在线天气 Open-Meteo' : '离线环境'),
+        source: (route.online ? '在线路线 ' + (route.source || 'OSRM') : '离线估算路线') + ' · ' + (env.source === 'online' ? '在线天气 Open-Meteo' : '离线环境'),
+        routeSrc: route.source || (route.online ? 'OSRM' : '离线估算'),
         legEnds: route.legEnds || null, limits: route.limits || null, limitSteps: route.limitSteps || 0, autoStops: autoStops.slice()
       };
       finalRouteData = routeData;
@@ -7253,8 +7320,9 @@ b.neg{color:#c24a22}
     const depEl = $('#tripDepart'); if (depEl) depEl.addEventListener('change', () => { if (routeData) plan(); });
     const scrub = $('#dockScrub');
     if (scrub) {
+      scrub.addEventListener('pointerdown', () => { scrub.dataset.pointer = '1'; });
       scrub.addEventListener('input', () => { if (!playCtx) return; playback.paused = true; playback.active = true; playback.hold = true; playCtx.renderAt(+scrub.value / 1000); renderMap(); });
-      scrub.addEventListener('change', () => { if (!playCtx) return; scrubTo(+scrub.value / 1000, true); renderMap(); });
+      scrub.addEventListener('change', () => { if (!playCtx) return; scrubTo(+scrub.value / 1000, true); renderMap(); if (scrub.dataset.pointer === '1') { scrub.dataset.pointer = '0'; try { scrub.blur(); } catch (e) { } } });
     }
     bindMapControls();
     document.addEventListener('evlab:recompute', () => {
