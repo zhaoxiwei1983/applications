@@ -6870,12 +6870,13 @@ b.neg{color:#c24a22}
       const socTxt = Math.round(st.socStart != null ? st.socStart : trip.startSoc) + '%→' + Math.round(st.arriveSoc) + '%';
       const sHead = st.distKm > 0 ? (f.headKm || 0) / st.distKm : 0;
       html += '<div class="sub-trip-wrap"><div class="st-head"><span class="st-idx">子行程 ' + (i + 1) + '</span><span class="st-soc">' + socTxt + '</span><span class="st-used" title="本子行程耗电量（含充电损耗，电网口径）">' + stGridE.toFixed(1) + ' kWh</span><span class="st-km">' + Math.round(st.distKm) + ' km</span><span class="st-dur">' + fmtHM2(st.driveSec) + '</span><b>' + st.startName + ' → ' + st.endName + '</b></div>' +
-        '<div class="sub-trip"><div class="st-energy">电网取电总量 <b>' + stGridE.toFixed(1) + ' kWh</b>（电池耗电 ' + st.energy.toFixed(1) + (chgLoss > 0.05 ? ' + 充电损耗 ' + chgLoss.toFixed(1) : '') + '）· 电池耗电分解：基准能耗 ' + st.baseE.toFixed(1) + '<em class="base-detail">' + baseBreak(st.baseParts, st.baseE) + '</em>' +
+        '<div class="sub-trip"><div class="st-energy">耗电总量 <b>' + stGridE.toFixed(1) + 'kWh</b> ＝ 基准能耗 ' + st.baseE.toFixed(1) + '<em class="base-detail">' + baseBreak(st.baseParts, st.baseE) + '</em>' +
           ' · 温度 <b class="' + facClass(f.temp) + '" title="' + facTip.temp + '">' + sgn(f.temp) + '</b><em>（空调 ' + sgn(f.tempHvac || 0) + ' · 驱动效率 ' + sgn(f.tempDrive || 0) + ' · 动能回收效率 ' + sgn(f.tempRegen || 0) + ' · 温度风阻 ' + sgn(f.tempWind || 0) + ' · 低温内阻 ' + sgn(f.tempOhmic || 0) + '）</em>' +
           (Math.abs(f.air || 0) >= 0.05 ? ' · 空气密度 <b class="' + facClass(f.air) + '" title="' + facTip.air + '">' + sgn(f.air) + '</b><em>（空气密度降低，风阻减小）</em>' : '') +
           ' · 海拔 <b class="' + facClass(f.alt) + '" title="' + facTip.alt + '">' + sgn(f.alt) + '</b><em>（爬升 ' + Math.round(f.climbM || 0) + ' m / 下降 ' + Math.round(f.descM || 0) + ' m）</em>' +
           ' · 风 <b class="' + facClass(f.wind) + '" title="' + facTip.wind + '">' + sgn(f.wind) + '</b><em>（风速 ' + (sHead >= 0 ? '+' : '') + sHead.toFixed(1) + ' m/s）</em>' +
-          (Math.abs(f.heater || 0) >= 0.05 ? ' · 电池预热 <b class="' + facClass(f.heater) + '" title="' + facTip.batt + '">' + sgn(f.heater) + '</b><em>（' + VL.tuneVal('heaterPower').toFixed(1) + ' kW 加热，' + Math.round(VL.tuneVal('heaterMaxSec') / 60) + ' 分钟上限/至 ' + VL.tuneVal('heaterTarget') + '°C）</em>' : '') + ' kWh</div>' +
+          (Math.abs(f.heater || 0) >= 0.05 ? ' · 电池预热 <b class="' + facClass(f.heater) + '" title="' + facTip.batt + '">' + sgn(f.heater) + '</b><em>（' + VL.tuneVal('heaterPower').toFixed(1) + ' kW 加热，' + Math.round(VL.tuneVal('heaterMaxSec') / 60) + ' 分钟上限/至 ' + VL.tuneVal('heaterTarget') + '°C）</em>' : '') +
+          (chgLoss > 0.05 ? ' · 充电损耗 <b>' + chgLoss.toFixed(1) + '</b>' : '') + ' kWh</div>' +
         '<div class="st-stats">' +
           '<div><label>平均电耗</label><b>' + st.avgCons.toFixed(1) + '<i>kWh/100km</i></b></div>' +
           '<div><label>行驶里程</label><b>' + st.distKm.toFixed(0) + '<i>km</i></b></div>' +
