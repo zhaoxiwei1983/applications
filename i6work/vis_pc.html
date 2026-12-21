@@ -1,0 +1,515 @@
+<!DOCTYPE html><html><head><title data-next-head="">理想汽车 移动的家丨VR看车</title><meta charSet="utf-8" data-next-head=""/><meta name="description" content="理想汽车致力于为家庭打造更安全、更便捷、更舒适的智能电动车，产品包括理想L9(全尺寸六座SUV)、理想L8(中大型六座SUV)、理想L7(中大型五座SUV)。自研增程电动系统、魔毯空悬、智能驾驶、智能空间。" data-next-head=""/><meta name="keywords" content="理想，理想汽车，创造移动的家，创造幸福的家，豪华电动大型SUV，李想汽车，车和家，没有里程焦虑的智能电动大型SUV，智能汽车，充电加油车，豪华智能SUV，智能电动车，增程电动车，混动SUV，理想社区，理想口碑，理想汽车怎么样，理想ONE怎么样" data-next-head=""/><meta name="format-detection" content="telephone=no" data-next-head=""/><meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0, user-scalable=no, viewport-fit=cover" data-next-head=""/><meta http-equiv="X-UA-Compatible" content="ie=edge" data-next-head=""/><meta name="renderer" content="webkit" data-next-head=""/><meta name="mobile-web-app-capable" content="yes" data-next-head=""/><meta name="apple-mobile-web-app-status-bar-style" content="black" data-next-head=""/><meta name="apple-mobile-web-app-title" content="理想汽车 移动的家" data-next-head=""/><meta name="sogou_site_verification" content="FYa4KKq8om" data-next-head=""/><meta property="og:image" content="https://p.ampmake.com/fed/image/png/d4e456eef7dbf961f28cba4f4c42b7a2.png" data-next-head=""/><meta property="og:description" content="理想汽车致力于为家庭打造更安全、更便捷、更舒适的智能电动车，产品包括理想L9(全尺寸六座SUV)、理想L8(中大型六座SUV)、理想L7(中大型五座SUV)。自研增程电动系统、魔毯空悬、智能驾驶、智能空间。" data-next-head=""/><link rel="apple-touch-icon" href="https://p.ampmake.com/fed/image/png/05bcb78e06f51d1214edd64cc8d5bdce.png" data-next-head=""/><link type="image/x-icon" rel="icon" href="https://www.lixiang.com/favicon.ico" data-next-head=""/><style data-next-head="">
+        .fn-hide{
+            display: none;
+        }
+    </style><script data-next-head="">
+        window.globalData = {
+            "env" : "prod"
+        };
+
+        window.webViewRequestSend = false;
+        var agent = navigator.userAgent;
+        var html = document.getElementsByTagName('html')[0];
+
+        // 设置页面语言
+        html.lang = 'zh-CN';
+
+        // 是否为低版本IE
+        if (agent.indexOf('MSIE') > -1 && agent.indexOf('Trident') > -1) {
+            if (window.ActiveXObject) {
+                window.location="/upgrade.html";
+            }
+        }
+
+        // 是否为ie或edge浏览器
+        var isIE = window.ActiveXObject || "ActiveXObject" in window;
+        var isEdge = agent.indexOf("Edge") > -1;
+
+        if (isIE || isEdge) {
+            html.classList.add('isms');
+        }
+
+        // 获取cookie
+        function getCookie (name) {
+            if (document.cookie.length > 0) {
+                var start = document.cookie.indexOf(name + '=');
+                if (start !== -1) {
+                    start = start + name.length + 1;
+                    var end = document.cookie.indexOf(';', start);
+                    if (end === -1) end = document.cookie.length;
+                    return unescape(document.cookie.substring(start, end));
+                }
+            }
+            return '';
+        }
+
+        // 设置Cookie
+        function setCookie(cname, cvalue, exdays) {
+            var d = new Date();
+            d.setTime(d.getTime() + exdays * 24 * 60 * 60 * 1000);
+            var expires = exdays ? 'expires=' + d.toUTCString() : ''; // exdays传0 设置为临时session cookie
+            if (location.host.indexOf('.lixiang.com') >= 0) {
+                document.cookie =
+                    cname +
+                    '=' +
+                    cvalue +
+                    '; ' +
+                    expires +
+                    '; domain=.lixiang.com; path=/';
+            } else {
+                document.cookie =
+                    cname + '=' + cvalue + '; ' + expires + '; path=/';
+            }
+        }
+
+        // 是否是prod环境
+        var isProd = window.location.host === 'www.lixiang.com'
+
+        // 是否为理想汽车App客户端
+        var isapp = /isapp=1/.test(document.cookie);
+        if (isapp) {
+            html.classList.add('isapp');
+            // Android 和鸿蒙沿用 isandroid 样式，平台类按 UA 判断。
+            var statusbarHeight = getCookie('statusbarHeight');
+            if (statusbarHeight) {
+                if (
+                    /\bAndroid\b/i.test(agent) ||
+                    (/harmony/i.test(agent) && /arkweb/i.test(agent))
+                ) {
+                    html.classList.add('isandroid');
+                }
+                var style = document.createElement('style');
+                style.innerHTML = ':root { --statusbarHeight: ' + statusbarHeight + 'px; }';
+                document.head.appendChild(style);
+            }
+        }
+
+        // 是否为微信小程序
+        var iswxapp = /miniProgram/i.test(agent);
+        if (iswxapp) {
+            html.classList.add('iswxapp');
+        }
+
+        // 是否为百度小程序
+        var isbaiduminapp = /baiduMinApp=1/i.test(document.cookie);
+        if (isbaiduminapp) {
+            html.classList.add('isbaiduminapp');
+        }
+
+        // webapp全屏
+        if(('standalone' in window.navigator)&&window.navigator.standalone){
+            var noddy,remotes=false;
+            document.addEventListener('click',function(event){
+                noddy=event.target;
+                while(noddy.nodeName!=='A'&&noddy.nodeName!=='HTML') noddy=noddy.parentNode;
+                if('href' in noddy&&noddy.href.indexOf('http')!==-1&&(noddy.href.indexOf(document.location.host)!==-1||remotes)){
+                    event.preventDefault();
+                    document.location.href=noddy.href;
+                }
+            },false);
+        }
+        // 调试
+        if (!isProd){
+            const vcUrl = 'https://s.ampmake.com/www/js/vconsole.min.js';
+            !(function() {
+                if (location.search.includes('vc=show')) {
+                    var head = document.getElementsByTagName('head')[0];
+                    var script = document.createElement('script');
+                    script.async = true;
+                    script.type = 'text/javascript';
+                    script.src = vcUrl;
+                    script.onload = () => {
+                        var vConsole = new VConsole();
+                    }
+                    head.appendChild(script);
+                }
+            })();
+        }
+
+        /**
+         * 热力图sdk
+         * 判断url中热力图标识
+         * 缓存热力图标识
+         * 根据URL参数或缓存判断是否加载热力图SDK
+         */
+        try {
+            const urlHeatMapSign =
+                location.href.indexOf('FED_APPMONITOR_HEATMAP=true') > -1;
+            const isLoadHeatMapSDK =
+                urlHeatMapSign ||
+                window.localStorage.getItem('FED_APPMONITOR_HEATMAP');
+            // url中存在热力图标识时缓存
+            if (urlHeatMapSign) {
+                window.localStorage.setItem('FED_APPMONITOR_HEATMAP', 1);
+            }
+            if (isLoadHeatMapSDK) {
+                const heatMapUrl =
+                    'https://s.ampmake.com/fed/cdn/fed/heatmap/v0.1/heatmap.min.js';
+                !(function() {
+                    var head = document.getElementsByTagName('head')[0];
+                    var script = document.createElement('script');
+                    script.async = true;
+                    script.type = 'text/javascript';
+                    script.src = heatMapUrl;
+                    head.appendChild(script);
+                })();
+            }
+        } catch (e) {}
+    </script><script>(() => { const URLSearchParams = window.URLSearchParams; const host = (function createThemeHost(win) {
+    const userAgent = () => win.navigator ? win.navigator.userAgent || '' : '';
+    const excludedApp = () => /livis|liutopia/i.test(userAgent());
+    const isCarApp = () => !excludedApp() && /(?:^|;\s*)isapp=1(?:;|$)/.test(win.document.cookie);
+    return { userAgent, excludedApp, isCarApp };
+})(window);window.__h5Theme = window.__h5Theme || (function themeRuntimeFactory(win, initialConfig, initialAdapter, createThemePolicy, semanticNames, host) {
+    const existing = win.__h5Theme;
+    if (existing && existing.getState && existing.getState().reason !== 'DESTROYED') return existing;
+    let config = initialConfig;
+    let policy = createThemePolicy(config, semanticNames);
+    let adapter = initialAdapter;
+    const root = win.document.documentElement;
+    const attributes = new Map(), overrides = new Map(), listeners = new Set();
+    const media = typeof win.matchMedia === 'function' ? win.matchMedia('(prefers-color-scheme: dark)') : null;
+    let alive = true, bound = false, state, selectedResources = {}, sequence = 0, hostSync = 'unavailable';
+
+    const carAppWaiters = new Set();
+    const { userAgent, excludedApp, isCarApp } = host;
+    const unified = () => !policy.legacy && config.ends && 'car-app' in config.ends;
+    function context() {
+        const isApp = isCarApp();
+        if (excludedApp()) return { container: 'unknown', platform: 'unknown', isApp: false, excludedApp: true };
+        if (adapter.context) return { ...adapter.context(), isApp, excludedApp: false };
+        const ua = userAgent();
+        const platform = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && win.navigator.maxTouchPoints > 1) ? 'ios'
+            : /Android/i.test(ua) ? 'android' : /Windows|Macintosh|X11|Linux/i.test(ua) ? 'desktop' : 'unknown';
+        return { isApp, platform, container: isApp ? 'app' : /MicroMessenger/i.test(ua) ? 'wechat' : platform === 'unknown' ? 'unknown' : 'browser' };
+    }
+    function ownAttribute(name, value) {
+        if (!attributes.has(name)) attributes.set(name, { previous: root.getAttribute(name), written: value });
+        else attributes.get(name).written = value;
+        if (root.getAttribute(name) !== value) root.setAttribute(name, value);
+    }
+    function clearAttributes() {
+        for (const [name, owned] of attributes) if (root.getAttribute(name) === owned.written) {
+            if (owned.previous === null) root.removeAttribute(name);
+            else root.setAttribute(name, owned.previous);
+        }
+        attributes.clear();
+    }
+    function syncOverrides(values = {}) {
+        for (const [name, owned] of overrides) {
+            if (values[name] && owned.written === 'var(' + values[name] + ')') continue;
+            if (root.style.getPropertyValue(name) === owned.written && root.style.getPropertyPriority(name) === '') {
+                if (owned.previous) root.style.setProperty(name, owned.previous, owned.priority);
+                else root.style.removeProperty(name);
+            }
+            overrides.delete(name);
+        }
+        for (const [name, source] of Object.entries(values)) {
+            if (overrides.has(name)) continue;
+            const written = 'var(' + source + ')';
+            overrides.set(name, { previous: root.style.getPropertyValue(name), priority: root.style.getPropertyPriority(name), written });
+            root.style.setProperty(name, written);
+        }
+    }
+    function publish(next) {
+        const changed = JSON.stringify(state) !== JSON.stringify(next);
+        state = next;
+        if (changed) for (const listener of listeners) {
+            try { listener({ ...state }); }
+            catch (error) { if (win.console && win.console.error) win.console.error('Theme subscriber failed', error); }
+        }
+    }
+    function refresh() {
+        if (!alive) return;
+        // Legacy callers mutate their page tables; v2 changes go through configure().
+        if (policy.legacy) policy = createThemePolicy(config, semanticNames);
+        const preference = root.getAttribute('data-theme');
+        const mode = preference === 'light' || preference === 'dark' ? preference : 'auto';
+        const next = policy.resolve(win.location, context(), mode, Boolean(media && media.matches));
+        const { overrides: aliases, resources, ...snapshot } = next;
+        const resourceRevision = JSON.stringify(resources);
+        selectedResources = resources;
+        if (next.active) {
+            ownAttribute('data-h5-theme-page', next.scope);
+            ownAttribute('data-h5-theme-strategy', next.strategy);
+            ownAttribute('data-h5-theme-resolved', next.effectiveTheme);
+        } else clearAttributes();
+        syncOverrides(next.active && (next.strategy !== 'dark-only' || next.effectiveTheme === 'dark') ? aliases : undefined);
+        publish({ ...snapshot, hostSync, resourceRevision });
+        if (runtime.__carThemeBridge) runtime.__carThemeBridge.check();
+        if (isCarApp()) for (const fn of carAppWaiters) {
+            carAppWaiters.delete(fn);
+            fn();
+        }
+    }
+    function updateTheme(value, callback) {
+        const reply = result => {
+            if (typeof callback === 'function') callback(JSON.stringify(result));
+            return result;
+        };
+        if (!alive) return reply({ success: false, error: 'PAGE_INACTIVE' });
+        if (excludedApp() || (unified() && !isCarApp())) return reply({ success: false, error: 'APP_SCOPE_MISSING' });
+        const theme = value == null || value === '' ? 'auto' : value;
+        if (!['light', 'dark', 'auto'].includes(theme)) return reply({ success: false, error: 'INVALID_THEME' });
+        if (policy.legacy && !context().isApp) return reply({ success: false, error: 'APP_SCOPE_MISSING' });
+        // Preference is independent of availability: disabled pages still remember updates.
+        sequence++;
+        if (hostSync === 'pending') hostSync = 'superseded';
+        if (theme === 'auto') root.removeAttribute('data-theme');
+        else root.setAttribute('data-theme', theme);
+        refresh();
+        return reply({ success: true, theme });
+    }
+    function syncHost() {
+        if (!alive) return Promise.resolve();
+        refresh();
+        if (typeof adapter.readTheme !== 'function' || !isCarApp()) return Promise.resolve();
+        const request = ++sequence;
+        const preference = root.getAttribute('data-theme');
+        hostSync = 'pending'; refresh();
+        return Promise.resolve().then(() => adapter.readTheme()).then(value => {
+            if (!alive || request !== sequence || !isCarApp()) return;
+            if (root.getAttribute('data-theme') !== preference) { hostSync = 'superseded'; refresh(); return; }
+            if (!['light', 'dark', 'auto'].includes(value)) throw new TypeError('Invalid host theme');
+            hostSync = 'synced'; updateTheme(value);
+        }).catch(() => {
+            if (!alive || request !== sequence) return;
+            hostSync = 'failed'; refresh();
+        });
+    }
+    const onResume = () => { void syncHost(); };
+    const onVisibility = () => { if (win.document.visibilityState === 'visible') onResume(); };
+    const runtime = {
+        refresh, updateTheme, syncHost, isCarApp,
+        onCarAppReady(fn) {
+            if (!alive || excludedApp() || typeof fn !== 'function') return () => {};
+            if (isCarApp()) fn();
+            else carAppWaiters.add(fn);
+            return () => carAppWaiters.delete(fn);
+        },
+        getState() { return { ...state }; },
+        configure(nextConfig) {
+            const next = createThemePolicy(nextConfig, semanticNames);
+            if (!alive) throw new Error('Theme runtime destroyed');
+            config = next.legacy ? nextConfig : JSON.parse(JSON.stringify(nextConfig));
+            policy = next; sequence++;
+            if (hostSync === 'pending') hostSync = 'superseded';
+            refresh();
+        },
+        setHostAdapter(next) {
+            if (!alive) return;
+            adapter = next || {}; sequence++; hostSync = adapter.readTheme ? 'pending' : 'unavailable';
+            if (adapter.register) runtime.bind(adapter.register);
+            refresh(); void syncHost();
+        },
+        getResource(id) {
+            if (!state.active) return null;
+            const resource = selectedResources[id];
+            if (!resource) return null;
+            if (resource.kind === 'image') return { kind: 'image', src: resource[state.effectiveTheme], fallback: resource.fallback };
+            if (resource.kind === 'overlay') return state.effectiveTheme === 'dark' ? { kind: 'overlay', color: 'var(' + resource.token + ')', opacity: resource.opacity } : null;
+            return { kind: 'preserve' };
+        },
+        subscribe(listener) { if (!alive) return () => {}; listeners.add(listener); return () => listeners.delete(listener); },
+        bind(register, bridge) {
+            if (!alive || !isCarApp() || typeof register !== 'function') return;
+            if (bridge) {
+                // A host may replace the bridge on resume. Keep only one registration
+                // per actual bridge and redirect it when the document runtime restarts.
+                const bindings = win.__h5ThemeBindings || (win.__h5ThemeBindings = new WeakMap());
+                const existing = bindings.get(bridge);
+                if (existing) existing.target = updateTheme;
+                else {
+                    const binding = { target: updateTheme };
+                    let installing = true;
+                    try {
+                        register('updateTheme', (value, callback) => {
+                            if (!isCarApp() || (!installing && win.__h5ActiveThemeBridge !== bridge)) return;
+                            return binding.target(value, callback);
+                        });
+                    } finally { installing = false; }
+                    bindings.set(bridge, binding);
+                }
+                win.__h5ActiveThemeBridge = bridge;
+                bound = true;
+                return;
+            }
+            if (bound) return;
+            if (win.__h5ThemeBridgeBinding) win.__h5ThemeBridgeBinding.target = updateTheme;
+            else {
+                const binding = { target: updateTheme };
+                register('updateTheme', (value, callback) => binding.target(value, callback));
+                win.__h5ThemeBridgeBinding = binding;
+            }
+            bound = true;
+        },
+        destroy() {
+            if (!alive) return;
+            if (runtime.__carThemeBridge) runtime.__carThemeBridge.disconnect();
+            alive = false; sequence++;
+            win.removeEventListener('popstate', refresh); win.removeEventListener('pageshow', onResume);
+            if (win.document.removeEventListener) {
+                win.document.removeEventListener('visibilitychange', onVisibility);
+                win.document.removeEventListener('WebViewJavascriptBridgeReady', refresh);
+                win.document.removeEventListener('DOMContentLoaded', refresh);
+            }
+            if (win.cookieStore && win.cookieStore.removeEventListener) win.cookieStore.removeEventListener('change', onCookieChange);
+            if (media) {
+                if (typeof media.removeEventListener === 'function') media.removeEventListener('change', refresh);
+                else if (typeof media.removeListener === 'function') media.removeListener(refresh);
+            }
+            if (observer) observer.disconnect();
+            clearAttributes(); syncOverrides(); selectedResources = {};
+            publish({ ...state, active: false, effectiveTheme: 'light', scope: null, strategy: null, reason: 'DESTROYED', resourceRevision: '{}' });
+            listeners.clear(); carAppWaiters.clear();
+            if (win.__h5Theme === runtime) delete win.__h5Theme;
+        }
+    };
+    refresh();
+    win.addEventListener('popstate', refresh); win.addEventListener('pageshow', onResume);
+    function onCookieChange(event) {
+        if ([...(event.changed || []), ...(event.deleted || [])].some(cookie => cookie.name === 'isapp')) refresh();
+    }
+    if (!excludedApp() && win.document.addEventListener) {
+        win.document.addEventListener('WebViewJavascriptBridgeReady', refresh);
+        win.document.addEventListener('DOMContentLoaded', refresh);
+    }
+    if (!excludedApp() && win.cookieStore && win.cookieStore.addEventListener) win.cookieStore.addEventListener('change', onCookieChange);
+    if (win.document.addEventListener) win.document.addEventListener('visibilitychange', onVisibility);
+    if (media) {
+        if (typeof media.addEventListener === 'function') media.addEventListener('change', refresh);
+        else if (typeof media.addListener === 'function') media.addListener(refresh);
+    }
+    const observer = typeof win.MutationObserver === 'function' ? new win.MutationObserver(refresh) : null;
+    if (observer) observer.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+    win.__h5Theme = runtime;
+    if (adapter.register) runtime.bind(adapter.register);
+    if (adapter.readTheme) void syncHost();
+    return runtime;
+})(window, {"schemaVersion":2,"projectId":"fe-pic-web","version":"p04-pic-2","enabled":true,"projectEnabled":true,"ends":{"car-app":true},"pages":[{"id":"vr-mobile","routes":[{"path":"/vis/pic/m/vr"}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"vr-desktop","routes":[{"path":"/vis/pic/pc"}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"login","routes":[{"path":"/login.html"}],"capability":"adaptive","enabled":true,"strategy":"dark-only"}]}, {}, (function createThemePolicy(input, semanticNames) {
+    const names = new Set(semanticNames);
+    const ends = ['car-app', 'ios-app', 'android-app', 'mobile-browser', 'desktop-browser', 'wechat-web'];
+    const object = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+    const fail = message => { throw new TypeError(message); };
+    const bool = (value, label) => { if (value !== undefined && typeof value !== 'boolean') fail(label); };
+    const path = value => value.replace(/\.html$/, '').replace(/\/$/, '') || '/';
+    const validateEnds = values => {
+        if (values === undefined) return;
+        if (!object(values)) fail('Invalid theme ends');
+        for (const [key, value] of Object.entries(values)) {
+            if (!ends.includes(key) || typeof value !== 'boolean') fail('Invalid theme end: ' + key);
+        }
+    };
+    const aliases = values => {
+        if (values === undefined) return;
+        if (!object(values)) fail('Invalid theme overrides');
+        const targets = Object.keys(values);
+        for (const [target, source] of Object.entries(values)) {
+            if (!names.has(target) || !names.has(source) || targets.includes(source)) {
+                fail('Theme overrides require existing semantic tokens without target dependencies');
+            }
+        }
+    };
+    const asset = value => typeof value === 'string' && /^(?:https:\/\/|\/(?!\/))[^\s"'<>\\]+$/.test(value);
+    const resources = values => {
+        if (values === undefined) return;
+        if (!object(values)) fail('Invalid theme resources');
+        for (const [id, value] of Object.entries(values)) {
+            if (!/^[a-zA-Z0-9_-]+$/.test(id) || !object(value)) fail('Invalid resource ID');
+            if (value.kind === 'preserve') continue;
+            if (value.kind === 'image') {
+                if (!asset(value.light) || !asset(value.dark) || !asset(value.fallback)) fail('Image requires light, dark and fallback assets');
+            } else if (value.kind === 'overlay') {
+                if (!names.has(value.token) || !Number.isFinite(value.opacity) || value.opacity < 0 || value.opacity > 1) fail('Invalid overlay token/opacity');
+            } else fail('Unknown resource kind');
+        }
+    };
+    const query = values => {
+        if (values === undefined) return;
+        if (!object(values) || Object.values(values).some(v => typeof v !== 'string')) fail('Invalid route query');
+    };
+    const common = rule => {
+        bool(rule.enabled, 'Invalid enabled');
+        if (rule.strategy !== undefined && !['standard', 'dark-only'].includes(rule.strategy)) fail('Invalid theme strategy');
+        aliases(rule.overrides);
+        resources(rule.resources);
+        validateEnds(rule.ends);
+    };
+    if (!object(input)) fail('Invalid theme configuration');
+    const legacy = input.schemaVersion === undefined;
+    if (!legacy) input = JSON.parse(JSON.stringify(input));
+    let routes = [];
+    if (legacy) {
+        for (const [route, value] of Object.entries(input)) {
+            const rule = typeof value === 'string' ? { scope: value } : value;
+            if (!route.startsWith('/') || !object(rule) || typeof rule.scope !== 'string' || !rule.scope) fail('Invalid legacy page rule');
+            common(rule); query(rule.query);
+            routes.push({ path: path(route), query: rule.query || {}, priority: 0, rule: { ...rule, id: rule.scope, capability: 'adaptive' } });
+        }
+    } else {
+        if (input.schemaVersion !== 2 || typeof input.projectId !== 'string' || !input.projectId ||
+            typeof input.version !== 'string' || !input.version || typeof input.enabled !== 'boolean' ||
+            typeof input.projectEnabled !== 'boolean' || !Array.isArray(input.pages)) fail('Invalid theme configuration v2');
+        validateEnds(input.ends);
+        const ids = new Set();
+        for (const rule of input.pages) {
+            if (!object(rule) || typeof rule.id !== 'string' || !/^[a-zA-Z0-9_-]+$/.test(rule.id) || ids.has(rule.id) ||
+                !['adaptive', 'preserve'].includes(rule.capability) || !Array.isArray(rule.routes) || !rule.routes.length) fail('Invalid or duplicate page');
+            ids.add(rule.id); common(rule);
+            for (const route of rule.routes) {
+                if (!object(route) || typeof route.path !== 'string' || !route.path.startsWith('/') || /[?#*]/.test(route.path) ||
+                    (route.priority !== undefined && !Number.isSafeInteger(route.priority))) fail('Invalid exact route');
+                const segments = path(route.path).split('/');
+                if (segments.some(s => s.includes(':') && !/^:[a-zA-Z][a-zA-Z0-9_]*$/.test(s))) fail('Invalid route parameter');
+                query(route.query);
+                routes.push({ path: path(route.path), segments, query: route.query || {}, priority: route.priority || 0, rule });
+            }
+        }
+    }
+    // Equal-priority overlapping queries are ambiguous even if their JSON differs.
+    for (let i = 0; i < routes.length; i++) for (let j = i + 1; j < routes.length; j++) {
+        const a = routes[i], b = routes[j];
+        const overlap = !Object.keys(a.query).some(k => k in b.query && a.query[k] !== b.query[k]);
+        const left = a.segments || a.path.split('/'), right = b.segments || b.path.split('/');
+        const pathOverlap = left.length === right.length && left.every((s, i) => s === right[i] || (!legacy && (s.startsWith(':') || right[i].startsWith(':'))));
+        if (pathOverlap && a.priority === b.priority && overlap) fail('Conflicting theme routes: ' + a.path);
+    }
+    routes.sort((a, b) => b.priority - a.priority);
+    // Snapshot protects v2 callers from changing a validated configuration in place.
+    routes = JSON.parse(JSON.stringify(routes));
+    const globalEnabled = legacy || input.enabled;
+    const projectEnabled = legacy || input.projectEnabled;
+    const configuredEnds = { ...input.ends };
+    function resolve(location, context, mode, systemDark) {
+        const container = context.container, platform = context.platform;
+        const end = context.excludedApp ? 'unknown'
+            : 'car-app' in configuredEnds && context.isApp ? 'car-app'
+            : container === 'app' && !('car-app' in configuredEnds) && ['ios', 'android'].includes(platform) ? platform + '-app'
+            : container === 'wechat' && ['ios', 'android', 'desktop'].includes(platform) ? 'wechat-web'
+            : container === 'browser' && platform === 'desktop' ? 'desktop-browser'
+            : container === 'browser' && ['ios', 'android'].includes(platform) ? 'mobile-browser' : 'unknown';
+        const params = new URLSearchParams(location.search || '');
+        const current = path(location.pathname), segments = current.split('/');
+        const match = routes.find(r => (r.segments ? r.segments.length === segments.length && r.segments.every((s, i) => s.startsWith(':') ? Boolean(segments[i]) : s === segments[i]) : r.path === current) && Object.keys(r.query).every(k => params.getAll(k).length === 1 && params.get(k) === r.query[k]));
+        const rule = match && match.rule;
+        let reason = 'ACTIVE';
+        if (context.excludedApp) reason = 'EXCLUDED_APP';
+        else if (!globalEnabled) reason = 'GLOBAL_DISABLED';
+        else if (!projectEnabled) reason = 'PROJECT_DISABLED';
+        else if (legacy ? !context.isApp : end === 'unknown') reason = legacy ? 'APP_SCOPE_MISSING' : 'UNKNOWN_END';
+        else if (!legacy && configuredEnds[end] !== true) reason = 'END_DISABLED';
+        else if (!rule) reason = 'PAGE_UNKNOWN';
+        else if (rule.capability === 'preserve') reason = 'PAGE_PRESERVED';
+        else if (rule.enabled === false) reason = 'PAGE_DISABLED';
+        else if (!legacy && rule.ends && rule.ends[end] === false) reason = 'PAGE_END_DISABLED';
+        const active = reason === 'ACTIVE';
+        return {
+            mode, effectiveTheme: active && (mode === 'dark' || (mode === 'auto' && systemDark)) ? 'dark' : 'light',
+            active, scope: active ? rule.id : null, strategy: active ? rule.strategy || (legacy ? 'standard' : 'dark-only') : null,
+            pageId: rule ? rule.id : null, end, reason, configVersion: legacy ? 'legacy' : input.version,
+            projectId: legacy ? null : input.projectId, capability: rule ? rule.capability : null,
+            overrides: active ? rule.overrides || {} : {}, resources: active ? rule.resources || {} : {}
+        };
+    }
+    return { resolve, legacy };
+}), ["--li-color-background-primary","--li-color-background-secondary","--li-color-background-strong-overlay","--li-color-background-tertiary","--li-color-background-weak-overlay","--li-color-border-accent-brand-goden","--li-color-border-accent-brand-goden-soft","--li-color-border-accent-brand-goden-strong","--li-color-border-accent-brand-green","--li-color-border-accent-brand-green-soft","--li-color-border-accent-brand-green-strong","--li-color-border-accent-business1","--li-color-border-accent-business1-soft","--li-color-border-accent-business1-strong","--li-color-border-active-default","--li-color-border-active-default-strong","--li-color-border-active-disabled","--li-color-border-active-selected","--li-color-border-divider-default","--li-color-border-divider-soft","--li-color-border-divider-solid","--li-color-border-divider-strong","--li-color-border-status-error","--li-color-border-status-info","--li-color-border-status-success","--li-color-border-status-waring","--li-color-fill-accent-brand-golden-default","--li-color-fill-accent-brand-golden-soft","--li-color-fill-accent-brand-golden-strong","--li-color-fill-accent-brand-green-default","--li-color-fill-accent-brand-green-soft","--li-color-fill-accent-brand-green-strong","--li-color-fill-accent-business1-default","--li-color-fill-accent-business1-soft","--li-color-fill-accent-business1-strong","--li-color-fill-action-active","--li-color-fill-action-disabel-alpha","--li-color-fill-action-disabled","--li-color-fill-action-high-contrast","--li-color-fill-action-primary","--li-color-fill-action-secondary","--li-color-fill-action-strong-overlay","--li-color-fill-action-tertiary","--li-color-fill-action-weak-overlay","--li-color-fill-status-error-soft","--li-color-fill-status-error-strong","--li-color-fill-status-info-soft","--li-color-fill-status-info-strong","--li-color-fill-status-neutral-default","--li-color-fill-status-neutral-soft","--li-color-fill-status-neutral-strong","--li-color-fill-status-success-soft","--li-color-fill-status-success-strong","--li-color-fill-status-warning-soft","--li-color-fill-status-warning-strong","--li-color-icon-accent-brand-golden","--li-color-icon-accent-brand-golden-strong","--li-color-icon-accent-brand-green","--li-color-icon-accent-brand-green-strong","--li-color-icon-accent-business","--li-color-icon-accent-business-strong","--li-color-icon-solid-caption","--li-color-icon-solid-disabled","--li-color-icon-solid-high-contrast","--li-color-icon-solid-placeholder","--li-color-icon-solid-primary","--li-color-icon-solid-secondary","--li-color-icon-status-error","--li-color-icon-status-info","--li-color-icon-status-info-disabel","--li-color-icon-status-success","--li-color-icon-status-warning","--li-color-text-accent-brand-golden","--li-color-text-accent-brand-golden-strong","--li-color-text-accent-brand-green","--li-color-text-accent-brand-green-strong","--li-color-text-accent-business","--li-color-text-accent-business-strong","--li-color-text-alpha-caption","--li-color-text-alpha-disabled","--li-color-text-alpha-placeholder","--li-color-text-alpha-primary","--li-color-text-alpha-secondary","--li-color-text-solid-caption","--li-color-text-solid-disabled","--li-color-text-solid-high-contrast","--li-color-text-solid-placeholder","--li-color-text-solid-primary","--li-color-text-solid-secondary","--li-color-text-status-error","--li-color-text-status-error-strong","--li-color-text-status-info","--li-color-text-status-info-disable","--li-color-text-status-info-strong","--li-color-text-status-success","--li-color-text-status-success-strong","--li-color-text-status-warning","--li-color-text-status-warning-strong","--li-color-surface-page","--li-color-surface-content","--li-color-surface-raised","--li-color-surface-subtle","--li-color-surface-field","--li-color-surface-disabled","--li-color-text-primary","--li-color-text-secondary","--li-color-text-placeholder","--li-color-text-disabled","--li-color-text-link","--li-color-icon-primary","--li-color-icon-secondary","--li-color-icon-disabled","--li-color-border-divider","--li-color-border-control","--li-color-border-focus","--li-color-border-disabled","--li-color-action-primary-bg","--li-color-action-primary-text","--li-color-action-primary-hover-bg","--li-color-action-primary-pressed-bg","--li-color-action-secondary-bg","--li-color-action-secondary-text","--li-color-action-secondary-hover-bg","--li-color-action-secondary-pressed-bg","--li-color-action-disabled-bg","--li-color-action-disabled-text","--li-color-selection-bg","--li-color-selection-text","--li-color-selection-border","--li-color-status-success-background","--li-color-status-success-text","--li-color-status-success-border","--li-color-status-warning-background","--li-color-status-warning-text","--li-color-status-warning-border","--li-color-status-error-background","--li-color-status-error-text","--li-color-status-error-border","--li-color-status-info-background","--li-color-status-info-text","--li-color-status-info-border","--li-color-overlay-backdrop","--li-color-overlay-tooltip-bg","--li-color-overlay-tooltip-text","--li-color-text-on-fixed-dark","--li-color-text-on-fixed-light","--li-color-brand-green","--li-color-brand-gold"], host);})();</script><link data-next-font="" rel="preconnect" href="/" crossorigin="anonymous"/><link rel="preload" href="https://p.ampmake.com/fed/fe-pic-web/_next/static/css/b62021dd5f16358b.css" as="style"/><link rel="stylesheet" href="https://p.ampmake.com/fed/fe-pic-web/_next/static/css/b62021dd5f16358b.css" data-n-g=""/><link rel="preload" href="https://p.ampmake.com/fed/fe-pic-web/_next/static/css/e73cfe8c83f2a53d.css" as="style"/><link rel="stylesheet" href="https://p.ampmake.com/fed/fe-pic-web/_next/static/css/e73cfe8c83f2a53d.css" data-n-p=""/><link rel="preload" href="https://p.ampmake.com/fed/fe-pic-web/_next/static/css/99c49aa25a7ba08b.css" as="style"/><link rel="stylesheet" href="https://p.ampmake.com/fed/fe-pic-web/_next/static/css/99c49aa25a7ba08b.css" data-n-p=""/><noscript data-n-css=""></noscript><script defer="" nomodule="" src="https://p.ampmake.com/fed/fe-pic-web/_next/static/chunks/polyfills-42372ed130431b0a.js"></script><script src="https://p.ampmake.com/fed/fe-pic-web/_next/static/chunks/webpack-ac86dd9331be6c7e.js" defer=""></script><script src="https://p.ampmake.com/fed/fe-pic-web/_next/static/chunks/framework-b5dd81e500d5dba7.js" defer=""></script><script src="https://p.ampmake.com/fed/fe-pic-web/_next/static/chunks/main-b517a05ec7102248.js" defer=""></script><script src="https://p.ampmake.com/fed/fe-pic-web/_next/static/chunks/pages/_app-43a6f108c415dea0.js" defer=""></script><script src="https://p.ampmake.com/fed/fe-pic-web/_next/static/chunks/359-ce32684fecc5ce11.js" defer=""></script><script src="https://p.ampmake.com/fed/fe-pic-web/_next/static/chunks/505-0fbbd94409e52c61.js" defer=""></script><script src="https://p.ampmake.com/fed/fe-pic-web/_next/static/chunks/71-863542101c7a7012.js" defer=""></script><script src="https://p.ampmake.com/fed/fe-pic-web/_next/static/chunks/174-97e68dec6036ad6e.js" defer=""></script><script src="https://p.ampmake.com/fed/fe-pic-web/_next/static/chunks/pages/vis/pic/pc-8f600bf2496ee804.js" defer=""></script><script src="https://p.ampmake.com/fed/fe-pic-web/_next/static/IRIWTolLPOG00KrlnNAR3/_buildManifest.js" defer=""></script><script src="https://p.ampmake.com/fed/fe-pic-web/_next/static/IRIWTolLPOG00KrlnNAR3/_ssgManifest.js" defer=""></script></head><body><div id="__next"><div class="pcVr-wrapper"></div></div><script id="__NEXT_DATA__" type="application/json">{"props":{"pageProps":{"initCarSeriesData":[{"vehicleSeriesId":"100497991299638465","vehicleSeriesName":"2026款理想i6","seriesPicUrl":"https://p.ampmake.com/mall/20250920/media/vr/437ee642-7d01-44d6-b6ed-801a69fcb2eb.png","slogan":"新形态五座SUV","vehicleSeriesSelected":1,"models":[{"vehicleModelId":"100371014886744771","vehicleModeName":"Max","vehicleModelPicUrl":"","vehicleModelSlogan":"新形态五座SUV","flagCode":"Pro","riskWarning":"","selected":true,"onIntent":false,"productId":"101336609434223057"}]},{"vehicleSeriesId":"100163911563136707","vehicleSeriesName":"理想i8","seriesPicUrl":"https://p.ampmake.com/mall/20250727/media/vr/6d71c116-b869-42ac-8d36-05d8105f7d6b.jpg","slogan":"家庭六座纯电SUV","vehicleSeriesSelected":0,"models":[{"vehicleModelId":"100843976685323863","vehicleModeName":"四驱高性能","vehicleModelPicUrl":"","vehicleModelSlogan":"","flagCode":"Ultra","riskWarning":"","selected":true,"onIntent":false,"productId":"100949735960069082"},{"vehicleModelId":"100371014886744772","vehicleModeName":"后驱长续航","vehicleModelPicUrl":"","vehicleModelSlogan":"","flagCode":"Max","riskWarning":"","selected":false,"onIntent":false,"productId":"100959459766014591"}]},{"vehicleSeriesId":"101425618335875457","vehicleSeriesName":"全新理想i9","seriesPicUrl":"https://p.ampmake.com/mall/20260916/media/vr/dff1a1e9-4e41-4816-86ed-d82c3e8be944.png","slogan":"新形态家庭旗舰SUV","vehicleSeriesSelected":0,"models":[{"vehicleModelId":"101520932250567815","vehicleModeName":"Home","vehicleModelPicUrl":"","vehicleModelSlogan":"","flagCode":"Livis","riskWarning":"","selected":true,"onIntent":false,"productId":"101153368949489696"}]},{"vehicleSeriesId":"100164890815658112","vehicleSeriesName":"新一代理想MEGA","seriesPicUrl":"https://p.ampmake.com/mall/20240227/media/vr/6d64d5d8-54bb-41c7-abbc-c5ec91bb3f40.png","slogan":"科技旗舰MPV","vehicleSeriesSelected":0,"models":[{"vehicleModelId":"100162554354035462","vehicleModeName":"Home","vehicleModelPicUrl":"","vehicleModelSlogan":"家庭科技旗舰MPV","flagCode":"Home","riskWarning":"","selected":true,"onIntent":false,"productId":"101058553251430634"}]},{"vehicleSeriesId":"100167931652606784","vehicleSeriesName":"新一代理想L6","seriesPicUrl":"https://p.ampmake.com/mall/20240415/media/vr/e2067674-f6c7-4b3d-a4d9-cbc58a0e2fec.png","slogan":"全能四驱SUV","vehicleSeriesSelected":0,"models":[{"vehicleModelId":"101520949430485953","vehicleModeName":"2026款 理想L6","vehicleModelPicUrl":"","vehicleModelSlogan":"","flagCode":"","riskWarning":"","selected":true,"onIntent":false,"productId":"100843942325645299"}]},{"vehicleSeriesId":"100618542440964162","vehicleSeriesName":"全新理想L8","seriesPicUrl":"https://p.ampmake.com/mall/20240301/media/vr/c9dc4dec-752a-4ef7-89a3-c267065f62e9.png","slogan":"五座旗舰SUV","vehicleSeriesSelected":0,"models":[{"vehicleModelId":"101481504450831425","vehicleModeName":"Ultra","vehicleModelPicUrl":"","vehicleModelSlogan":"","flagCode":"Ultra","riskWarning":"","selected":true,"onIntent":false,"productId":"100680767928137175"},{"vehicleModelId":"101481143673585921","vehicleModeName":"Livis","vehicleModelPicUrl":"","vehicleModelSlogan":"","flagCode":"Livis","riskWarning":"","selected":false,"onIntent":false,"productId":"100680750748222581"}]},{"vehicleSeriesId":"100174202304359808","vehicleSeriesName":"全新理想L9","seriesPicUrl":"https://p.ampmake.com/mall/20240301/media/vr/569a48aa-9a1b-497c-a8a4-475b19a6e2c3.png","slogan":"具身智能旗舰SUV","vehicleSeriesSelected":0,"models":[{"vehicleModelId":"101520932250567813","vehicleModeName":"Ultra","vehicleModelPicUrl":"","vehicleModelSlogan":"","flagCode":"Ultra","riskWarning":"","selected":false,"onIntent":false,"productId":"100521940037493595"},{"vehicleModelId":"100162554354047808","vehicleModeName":"Livis","vehicleModelPicUrl":"","vehicleModelSlogan":"","flagCode":"Livis","riskWarning":"","selected":true,"onIntent":false,"productId":"100521922857648007"}]}],"initSeriesModel":{"seriesId":"100497991299638465","seriesName":"2026款理想i6","modelId":"100371014886744771","modelName":"Max","riskWarning":"","onIntent":false},"initModelFlagCode":"Pro","initTagData":[{"tagId":"100889348719764033","name":"外观","tags":[{"tagId":"100889314360074625","parentTagId":"100889348719764033","name":"珍珠白金属漆","description":"珍珠白","picUrl":"https://p.ampmake.com/mall/20261026/media-tag/3a02eb11-07bd-487e-85c2-7de272556236.png","displayed":1,"galleryDisplayed":0,"level":3,"vehicleSeriesId":"100497991299638465","flagCode":"ex_color_0_LXVR_W04B","attributes":"","vrCoverImgUrl":"","defaultSelected":1},{"tagId":"100889314360074626","parentTagId":"100889348719764033","name":"外星银金属漆","description":"外星银","picUrl":"https://p.ampmake.com/mall/20261026/media-tag/f1b68b02-9780-49f1-8842-b05c9ea50d23.png","displayed":1,"galleryDisplayed":0,"level":3,"vehicleSeriesId":"100497991299638465","flagCode":"ex_color_1_LXVR_W04B","attributes":"","vrCoverImgUrl":"","defaultSelected":0},{"tagId":"100889314360074627","parentTagId":"100889348719764033","name":"黑武士金属漆","description":"黑武士","picUrl":"https://p.ampmake.com/mall/20261026/media-tag/57675681-63aa-44f5-9586-8ff348a3b38e.png","displayed":1,"galleryDisplayed":0,"level":3,"vehicleSeriesId":"100497991299638465","flagCode":"ex_color_2_LXVR_W04B","attributes":"","vrCoverImgUrl":"","defaultSelected":0},{"tagId":"100889262820426242","parentTagId":"100889348719764033","name":"云朵黄冷光漆","description":"云朵黄","picUrl":"https://p.ampmake.com/mall/20261026/media-tag/7730784a-d8ab-4de8-8bbd-5abd27fa2456.png","displayed":1,"galleryDisplayed":0,"level":3,"vehicleSeriesId":"100497991299638465","flagCode":"ex_color_3_LXVR_W04B","attributes":"","vrCoverImgUrl":"","defaultSelected":0},{"tagId":"100889468978840706","parentTagId":"100889348719764033","name":"风信紫冷光漆","description":"风信紫","picUrl":"https://p.ampmake.com/mall/20261026/media-tag/61f3a229-365b-4c5b-83cd-215d22098377.png","displayed":1,"galleryDisplayed":0,"level":3,"vehicleSeriesId":"100497991299638465","flagCode":"ex_color_4_LXVR_W04B","attributes":"","vrCoverImgUrl":"","defaultSelected":0},{"tagId":"101160309616634037","parentTagId":"100889348719764033","name":"磁力蓝珍珠漆","description":"磁力蓝","picUrl":"https://p.ampmake.com/mall/20261026/media-tag/4f37f124-2de8-464b-9f32-736ba3e72ccf.png","displayed":1,"galleryDisplayed":0,"level":3,"vehicleSeriesId":"100497991299638465","flagCode":"ex_color_5_LXVR_W04B","attributes":"","vrCoverImgUrl":"","defaultSelected":0}],"groups":[]},{"tagId":"100889211280842754","name":"内饰","tags":[{"tagId":"100889211280843009","parentTagId":"100889211280842754","name":"白色内饰","description":"白色内饰","picUrl":"https://p.ampmake.com/mall/20261026/media-tag/1e1a20d7-aba6-4d0e-91ab-c89d365df946.png","displayed":1,"galleryDisplayed":0,"level":3,"vehicleSeriesId":"100497991299638465","flagCode":"in_color_0_LXVR_W04B","attributes":"","vrCoverImgUrl":"","defaultSelected":1},{"tagId":"100889468978840770","parentTagId":"100889211280842754","name":"灰棕色内饰","description":"灰棕色内饰","picUrl":"https://p.ampmake.com/mall/20261026/media-tag/86d1fae9-ecd9-4f42-a153-03a8f630cf87.png","displayed":1,"galleryDisplayed":0,"level":3,"vehicleSeriesId":"100497991299638465","flagCode":"in_color_1_LXVR_W04B","attributes":"","vrCoverImgUrl":"","defaultSelected":0},{"tagId":"100889211280842755","parentTagId":"100889211280842754","name":"橙黄色内饰","description":"橙黄色内饰","picUrl":"https://p.ampmake.com/mall/20261026/media-tag/8d054244-456c-474a-baaf-14675b2e2048.png","displayed":1,"galleryDisplayed":0,"level":3,"vehicleSeriesId":"100497991299638465","flagCode":"in_color_2_LXVR_W04B","attributes":"","vrCoverImgUrl":"","defaultSelected":0}],"groups":[]},{"tagId":"100889262820442243","name":"轮毂","tags":[{"tagId":"100889314360074628","parentTagId":"100889262820442243","name":"20英寸低风阻轮毂","description":"20英寸低风阻轮毂","picUrl":"https://p.ampmake.com/mall/20261027/media-tag/fe2eaabe-bb8f-48d1-85c1-0ffea219e3b6.png","displayed":1,"galleryDisplayed":0,"level":3,"vehicleSeriesId":"100497991299638465","flagCode":"wheels_20inch_0_LXVR_W04B","attributes":"","vrCoverImgUrl":"","defaultSelected":1},{"tagId":"100889348719763906","parentTagId":"100889262820442243","name":"21英寸七辐运动轮毂","description":"21英寸七辐运动轮毂","picUrl":"https://p.ampmake.com/mall/20261026/media-tag/a4d72c09-e22e-412c-88e1-2963a27c1105.png","displayed":1,"galleryDisplayed":0,"level":3,"vehicleSeriesId":"100497991299638465","flagCode":"wheels_21inch_0_LXVR_W04B","attributes":"","vrCoverImgUrl":"","defaultSelected":0}],"groups":[]}],"initVrResource":{"small":{},"normal":{"vrMediaId":"100889468978840834","vehicleModelId":"","vehicleSeriesId":"100497991299638465","type":1,"supplierType":3,"status":10,"visible":10,"zipResourceUrl":"","hashCode":"","secretKey":"","loadingImageUrl":"https://p.ampmake.com/mall/806113443141145/193560.jpg","frameworkResourceUrl":"","loaderResourceUrl":"","wasmResourceUrl":"","dataResourceUrl":"","environmentResourceUrl":"","outsideResourceUrl":"","insideResourceUrl":"","menus":[{"name":"外观","type":"category","flagCode":"appearance","highlightId":"","tagIds":["100889348719764033","100889262820442243"],"iconName":"appearance","iconSelectedKey":"","iconSelectedUrl":"","iconUnselectedKey":"","iconUnselectedUrl":""},{"name":"车内","type":"category","flagCode":"interior","highlightId":"","tagIds":["100889211280842754"],"iconName":"interior","iconSelectedKey":"","iconSelectedUrl":"","iconUnselectedKey":"","iconUnselectedUrl":""},{"name":"选装","type":"highlight","flagCode":"Configure_Page_Mode_Optional","highlightId":"101160343976373181","tagIds":[],"iconName":"optional","iconSelectedKey":"","iconSelectedUrl":"","iconUnselectedKey":"","iconUnselectedUrl":""}],"loadingPrompts":["点击车身上亮点可以与车辆互动","通过图文和视频介绍可以进一步了解车辆","你可以任意搭配喜欢的颜色和轮毂","你可以直接在这里定购心仪的车辆"],"entranceVideoUrl":"https://p.ampmake.com/mall/597314039836311/i6_EXT.mp4","loadingImageUrls":["https://p.ampmake.com/mall/806113443141145/193560.jpg"],"gameId":"7552103846332422921","showDayAndNight":1,"queuedVideoUrl":"https://p.ampmake.com/mall/806122565974177/890508.mp4"}},"initVrHighlightList":[{"flagCode":"max_ex_front_Sensors","highlights":[{"highlightId":"101160515775070756","flagCode":"max_ex_front_Sensors","vehicleModelId":"100371014886744771","vehicleSeriesId":"100497991299638465","title":"26款i6辅助驾驶场景","description":"26款i6辅助驾驶场景","type":4,"resourceUrl":"","status":10,"loadingPicUrl":"","sort":1,"extTitle":"","originHighlightId":"","remark":"","price":"","resourceUrls":[],"tagContent":"","mandatory":0},{"highlightId":"100889211280842753","flagCode":"max_ex_front_Sensors","vehicleModelId":"","vehicleSeriesId":"100497991299638465","title":"i6的辅助驾驶场景","description":"i6的辅助驾驶场景","type":4,"resourceUrl":"","status":10,"loadingPicUrl":"","sort":1,"extTitle":"","originHighlightId":"","remark":"","price":"","resourceUrls":[],"tagContent":"","mandatory":0}]},{"flagCode":"Configure_Radar,w04_max_ex_front_lidar","highlights":[{"highlightId":"100889262820442242","flagCode":"Configure_Radar,w04_max_ex_front_lidar","vehicleModelId":"","vehicleSeriesId":"100497991299638465","title":"激光雷达","description":"标配ATL全天候激光雷达，功耗降低55%，探测距离更远，灵敏度提升130%，雨雾尘埃全天候看得清。","type":5,"resourceUrl":"","status":10,"loadingPicUrl":"","sort":1,"extTitle":"激光雷达","originHighlightId":"100889211280842753","remark":"","price":"","resourceUrls":[],"tagContent":"","mandatory":0}]},{"flagCode":"Configure_OptionalPage,E_Door_Add\u0026 Configure_OptionalPage,E_Door_Cancel","highlights":[{"highlightId":"100889194100974978","flagCode":"Configure_OptionalPage,E_Door_Add\u0026 Configure_OptionalPage,E_Door_Cancel","vehicleModelId":"","vehicleSeriesId":"100497991299638465","title":"全车静音电吸门","description":"超便捷的静音电吸门，无需大力甩门，轻轻一带即能自动关严，轻松优雅，关门轻声，防夹电机设计，吸合过程中遇阻会自动回弹，有效防止夹伤风险。","type":1,"resourceUrl":"https://p.ampmake.com/mall/794616938342200/电吸门.jpg","status":10,"loadingPicUrl":"","sort":2,"extTitle":"","originHighlightId":"100889262820426241","remark":"","price":"","resourceUrls":["https://p.ampmake.com/mall/7946119887392/电吸门.jpg"],"tagContent":"","mandatory":0}]},{"flagCode":"w04_in_SmartSpace","highlights":[{"highlightId":"100892372376773185","flagCode":"w04_in_SmartSpace","vehicleModelId":"","vehicleSeriesId":"100497991299638465","title":"理想同学，随时随地的陪伴。","description":"理想同学智能体，搭载自研大模型 MindGPT，能自主规划执行复杂指令，能跟我聊天、帮我做事，有记忆，更懂我。","type":1,"resourceUrl":"https://p.ampmake.com/mall/795795077553383/守护_能说会道.jpg","status":10,"loadingPicUrl":"","sort":1,"extTitle":"","originHighlightId":"","remark":"","price":"","resourceUrls":[],"tagContent":"","mandatory":0},{"highlightId":"100892475455946753","flagCode":"w04_in_SmartSpace","vehicleModelId":"","vehicleSeriesId":"100497991299638465","title":"理想同学，随时随地的陪伴。","description":"理想同学智能体，搭载自研大模型 MindGPT，能自主规划执行复杂指令，能跟我聊天、帮我做事，有记忆，更懂我。","type":1,"resourceUrl":"https://p.ampmake.com/mall/795429297934212/å®_æ_¤_è®°å¿_é_ªä¼´.jpg","status":10,"loadingPicUrl":"","sort":2,"extTitle":"","originHighlightId":"","remark":"","price":"","resourceUrls":[],"tagContent":"","mandatory":0}]},{"flagCode":"Configure_OptionalPage,Fridge_Add\u0026Configure_OptionalPage,Fridge_Cancel","highlights":[{"highlightId":"100889297180205762","flagCode":"Configure_OptionalPage,Fridge_Add\u0026Configure_OptionalPage,Fridge_Cancel","vehicleModelId":"","vehicleSeriesId":"100497991299638465","title":"智能冷暖冰箱","description":"压缩机冷暖箱，容积8.8升，支持定时提前打开，0℃-7℃制冷，35℃-50℃制热，温度自由调节。夏天冰可乐，冬天热牛奶，上车就能喝到。","type":1,"resourceUrl":"https://p.ampmake.com/mall/794931141290134/ç©ºé_´_æ_ºè_½å_°ç®±.jpg","status":10,"loadingPicUrl":"","sort":7,"extTitle":"","originHighlightId":"100889262820426241","remark":"","price":"","resourceUrls":["https://p.ampmake.com/mall/794934154528798/ç©ºé_´_æ_ºè_½å_°ç®±.jpg"],"tagContent":"","mandatory":0}]},{"flagCode":"Configure_OptionalPage,Radar_Add\u0026Configure_OptionalPage,Radar_Cancel","highlights":[{"highlightId":"101160309616634043","flagCode":"Configure_OptionalPage,Radar_Add\u0026Configure_OptionalPage,Radar_Cancel","vehicleModelId":"100371014886744771","vehicleSeriesId":"100497991299638465","title":"双马赫M100套装","description":"包含额外的一颗马赫M100芯片，双芯片总算力2560TOPS；配备双侧向和一个后向固态可变焦激光雷达，前排感应电动门，感知能力更强，交互更自然。","type":1,"resourceUrl":"https://p.ampmake.com/mall/997901551344534/31561.png","status":10,"loadingPicUrl":"","sort":3,"extTitle":"双马赫M100套装","originHighlightId":"101160343976373181","remark":"","price":"","resourceUrls":["https://p.ampmake.com/mall/997910627129856/57367.png"],"tagContent":"","mandatory":0}]},{"flagCode":"Configure_Radar,w04_max_ex_front_HDcamera","highlights":[{"highlightId":"100889297180205763","flagCode":"Configure_Radar,w04_max_ex_front_HDcamera","vehicleModelId":"","vehicleSeriesId":"100497991299638465","title":"高清摄像头","description":"AD Max标配11个辅助驾驶摄像头，包括6个800万像素摄像头、4个300万360°环视摄像头和1个200万摄像头，让车辆看得更广、更远、更清晰。","type":5,"resourceUrl":"","status":10,"loadingPicUrl":"","sort":4,"extTitle":"高清摄像头","originHighlightId":"100889211280842753","remark":"","price":"","resourceUrls":[],"tagContent":"","mandatory":0}]},{"flagCode":"Configure_Radar,w04_max_ex_front_Millimeterwaveradar","highlights":[{"highlightId":"100889468978840833","flagCode":"Configure_Radar,w04_max_ex_front_Millimeterwaveradar","vehicleModelId":"","vehicleSeriesId":"100497991299638465","title":"毫米波雷达","description":"探测范围较远、精度高、抗干扰能力强，可检测车辆周围的障碍物，让驾驶更安全。","type":5,"resourceUrl":"","status":10,"loadingPicUrl":"","sort":3,"extTitle":"毫米波雷达","originHighlightId":"100889211280842753","remark":"","price":"","resourceUrls":[],"tagContent":"","mandatory":0}]},{"flagCode":"Configure_TrunkMode,w04b_trunk_mode_second","highlights":[{"highlightId":"101160309616634042","flagCode":"Configure_TrunkMode,w04b_trunk_mode_second","vehicleModelId":"100371014886744771","vehicleSeriesId":"100497991299638465","title":"装载组合二","description":"支持座椅单独电动放倒，骑行、滑雪、露营、徒步，装备统统放得下。","type":5,"resourceUrl":"","status":10,"loadingPicUrl":"","sort":3,"extTitle":"装载组合二","originHighlightId":"101160447055602102","remark":"","price":"","resourceUrls":[],"tagContent":"","mandatory":0}]},{"flagCode":"Configure_TrunkMode,w04b_trunk_mode_empty","highlights":[{"highlightId":"101160309616634041","flagCode":"Configure_TrunkMode,w04b_trunk_mode_empty","vehicleModelId":"100371014886744771","vehicleSeriesId":"100497991299638465","title":"后备厢","description":"容积724升，进深1.1米，不影响二排正常使用的情况下，可放3个28寸大行李箱和2个20寸登机箱；装载模式后轴可单独升降，搬运重物更省力。","type":5,"resourceUrl":"","status":10,"loadingPicUrl":"","sort":1,"extTitle":"后备厢","originHighlightId":"101160447055602102","remark":"","price":"","resourceUrls":[],"tagContent":"","mandatory":0}]},{"flagCode":"max_ex_rear_trunk","highlights":[{"highlightId":"101160447055602102","flagCode":"max_ex_rear_trunk","vehicleModelId":"100371014886744771","vehicleSeriesId":"100497991299638465","title":"26款i6后备厢场景","description":"26款i6后备厢场景","type":4,"resourceUrl":"","status":10,"loadingPicUrl":"","sort":1,"extTitle":"","originHighlightId":"","remark":"","price":"","resourceUrls":[],"tagContent":"","mandatory":0},{"highlightId":"100889348719763905","flagCode":"max_ex_rear_trunk","vehicleModelId":"","vehicleSeriesId":"100497991299638465","title":"i6空后备厢场景","description":"空后备厢","type":4,"resourceUrl":"","status":10,"loadingPicUrl":"","sort":1,"extTitle":"","originHighlightId":"","remark":"","price":"","resourceUrls":[],"tagContent":"","mandatory":0}]},{"flagCode":"Configure_OptionalPage,RoofScreen_Add\u0026Configure_OptionalPage,RoofScreen_Cancel","highlights":[{"highlightId":"101160429875734779","flagCode":"Configure_OptionalPage,RoofScreen_Add\u0026Configure_OptionalPage,RoofScreen_Cancel","vehicleModelId":"100371014886744771","vehicleSeriesId":"100497991299638465","title":"后舱娱乐屏套装","description":"包含后舱4K娱乐屏、超清防眩目流媒体内后视镜、二排双独立化妆镜、两个平板振膜中置扬声器，音响峰值总功率2160W，以及后排RGB视觉模组。21英寸4K娱乐屏，16:9观影体验，莱茵硬件护眼低蓝光认证，白天看得清，晚上也不伤眼。超清防眩目流媒体内后视镜，120度大视野，800万像素独立摄像头，高清LCD后视镜屏幕，夜晚和雨天都能看得清，自动防眩目、防反光设计。二排独立化妆镜，支持色温与亮度调节。","type":1,"resourceUrl":"https://p.ampmake.com/mall/740910897173727/985631.png","status":10,"loadingPicUrl":"","sort":4,"extTitle":"后舱娱乐屏套装","originHighlightId":"101160343976373181","remark":"","price":"","resourceUrls":["https://p.ampmake.com/mall/740919204871564/785816.png"],"tagContent":"","mandatory":0}]},{"flagCode":"Configure_OptionalPage,Towhook_Add\u0026Configure_OptionalPage,Towhook_Cancel","highlights":[{"highlightId":"101160515775095402","flagCode":"Configure_OptionalPage,Towhook_Add\u0026Configure_OptionalPage,Towhook_Cancel","vehicleModelId":"100371014886744771","vehicleSeriesId":"100497991299638465","title":"电动拖车钩","description":"原厂电动拖车钩，最大拖挂质量1.5吨，支持拖拽露营车、房车、摩托车、自行车，自带13针的信号和供电接口。","type":1,"resourceUrl":"https://p.ampmake.com/mall/746816341944952/515745.png","status":10,"loadingPicUrl":"","sort":2,"extTitle":"电动拖车钩","originHighlightId":"101160343976373181","remark":"","price":"","resourceUrls":["https://p.ampmake.com/mall/746825677642182/13289.png"],"tagContent":"","mandatory":0}]},{"flagCode":"Configure_Radar,w04b_max_ex_front_UWDradar","highlights":[{"highlightId":"101160309616634040","flagCode":"Configure_Radar,w04b_max_ex_front_UWDradar","vehicleModelId":"100371014886744771","vehicleSeriesId":"100497991299638465","title":"UWB近场感知系统","description":"最大探测距离、测距精度、抗环境干扰能力等方面超越传统超声波雷达；功耗更低，实现哨兵模式82%能耗优化。","type":5,"resourceUrl":"","status":10,"loadingPicUrl":"","sort":2,"extTitle":"UWB近场感知系统","originHighlightId":"101160515775070756","remark":"","price":"","resourceUrls":[],"tagContent":"","mandatory":0}]},{"flagCode":"Configure_Radar,w04b_max_ex_front_Millimeterwaveradar","highlights":[{"highlightId":"101160343976373180","flagCode":"Configure_Radar,w04b_max_ex_front_Millimeterwaveradar","vehicleModelId":"100371014886744771","vehicleSeriesId":"100497991299638465","title":"前向毫米波雷达","description":"探测范围较远、精度高、抗干扰能力强，可检测车辆周围的障碍物，让驾驶更安全。","type":5,"resourceUrl":"","status":10,"loadingPicUrl":"","sort":3,"extTitle":"前向毫米波雷达","originHighlightId":"101160515775070756","remark":"","price":"","resourceUrls":[],"tagContent":"","mandatory":0}]},{"flagCode":"Configure_Radar,w04b_max_ex_front_HDcamera","highlights":[{"highlightId":"101160343976373052","flagCode":"Configure_Radar,w04b_max_ex_front_HDcamera","vehicleModelId":"100371014886744771","vehicleSeriesId":"100497991299638465","title":"高清摄像头","description":"全系标配11个高清辅助驾驶摄像头，包括7个800万像素摄像头、4个300万像素的360°环视摄像头，让车辆看得更广、更远、更清晰。","type":5,"resourceUrl":"","status":10,"loadingPicUrl":"","sort":4,"extTitle":"高清摄像头","originHighlightId":"101160515775070756","remark":"","price":"","resourceUrls":[],"tagContent":"","mandatory":0}]},{"flagCode":"Configure_OptionalPage,4WD_Add\u0026Configure_OptionalPage,4WD_Cancel","highlights":[{"highlightId":"101160429875710073","flagCode":"Configure_OptionalPage,4WD_Add\u0026Configure_OptionalPage,4WD_Cancel","vehicleModelId":"100371014886744771","vehicleSeriesId":"100497991299638465","title":"智能全时四驱","description":"智能全时四驱系统，前后双电机最大功率400千瓦，最大扭矩660牛·米，百公里加速仅4.8秒，轻松应对雨雪、沙石等复杂路况，性能更强，安全性更高。","type":1,"resourceUrl":"https://p.ampmake.com/mall/74059672949752/79245.png","status":10,"loadingPicUrl":"","sort":1,"extTitle":"智能全时四驱","originHighlightId":"101160343976373181","remark":"","price":"","resourceUrls":["https://p.ampmake.com/mall/740612679370120/624778.png"],"tagContent":"","mandatory":0},{"highlightId":"100889194100974977","flagCode":"Configure_OptionalPage,4WD_Add\u0026Configure_OptionalPage,4WD_Cancel","vehicleModelId":"","vehicleSeriesId":"100497991299638465","title":"智能四驱系统","description":"智能四驱系统，前后双电机最大功率400kW，最大扭矩660Nm，百公里加速仅4.5秒，轻松应对雨雪、沙石等复杂路况，性能更强，安全性更高。","type":1,"resourceUrl":"https://p.ampmake.com/mall/712331307387163/æ_·å¤__ç_µé__å__ä½_.jpg","status":10,"loadingPicUrl":"","sort":3,"extTitle":"","originHighlightId":"100889262820426241","remark":"","price":"","resourceUrls":["https://p.ampmake.com/mall/712334142944441/æ_·å¤__ç_µé__å__ä½_.jpg"],"tagContent":"","mandatory":0}]},{"flagCode":"w04_in_Intelligentdriving","highlights":[{"highlightId":"100889262820426243","flagCode":"w04_in_Intelligentdriving","vehicleModelId":"","vehicleSeriesId":"100497991299638465","title":"全场景导航辅助驾驶","description":"AD Max 标配NVIDIA Thor-U芯片，总算力700TOPS，配合全车11个高清辅助驾驶摄像头，支持VLA司机大模型，上限更高。","type":1,"resourceUrl":"https://p.ampmake.com/mall/783373807377021/æ_·å¤__NVH.jpg","status":10,"loadingPicUrl":"","sort":1,"extTitle":"","originHighlightId":"","remark":"","price":"","resourceUrls":[],"tagContent":"","mandatory":0}]},{"flagCode":"Configure_Page_Mode_Optional","highlights":[{"highlightId":"101160343976373181","flagCode":"Configure_Page_Mode_Optional","vehicleModelId":"100371014886744771","vehicleSeriesId":"100497991299638465","title":"26款i6选配项场景","description":"26款i6选配项场景","type":6,"resourceUrl":"","status":10,"loadingPicUrl":"","sort":1,"extTitle":"","originHighlightId":"","remark":"","price":"","resourceUrls":[],"tagContent":"","mandatory":0},{"highlightId":"100889262820426241","flagCode":"Configure_Page_Mode_Optional","vehicleModelId":"","vehicleSeriesId":"100497991299638465","title":"选装包","description":"选装包","type":6,"resourceUrl":"","status":10,"loadingPicUrl":"","sort":1,"extTitle":"","originHighlightId":"","remark":"","price":"","resourceUrls":[],"tagContent":"","mandatory":0}]},{"flagCode":"Configure_OptionalPage,AirSuspension_Add\u0026Configure_OptionalPage,AirSuspension_Cancel","highlights":[{"highlightId":"100889297180205765","flagCode":"Configure_OptionalPage,AirSuspension_Add\u0026Configure_OptionalPage,AirSuspension_Cancel","vehicleModelId":"","vehicleSeriesId":"100497991299638465","title":"双腔魔毯空气悬架","description":"双腔魔毯空气悬架，悬架高度和悬架刚度自动可调，配合前双叉臂后五连杆、Continuous Damping Control减振器、全铝摆臂与四个液压衬套，兼顾操控性与舒适性。","type":1,"resourceUrl":"https://p.ampmake.com/mall/595326702362615/底盘.jpg","status":10,"loadingPicUrl":"","sort":4,"extTitle":"","originHighlightId":"100889262820426241","remark":"","price":"","resourceUrls":["https://p.ampmake.com/mall/804772496545092/底盘.jpg"],"tagContent":"","mandatory":0}]},{"flagCode":"w04b_in_Intelligentdriving","highlights":[{"highlightId":"101160447055602104","flagCode":"w04b_in_Intelligentdriving","vehicleModelId":"100371014886744771","vehicleSeriesId":"100497991299638465","title":"理想辅助驾驶","description":"自研马赫M100芯片，单芯片算力1280TOPS，部署满血版马赫智驾；马赫VLA模型，反应速度更快，防御性驾驶能力更强。","type":1,"resourceUrl":"https://p.ampmake.com/mall/996837914460599/315123.png","status":10,"loadingPicUrl":"","sort":1,"extTitle":"","originHighlightId":"","remark":"","price":"","resourceUrls":[],"tagContent":"","mandatory":0}]},{"flagCode":"Configure_TrunkMode,w04_trunk_mode_empty","highlights":[{"highlightId":"100889297180205826","flagCode":"Configure_TrunkMode,w04_trunk_mode_empty","vehicleModelId":"","vehicleSeriesId":"100497991299638465","title":"空后备厢","description":"同级最大的后备厢，容积728升、进深1.1米；规整的下沉储物空间，能够轻松放下全套露营装备；后轴单独升降，搬取重物更省力。","type":5,"resourceUrl":"","status":10,"loadingPicUrl":"","sort":1,"extTitle":"空后备厢","originHighlightId":"100889348719763905","remark":"","price":"","resourceUrls":[],"tagContent":"","mandatory":0}]},{"flagCode":"Configure_TrunkMode,w04b_trunk_mode_first","highlights":[{"highlightId":"101160515775095401","flagCode":"Configure_TrunkMode,w04b_trunk_mode_first","vehicleModelId":"100371014886744771","vehicleSeriesId":"100497991299638465","title":"装载组合一","description":"不影响二排正常使用的情况下，可放3个28英寸大行李箱和2个20英寸登机箱。","type":5,"resourceUrl":"","status":10,"loadingPicUrl":"","sort":2,"extTitle":"装载组合一","originHighlightId":"101160447055602102","remark":"","price":"","resourceUrls":[],"tagContent":"","mandatory":0}]},{"flagCode":"w04b_in_SmartSpace","highlights":[{"highlightId":"101160515775095404","flagCode":"w04b_in_SmartSpace","vehicleModelId":"100371014886744771","vehicleSeriesId":"100497991299638465","title":"前舱全景屏","description":"全新一体式超宽全景屏，29英寸超大屏幕、6K超清分辨率，左右显示区域可以灵活分配，也能全屏观影、全屏K歌，满足不同使用需求。","type":1,"resourceUrl":"https://p.ampmake.com/mall/740435237106607/888356.png","status":10,"loadingPicUrl":"","sort":1,"extTitle":"","originHighlightId":"","remark":"","price":"","resourceUrls":[],"tagContent":"","mandatory":0}]},{"flagCode":"Configure_Radar,w04_max_ex_front_Ultrasonicradar","highlights":[{"highlightId":"100889468978840769","flagCode":"Configure_Radar,w04_max_ex_front_Ultrasonicradar","vehicleModelId":"","vehicleSeriesId":"100497991299638465","title":"超声波雷达","description":"可检测车辆周围的障碍物，如墙壁、其他车辆、行人等，避免倒车、泊车和行驶中的碰撞与剐蹭。","type":5,"resourceUrl":"","status":10,"loadingPicUrl":"","sort":2,"extTitle":"超声波雷达","originHighlightId":"100889211280842753","remark":"","price":"","resourceUrls":[],"tagContent":"","mandatory":0}]},{"flagCode":"Configure_OptionalPage,Speaker_Add\u0026Configure_OptionalPage,Speaker_Cancel","highlights":[{"highlightId":"101160447055602103","flagCode":"Configure_OptionalPage,Speaker_Add\u0026Configure_OptionalPage,Speaker_Cancel","vehicleModelId":"100371014886744771","vehicleSeriesId":"100497991299638465","title":"铂金音响系统","description":"全车20个扬声器，峰值总功率1920瓦，7.3.4扬声器布局，支持杜比全景声，环绕感更强，听音乐带感，看电影沉浸。","type":1,"resourceUrl":"https://p.ampmake.com/mall/74674164031337/14179.png","status":10,"loadingPicUrl":"","sort":6,"extTitle":"铂金音响系统","originHighlightId":"101160343976373181","remark":"","price":"","resourceUrls":["https://p.ampmake.com/mall/746749166192139/892340.png"],"tagContent":"","mandatory":0},{"highlightId":"100889297180205825","flagCode":"Configure_OptionalPage,Speaker_Add\u0026Configure_OptionalPage,Speaker_Cancel","vehicleModelId":"","vehicleSeriesId":"100497991299638465","title":"铂金音响系统","description":"PSS车载扬声器，功放功率2160瓦。高音扬声器采用双折环铝膜音盆，中低音采用Coscone技术，从低音到高音，句句沉醉，从人声到鼓声，声声围绕，沉浸感拉满。","type":1,"resourceUrl":"https://p.ampmake.com/mall/712497883122690/250924_i6内饰（铂金音响）.jpg","status":10,"loadingPicUrl":"","sort":6,"extTitle":"","originHighlightId":"100889262820426241","remark":"","price":"","resourceUrls":["https://p.ampmake.com/mall/712501343951815/250924_i6内饰（铂金音响）.jpg"],"tagContent":"","mandatory":0}]},{"flagCode":"w04b_front_trunk","highlights":[{"highlightId":"101160343976373182","flagCode":"w04b_front_trunk","vehicleModelId":"100371014886744771","vehicleSeriesId":"100497991299638465","title":"电动前备箱","description":"电开电关前备箱，支持语音、敲击、远程控制等多种开关方式。前盖开启高度可调，不同身高都能用得顺手。排水口设计，脏污好冲洗，自带照明灯，夜间也看得清。","type":1,"resourceUrl":"https://p.ampmake.com/mall/740344457183502/146769.png","status":10,"loadingPicUrl":"","sort":1,"extTitle":"","originHighlightId":"","remark":"","price":"","resourceUrls":[],"tagContent":"","mandatory":0}]},{"flagCode":"Configure_TrunkMode,w04_trunk_mode_second","highlights":[{"highlightId":"100889194100974979","flagCode":"Configure_TrunkMode,w04_trunk_mode_second","vehicleModelId":"","vehicleSeriesId":"100497991299638465","title":"装载组合二","description":"支持座椅单独电动放倒，骑行、滑雪、露营、徒步，装备统统放得下。","type":5,"resourceUrl":"","status":10,"loadingPicUrl":"","sort":3,"extTitle":"装载组合二","originHighlightId":"100889348719763905","remark":"","price":"","resourceUrls":[],"tagContent":"","mandatory":0}]},{"flagCode":"Configure_TrunkMode,w04_trunk_mode_first","highlights":[{"highlightId":"100889468978840705","flagCode":"Configure_TrunkMode,w04_trunk_mode_first","vehicleModelId":"","vehicleSeriesId":"100497991299638465","title":"装载组合一","description":"不影响二排正常使用的情况下，可放3个28寸大行李箱和2个20寸登机箱。","type":5,"resourceUrl":"","status":10,"loadingPicUrl":"","sort":2,"extTitle":"装载组合一","originHighlightId":"100889348719763905","remark":"","price":"","resourceUrls":[],"tagContent":"","mandatory":0}]},{"flagCode":"Configure_Radar,w04b_max_ex_front_lidar","highlights":[{"highlightId":"101160429875734778","flagCode":"Configure_Radar,w04b_max_ex_front_lidar","vehicleModelId":"100371014886744771","vehicleSeriesId":"100497991299638465","title":"ATL-P高性能激光雷达","description":"标配ATL-P高性能激光雷达，性能强，探测距离远，灵敏度更高，雨雾尘埃全天候看得清。","type":5,"resourceUrl":"","status":10,"loadingPicUrl":"","sort":1,"extTitle":"ATL-P高性能激光雷达","originHighlightId":"101160515775070756","remark":"","price":"","resourceUrls":[],"tagContent":"","mandatory":0}]},{"flagCode":"Configure_OptionalPage,RoofBar_Add\u0026Configure_OptionalPage,RoofBar_Cancel","highlights":[{"highlightId":"100889262820442241","flagCode":"Configure_OptionalPage,RoofBar_Add\u0026Configure_OptionalPage,RoofBar_Cancel","vehicleModelId":"","vehicleSeriesId":"100497991299638465","title":"后舱娱乐屏套装","description":"后舱娱乐屏套装，包含21.4英寸后舱娱乐屏和超清防眩目流媒体后视镜。21.4英寸后舱娱乐屏，3K分辨率，16:9超好观影体验，支持杜比视界，通过莱茵硬件护眼低蓝光认证，不光白天看得清，晚上也不伤眼，追剧、打游戏、看球赛都自在。超清防眩目流媒体后视镜，120度超大视野，盲区更小更安心；800万像素独立摄像头，高清LCD后视镜屏幕，夜晚和雨天都能看得清；自动防眩目、防反光设计，不怕强光照射，更安全。","type":1,"resourceUrl":"https://p.ampmake.com/mall/596792753596713/250919_i6CG_内饰1_1080.png","status":10,"loadingPicUrl":"","sort":5,"extTitle":"","originHighlightId":"100889262820426241","remark":"","price":"","resourceUrls":["https://p.ampmake.com/mall/596796738325684/250919_i6CG_内饰1_1080.png"],"tagContent":"","mandatory":0}]}],"initAvgWaitTime":30,"initCategoryFlagCode":"appearance","initCategoryMapData":[{"name":"外观","type":"category","flagCode":"appearance","highlightId":"","tagIds":["100889348719764033","100889262820442243"],"iconName":"appearance","iconSelectedKey":"","iconSelectedUrl":"","iconUnselectedKey":"","iconUnselectedUrl":"","labels":[{"tagId":"100889348719764033","name":"外观","tags":[{"tagId":"100889314360074625","parentTagId":"100889348719764033","name":"珍珠白金属漆","description":"珍珠白","picUrl":"https://p.ampmake.com/mall/20261026/media-tag/3a02eb11-07bd-487e-85c2-7de272556236.png","displayed":1,"galleryDisplayed":0,"level":3,"vehicleSeriesId":"100497991299638465","flagCode":"ex_color_0_LXVR_W04B","attributes":"","vrCoverImgUrl":"","defaultSelected":1},{"tagId":"100889314360074626","parentTagId":"100889348719764033","name":"外星银金属漆","description":"外星银","picUrl":"https://p.ampmake.com/mall/20261026/media-tag/f1b68b02-9780-49f1-8842-b05c9ea50d23.png","displayed":1,"galleryDisplayed":0,"level":3,"vehicleSeriesId":"100497991299638465","flagCode":"ex_color_1_LXVR_W04B","attributes":"","vrCoverImgUrl":"","defaultSelected":0},{"tagId":"100889314360074627","parentTagId":"100889348719764033","name":"黑武士金属漆","description":"黑武士","picUrl":"https://p.ampmake.com/mall/20261026/media-tag/57675681-63aa-44f5-9586-8ff348a3b38e.png","displayed":1,"galleryDisplayed":0,"level":3,"vehicleSeriesId":"100497991299638465","flagCode":"ex_color_2_LXVR_W04B","attributes":"","vrCoverImgUrl":"","defaultSelected":0},{"tagId":"100889262820426242","parentTagId":"100889348719764033","name":"云朵黄冷光漆","description":"云朵黄","picUrl":"https://p.ampmake.com/mall/20261026/media-tag/7730784a-d8ab-4de8-8bbd-5abd27fa2456.png","displayed":1,"galleryDisplayed":0,"level":3,"vehicleSeriesId":"100497991299638465","flagCode":"ex_color_3_LXVR_W04B","attributes":"","vrCoverImgUrl":"","defaultSelected":0},{"tagId":"100889468978840706","parentTagId":"100889348719764033","name":"风信紫冷光漆","description":"风信紫","picUrl":"https://p.ampmake.com/mall/20261026/media-tag/61f3a229-365b-4c5b-83cd-215d22098377.png","displayed":1,"galleryDisplayed":0,"level":3,"vehicleSeriesId":"100497991299638465","flagCode":"ex_color_4_LXVR_W04B","attributes":"","vrCoverImgUrl":"","defaultSelected":0},{"tagId":"101160309616634037","parentTagId":"100889348719764033","name":"磁力蓝珍珠漆","description":"磁力蓝","picUrl":"https://p.ampmake.com/mall/20261026/media-tag/4f37f124-2de8-464b-9f32-736ba3e72ccf.png","displayed":1,"galleryDisplayed":0,"level":3,"vehicleSeriesId":"100497991299638465","flagCode":"ex_color_5_LXVR_W04B","attributes":"","vrCoverImgUrl":"","defaultSelected":0}],"groups":[]},{"tagId":"100889262820442243","name":"轮毂","tags":[{"tagId":"100889314360074628","parentTagId":"100889262820442243","name":"20英寸低风阻轮毂","description":"20英寸低风阻轮毂","picUrl":"https://p.ampmake.com/mall/20261027/media-tag/fe2eaabe-bb8f-48d1-85c1-0ffea219e3b6.png","displayed":1,"galleryDisplayed":0,"level":3,"vehicleSeriesId":"100497991299638465","flagCode":"wheels_20inch_0_LXVR_W04B","attributes":"","vrCoverImgUrl":"","defaultSelected":1},{"tagId":"100889348719763906","parentTagId":"100889262820442243","name":"21英寸七辐运动轮毂","description":"21英寸七辐运动轮毂","picUrl":"https://p.ampmake.com/mall/20261026/media-tag/a4d72c09-e22e-412c-88e1-2963a27c1105.png","displayed":1,"galleryDisplayed":0,"level":3,"vehicleSeriesId":"100497991299638465","flagCode":"wheels_21inch_0_LXVR_W04B","attributes":"","vrCoverImgUrl":"","defaultSelected":0}],"groups":[]}],"currTids":["100889314360074625","100889314360074628"],"currTattrs":["",""],"sceneItems":[]},{"name":"车内","type":"category","flagCode":"interior","highlightId":"","tagIds":["100889211280842754"],"iconName":"interior","iconSelectedKey":"","iconSelectedUrl":"","iconUnselectedKey":"","iconUnselectedUrl":"","labels":[{"tagId":"100889211280842754","name":"内饰","tags":[{"tagId":"100889211280843009","parentTagId":"100889211280842754","name":"白色内饰","description":"白色内饰","picUrl":"https://p.ampmake.com/mall/20261026/media-tag/1e1a20d7-aba6-4d0e-91ab-c89d365df946.png","displayed":1,"galleryDisplayed":0,"level":3,"vehicleSeriesId":"100497991299638465","flagCode":"in_color_0_LXVR_W04B","attributes":"","vrCoverImgUrl":"","defaultSelected":1},{"tagId":"100889468978840770","parentTagId":"100889211280842754","name":"灰棕色内饰","description":"灰棕色内饰","picUrl":"https://p.ampmake.com/mall/20261026/media-tag/86d1fae9-ecd9-4f42-a153-03a8f630cf87.png","displayed":1,"galleryDisplayed":0,"level":3,"vehicleSeriesId":"100497991299638465","flagCode":"in_color_1_LXVR_W04B","attributes":"","vrCoverImgUrl":"","defaultSelected":0},{"tagId":"100889211280842755","parentTagId":"100889211280842754","name":"橙黄色内饰","description":"橙黄色内饰","picUrl":"https://p.ampmake.com/mall/20261026/media-tag/8d054244-456c-474a-baaf-14675b2e2048.png","displayed":1,"galleryDisplayed":0,"level":3,"vehicleSeriesId":"100497991299638465","flagCode":"in_color_2_LXVR_W04B","attributes":"","vrCoverImgUrl":"","defaultSelected":0}],"groups":[]}],"currTids":["100889211280843009"],"currTattrs":[""],"sceneItems":[]},{"name":"选装","type":"highlight","flagCode":"Configure_Page_Mode_Optional","highlightId":"101160343976373181","tagIds":[],"iconName":"optional","iconSelectedKey":"","iconSelectedUrl":"","iconUnselectedKey":"","iconUnselectedUrl":"","labels":[],"currTids":[],"currTattrs":[],"sceneItems":[{"highlightId":"101160309616634043","flagCode":"Configure_OptionalPage,Radar_Add\u0026Configure_OptionalPage,Radar_Cancel","vehicleModelId":"100371014886744771","vehicleSeriesId":"100497991299638465","title":"双马赫M100套装","description":"包含额外的一颗马赫M100芯片，双芯片总算力2560TOPS；配备双侧向和一个后向固态可变焦激光雷达，前排感应电动门，感知能力更强，交互更自然。","type":1,"resourceUrl":"https://p.ampmake.com/mall/997901551344534/31561.png","status":10,"loadingPicUrl":"","sort":3,"extTitle":"双马赫M100套装","originHighlightId":"101160343976373181","remark":"","price":"","resourceUrls":["https://p.ampmake.com/mall/997910627129856/57367.png"],"tagContent":"","mandatory":0},{"highlightId":"101160429875734779","flagCode":"Configure_OptionalPage,RoofScreen_Add\u0026Configure_OptionalPage,RoofScreen_Cancel","vehicleModelId":"100371014886744771","vehicleSeriesId":"100497991299638465","title":"后舱娱乐屏套装","description":"包含后舱4K娱乐屏、超清防眩目流媒体内后视镜、二排双独立化妆镜、两个平板振膜中置扬声器，音响峰值总功率2160W，以及后排RGB视觉模组。21英寸4K娱乐屏，16:9观影体验，莱茵硬件护眼低蓝光认证，白天看得清，晚上也不伤眼。超清防眩目流媒体内后视镜，120度大视野，800万像素独立摄像头，高清LCD后视镜屏幕，夜晚和雨天都能看得清，自动防眩目、防反光设计。二排独立化妆镜，支持色温与亮度调节。","type":1,"resourceUrl":"https://p.ampmake.com/mall/740910897173727/985631.png","status":10,"loadingPicUrl":"","sort":4,"extTitle":"后舱娱乐屏套装","originHighlightId":"101160343976373181","remark":"","price":"","resourceUrls":["https://p.ampmake.com/mall/740919204871564/785816.png"],"tagContent":"","mandatory":0},{"highlightId":"101160515775095402","flagCode":"Configure_OptionalPage,Towhook_Add\u0026Configure_OptionalPage,Towhook_Cancel","vehicleModelId":"100371014886744771","vehicleSeriesId":"100497991299638465","title":"电动拖车钩","description":"原厂电动拖车钩，最大拖挂质量1.5吨，支持拖拽露营车、房车、摩托车、自行车，自带13针的信号和供电接口。","type":1,"resourceUrl":"https://p.ampmake.com/mall/746816341944952/515745.png","status":10,"loadingPicUrl":"","sort":2,"extTitle":"电动拖车钩","originHighlightId":"101160343976373181","remark":"","price":"","resourceUrls":["https://p.ampmake.com/mall/746825677642182/13289.png"],"tagContent":"","mandatory":0},{"highlightId":"101160429875710073","flagCode":"Configure_OptionalPage,4WD_Add\u0026Configure_OptionalPage,4WD_Cancel","vehicleModelId":"100371014886744771","vehicleSeriesId":"100497991299638465","title":"智能全时四驱","description":"智能全时四驱系统，前后双电机最大功率400千瓦，最大扭矩660牛·米，百公里加速仅4.8秒，轻松应对雨雪、沙石等复杂路况，性能更强，安全性更高。","type":1,"resourceUrl":"https://p.ampmake.com/mall/74059672949752/79245.png","status":10,"loadingPicUrl":"","sort":1,"extTitle":"智能全时四驱","originHighlightId":"101160343976373181","remark":"","price":"","resourceUrls":["https://p.ampmake.com/mall/740612679370120/624778.png"],"tagContent":"","mandatory":0},{"highlightId":"101160447055602103","flagCode":"Configure_OptionalPage,Speaker_Add\u0026Configure_OptionalPage,Speaker_Cancel","vehicleModelId":"100371014886744771","vehicleSeriesId":"100497991299638465","title":"铂金音响系统","description":"全车20个扬声器，峰值总功率1920瓦，7.3.4扬声器布局，支持杜比全景声，环绕感更强，听音乐带感，看电影沉浸。","type":1,"resourceUrl":"https://p.ampmake.com/mall/74674164031337/14179.png","status":10,"loadingPicUrl":"","sort":6,"extTitle":"铂金音响系统","originHighlightId":"101160343976373181","remark":"","price":"","resourceUrls":["https://p.ampmake.com/mall/746749166192139/892340.png"],"tagContent":"","mandatory":0}]}],"pmsVrData":[{"versionId":"vjKhfvG0aPbELYLCjA","componentId":"vr-config","componentVersionId":"smhLToWdtFkPQ06dK1","componentVersionName":"4","sort":1,"pageComponentRemark":"1","code":"vr-config","type":"vr-config","X02-track":"click_jF5cuE0dmU","X04-text":"预约试驾","X01-text":"预约试驾","W04-text":"预约试驾","W02-track":"click_jF5cuE0dmU","X01-track":"click_jF5cuE0dmU","X03-type":"drive","X03-track":"click_jF5cuE0dmU","X01-type":"drive","W01-type":"drive","W04-type":"drive","X04-type":"drive","X02-text":"预约试驾","X03-text":"预约试驾","W02-text":"预约试驾","X02-type":"drive","W04-track":"click_jF5cuE0dmU","W02-type":"drive","W01-track":"click_jF5cuE0dmU","W01-text":"预约试驾","X04-track":"click_jF5cuE0dmU"},{"versionId":"vjKhfvG0aPbELYLCjA","componentId":"vr-vehicle-series","componentVersionId":"fbImEVsj2N8yDGjnMh","componentVersionName":"1.0","sort":2,"pageComponentRemark":"i6入口置灰恢复","code":"vr-vehicle-series","type":"vr-vehicle-series","vehicleSeriesCascades":[]}],"env":"prod"},"__N_SSP":true},"page":"/vis/pic/pc","query":{},"buildId":"IRIWTolLPOG00KrlnNAR3","assetPrefix":"https://p.ampmake.com/fed/fe-pic-web","isFallback":false,"isExperimentalCompile":false,"gssp":true,"scriptLoader":[]}</script></body></html>

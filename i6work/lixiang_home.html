@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="UTF-8" />
+<title>理想汽车 移动的家</title>
+<meta
+    name="viewport"
+    content="width=device-width,initial-scale=1.0,maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+/>
+<meta name="format-detection" content="telephone=no" />
+<meta http-equiv="X-UA-Compatible" content="ie=edge" />
+<meta name="renderer" content="webkit" />
+
+<!-- 360搜索智能摘要 -->
+<meta property="og:type" content="news" />
+<meta property="og:title" content="理想汽车 移动的家" />
+<meta
+    property="og:description"
+    content="理想汽车致力于成为全球领先的具身智能企业，产品布局包含智能汽车、智能眼镜、空间机器人和人形机器人，提供家一样的体验、具身智能的主动服务。"
+/>
+<meta
+    property="og:image"
+    content="https://p.ampmake.com/fed/image/png/d4e456eef7dbf961f28cba4f4c42b7a2.png"
+/>
+
+<meta
+    name="keywords"
+    content="理想汽车，移动的家。具身智能旗舰SUV，李想，车和家，理想5C，自研马赫芯片，智能电动车，增程电动车，混动SUV，理想社区，理想口碑，理想汽车怎么样，理想L9怎么样，理想MEGA怎么样，理想i6怎么样，理想L9，理想MEGA，理想L6，理想i6，理想i8"
+/>
+<meta
+    name="description"
+    content="理想汽车致力于成为全球领先的具身智能企业，产品布局包含智能汽车、智能眼镜、空间机器人和人形机器人，提供家一样的体验、具身智能的主动服务。"
+/>
+<meta name="sogou_site_verification" content="FYa4KKq8om" />
+
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black" />
+<meta name="apple-mobile-web-app-title" content="理想汽车 移动的家" />
+
+<link
+    rel="icon"
+    href="https://www.lixiang.com/favicon.ico"
+    type="image/vnd.microsoft.icon"
+/>
+
+<link
+    rel="apple-touch-icon"
+    href="https://s.ampmake.com/fed/m01/lixiang3/favicon.ico"
+/>
+<link
+    href="https://www.lixiang.com/favicon.ico"
+    rel="shortcut icon"
+    type="image/x-icon"
+/>
+<link
+    href="https://www.lixiang.com/favicon.ico"
+    rel="icon"
+    type="image/x-icon"
+/>
+
+<!--[if (lt IE 11) & (!IEMobile)]>
+    <script>
+        window.location = '/upgrade.html';
+    </script>
+<![endif]-->
+<style>
+    .fn-hide {
+        display: none;
+    }
+</style>
+<script>
+    window.webViewRequestSend = false;
+    var agent = navigator.userAgent;
+    var html = document.documentElement;
+
+    // 是否为低版本IE
+    if (agent.indexOf('MSIE') > -1 && agent.indexOf('Trident') > -1) {
+        if (window.ActiveXObject) window.location = '/upgrade.html';
+    }
+
+    // 是否为ie或edge浏览器
+    var isIE = window.ActiveXObject || 'ActiveXObject' in window;
+    var isEdge = agent.indexOf('Edge') > -1;
+
+    if (isIE || isEdge) {
+        html.classList.add('isms');
+    }
+
+    // 获取cookie
+    function getCookie(name) {
+        if (document.cookie.length > 0) {
+            var start = document.cookie.indexOf(name + '=');
+            if (start !== -1) {
+                start = start + name.length + 1;
+                var end = document.cookie.indexOf(';', start);
+                if (end === -1) end = document.cookie.length;
+                return unescape(document.cookie.substring(start, end));
+            }
+        }
+        return '';
+    }
+
+    // 设置Cookie
+    function setCookie(cname, cvalue, exdays) {
+        var d = new Date();
+        d.setTime(d.getTime() + exdays * 24 * 60 * 60 * 1000);
+        var expires = exdays ? 'expires=' + d.toUTCString() : ''; // exdays传0 设置为临时session cookie
+        if (location.host.indexOf('.lixiang.com') >= 0) {
+            document.cookie =
+                cname +
+                '=' +
+                cvalue +
+                '; ' +
+                expires +
+                '; domain=.lixiang.com; path=/';
+        } else {
+            document.cookie =
+                cname + '=' + cvalue + '; ' + expires + '; path=/';
+        }
+    }
+
+    // 百度品专
+    if (location.search.indexOf('from=baidu') >= 0) {
+        var fromBaidu = getCookie('fromBaidu');
+        if (!fromBaidu) {
+            setCookie('fromBaidu', 1, 0);
+        }
+    }
+
+    // 是否为理想汽车App客户端
+    var isapp = /isapp=1/.test(document.cookie);
+    if (isapp) {
+        html.classList.add('isapp');
+        // Android 和鸿蒙沿用 isandroid 样式，平台类按 UA 判断。
+        var statusbarHeight = getCookie('statusbarHeight');
+        if (statusbarHeight) {
+            if (
+                /\bAndroid\b/i.test(agent) ||
+                (/harmony/i.test(agent) && /arkweb/i.test(agent))
+            ) {
+                html.classList.add('isandroid');
+            }
+            var style = document.createElement('style');
+            statusbarHeight = Number(statusbarHeight);
+            statusbarHeight = Number.isNaN(statusbarHeight)
+                ? 20
+                : statusbarHeight;
+            style.innerHTML =
+                ':root { --statusbarHeight: ' + statusbarHeight + 'px; }';
+            document.head.appendChild(style);
+        }
+    }
+
+    // 是否为第三方小程序
+    var isWxapp = /miniProgram/i.test(agent);
+    var isBdapp = /swan\//.test(agent);
+    var isDyapp = /dyapp=1/.test(document.cookie);
+    var isThirdapp = isWxapp || isBdapp || isDyapp;
+    if (isThirdapp) {
+        html.classList.add('isthirdapp');
+        document.title = document.title.replace('理想汽车 移动的家丨', '');
+    }
+
+    // 是否为百度小程序
+    var isbaiduminapp = /baiduMinApp=1/i.test(document.cookie);
+    if (isbaiduminapp) {
+        html.classList.add('isbaiduminapp');
+    }
+
+    // webapp全屏
+    if ('standalone' in window.navigator && window.navigator.standalone) {
+        var noddy,
+            remotes = false;
+        document.addEventListener(
+            'click',
+            function(event) {
+                noddy = event.target;
+                if (noddy) {
+                    while (noddy.nodeName !== 'A' && noddy.nodeName !== 'HTML')
+                        noddy = noddy.parentNode;
+                    if (
+                        'href' in noddy &&
+                        noddy.href.indexOf('http') !== -1 &&
+                        (noddy.href.indexOf(document.location.host) !== -1 ||
+                            remotes)
+                    ) {
+                        event.preventDefault();
+                        document.location.href = noddy.href;
+                    }
+                }
+            },
+            false
+        );
+    }
+</script>
+<script>
+    var globalData = {"isServerEnv":true,"apiPrefix":"https://api-web.lixiang.com","env":"prod"};
+</script>
+<script>(() => { const URLSearchParams = window.URLSearchParams; const host = (function createThemeHost(win) {
+    const userAgent = () => win.navigator ? win.navigator.userAgent || '' : '';
+    const excludedApp = () => /livis|liutopia/i.test(userAgent());
+    const isCarApp = () => !excludedApp() && /(?:^|;\s*)isapp=1(?:;|$)/.test(win.document.cookie);
+    return { userAgent, excludedApp, isCarApp };
+})(window);window.__h5Theme = window.__h5Theme || (function themeRuntimeFactory(win, initialConfig, initialAdapter, createThemePolicy, semanticNames, host) {
+    const existing = win.__h5Theme;
+    if (existing && existing.getState && existing.getState().reason !== 'DESTROYED') return existing;
+    let config = initialConfig;
+    let policy = createThemePolicy(config, semanticNames);
+    let adapter = initialAdapter;
+    const root = win.document.documentElement;
+    const attributes = new Map(), overrides = new Map(), listeners = new Set();
+    const media = typeof win.matchMedia === 'function' ? win.matchMedia('(prefers-color-scheme: dark)') : null;
+    let alive = true, bound = false, state, selectedResources = {}, sequence = 0, hostSync = 'unavailable';
+
+    const carAppWaiters = new Set();
+    const { userAgent, excludedApp, isCarApp } = host;
+    const unified = () => !policy.legacy && config.ends && 'car-app' in config.ends;
+    function context() {
+        const isApp = isCarApp();
+        if (excludedApp()) return { container: 'unknown', platform: 'unknown', isApp: false, excludedApp: true };
+        if (adapter.context) return { ...adapter.context(), isApp, excludedApp: false };
+        const ua = userAgent();
+        const platform = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && win.navigator.maxTouchPoints > 1) ? 'ios'
+            : /Android/i.test(ua) ? 'android' : /Windows|Macintosh|X11|Linux/i.test(ua) ? 'desktop' : 'unknown';
+        return { isApp, platform, container: isApp ? 'app' : /MicroMessenger/i.test(ua) ? 'wechat' : platform === 'unknown' ? 'unknown' : 'browser' };
+    }
+    function ownAttribute(name, value) {
+        if (!attributes.has(name)) attributes.set(name, { previous: root.getAttribute(name), written: value });
+        else attributes.get(name).written = value;
+        if (root.getAttribute(name) !== value) root.setAttribute(name, value);
+    }
+    function clearAttributes() {
+        for (const [name, owned] of attributes) if (root.getAttribute(name) === owned.written) {
+            if (owned.previous === null) root.removeAttribute(name);
+            else root.setAttribute(name, owned.previous);
+        }
+        attributes.clear();
+    }
+    function syncOverrides(values = {}) {
+        for (const [name, owned] of overrides) {
+            if (values[name] && owned.written === 'var(' + values[name] + ')') continue;
+            if (root.style.getPropertyValue(name) === owned.written && root.style.getPropertyPriority(name) === '') {
+                if (owned.previous) root.style.setProperty(name, owned.previous, owned.priority);
+                else root.style.removeProperty(name);
+            }
+            overrides.delete(name);
+        }
+        for (const [name, source] of Object.entries(values)) {
+            if (overrides.has(name)) continue;
+            const written = 'var(' + source + ')';
+            overrides.set(name, { previous: root.style.getPropertyValue(name), priority: root.style.getPropertyPriority(name), written });
+            root.style.setProperty(name, written);
+        }
+    }
+    function publish(next) {
+        const changed = JSON.stringify(state) !== JSON.stringify(next);
+        state = next;
+        if (changed) for (const listener of listeners) {
+            try { listener({ ...state }); }
+            catch (error) { if (win.console && win.console.error) win.console.error('Theme subscriber failed', error); }
+        }
+    }
+    function refresh() {
+        if (!alive) return;
+        // Legacy callers mutate their page tables; v2 changes go through configure().
+        if (policy.legacy) policy = createThemePolicy(config, semanticNames);
+        const preference = root.getAttribute('data-theme');
+        const mode = preference === 'light' || preference === 'dark' ? preference : 'auto';
+        const next = policy.resolve(win.location, context(), mode, Boolean(media && media.matches));
+        const { overrides: aliases, resources, ...snapshot } = next;
+        const resourceRevision = JSON.stringify(resources);
+        selectedResources = resources;
+        if (next.active) {
+            ownAttribute('data-h5-theme-page', next.scope);
+            ownAttribute('data-h5-theme-strategy', next.strategy);
+            ownAttribute('data-h5-theme-resolved', next.effectiveTheme);
+        } else clearAttributes();
+        syncOverrides(next.active && (next.strategy !== 'dark-only' || next.effectiveTheme === 'dark') ? aliases : undefined);
+        publish({ ...snapshot, hostSync, resourceRevision });
+        if (runtime.__carThemeBridge) runtime.__carThemeBridge.check();
+        if (isCarApp()) for (const fn of carAppWaiters) {
+            carAppWaiters.delete(fn);
+            fn();
+        }
+    }
+    function updateTheme(value, callback) {
+        const reply = result => {
+            if (typeof callback === 'function') callback(JSON.stringify(result));
+            return result;
+        };
+        if (!alive) return reply({ success: false, error: 'PAGE_INACTIVE' });
+        if (excludedApp() || (unified() && !isCarApp())) return reply({ success: false, error: 'APP_SCOPE_MISSING' });
+        const theme = value == null || value === '' ? 'auto' : value;
+        if (!['light', 'dark', 'auto'].includes(theme)) return reply({ success: false, error: 'INVALID_THEME' });
+        if (policy.legacy && !context().isApp) return reply({ success: false, error: 'APP_SCOPE_MISSING' });
+        // Preference is independent of availability: disabled pages still remember updates.
+        sequence++;
+        if (hostSync === 'pending') hostSync = 'superseded';
+        if (theme === 'auto') root.removeAttribute('data-theme');
+        else root.setAttribute('data-theme', theme);
+        refresh();
+        return reply({ success: true, theme });
+    }
+    function syncHost() {
+        if (!alive) return Promise.resolve();
+        refresh();
+        if (typeof adapter.readTheme !== 'function' || !isCarApp()) return Promise.resolve();
+        const request = ++sequence;
+        const preference = root.getAttribute('data-theme');
+        hostSync = 'pending'; refresh();
+        return Promise.resolve().then(() => adapter.readTheme()).then(value => {
+            if (!alive || request !== sequence || !isCarApp()) return;
+            if (root.getAttribute('data-theme') !== preference) { hostSync = 'superseded'; refresh(); return; }
+            if (!['light', 'dark', 'auto'].includes(value)) throw new TypeError('Invalid host theme');
+            hostSync = 'synced'; updateTheme(value);
+        }).catch(() => {
+            if (!alive || request !== sequence) return;
+            hostSync = 'failed'; refresh();
+        });
+    }
+    const onResume = () => { void syncHost(); };
+    const onVisibility = () => { if (win.document.visibilityState === 'visible') onResume(); };
+    const runtime = {
+        refresh, updateTheme, syncHost, isCarApp,
+        onCarAppReady(fn) {
+            if (!alive || excludedApp() || typeof fn !== 'function') return () => {};
+            if (isCarApp()) fn();
+            else carAppWaiters.add(fn);
+            return () => carAppWaiters.delete(fn);
+        },
+        getState() { return { ...state }; },
+        configure(nextConfig) {
+            const next = createThemePolicy(nextConfig, semanticNames);
+            if (!alive) throw new Error('Theme runtime destroyed');
+            config = next.legacy ? nextConfig : JSON.parse(JSON.stringify(nextConfig));
+            policy = next; sequence++;
+            if (hostSync === 'pending') hostSync = 'superseded';
+            refresh();
+        },
+        setHostAdapter(next) {
+            if (!alive) return;
+            adapter = next || {}; sequence++; hostSync = adapter.readTheme ? 'pending' : 'unavailable';
+            if (adapter.register) runtime.bind(adapter.register);
+            refresh(); void syncHost();
+        },
+        getResource(id) {
+            if (!state.active) return null;
+            const resource = selectedResources[id];
+            if (!resource) return null;
+            if (resource.kind === 'image') return { kind: 'image', src: resource[state.effectiveTheme], fallback: resource.fallback };
+            if (resource.kind === 'overlay') return state.effectiveTheme === 'dark' ? { kind: 'overlay', color: 'var(' + resource.token + ')', opacity: resource.opacity } : null;
+            return { kind: 'preserve' };
+        },
+        subscribe(listener) { if (!alive) return () => {}; listeners.add(listener); return () => listeners.delete(listener); },
+        bind(register, bridge) {
+            if (!alive || !isCarApp() || typeof register !== 'function') return;
+            if (bridge) {
+                // A host may replace the bridge on resume. Keep only one registration
+                // per actual bridge and redirect it when the document runtime restarts.
+                const bindings = win.__h5ThemeBindings || (win.__h5ThemeBindings = new WeakMap());
+                const existing = bindings.get(bridge);
+                if (existing) existing.target = updateTheme;
+                else {
+                    const binding = { target: updateTheme };
+                    let installing = true;
+                    try {
+                        register('updateTheme', (value, callback) => {
+                            if (!isCarApp() || (!installing && win.__h5ActiveThemeBridge !== bridge)) return;
+                            return binding.target(value, callback);
+                        });
+                    } finally { installing = false; }
+                    bindings.set(bridge, binding);
+                }
+                win.__h5ActiveThemeBridge = bridge;
+                bound = true;
+                return;
+            }
+            if (bound) return;
+            if (win.__h5ThemeBridgeBinding) win.__h5ThemeBridgeBinding.target = updateTheme;
+            else {
+                const binding = { target: updateTheme };
+                register('updateTheme', (value, callback) => binding.target(value, callback));
+                win.__h5ThemeBridgeBinding = binding;
+            }
+            bound = true;
+        },
+        destroy() {
+            if (!alive) return;
+            if (runtime.__carThemeBridge) runtime.__carThemeBridge.disconnect();
+            alive = false; sequence++;
+            win.removeEventListener('popstate', refresh); win.removeEventListener('pageshow', onResume);
+            if (win.document.removeEventListener) {
+                win.document.removeEventListener('visibilitychange', onVisibility);
+                win.document.removeEventListener('WebViewJavascriptBridgeReady', refresh);
+                win.document.removeEventListener('DOMContentLoaded', refresh);
+            }
+            if (win.cookieStore && win.cookieStore.removeEventListener) win.cookieStore.removeEventListener('change', onCookieChange);
+            if (media) {
+                if (typeof media.removeEventListener === 'function') media.removeEventListener('change', refresh);
+                else if (typeof media.removeListener === 'function') media.removeListener(refresh);
+            }
+            if (observer) observer.disconnect();
+            clearAttributes(); syncOverrides(); selectedResources = {};
+            publish({ ...state, active: false, effectiveTheme: 'light', scope: null, strategy: null, reason: 'DESTROYED', resourceRevision: '{}' });
+            listeners.clear(); carAppWaiters.clear();
+            if (win.__h5Theme === runtime) delete win.__h5Theme;
+        }
+    };
+    refresh();
+    win.addEventListener('popstate', refresh); win.addEventListener('pageshow', onResume);
+    function onCookieChange(event) {
+        if ([...(event.changed || []), ...(event.deleted || [])].some(cookie => cookie.name === 'isapp')) refresh();
+    }
+    if (!excludedApp() && win.document.addEventListener) {
+        win.document.addEventListener('WebViewJavascriptBridgeReady', refresh);
+        win.document.addEventListener('DOMContentLoaded', refresh);
+    }
+    if (!excludedApp() && win.cookieStore && win.cookieStore.addEventListener) win.cookieStore.addEventListener('change', onCookieChange);
+    if (win.document.addEventListener) win.document.addEventListener('visibilitychange', onVisibility);
+    if (media) {
+        if (typeof media.addEventListener === 'function') media.addEventListener('change', refresh);
+        else if (typeof media.addListener === 'function') media.addListener(refresh);
+    }
+    const observer = typeof win.MutationObserver === 'function' ? new win.MutationObserver(refresh) : null;
+    if (observer) observer.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+    win.__h5Theme = runtime;
+    if (adapter.register) runtime.bind(adapter.register);
+    if (adapter.readTheme) void syncHost();
+    return runtime;
+})(window, {"schemaVersion":2,"projectId":"m01","version":"p04-m01-2","enabled":true,"projectEnabled":true,"ends":{"car-app":true},"pages":[{"id":"login-index","routes":[{"path":"/login","priority":10}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"user-index","routes":[{"path":"/user","priority":10}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"user-phone","routes":[{"path":"/user/phone","priority":20}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"employ-campus","routes":[{"path":"/employ/campus","priority":20}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"employ-social","routes":[{"path":"/employ/social","priority":20}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"employ-success-page","routes":[{"path":"/employ/success","priority":20}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"employ-employ-detail","routes":[{"path":"/employ/detail/:id","priority":20}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"employ-employ-campus-list","routes":[{"path":"/employ/campus/list","priority":30}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"employ-employ-social-list","routes":[{"path":"/employ/social/list","priority":30}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"employ-campus-preach","routes":[{"path":"/employ/campus/preach","priority":30}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"employ-archives","routes":[{"path":"/employ/archives","priority":20}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"support-charging-partners","routes":[{"path":"/support/charging/partners","priority":30}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"support-charging-findus","routes":[{"path":"/support/charging/findus","priority":30}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"support-charging-findus-product-day","routes":[{"path":"/support/charging/findus/pd","priority":40}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"support-charging-findus-share","routes":[{"path":"/support/charging/findus/share","priority":40}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"support-charging-findus-mroute","routes":[{"path":"/support/charging/findus/mroute","priority":40}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"support-charging-preview","routes":[{"path":"/support/charging/preview","priority":30}],"capability":"preserve","enabled":true,"strategy":"dark-only"},{"id":"support-charging-travel","routes":[{"path":"/support/charging/travel","priority":30}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"support-vehicle-cover-findus","routes":[{"path":"/support/vehicle/cover/findus","priority":40}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"ad-insights-index","routes":[{"path":"/ad_insights","priority":10},{"path":"/ad-insights","priority":10}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"ad-insights-demoHallMap","routes":[{"path":"/ad-insights/demo-hall-map","priority":20}],"capability":"preserve","enabled":true,"strategy":"dark-only"},{"id":"ad-insights-demoHallData","routes":[{"path":"/ad-insights/demo-hall-data","priority":20}],"capability":"preserve","enabled":true,"strategy":"dark-only"},{"id":"ad-insights-store-index","routes":[{"path":"/ad-insights-store","priority":10}],"capability":"preserve","enabled":true,"strategy":"dark-only"},{"id":"employ-employ-detail-error","routes":[{"path":"/job/detail/:id","priority":20}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"support-store-findus","routes":[{"path":"/support/store/findus","priority":30}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"help-index","routes":[{"path":"/help","priority":10}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"help-result-v2","routes":[{"path":"/help/result","priority":20}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"help-msearch","routes":[{"path":"/help/msearch","priority":20}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"download","routes":[{"path":"/download","priority":10},{"path":"/business/charge/start","priority":30},{"path":"/business/charge/lock","priority":30}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"download-activity","routes":[{"path":"/download/activity","priority":20}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"download-rc","routes":[{"path":"/download/rc","priority":20}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"drive-shop-auto","routes":[{"path":"/drive/shop/:id","priority":20},{"path":"/drive/shop","priority":20}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"drive-success","routes":[{"path":"/drive/success","priority":20},{"path":"/drive/success/:id","priority":20}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"drive-success-new","routes":[{"path":"/drive/success-new","priority":20}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"drive-gd-success","routes":[{"path":"/drive/gd-success","priority":20}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"drive-concentration-new-index","routes":[{"path":"/drive/concentration-new","priority":20}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"drive-concentration-new-experience","routes":[{"path":"/drive/concentration-new/experience","priority":30}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"drive-concentration-index","routes":[{"path":"/drive/concentration","priority":20}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"drive-concentration-experience","routes":[{"path":"/drive/concentration/experience","priority":30}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"drive-activity-index","routes":[{"path":"/drive/activity","priority":20}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"drive-activity-detail","routes":[{"path":"/drive/activity/:id","priority":20}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"manual-index","routes":[{"path":"/manual/:app","priority":10},{"path":"/manual/:app/:id","priority":10}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"manual-detail","routes":[{"path":"/manual/detail/:id","priority":20},{"path":"/manual/sign/:id","priority":20}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"wechat-middle","routes":[{"path":"/wechat/middle","priority":20},{"path":"/thirdparty/middle","priority":20},{"path":"/share/middle","priority":20}],"capability":"preserve","enabled":true,"strategy":"dark-only"},{"id":"pdf","routes":[{"path":"/pdf","priority":10}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"wechat-scheme","routes":[{"path":"/wechat/scheme","priority":20}],"capability":"preserve","enabled":true,"strategy":"dark-only"},{"id":"wechat-scheme-v2","routes":[{"path":"/wechat/scheme/v2","priority":30},{"path":"/scheme","priority":10}],"capability":"preserve","enabled":true,"strategy":"dark-only"},{"id":"downloadLiUtopia","routes":[{"path":"/downloadLiUtopia","priority":10}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"agreement-supplement","routes":[{"path":"/agreement/supplement/:code","priority":20}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"im-qy","routes":[{"path":"/im-qy","priority":10}],"capability":"preserve","enabled":true,"strategy":"dark-only"},{"id":"im-qy-harmony","routes":[{"path":"/im-qy-harmony","priority":10}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"replacement","routes":[{"path":"/replacement","priority":10}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"replacement-result","routes":[{"path":"/replacement/result","priority":20}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"brandbook-index","routes":[{"path":"/brandbook","priority":10}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"brandbook-books","routes":[{"path":"/brandbook/2022","priority":20},{"path":"/brandbook/2023","priority":20}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"mall-installment-polymerize-check","routes":[{"path":"/mall-v1/installment/polymerize/check","priority":40}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"mall-installment-polymerize-submit","routes":[{"path":"/mall-v1/installment/polymerize/submit","priority":40}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"mall-installment-polymerize-success","routes":[{"path":"/mall-v1/installment/polymerize/success","priority":40}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"mall-installment-common","routes":[{"path":"/mall-v1/installment/common","priority":30}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"mall-installment-cmb","routes":[{"path":"/mall-v1/installment/cmb","priority":30}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"mall-installment-cmb-third","routes":[{"path":"/mall-v1/installment/cmb-third","priority":30}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"mall-installment-citic","routes":[{"path":"/mall-v1/installment/citic","priority":30}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"mall-installment-bcm","routes":[{"path":"/mall-v1/installment/bcm","priority":30}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"mall-installment-standard","routes":[{"path":"/mall-v1/installment/standard","priority":30}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"mall-installment-chuangfu","routes":[{"path":"/mall-v1/installment/chuangfu","priority":30}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"mall-installment-boc","routes":[{"path":"/mall-v1/installment/boc","priority":30}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"mall-installment-boc-enterprise","routes":[{"path":"/mall-v1/installment/boc-enterprise","priority":30}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"mall-installment-pingan","routes":[{"path":"/mall-v1/installment/pingan","priority":30}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"mall-installment-webank","routes":[{"path":"/mall-v1/installment/webank","priority":30}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"support-livis-service","routes":[{"path":"/livis/service","priority":20}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"home","routes":[{"path":"/","priority":0}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"live","routes":[{"path":"/live","priority":10}],"capability":"preserve","enabled":true,"strategy":"dark-only"},{"id":"product-common-index","routes":[{"path":"/L6","priority":10},{"path":"/product/L6","priority":20},{"path":"/L8","priority":10},{"path":"/product/L8","priority":20},{"path":"/L9","priority":10},{"path":"/product/L9","priority":20},{"path":"/MEGA","priority":10},{"path":"/product/MEGA","priority":20},{"path":"/i9","priority":10},{"path":"/product/i9","priority":20},{"path":"/i8","priority":10},{"path":"/product/i8","priority":20},{"path":"/i6","priority":10},{"path":"/product/i6","priority":20}],"capability":"preserve","enabled":true,"strategy":"dark-only"},{"id":"terminal-common-index","routes":[{"path":"/livis","priority":10},{"path":"/product/livis","priority":20}],"capability":"preserve","enabled":true,"strategy":"dark-only"},{"id":"tech-common-index","routes":[{"path":"/tech/fortress","priority":20},{"path":"/tech/suspension","priority":20},{"path":"/tech/extendrange","priority":20},{"path":"/tech/smartspace","priority":20},{"path":"/tech/autodrive","priority":20},{"path":"/tech/charging","priority":20},{"path":"/tech/ota","priority":20},{"path":"/tech/mindgpt","priority":20},{"path":"/tech/nvh","priority":20},{"path":"/tech/haloos","priority":20},{"path":"/tech/drivingexperience","priority":20},{"path":"/tech/privacy","priority":20},{"path":"/tech/chassis","priority":20},{"path":"/tech/eea","priority":20}],"capability":"preserve","enabled":true,"strategy":"dark-only"},{"id":"support-common-index","routes":[{"path":"/support/service","priority":20},{"path":"/support/charging","priority":20},{"path":"/support/store","priority":20},{"path":"/support/aftersale","priority":20}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"configuration-index","routes":[{"path":"/configuration","priority":10},{"path":"/one/configuration","priority":20}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"employ-index","routes":[{"path":"/employ","priority":10}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"about","routes":[{"path":"/about","priority":10}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"media-index","routes":[{"path":"/news","priority":10},{"path":"/picture","priority":10},{"path":"/video","priority":10}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"media-news","routes":[{"path":"/news/:id","priority":10}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"media-lixiangbaike","routes":[{"path":"/news/lixiangbaike/318","priority":30}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"media-june","routes":[{"path":"/news/lixiangbaike/june","priority":30}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"media-entry","routes":[{"path":"/news/lixiangbaike/entry","priority":30}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"media-baike","routes":[{"path":"/news/lixiangbaike/baike","priority":30}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"media-picture-album","routes":[{"path":"/picture/album/:id","priority":20}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"media-picture-image","routes":[{"path":"/picture/image/:id/index","priority":30}],"capability":"preserve","enabled":true,"strategy":"dark-only"},{"id":"media-picture-preview","routes":[{"path":"/picture/preview","priority":20}],"capability":"preserve","enabled":true,"strategy":"dark-only"},{"id":"media-video","routes":[{"path":"/video/:id","priority":10}],"capability":"preserve","enabled":true,"strategy":"dark-only"},{"id":"media-replay","routes":[{"path":"/replay/:id","priority":10}],"capability":"preserve","enabled":true,"strategy":"dark-only"},{"id":"download-invite-livis","routes":[{"path":"/download/invite/livis","priority":30}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"download-activity-livis","routes":[{"path":"/download/activity/livis","priority":30}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"download-common","routes":[{"path":"/download/:id","priority":10}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"error","routes":[{"path":"/403","priority":10},{"path":"/404","priority":10},{"path":"/500","priority":10},{"path":"/error","priority":10},{"path":"/errorMsg","priority":10}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"upgrade","routes":[{"path":"/upgrade","priority":10}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"upgrade-app","routes":[{"path":"/upgrade-app","priority":10},{"path":"/vehicle/plate/:vin","priority":20},{"path":"/mall-v1/orderList/2","priority":30},{"path":"/user/skillCustomService/dianxiao","priority":30},{"path":"/user/skillCustomService/kefu","priority":30},{"path":"/my/checkin","priority":20},{"path":"/circle/usercircle/:id","priority":20},{"path":"/circle/usercircle","priority":20},{"path":"/my/badgewall/:userID","priority":20},{"path":"/new/concerns","priority":20},{"path":"/message/applaud","priority":20}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"agreement","routes":[{"path":"/agreement/:code","priority":10},{"path":"/showAgreement/:code","priority":10}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"help-content","routes":[{"path":"/help/content/:parentId","priority":20},{"path":"/help/:rootId/:parentId","priority":10}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"help-topic","routes":[{"path":"/help/:id","priority":10},{"path":"/help/topic/:id","priority":20},{"path":"/help/detail/:id","priority":20}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"help-detail","routes":[{"path":"/help/:rootId/:parentId/:id","priority":10}],"capability":"adaptive","enabled":true,"strategy":"dark-only"},{"id":"src-server-controller-wechat-js-code--wechat-code-html","routes":[{"path":"/wechat/code","priority":20}],"capability":"preserve","enabled":true,"strategy":"dark-only"},{"id":"wechat-image","routes":[{"path":"/share/image","priority":20}],"capability":"adaptive","enabled":true,"strategy":"dark-only"}]}, {}, (function createThemePolicy(input, semanticNames) {
+    const names = new Set(semanticNames);
+    const ends = ['car-app', 'ios-app', 'android-app', 'mobile-browser', 'desktop-browser', 'wechat-web'];
+    const object = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+    const fail = message => { throw new TypeError(message); };
+    const bool = (value, label) => { if (value !== undefined && typeof value !== 'boolean') fail(label); };
+    const path = value => value.replace(/\.html$/, '').replace(/\/$/, '') || '/';
+    const validateEnds = values => {
+        if (values === undefined) return;
+        if (!object(values)) fail('Invalid theme ends');
+        for (const [key, value] of Object.entries(values)) {
+            if (!ends.includes(key) || typeof value !== 'boolean') fail('Invalid theme end: ' + key);
+        }
+    };
+    const aliases = values => {
+        if (values === undefined) return;
+        if (!object(values)) fail('Invalid theme overrides');
+        const targets = Object.keys(values);
+        for (const [target, source] of Object.entries(values)) {
+            if (!names.has(target) || !names.has(source) || targets.includes(source)) {
+                fail('Theme overrides require existing semantic tokens without target dependencies');
+            }
+        }
+    };
+    const asset = value => typeof value === 'string' && /^(?:https:\/\/|\/(?!\/))[^\s"'<>\\]+$/.test(value);
+    const resources = values => {
+        if (values === undefined) return;
+        if (!object(values)) fail('Invalid theme resources');
+        for (const [id, value] of Object.entries(values)) {
+            if (!/^[a-zA-Z0-9_-]+$/.test(id) || !object(value)) fail('Invalid resource ID');
+            if (value.kind === 'preserve') continue;
+            if (value.kind === 'image') {
+                if (!asset(value.light) || !asset(value.dark) || !asset(value.fallback)) fail('Image requires light, dark and fallback assets');
+            } else if (value.kind === 'overlay') {
+                if (!names.has(value.token) || !Number.isFinite(value.opacity) || value.opacity < 0 || value.opacity > 1) fail('Invalid overlay token/opacity');
+            } else fail('Unknown resource kind');
+        }
+    };
+    const query = values => {
+        if (values === undefined) return;
+        if (!object(values) || Object.values(values).some(v => typeof v !== 'string')) fail('Invalid route query');
+    };
+    const common = rule => {
+        bool(rule.enabled, 'Invalid enabled');
+        if (rule.strategy !== undefined && !['standard', 'dark-only'].includes(rule.strategy)) fail('Invalid theme strategy');
+        aliases(rule.overrides);
+        resources(rule.resources);
+        validateEnds(rule.ends);
+    };
+    if (!object(input)) fail('Invalid theme configuration');
+    const legacy = input.schemaVersion === undefined;
+    if (!legacy) input = JSON.parse(JSON.stringify(input));
+    let routes = [];
+    if (legacy) {
+        for (const [route, value] of Object.entries(input)) {
+            const rule = typeof value === 'string' ? { scope: value } : value;
+            if (!route.startsWith('/') || !object(rule) || typeof rule.scope !== 'string' || !rule.scope) fail('Invalid legacy page rule');
+            common(rule); query(rule.query);
+            routes.push({ path: path(route), query: rule.query || {}, priority: 0, rule: { ...rule, id: rule.scope, capability: 'adaptive' } });
+        }
+    } else {
+        if (input.schemaVersion !== 2 || typeof input.projectId !== 'string' || !input.projectId ||
+            typeof input.version !== 'string' || !input.version || typeof input.enabled !== 'boolean' ||
+            typeof input.projectEnabled !== 'boolean' || !Array.isArray(input.pages)) fail('Invalid theme configuration v2');
+        validateEnds(input.ends);
+        const ids = new Set();
+        for (const rule of input.pages) {
+            if (!object(rule) || typeof rule.id !== 'string' || !/^[a-zA-Z0-9_-]+$/.test(rule.id) || ids.has(rule.id) ||
+                !['adaptive', 'preserve'].includes(rule.capability) || !Array.isArray(rule.routes) || !rule.routes.length) fail('Invalid or duplicate page');
+            ids.add(rule.id); common(rule);
+            for (const route of rule.routes) {
+                if (!object(route) || typeof route.path !== 'string' || !route.path.startsWith('/') || /[?#*]/.test(route.path) ||
+                    (route.priority !== undefined && !Number.isSafeInteger(route.priority))) fail('Invalid exact route');
+                const segments = path(route.path).split('/');
+                if (segments.some(s => s.includes(':') && !/^:[a-zA-Z][a-zA-Z0-9_]*$/.test(s))) fail('Invalid route parameter');
+                query(route.query);
+                routes.push({ path: path(route.path), segments, query: route.query || {}, priority: route.priority || 0, rule });
+            }
+        }
+    }
+    // Equal-priority overlapping queries are ambiguous even if their JSON differs.
+    for (let i = 0; i < routes.length; i++) for (let j = i + 1; j < routes.length; j++) {
+        const a = routes[i], b = routes[j];
+        const overlap = !Object.keys(a.query).some(k => k in b.query && a.query[k] !== b.query[k]);
+        const left = a.segments || a.path.split('/'), right = b.segments || b.path.split('/');
+        const pathOverlap = left.length === right.length && left.every((s, i) => s === right[i] || (!legacy && (s.startsWith(':') || right[i].startsWith(':'))));
+        if (pathOverlap && a.priority === b.priority && overlap) fail('Conflicting theme routes: ' + a.path);
+    }
+    routes.sort((a, b) => b.priority - a.priority);
+    // Snapshot protects v2 callers from changing a validated configuration in place.
+    routes = JSON.parse(JSON.stringify(routes));
+    const globalEnabled = legacy || input.enabled;
+    const projectEnabled = legacy || input.projectEnabled;
+    const configuredEnds = { ...input.ends };
+    function resolve(location, context, mode, systemDark) {
+        const container = context.container, platform = context.platform;
+        const end = context.excludedApp ? 'unknown'
+            : 'car-app' in configuredEnds && context.isApp ? 'car-app'
+            : container === 'app' && !('car-app' in configuredEnds) && ['ios', 'android'].includes(platform) ? platform + '-app'
+            : container === 'wechat' && ['ios', 'android', 'desktop'].includes(platform) ? 'wechat-web'
+            : container === 'browser' && platform === 'desktop' ? 'desktop-browser'
+            : container === 'browser' && ['ios', 'android'].includes(platform) ? 'mobile-browser' : 'unknown';
+        const params = new URLSearchParams(location.search || '');
+        const current = path(location.pathname), segments = current.split('/');
+        const match = routes.find(r => (r.segments ? r.segments.length === segments.length && r.segments.every((s, i) => s.startsWith(':') ? Boolean(segments[i]) : s === segments[i]) : r.path === current) && Object.keys(r.query).every(k => params.getAll(k).length === 1 && params.get(k) === r.query[k]));
+        const rule = match && match.rule;
+        let reason = 'ACTIVE';
+        if (context.excludedApp) reason = 'EXCLUDED_APP';
+        else if (!globalEnabled) reason = 'GLOBAL_DISABLED';
+        else if (!projectEnabled) reason = 'PROJECT_DISABLED';
+        else if (legacy ? !context.isApp : end === 'unknown') reason = legacy ? 'APP_SCOPE_MISSING' : 'UNKNOWN_END';
+        else if (!legacy && configuredEnds[end] !== true) reason = 'END_DISABLED';
+        else if (!rule) reason = 'PAGE_UNKNOWN';
+        else if (rule.capability === 'preserve') reason = 'PAGE_PRESERVED';
+        else if (rule.enabled === false) reason = 'PAGE_DISABLED';
+        else if (!legacy && rule.ends && rule.ends[end] === false) reason = 'PAGE_END_DISABLED';
+        const active = reason === 'ACTIVE';
+        return {
+            mode, effectiveTheme: active && (mode === 'dark' || (mode === 'auto' && systemDark)) ? 'dark' : 'light',
+            active, scope: active ? rule.id : null, strategy: active ? rule.strategy || (legacy ? 'standard' : 'dark-only') : null,
+            pageId: rule ? rule.id : null, end, reason, configVersion: legacy ? 'legacy' : input.version,
+            projectId: legacy ? null : input.projectId, capability: rule ? rule.capability : null,
+            overrides: active ? rule.overrides || {} : {}, resources: active ? rule.resources || {} : {}
+        };
+    }
+    return { resolve, legacy };
+}), ["--li-color-background-primary","--li-color-background-secondary","--li-color-background-strong-overlay","--li-color-background-tertiary","--li-color-background-weak-overlay","--li-color-border-accent-brand-goden","--li-color-border-accent-brand-goden-soft","--li-color-border-accent-brand-goden-strong","--li-color-border-accent-brand-green","--li-color-border-accent-brand-green-soft","--li-color-border-accent-brand-green-strong","--li-color-border-accent-business1","--li-color-border-accent-business1-soft","--li-color-border-accent-business1-strong","--li-color-border-active-default","--li-color-border-active-default-strong","--li-color-border-active-disabled","--li-color-border-active-selected","--li-color-border-divider-default","--li-color-border-divider-soft","--li-color-border-divider-solid","--li-color-border-divider-strong","--li-color-border-status-error","--li-color-border-status-info","--li-color-border-status-success","--li-color-border-status-waring","--li-color-fill-accent-brand-golden-default","--li-color-fill-accent-brand-golden-soft","--li-color-fill-accent-brand-golden-strong","--li-color-fill-accent-brand-green-default","--li-color-fill-accent-brand-green-soft","--li-color-fill-accent-brand-green-strong","--li-color-fill-accent-business1-default","--li-color-fill-accent-business1-soft","--li-color-fill-accent-business1-strong","--li-color-fill-action-active","--li-color-fill-action-disabel-alpha","--li-color-fill-action-disabled","--li-color-fill-action-high-contrast","--li-color-fill-action-primary","--li-color-fill-action-secondary","--li-color-fill-action-strong-overlay","--li-color-fill-action-tertiary","--li-color-fill-action-weak-overlay","--li-color-fill-status-error-soft","--li-color-fill-status-error-strong","--li-color-fill-status-info-soft","--li-color-fill-status-info-strong","--li-color-fill-status-neutral-default","--li-color-fill-status-neutral-soft","--li-color-fill-status-neutral-strong","--li-color-fill-status-success-soft","--li-color-fill-status-success-strong","--li-color-fill-status-warning-soft","--li-color-fill-status-warning-strong","--li-color-icon-accent-brand-golden","--li-color-icon-accent-brand-golden-strong","--li-color-icon-accent-brand-green","--li-color-icon-accent-brand-green-strong","--li-color-icon-accent-business","--li-color-icon-accent-business-strong","--li-color-icon-solid-caption","--li-color-icon-solid-disabled","--li-color-icon-solid-high-contrast","--li-color-icon-solid-placeholder","--li-color-icon-solid-primary","--li-color-icon-solid-secondary","--li-color-icon-status-error","--li-color-icon-status-info","--li-color-icon-status-info-disabel","--li-color-icon-status-success","--li-color-icon-status-warning","--li-color-text-accent-brand-golden","--li-color-text-accent-brand-golden-strong","--li-color-text-accent-brand-green","--li-color-text-accent-brand-green-strong","--li-color-text-accent-business","--li-color-text-accent-business-strong","--li-color-text-alpha-caption","--li-color-text-alpha-disabled","--li-color-text-alpha-placeholder","--li-color-text-alpha-primary","--li-color-text-alpha-secondary","--li-color-text-solid-caption","--li-color-text-solid-disabled","--li-color-text-solid-high-contrast","--li-color-text-solid-placeholder","--li-color-text-solid-primary","--li-color-text-solid-secondary","--li-color-text-status-error","--li-color-text-status-error-strong","--li-color-text-status-info","--li-color-text-status-info-disable","--li-color-text-status-info-strong","--li-color-text-status-success","--li-color-text-status-success-strong","--li-color-text-status-warning","--li-color-text-status-warning-strong","--li-color-surface-page","--li-color-surface-content","--li-color-surface-raised","--li-color-surface-subtle","--li-color-surface-field","--li-color-surface-disabled","--li-color-text-primary","--li-color-text-secondary","--li-color-text-placeholder","--li-color-text-disabled","--li-color-text-link","--li-color-icon-primary","--li-color-icon-secondary","--li-color-icon-disabled","--li-color-border-divider","--li-color-border-control","--li-color-border-focus","--li-color-border-disabled","--li-color-action-primary-bg","--li-color-action-primary-text","--li-color-action-primary-hover-bg","--li-color-action-primary-pressed-bg","--li-color-action-secondary-bg","--li-color-action-secondary-text","--li-color-action-secondary-hover-bg","--li-color-action-secondary-pressed-bg","--li-color-action-disabled-bg","--li-color-action-disabled-text","--li-color-selection-bg","--li-color-selection-text","--li-color-selection-border","--li-color-status-success-background","--li-color-status-success-text","--li-color-status-success-border","--li-color-status-warning-background","--li-color-status-warning-text","--li-color-status-warning-border","--li-color-status-error-background","--li-color-status-error-text","--li-color-status-error-border","--li-color-status-info-background","--li-color-status-info-text","--li-color-status-info-border","--li-color-overlay-backdrop","--li-color-overlay-tooltip-bg","--li-color-overlay-tooltip-text","--li-color-text-on-fixed-dark","--li-color-text-on-fixed-light","--li-color-brand-green","--li-color-brand-gold"], host);(function createBridgeTools() {
+    function whenBridgeReady(win, callback, deferHandshake) {
+        if (win.WebViewJavascriptBridge) return callback(win.WebViewJavascriptBridge);
+        const pending = win.WVJBCallbacks;
+        if (pending) {
+            if (!pending.includes(callback)) pending.push(callback);
+            if (!deferHandshake && typeof pending.requestHandshake === 'function') pending.requestHandshake();
+            return;
+        }
+        const doc = win.document;
+        const queue = win.WVJBCallbacks = [callback];
+        function requestHandshake() {
+            doc.removeEventListener('DOMContentLoaded', requestHandshake);
+            delete queue.requestHandshake;
+            if (win.WVJBCallbacks !== queue || win.WebViewJavascriptBridge || !queue.length) return;
+            const frame = doc.createElement('iframe');
+            frame.style.display = 'none';
+            frame.src = 'https://__bridge_loaded__';
+            doc.documentElement.appendChild(frame);
+            win.setTimeout(() => doc.documentElement.removeChild(frame), 0);
+        }
+        if (deferHandshake && doc.readyState === 'loading') {
+            Object.defineProperty(queue, 'requestHandshake', { configurable: true, value: requestHandshake });
+            doc.addEventListener('DOMContentLoaded', requestHandshake);
+        } else requestHandshake();
+    }
+
+    // Share one waiter across inline and bundled code, including any business
+    // subscriptions. Cancelling a theme wait must never cancel another subscriber.
+    function whenRegistrationReady(win, callback, wk, deferHandshake, observe) {
+        const doc = win.document;
+        let waiter = win.__h5BridgeWaiter;
+        const bridge = win.WebViewJavascriptBridge;
+        if (!waiter && bridge && typeof bridge.registerHandler === 'function') {
+            callback(bridge);
+            return () => {};
+        }
+        if (!waiter) {
+            const subscribers = new Map();
+            let timer, hidden = false, delay = 50, probe = false;
+            const ready = () => check(win.WebViewJavascriptBridge, true);
+            const resume = () => { hidden = false; check(win.WebViewJavascriptBridge); };
+            const suspend = () => { hidden = true; stopTimer(); };
+            const visible = () => { if (doc.hidden) stopTimer(); else resume(); };
+            function stopTimer() {
+                if (timer !== undefined) win.clearTimeout(timer);
+                timer = undefined;
+            }
+            function cleanup(consumed) {
+                stopTimer();
+                doc.removeEventListener('WebViewJavascriptBridgeReady', ready);
+                doc.removeEventListener('visibilitychange', visible);
+                win.removeEventListener('pagehide', suspend);
+                win.removeEventListener('pageshow', resume);
+                const queue = win.WVJBCallbacks;
+                // Never splice a queue the host may currently be draining with forEach.
+                if (!consumed && Array.isArray(queue) && queue.includes(check)) {
+                    queue.splice(queue.indexOf(check), 1);
+                    if (!queue.length && typeof queue.requestHandshake === 'function') {
+                        doc.removeEventListener('DOMContentLoaded', queue.requestHandshake);
+                        delete win.WVJBCallbacks;
+                    }
+                }
+                delete win.__h5BridgeWaiter;
+            }
+            function check(candidate, signalled) {
+                if (!subscribers.size) return;
+                const bridge = candidate && typeof candidate.registerHandler === 'function'
+                    ? candidate : win.WebViewJavascriptBridge;
+                if (bridge && typeof bridge.registerHandler === 'function') {
+                    const callbacks = Array.from(subscribers.keys());
+                    subscribers.clear();
+                    cleanup(true);
+                    for (const fn of callbacks) {
+                        try { fn(bridge); }
+                        catch (error) {
+                            if (typeof win.reportError === 'function') win.reportError(error);
+                            else win.setTimeout(() => { throw error; }, 0);
+                        }
+                    }
+                    return;
+                }
+                for (const listener of subscribers.values()) if (listener) listener(bridge);
+                // An incomplete bridge can gain methods silently after a ready event.
+                // An absent Android/ArkWeb bridge alone does not warrant polling.
+                if (bridge || signalled) probe = true;
+                if (probe && !hidden && !doc.hidden && timer === undefined && win.setTimeout) {
+                    timer = win.setTimeout(() => { timer = undefined; check(win.WebViewJavascriptBridge); }, delay);
+                    delay = Math.min(delay * 2, 5000);
+                }
+            }
+            waiter = win.__h5BridgeWaiter = { subscribers, check, cleanup };
+            doc.addEventListener('WebViewJavascriptBridgeReady', ready);
+            doc.addEventListener('visibilitychange', visible);
+            win.addEventListener('pagehide', suspend);
+            win.addEventListener('pageshow', resume);
+        }
+        waiter.subscribers.set(callback, observe);
+        if (wk && !bridge) whenBridgeReady(win, waiter.check, deferHandshake);
+        else {
+            if (wk && Array.isArray(win.WVJBCallbacks) && !win.WVJBCallbacks.includes(waiter.check)) {
+                win.WVJBCallbacks.push(waiter.check);
+            }
+            waiter.check(bridge);
+        }
+        return () => {
+            if (waiter.subscribers.delete(callback) && !waiter.subscribers.size) waiter.cleanup();
+        };
+    }
+
+    function parse(raw) {
+        if (typeof raw !== 'string') return;
+        try { return JSON.parse(raw); } catch (error) { return; }
+    }
+    function color(message) {
+        if (message && message.handlerName === 'updateTheme' &&
+            message.callbackId === undefined && message.responseId === undefined &&
+            (message.data === 'light' || message.data === 'dark')) return message.data;
+    }
+
+    // WK owns handler lookup, callback IDs and pending replies. Pass the frame through unchanged.
+    function dispatchWK(bridge, message, args) {
+        if (!message || (!message.handlerName && !message.responseId)) return;
+        const receive = bridge._handleMessageFromObjC;
+        if (typeof receive === 'function') return Reflect.apply(receive, bridge, args);
+    }
+
+    // Some RN versions stop at the first available entry. Only filter our own notifications.
+    function forwardWK(bridge, allowed) {
+        const key = '_handleMessageFromNative';
+        try {
+            if (typeof bridge._handleMessageFromObjC !== 'function') return;
+            const slot = Object.getOwnPropertyDescriptor(bridge, key);
+            if (bridge[key]) return;
+            function receive(raw) {
+                const message = parse(raw);
+                if (message && message.handlerName === 'updateTheme' && (!allowed() || !color(message))) return;
+                return dispatchWK(bridge, message, arguments);
+            }
+            if (!Reflect.set(bridge, key, receive)) return;
+            return () => {
+                try {
+                    if (bridge[key] !== receive) return;
+                    if (slot || !Object.prototype.hasOwnProperty.call(bridge, key)) Reflect.set(bridge, key, slot && slot.value);
+                    else Reflect.deleteProperty(bridge, key);
+                } catch (error) { /* The host may have locked its receiver since registration. */ }
+            };
+        } catch (error) { /* A host may reserve the receiver. Its ObjC entry is intact. */ }
+    }
+
+    // Opt-in only: a staged host can send the first color before registration.
+    // Preserve the original receiver's arguments, return value and business replies.
+    function capture(bridge, wk, runtime, allowed) {
+        if (!bridge || typeof bridge.callHandler !== 'function' || typeof bridge._fetchQueue !== 'function') return;
+        const key = '_handleMessageFromNative';
+        const slot = Object.getOwnPropertyDescriptor(bridge, key);
+        const original = slot && slot.value;
+        if (slot ? !slot.writable || typeof original !== 'function'
+            : !wk || key in bridge || !Object.isExtensible(bridge) || typeof bridge._handleMessageFromObjC !== 'function') return;
+        let waiting = true;
+        function receive(raw) {
+            const message = parse(raw);
+            const theme = arguments.length === 1 && color(message);
+            if (waiting && theme && allowed()) {
+                runtime.updateTheme(theme);
+                return;
+            }
+            if (original) return Reflect.apply(original, this, arguments);
+            // WK may skip installing its dispatcher when this slot is populated.
+            return dispatchWK(bridge, message, arguments);
+        }
+        if (!Reflect.set(bridge, key, receive)) return;
+        return () => {
+            waiting = false;
+            const current = Object.getOwnPropertyDescriptor(bridge, key);
+            if (!current || current.value !== receive) return;
+            if (slot) Reflect.set(bridge, key, original);
+            else Reflect.deleteProperty(bridge, key);
+        };
+    }
+
+    function connect(win, runtime, options) {
+        if (!runtime || typeof runtime.isCarApp !== 'function' || typeof runtime.bind !== 'function') return;
+        if (runtime.__carThemeBridge) {
+            runtime.__carThemeBridge.check(options);
+            return;
+        }
+        const ua = win.navigator ? win.navigator.userAgent : '';
+        const ark = /Harmony|ArkWeb|OHOS/i.test(ua);
+        const wk = !ark && !/Android/i.test(ua) && (/iPhone|iPad|iPod/i.test(ua) ||
+            (/Macintosh/i.test(ua) && win.navigator.maxTouchPoints > 1));
+        const settings = {};
+        let bound, previous, waiting, observed, restore, removeAlias;
+        let registering = false, prepared = false;
+        const allowed = () => win.__h5Theme === runtime && runtime.isCarApp();
+        function release() {
+            if (restore) restore();
+            restore = observed = undefined;
+        }
+        function observe(bridge) {
+            if (observed === bridge || !allowed()) return;
+            release();
+            observed = bridge;
+            restore = capture(bridge, wk, runtime, () => allowed() && win.WebViewJavascriptBridge === bridge);
+        }
+        function disconnect() {
+            if (bound && win.__h5ActiveThemeBridge === bound) delete win.__h5ActiveThemeBridge;
+            if (waiting) waiting();
+            release();
+            if (removeAlias) removeAlias();
+            removeAlias = waiting = bound = previous = undefined;
+        }
+        function register(bridge) {
+            waiting = undefined;
+            registering = true;
+            try {
+                if (!allowed()) return;
+                runtime.bind((name, handler) => bridge.registerHandler(name, handler), bridge);
+                previous = win.WebViewJavascriptBridge;
+                bound = bridge;
+            } catch (error) {
+                // A failed host registration is retryable on the next refresh/ready event.
+                if (win.console && win.console.warn) win.console.warn('Theme registration unavailable', error);
+                return;
+            } finally {
+                // A staged host can flush pending business messages inside registerHandler.
+                release();
+                registering = false;
+            }
+            if (wk) removeAlias = forwardWK(bridge, allowed);
+        }
+        function check(next) {
+            if (registering) return;
+            if (next) Object.assign(settings, next);
+            if (!allowed()) { disconnect(); return; }
+            const bridge = win.WebViewJavascriptBridge;
+            if (bound && bridge === bound) {
+                previous = bound;
+                if (wk && !removeAlias) removeAlias = forwardWK(bridge, allowed);
+                return;
+            }
+            if (bound && bridge === previous) return;
+            if (bound) disconnect();
+            if (!waiting) {
+                if (bridge && typeof bridge.registerHandler === 'function') register(bridge);
+                else {
+                    const cancel = whenRegistrationReady(win, register, wk, settings.deferHandshake,
+                        settings.captureEarlyTheme ? observe : undefined);
+                    if (!bound) waiting = cancel;
+                }
+            } else if (bridge && win.__h5BridgeWaiter) win.__h5BridgeWaiter.check(bridge);
+            if (!prepared && !wk && !ark && !win.WebViewJavascriptBridge && settings.prepareLegacyBridge) {
+                prepared = true;
+                settings.prepareLegacyBridge();
+                if (win.__h5BridgeWaiter) win.__h5BridgeWaiter.check(win.WebViewJavascriptBridge);
+            }
+        }
+        runtime.__carThemeBridge = { check, disconnect };
+        check(options);
+    }
+    return { connect, whenBridgeReady, whenRegistrationReady };
+})().connect(window, window.__h5Theme, {"deferHandshake":true,"captureEarlyTheme":true});})();</script>
+
+
+<link href="https://p.ampmake.com/fed/m01/chunk-2612/css/6296.6a2caf9a.css" rel="stylesheet" />
+<link href="https://p.ampmake.com/fed/m01/chunk-2612/css/9895.73cba3ac.css" rel="stylesheet" />
+<link href="https://p.ampmake.com/fed/m01/chunk-2612/css/9507.25f64990.css" rel="stylesheet" />
+<link href="https://p.ampmake.com/fed/m01/chunk-2612/css/5977.e62c2aee.css" rel="stylesheet" />
+<link href="https://p.ampmake.com/fed/m01/chunk-2612/css/3778.00875fbd.css" rel="stylesheet" />
+<link href="https://p.ampmake.com/fed/m01/chunk-2612/css/7617.85f2604b.css" rel="stylesheet" />
+<link href="https://p.ampmake.com/fed/m01/chunk-2612/css/home.244753ec.css" rel="stylesheet" />
+<!-- 顶象无感验证SDK -->
+<script>
+    (function() {
+        const dxUrl =
+            'https://p.ampmake.com/fed/text/javascript/86624a0b0bd9daf1ad5e38fc352e23af.js';
+        !(function() {
+            var head = document.getElementsByTagName('head')[0];
+            var script = document.createElement('script');
+            script.async = true;
+            script.type = 'text/javascript';
+            script.src = dxUrl;
+            head.appendChild(script);
+        })();
+    })();
+</script>
+
+    </head>
+    <body class="lx-font">
+        <img
+            src="https://p.ampmake.com/fed/image/png/d4e456eef7dbf961f28cba4f4c42b7a2.png"
+            alt="理想"
+            style="display: none;"
+        />
+        <div id="chj-header">
+    <header style="opacity: 0">
+        <div class="pcHeader-inner">
+            <div
+                class="pcHeader-aside pcHeader-logo"
+                lxtrack-event="header_logo"
+            >
+                <a href="/" class="header-logo-image"></a>
+            </div>
+            <ul class="pcHeader-menu loginHide">
+                <li
+                    lxtrack-event="click_5dx170BH37"
+                    class="key0click_5dx170BH37"
+                >
+                    <a href="/L7">理想L7</a>
+                </li>
+                <li
+                    lxtrack-event="click_w4i57365i7"
+                    class="key1click_w4i57365i7"
+                >
+                    <a href="/L8">理想L8</a>
+                </li>
+                <li
+                    lxtrack-event="c_default_2Ks229A7pb"
+                    class="key2c_default_2Ks229A7pb"
+                >
+                    <a href="/L9">理想L9</a>
+                </li>
+                <li
+                    lxtrack-event="c_default_2Ks229A7pb"
+                    class="key2c_default_2Ks229A7pb"
+                >
+                    <a href="/mega">理想MEGA</a>
+                </li>
+                <li
+                    lxtrack-event="c_default_Q5226302Jm"
+                    class="key5c_default_Q5226302Jm"
+                >
+                    <a href="/support/store/findus">门店</a>
+                </li>
+                <li
+                    lxtrack-event="c_default_2HqxlMSUbx"
+                    class="key6c_default_2HqxlMSUbx"
+                >
+                    <a href="/community/list">社区</a>
+                </li>
+                <li
+                    lxtrack-event="c_default_3938vT40fk"
+                    class="key7c_default_3938vT40fk"
+                >
+                    <a href="/koubei/list">口碑</a>
+                </li>
+                <li
+                    lxtrack-event="c_default_s5uk6HhR7S"
+                    class="key8c_default_s5uk6HhR7S"
+                >
+                    <div class="pcHeader-submenu">
+                        <span
+                            >关于我们<i
+                                class="lxicon lxicon-chevron-down"
+                            ></i
+                        ></span>
+                        <ul class="pcHeader-submenu-list">
+                            <li lxtrack-event="c_default_8vb9F7Z5r8" class="">
+                                <a href="/about.html">理想汽车</a>
+                            </li>
+                            <li lxtrack-event="c_default_26x5T09sv4" class="">
+                                <a href="/employ.html">加入我们</a>
+                            </li>
+                            <li lxtrack-event="c_default_d4d1d74g55" class="">
+                                <a href="/news.html">媒体中心</a>
+                            </li>
+                            <li lxtrack-event="c_default_H5K06sQ709" class="">
+                                <a href="/help.html">帮助中心</a>
+                            </li>
+                            <li lxtrack-event="c_default_2i4MH33VS6" class="">
+                                <a href="https://ir.lixiang.com/">投资者关系</a>
+                            </li>
+                        </ul>
+                    </div>
+                </li>
+            </ul>
+            <div class="pcHeader-aside loginHide">
+                <div
+                    class="pcHeader-drive"
+                    lxtrack-event="c_default_F3P2f0gBr2"
+                >
+                    <a href="/drive/shop.html">预约体验</a>
+                </div>
+                <div class="pcHeader-login" lxtrack-event="header_login">
+                    <span>登录</span>
+                </div>
+                <div class="pcHeader-language" lxtrack-event="header_language">
+                    <ul class="pcHeader-menu">
+                        <li>
+                            <div class="pcHeader-submenu">
+                                <span
+                                    >语言<i
+                                        class="lxicon lxicon-chevron-down"
+                                    ></i
+                                ></span>
+                                <ul class="pcHeader-submenu-list">
+                                    <li>
+                                        <a class="disabled" href="javascript:;"
+                                            >中文</a
+                                        >
+                                    </li>
+                                    <li>
+                                        <a href="https://www.lixiang.com/en"
+                                            >EN</a
+                                        >
+                                    </li>
+                                </ul>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </header>
+</div>
+
+        <div class="chj-content">
+            <div id="app"></div>
+        </div>
+        <footer id="chj-footer" class="chj-footer" :class="footerClass">
+    <div id="chj-footer-nav"></div>
+    <div id="chj-footer-bottom">
+        <div class="chj-footer-inner">
+            <div class="chj-footer-inner-cell cell-top">
+                <div class="chj-footer-link">
+                    <a class="mobile-hide" href="/autoinfo/index.html"
+                        >维修与环保信息</a
+                    >
+                    <a href="/agreement/legal.html">法律与安全</a>
+                    <a href="/agreement/privacy.html">隐私政策</a>
+                    <a href="/help/topic/spray.html">钣喷中心</a>
+                </div>
+                <div class="chj-footer-icon" ref="footerIcon">
+                    <a
+                        class="chj-footer-icon-app"
+                        href="javascript:;"
+                        @click.stop="popshow('app')"
+                    >
+                        <div
+                            class="chj-footer-popover"
+                            :class="{'popshow': popshow_app}"
+                            @click.stop
+                        >
+                            <div class="popover-qrcode">
+                                <img alt="理想汽车App" />
+                            </div>
+                            <div class="popover-text">扫码下载理想汽车App</div>
+                        </div>
+                        <i
+                            class="lxicon lxicon-smartphone"
+                            :class="{'popshow': popshow_app}"
+                        ></i>
+                    </a>
+                    <a
+                        class="chj-footer-icon-weixin"
+                        href="javascript:;"
+                        @click.stop="popshow('weixin')"
+                    >
+                        <div
+                            class="chj-footer-popover"
+                            :class="{'popshow': popshow_weixin}"
+                            @click.stop
+                        >
+                            <div class="popover-qrcode">
+                                <img alt="理想汽车公众号" />
+                            </div>
+                            <div class="popover-text">
+                                扫码关注理想汽车公众号
+                            </div>
+                        </div>
+                        <i
+                            class="lxicon lxicon-logo-wechat-filled"
+                            :class="{'popshow': popshow_weixin}"
+                        ></i>
+                    </a>
+                    <a
+                        class="chj-footer-icon-weibo"
+                        target="_blank"
+                        href="https://weibo.com/u/6001272153"
+                    >
+                        <i class="lxicon lxicon-logo-weibo"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="chj-footer-inner-cell cell-bottom">
+                <div class="chj-footer-text">
+                    <p>
+                        <span class="chj-footer-text-callIM" @click="callIM"
+                            >在线客服</span
+                        >
+                        <span
+                            ><a href="tel:4006860900"
+                                >客服电话 400-686-0900</a
+                            ></span
+                        >
+                        <span
+                            ><a href="mailto:press@lixiang.com"
+                                >媒体咨询 press@lixiang.com</a
+                            ></span
+                        >
+                    </p>
+                    <!-- <span class="last"><a href="mailto:press@lixiang.com">媒体咨询 press@lixiang.com</a></span> -->
+                </div>
+                <div class="chj-footer-copyright">
+                    <div class="chj-footer-copyright-top">
+                        <span
+                            ><a
+                                target="_blank"
+                                href="https://beian.miit.gov.cn/"
+                                >©2020 京ICP备19003172号</a
+                            ></span
+                        >
+                        <span
+                            ><i class="emblem"></i
+                            ><a
+                                target="_blank"
+                                href="https://www.beian.gov.cn/portal/registerSystemInfo?recordcode=11011302001865"
+                                >京公网安备11011302001865号</a
+                            ></span
+                        >
+                        <span>北京车励行信息技术有限公司@版权所有</span>
+                        <span
+                            >增值电信业务经营许可证：编号京B2-20191092/编号B2-20196074</span
+                        >
+                        <span>
+                            <a
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                href="https://www.lixiang.com/picture/preview.html?path=https://p.ampmake.com/fed/image/png/bf2586abadf6d4ce70338b8b3dd6f906.png"
+                            >
+                                营业执照
+                            </a>
+                        </span>
+                        <span>
+                            <a
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                href="https://www.lixiang.com/picture/preview.html?path=https://p.ampmake.com/fed/image/png/87a77c4fc13e7bc3a98b402abd6c7695.png"
+                            >
+                                广播电视节目制作经营许可证（京）字第18667号
+                            </a>
+                        </span>
+                        <span
+                            >北京市顺义区高丽营镇恒兴路4号院1幢105室(科技创新功能区)</span
+                        >
+                    </div>
+                    <!-- <div class="chj-footer-copyright-bottom">
+    
+                    </div> -->
+                    <!-- <span>©2019 京ICP备19003172号</span>
+                    <span><i class="emblem"></i><a target="_blank" href="http://www.beian.gov.cn/portal/registerSystemInfo?recordcode=11010502036860">京公网安备11010502036860号</a></span> -->
+                </div>
+            </div>
+        </div>
+    </div>
+</footer>
+
+        <script>
+            var pmsData = {"pageId":"100409721131084554","versionId":"KeQ0YgL0x7O7Ff1MoJ","code":"web-home","logined":0,"refreshed":0,"refreshInterval":5,"track":{"show":"p_default_u7S0I263eP"},"components":[{"versionId":"KeQ0YgL0x7O7Ff1MoJ","componentId":"SceneMultiGrid","componentVersionId":"4mGcNtGg3MSR0LteI5","componentVersionName":"6","sort":1,"pageComponentRemark":"pc","code":"SceneMultiGrid","type":"SceneMultiGrid","showDevice":"PC","chargingText2":"","chargingDesc":"充电比加油更方便。","chargingText1":"{number}个<br>理想超充站","chargingSize":"small","chargingBg":"https://p.ampmake.com/lilibrary/233775511860885/e6ba1512-01ad-48fa-85ca-24e9cba2e226.jpg","chargingButton":{"text":"了解更多","action":"goToSupportCharging","track":"click_R9j2j84875","params":{},"paramsNew":{}},"imageList":[{"button2":{"text":"定购","action":"goToBuy_MEGA","track":"click_3BI35931x7","params":{},"paramsNew":{}},"size":"big","car":"W01","bg":"https://p.ampmake.com/lilibrary/711614947747780/ed8bb56e-32a3-4073-8172-f0eb23d321d7.jpg","logo":"https://p.ampmake.com/lilibrary/637664511647482/f2f29f94-7e54-4535-9159-9debb7d58176.png","button1":{"text":"详情","action":"goToProduct_MEGA","track":"click_oX94D2V24G","params":{},"paramsNew":{}},"benefitButton":{"text":"","action":"","track":"","params":{},"paramsNew":{}}},{"button2":{"text":"定购","action":"goToBuy_i6","track":"click_7ud3e7H5M7","params":{},"paramsNew":{}},"size":"small","car":"W04","bg":"https://p.ampmake.com/lilibrary/717421320222693/f3f96e54-6f0c-4aa4-9609-0b217e90d444.jpg","logo":"https://p.ampmake.com/lilibrary/458192042108840/0f749453-76ec-4368-8096-cfcfa6b2bb57.png","button1":{"text":"详情","action":"goToProduct_i6","track":"click_rm71wV3XFh","params":{},"paramsNew":{}},"benefitButton":{"text":"","action":"","track":"","params":{},"paramsNew":{}}},{"button2":{"text":"定购","action":"goToBuy_i8","track":"click_6389593z61","params":{},"paramsNew":{}},"size":"small","car":"W02","bg":"https://p.ampmake.com/lilibrary/77358944714890/bc903efc-7e49-420a-8ce9-03e53ec0017d.jpg","logo":"https://p.ampmake.com/lilibrary/41230825389753/1cf7fbce-0dfd-4732-86b7-adf6afa23071.png","button1":{"text":"详情","action":"goToProduct_i8","track":"click_970QW92S8m","params":{},"paramsNew":{}},"benefitButton":{"text":"","action":"","track":"","params":{},"paramsNew":{}}},{"button2":{"text":"定购","action":"goToBuy","track":"click_hdr0OY06p9","params":{},"paramsNew":{"carModel":"W05"}},"size":"small","car":"W05","bg":"https://p.ampmake.com/lilibrary/452959866307595/d31c8dc7-b7d0-425b-bf34-1ef265b701fc.jpg","logo":"https://p.ampmake.com/lilibrary/458512319700901/616bb407-a763-477c-b4cd-fd7e5cf32ff9.png","button1":{"text":"详情","action":"goToProduct","track":"click_z56xsUDtr0","params":{},"paramsNew":{"carModel":"W05"}},"benefitButton":{"text":"","action":"","track":"","params":{},"paramsNew":{}}},{"button2":{"text":"定购","action":"goToBuy","track":"click_4924IsWo9r","params":{},"paramsNew":{"carModel":"X04"}},"size":"small","car":"X04","bg":"https://p.ampmake.com/lilibrary/863471808441213/21c75f8f-ec1e-4d3a-9694-d66a54217c71.jpg","logo":"https://p.ampmake.com/lilibrary/504619010204269/c840a0b5-8327-4fea-a673-758f8953b4ed.png","button1":{"text":"详情","action":"goToProduct","track":"click_74gu3J3NTH","params":{},"paramsNew":{"carModel":"X04"}},"benefitButton":{"text":"","action":"","track":"","params":{},"paramsNew":{}}},{"button2":{"text":"定购","action":"goToBuy_L8","track":"click_423adN4Ur7","params":{},"paramsNew":{}},"size":"small","car":"X02","bg":"https://p.ampmake.com/lilibrary/863472552465408/b248dd78-3b3b-45ad-9313-7e55cb4b60b4.jpg","logo":"https://p.ampmake.com/lilibrary/983673397949358/26b04ecc-d5bc-45ce-95a6-987202e1cda1.png","button1":{"text":"详情","action":"goToProduct_L8","track":"click_N9kf42291X","params":{},"paramsNew":{}},"benefitButton":{"text":"","action":"","track":"","params":{},"paramsNew":{}}},{"button2":{"text":"定购","action":"goToBuy","track":"c_default_017S2n3l34","params":{},"paramsNew":{"carModel":"X01"}},"size":"small","car":"X01","bg":"https://p.ampmake.com/lilibrary/863473427731142/79d2942b-5b7d-41e1-94ce-7d5d27cb26ab.jpg","logo":"https://p.ampmake.com/lilibrary/662019791898108/fac80fbc-0944-4824-afde-44222235fcab.png","button1":{"text":"详情","action":"goToProduct","track":"c_default_D0370r07OP","params":{},"paramsNew":{"carModel":"X01"}},"benefitButton":{"text":"","action":"","track":"","params":{},"paramsNew":{}}}],"newStyle":true,"showTrack":"show_405r1079I3","chargingTitle":"理想充电站"},{"versionId":"KeQ0YgL0x7O7Ff1MoJ","componentId":"SceneMultiBanner","componentVersionId":"1AjAgrGUTpTLLTgNNk","componentVersionName":"10","sort":2,"pageComponentRemark":"m","code":"SceneMultiBanner","type":"SceneMultiBanner","showDevice":"M","clickTrackM":"click_a0cO9I8kY3","bannerList":[{"button2":{"text":"","action":"","track":""},"bg":"https://p.ampmake.com/lilibrary/57159446295239/552544ae-b851-41e9-80c6-0bbca799ee4c.jpg","benefitList":[{}],"link":{"text":"","action":"","track":""},"logo":"https://p.ampmake.com/lilibrary/458192042108840/0f749453-76ec-4368-8096-cfcfa6b2bb57.png","type":"W04","button1":{"text":"","action":"","track":""},"benefitButton":{"text":"","action":"","track":""}}],"videoRatioPC":"2.35/1","showTrack":"show_P93W28Ly53"},{"versionId":"KeQ0YgL0x7O7Ff1MoJ","componentId":"SceneMultiGrid","componentVersionId":"4mGcNtGg3MSR0LteI5","componentVersionName":"6","sort":3,"pageComponentRemark":"m","code":"SceneMultiGrid","type":"SceneMultiGrid","showDevice":"M","clickTrackM":"click_4zl6U7533R","chargingText2":"","chargingDesc":"充电比加油更方便。","chargingText1":"{number}个<br>理想超充站","chargingSize":"small","chargingBg":"https://p.ampmake.com/lilibrary/178808938556848/3795484a-11fd-4e70-932c-d5dde58a73c7.jpg","chargingButton":{"text":"","action":"","track":"","params":{},"paramsNew":{}},"imageList":[{"button2":{"text":"","action":"","track":"","params":{},"paramsNew":{}},"size":"small","car":"W02","bg":"https://p.ampmake.com/lilibrary/824590092865485/5f180389-d2ce-488b-b0aa-d871c02c169e.jpg","logo":"https://p.ampmake.com/lilibrary/567951673287468/ddb2c186-436f-4346-9375-9f90a14cf511.png","button1":{"text":"","action":"","track":"","params":{},"paramsNew":{}},"benefitButton":{"text":"","action":"","track":"","params":{},"paramsNew":{}}},{"button2":{"text":"","action":"","track":"","params":{},"paramsNew":{}},"size":"small","car":"W05","bg":"https://p.ampmake.com/lilibrary/558427357976021/01286d59-de9d-4cea-89e9-525eb00135ff.jpg","logo":"https://p.ampmake.com/lilibrary/868637859140049/7ff0fa24-cfa3-47ba-b06e-0c447ce9898a.png","button1":{"text":"","action":"","track":"","params":{},"paramsNew":{}},"benefitButton":{"text":"","action":"","track":"","params":{},"paramsNew":{}}},{"button2":{"text":"","action":"","track":"","params":{},"paramsNew":{}},"size":"small","car":"W01","bg":"https://p.ampmake.com/lilibrary/650582584948171/dbe0d726-35c1-45da-9e86-87e7e7209960.jpg","logo":"https://p.ampmake.com/lilibrary/62859106718451/85f4d185-e340-424f-8590-ce6046cbae65.png","button1":{"text":"","action":"","track":"","params":{},"paramsNew":{}},"benefitButton":{"text":"","action":"","track":"","params":{},"paramsNew":{}}},{"button2":{"text":"","action":"","track":"","params":{},"paramsNew":{}},"size":"small","car":"X04","bg":"https://p.ampmake.com/lilibrary/3415581887205/4cc3c54a-b69e-4777-bf21-95b8cf3e0dfa.jpg","benefitContent":"45,735","logo":"https://p.ampmake.com/lilibrary/495339656991613/53b8018d-a62b-4e37-a586-3655aa8c9a2f.png","benefitUnit":"元","button1":{"text":"","action":"","track":"","params":{},"paramsNew":{}},"benefitButton":{"text":"限时购车权益最高价值","action":"goToConsult","track":"click_68t50n434v","params":{},"paramsNew":{"carModel":"","sourceTag":"","versionType":"","openType":"openModal","modalVersion":"index","channelCode":"P0010593"}}},{"button2":{"text":"","action":"","track":"","params":{},"paramsNew":{}},"size":"small","car":"X02","bg":"https://p.ampmake.com/lilibrary/520198019727587/6879bc6f-eb21-4de3-b3c1-350258a733bf.jpg","benefitContent":"78,000","logo":"https://p.ampmake.com/lilibrary/145194958700160/3a459d9d-8c20-4904-8a23-b4af1e44ddc2.png","benefitUnit":"元","button1":{"text":"","action":"","track":"","params":{},"paramsNew":{}},"benefitButton":{"text":"限时购车权益最高价值","action":"goToConsult","track":"click_68t50n434v","params":{},"paramsNew":{"carModel":"","sourceTag":"","versionType":"","openType":"openModal","modalVersion":"index","channelCode":"P0010593"}}},{"button2":{"text":"","action":"","track":"","params":{},"paramsNew":{}},"size":"small","car":"X01","bg":"https://p.ampmake.com/lilibrary/097655288971158/6be99f0e-f90e-41dc-91e0-6fa0818bd7c0.jpg","logo":"https://p.ampmake.com/lilibrary/661928104782469/575dac4c-8c77-4bd4-a8d3-da1bcfd36e84.png","button1":{"text":"","action":"goToBuyPre","track":"","params":{},"paramsNew":{}},"benefitButton":{"text":"","action":"","track":"","params":{},"paramsNew":{}}}],"showTrack":"show_3PjGs21910","chargingTitle":"理想充电站"},{"versionId":"KeQ0YgL0x7O7Ff1MoJ","componentId":"SceneMultiBanner","componentVersionId":"1AjAgrGUTpTLLTgNNk","componentVersionName":"10","sort":4,"pageComponentRemark":"pc","code":"SceneMultiBanner","type":"SceneMultiBanner","showDevice":"PC","swiperTrack":"show_60z03d16P5","bannerList":[{"button2":{"text":"立即定购","action":"goToBuy","track":"click_mr1t8f8S8E","params":{},"paramsNew":{"carModel":"X01"}},"bg":"https://p.ampmake.com/lilibrary/659417279164815/a3ea93c3-5028-4bf3-90ef-4f76c7baafd3.jpg","benefitList":[{}],"link":{"text":"","action":"","track":"","params":{},"paramsNew":{}},"logo":"https://p.ampmake.com/lilibrary/661928104782469/575dac4c-8c77-4bd4-a8d3-da1bcfd36e84.png","type":"X01","button1":{"text":"了解详情","action":"goToProduct","track":"click_N95250vl6O","params":{},"paramsNew":{"carModel":"X01"}},"benefitButton":{"text":"","action":"","track":"","params":{},"paramsNew":{}}},{"button2":{"text":"立即定购","action":"goToBuy","track":"click_u75oF75499","params":{},"paramsNew":{"carModel":"X02"}},"bg":"https://p.ampmake.com/lilibrary/663228838443006/df36bba0-00d7-4e5e-87fa-b3ae7fafb6e1.jpg","benefitList":[{"unit":"元","name":"现金减免","content":"10,000"},{"unit":"元","name":"保险补贴","content":"10,000"},{"unit":"元","name":"金融最高减免","content":"20,000"},{"unit":"元","name":"配置最高减免","content":"32,000"},{"unit":"元","name":"L8 Ultra现车激励","content":"10,000"}],"link":{"text":"","action":"","track":"","params":{},"paramsNew":{}},"logo":"https://p.ampmake.com/lilibrary/145194958700160/3a459d9d-8c20-4904-8a23-b4af1e44ddc2.png","type":"X02","button1":{"text":"了解详情","action":"goToProduct","track":"click_566sd39SS8","params":{},"paramsNew":{"carModel":"X02"}},"benefitButton":{"text":"立即咨询","action":"goToConsult","track":"click_68t50n434v","params":{},"paramsNew":{"carModel":"","sourceTag":"","versionType":"","openType":"openModal","modalVersion":"index","channelCode":"P0010593"}}},{"button2":{"text":"立即定购","action":"goToBuy","track":"click_S418Eq2127","params":{},"paramsNew":{"carModel":"X04"}},"bg":"https://p.ampmake.com/lilibrary/659422189763986/86fa20f4-fa5c-427c-8381-2d189f48b8e3.jpg","benefitList":[{"unit":"元","name":"金融最高减免","content":"18,735"},{"unit":"元","name":"配置最高减免","content":"27,000"}],"link":{"text":"","action":"","track":"","params":{},"paramsNew":{}},"logo":"https://p.ampmake.com/lilibrary/495339656991613/53b8018d-a62b-4e37-a586-3655aa8c9a2f.png","type":"X04","button1":{"text":"了解详情","action":"goToProduct","track":"click_G50k79OG07","params":{},"paramsNew":{"carModel":"X04"}},"benefitButton":{"text":"立即咨询","action":"goToConsult","track":"click_68t50n434v","params":{},"paramsNew":{"carModel":"","sourceTag":"","versionType":"","openType":"openModal","modalVersion":"index","channelCode":"P0010593"}}}],"videoRatioPC":"2.35/1","showTrack":"show_yo25cVZ9N0"},{"versionId":"KeQ0YgL0x7O7Ff1MoJ","componentId":"SceneTableHorizontal2","componentVersionId":"h0dqtZhJHnOzhzgzvT","componentVersionName":"5","sort":5,"pageComponentRemark":"用户视频","code":"SceneTableHorizontal2","type":"SceneTableHorizontal2","topGap":"big","bottomGap":"small","tagM":"品牌使命","titleM":"理想汽车 移动的家","link":{"text":"","action":"goToPublishNews","track":"","params":{},"paramsNew":{}},"title":"理想汽车 移动的家","descM":"","list":[{"videoM":{"hd":"https://p.ampmake.com/lilibrary/hd/060930023697823/c3fc1457-31bb-46c9-92bd-bd1915042cbd.mp4","sd":"https://p.ampmake.com/lilibrary/sd/060930023697823/c3fc1457-31bb-46c9-92bd-bd1915042cbd.mp4"},"fullVideoM":{"hd":"https://p.ampmake.com/lilibrary/hd/773340487374215/b0a3e5e8-8bae-4d2e-937c-aa53fede73ac.mp4","sd":"https://p.ampmake.com/lilibrary/sd/773340487374215/b0a3e5e8-8bae-4d2e-937c-aa53fede73ac.mp4"},"videoPc":{"hd":"https://p.ampmake.com/lilibrary/hd/060930023697823/c3fc1457-31bb-46c9-92bd-bd1915042cbd.mp4","sd":"https://p.ampmake.com/lilibrary/sd/060930023697823/c3fc1457-31bb-46c9-92bd-bd1915042cbd.mp4"},"fullVideoBtn":"观看完整视频","titleM":"","bgPc":"https://p.ampmake.com/lilibrary/654502145482701/9b01720c-b372-40b1-acec-842b8cad56a3.jpg","link":{"text":"","action":"","track":"","params":{},"paramsNew":{}},"bgM":"https://p.ampmake.com/lilibrary/654502145482701/9b01720c-b372-40b1-acec-842b8cad56a3.jpg","contentM":"","title":"&nbsp; &nbsp;家是私有的空间，<br>&nbsp; &nbsp;亲密的关系，幸福的体验。","fullVideoPc":{"hd":"https://p.ampmake.com/lilibrary/hd/773340487374215/b0a3e5e8-8bae-4d2e-937c-aa53fede73ac.mp4","sd":"https://p.ampmake.com/lilibrary/sd/773340487374215/b0a3e5e8-8bae-4d2e-937c-aa53fede73ac.mp4"},"content":""},{"videoM":{"hd":"https://p.ampmake.com/lilibrary/hd/389767072244933/e69fff13-9006-4417-9cad-5a2232e87d26.mp4","sd":"https://p.ampmake.com/lilibrary/sd/389767072244933/e69fff13-9006-4417-9cad-5a2232e87d26.mp4"},"fullVideoM":{"hd":"https://p.ampmake.com/lilibrary/hd/389414734894972/7fd6adbc-67e8-4d27-8404-3b090a7351b8.mp4","sd":"https://p.ampmake.com/lilibrary/sd/389414734894972/7fd6adbc-67e8-4d27-8404-3b090a7351b8.mp4"},"titleM":"","link":{"text":"","action":"","track":"","params":{},"paramsNew":{}},"bgM":"https://p.ampmake.com/lilibrary/654503923697180/93a68b8e-d7c4-4389-b301-4399cb5139d6.jpg","title":"&nbsp; &nbsp;面对面，\n<br>&nbsp; &nbsp;看见最大的幸福。","content":"","videoPc":{"hd":"https://p.ampmake.com/lilibrary/hd/389767072244933/e69fff13-9006-4417-9cad-5a2232e87d26.mp4","sd":"https://p.ampmake.com/lilibrary/sd/389767072244933/e69fff13-9006-4417-9cad-5a2232e87d26.mp4"},"fullVideoBtn":"观看完整视频","bgPc":"https://p.ampmake.com/lilibrary/654503923697180/93a68b8e-d7c4-4389-b301-4399cb5139d6.jpg","fullVideoBtnTrack":"click_j6B6VmE991","contentM":"","fullVideoPc":{"hd":"https://p.ampmake.com/lilibrary/hd/389414734894972/7fd6adbc-67e8-4d27-8404-3b090a7351b8.mp4","sd":"https://p.ampmake.com/lilibrary/sd/389414734894972/7fd6adbc-67e8-4d27-8404-3b090a7351b8.mp4"}},{"videoM":{"hd":"https://p.ampmake.com/lilibrary/hd/389781775975351/6018ac60-2e6b-41a3-9865-6974c1fc3cac.mp4","sd":"https://p.ampmake.com/lilibrary/sd/389781775975351/6018ac60-2e6b-41a3-9865-6974c1fc3cac.mp4"},"fullVideoM":{"hd":"https://p.ampmake.com/lilibrary/hd/389781756725482/d0c66b66-02fc-4825-8e92-a0eb601f32f7.mp4","sd":"https://p.ampmake.com/lilibrary/sd/389781756725482/d0c66b66-02fc-4825-8e92-a0eb601f32f7.mp4"},"titleM":"","link":{"text":"","action":"","track":"","params":{},"paramsNew":{}},"bgM":"https://p.ampmake.com/lilibrary/654503106469529/58d9423e-3e98-4075-841d-6bb5a23c6292.jpg","title":"&nbsp; &nbsp;成长的旅途，<br>&nbsp; &nbsp;更近的幸福。\n","content":"","videoPc":{"hd":"https://p.ampmake.com/lilibrary/hd/389781775975351/6018ac60-2e6b-41a3-9865-6974c1fc3cac.mp4","sd":"https://p.ampmake.com/lilibrary/sd/389781775975351/6018ac60-2e6b-41a3-9865-6974c1fc3cac.mp4"},"fullVideoBtn":"观看完整视频","bgPc":"https://p.ampmake.com/lilibrary/654503106469529/58d9423e-3e98-4075-841d-6bb5a23c6292.jpg","fullVideoBtnTrack":"click_8mjfaJQXFF","contentM":"","fullVideoPc":{"hd":"https://p.ampmake.com/lilibrary/hd/389781756725482/d0c66b66-02fc-4825-8e92-a0eb601f32f7.mp4","sd":"https://p.ampmake.com/lilibrary/sd/389781756725482/d0c66b66-02fc-4825-8e92-a0eb601f32f7.mp4"}}],"bottomGapM":"big","enableHover":false,"tag":"品牌使命","showTrack":"show_Th9J2796kq","desc":""},{"versionId":"KeQ0YgL0x7O7Ff1MoJ","componentId":"product-home-produce-list","componentVersionId":"ipCXDovrfdL2KTGttU","componentVersionName":"5","sort":6,"pageComponentRemark":"了解理想汽车","code":"product-home-produce-list","type":"product-home-produce-list","topGap":"zero","bottomGap":"zero","subtitle":"","tag":"","title":"","produceListItem":[{"bgImageUrl-m":"https://p.ampmake.com/lilibrary/414616797989077/2ea1d15c-708d-4fbb-b1ca-d230c78262da.jpg","list-button1":{"text":"了解更多","action":"goToAbout","track":"click_8Ca378Mer2","params":{"jumpId":"movehome"}},"subtitle":"","bgImageUrl-pc":"https://p.ampmake.com/lilibrary/414616797989077/2ea1d15c-708d-4fbb-b1ca-d230c78262da.jpg","title":"创造独一无二的产品"},{"bgImageUrl-m":"https://p.ampmake.com/lilibrary/414608377278648/31cd3d79-d8c5-4757-b7a0-9568ca2de665.jpg","list-button1":{"text":"了解更多","action":"goToAbout","track":"click_A5ccHz03F8","params":{"jumpId":"happyhome"}},"subtitle":"","bgImageUrl-pc":"https://p.ampmake.com/lilibrary/414608377278648/31cd3d79-d8c5-4757-b7a0-9568ca2de665.jpg","title":"百万家庭的选择"}],"showTrack":"show_gk616B1CQ3","hideInEn":false},{"versionId":"KeQ0YgL0x7O7Ff1MoJ","componentId":"SceneTableHorizontal2","componentVersionId":"WYg5WRfU6uTM9cG5aN","componentVersionName":"6","sort":7,"pageComponentRemark":"探索理想科技","code":"SceneTableHorizontal2","type":"SceneTableHorizontal2","topGap":"big","bottomGap":"small","tagM":"","titleM":"","link":{"text":"","action":"goToPublishVideo","track":"","params":{},"paramsNew":{}},"title":"探索理想科技","descM":"","list":[{"videoM":{"hd":"","sd":""},"fullVideoM":{"hd":"","sd":""},"videoPc":{"hd":"","sd":""},"fullVideoBtn":"","titleM":"","bgPc":"https://p.ampmake.com/lilibrary/759131752331648/a3b770d7-0900-4a88-ae26-a6d719b27a68.jpg","link":{"text":"了解更多","action":"goToTech","track":"click_Z90r7MQTO0","params":{},"paramsNew":{"techPage":"chassis"}},"bgM":"https://p.ampmake.com/lilibrary/759131752331648/a3b770d7-0900-4a88-ae26-a6d719b27a68.jpg","contentM":"","title":"&nbsp; &nbsp;完全体线控底盘，<br>&nbsp; &nbsp;为全尺寸SUV量身打造。","fullVideoPc":{"hd":"","sd":""},"content":""},{"videoM":{"hd":"","sd":""},"fullVideoM":{"hd":"","sd":""},"videoPc":{"hd":"","sd":""},"fullVideoBtn":"","titleM":"","bgPc":"https://p.ampmake.com/lilibrary/754149056258163/1a7a89b9-a0c1-4e86-9e0b-2b3fec055ab5.jpg","link":{"text":"了解更多","action":"goToTech","track":"click_5C2x64O1z6","params":{},"paramsNew":{"techPage":"extendrange"}},"bgM":"https://p.ampmake.com/lilibrary/754149056258163/1a7a89b9-a0c1-4e86-9e0b-2b3fec055ab5.jpg","contentM":"","title":"&nbsp; &nbsp;王牌增程与王牌5C，<br>&nbsp; &nbsp;合二为一。","fullVideoPc":{"hd":"","sd":""},"content":""},{"videoM":{"hd":"","sd":""},"fullVideoM":{"hd":"","sd":""},"videoPc":{"hd":"","sd":""},"fullVideoBtn":"","titleM":"","bgPc":"https://p.ampmake.com/lilibrary/759140000718041/1d3ace41-88a7-4645-9a78-1489b445de3d.jpg","link":{"text":"了解更多","action":"goToTech","track":"click_WXENi0t100","params":{},"paramsNew":{"techPage":"eea"}},"bgM":"https://p.ampmake.com/lilibrary/759140000718041/1d3ace41-88a7-4645-9a78-1489b445de3d.jpg","contentM":"","title":"&nbsp; &nbsp;全新一代电子电气架构，<br>&nbsp; &nbsp;更高效、更安全、更聪明。","fullVideoPc":{"hd":"","sd":""},"content":""},{"videoM":{"hd":"","sd":""},"fullVideoM":{"hd":"","sd":""},"videoPc":{"hd":"","sd":""},"fullVideoBtn":"","titleM":"","bgPc":"https://p.ampmake.com/lilibrary/759103844528398/70f05f7b-7006-4895-bb33-3195e23d9110.jpg","link":{"text":"了解更多","action":"goToTechAutodrive","track":"click_U2O8Sq33O3","params":{},"paramsNew":{}},"bgM":"https://p.ampmake.com/lilibrary/759103844528398/70f05f7b-7006-4895-bb33-3195e23d9110.jpg","contentM":"","title":"&nbsp; &nbsp;全场景高级辅助驾驶，<br>&nbsp; &nbsp;终身零订阅费。","fullVideoPc":{"hd":"","sd":""},"content":""},{"videoM":{"hd":"","sd":""},"fullVideoM":{"hd":"","sd":""},"videoPc":{"hd":"","sd":""},"fullVideoBtn":"","titleM":"","bgPc":"https://p.ampmake.com/lilibrary/812296010212758/4d80928c-9ae2-403f-a0be-456ad4b48acb.jpg","link":{"text":"了解更多","action":"goToTechSmartspace","track":"click_2F73cmywMr","params":{},"paramsNew":{}},"bgM":"https://p.ampmake.com/lilibrary/812296010212758/4d80928c-9ae2-403f-a0be-456ad4b48acb.jpg","contentM":"","title":"&nbsp; &nbsp;理想智能空间，<br>&nbsp; &nbsp;创新五屏三维空间交互。","fullVideoPc":{"hd":"","sd":""},"content":""},{"videoM":{"hd":"","sd":""},"fullVideoM":{"hd":"","sd":""},"videoPc":{"hd":"","sd":""},"fullVideoBtn":"","titleM":"","bgPc":"https://p.ampmake.com/lilibrary/759094502383540/f32a1115-0bb0-4799-a974-244505adc72e.jpg","link":{"text":"了解更多","action":"goToTechMindgpt","track":"click_14595aLtVP","params":{},"paramsNew":{}},"bgM":"https://p.ampmake.com/lilibrary/759094502383540/f32a1115-0bb0-4799-a974-244505adc72e.jpg","contentM":"","title":"&nbsp; &nbsp;AI理想同学，<br>&nbsp; &nbsp;车里、家里都能用。","fullVideoPc":{"hd":"","sd":""},"content":""},{"videoM":{"hd":"","sd":""},"fullVideoM":{"hd":"","sd":""},"videoPc":{"hd":"","sd":""},"fullVideoBtn":"","titleM":"","bgPc":"https://p.ampmake.com/lilibrary/759113576445590/cf030240-7d1c-4c02-80ff-409ec736333e.jpg","link":{"text":"了解更多","action":"goToTech","track":"click_5568h79t7X","params":{},"paramsNew":{"techPage":"fortress"}},"bgM":"https://p.ampmake.com/lilibrary/759113576445590/cf030240-7d1c-4c02-80ff-409ec736333e.jpg","contentM":"","title":"&nbsp; &nbsp;堡垒安全车身，<br>&nbsp; &nbsp;360°保护每一位家人的安全。","fullVideoPc":{"hd":"","sd":""},"content":""}],"bottomGapM":"small","enableHover":true,"tag":"理想科技","showTrack":"show_x88459Qh8f","desc":""},{"versionId":"KeQ0YgL0x7O7Ff1MoJ","componentId":"product-home-produce-list","componentVersionId":"ipCXDovrfdL2KTGttU","componentVersionName":"5","sort":8,"pageComponentRemark":"理想服务","code":"product-home-produce-list","type":"product-home-produce-list","topGap":"small","bottomGap":"zero","subtitle":"快速找到您需要的信息","tag":"直营服务","title":"完备的服务生态","produceListItem":[{"bgImageUrl-m":"https://p.ampmake.com/lilibrary/083012944421647/c709f621-f7ff-4b92-9d76-52df4279a49b.jpg","list-button1":{"text":"了解更多","action":"goToSupportCharging","track":"click_F5RT4A7YgY","params":{"jumpId":""},"paramsNew":{}},"subtitle":"将充电速度带入“5G时代”，实现真正的充电自由。","bgImageUrl-pc":"https://p.ampmake.com/lilibrary/082546373332279/a098b25e-45ee-47d1-b069-04a7dadeb72c.jpg","title":"充电服务"}],"showTrack":"show_Y1e9480Oh8","hideInEn":true},{"versionId":"KeQ0YgL0x7O7Ff1MoJ","componentId":"product-home-produce-list","componentVersionId":"ipCXDovrfdL2KTGttU","componentVersionName":"5","sort":9,"pageComponentRemark":"购车服务","code":"product-home-produce-list","type":"product-home-produce-list","topGap":"multi","bottomGap":"zero","subtitle":"","name":"scene-producelist-buy","tag":"","title":"","produceListItem":[{"bgImageUrl-m":"https://p.ampmake.com/lilibrary/438167434846489/6693bad1-bc56-429d-a8a0-eca5d4cc9e61.jpg","list-button1":{"text":"了解更多","action":"goToSupportStore","track":"click_6e2Vk6Z61T","params":{"jumpId":""},"paramsNew":{}},"subtitle":"透明、便捷、高效","bgImageUrl-pc":"https://p.ampmake.com/lilibrary/438167434846489/6693bad1-bc56-429d-a8a0-eca5d4cc9e61.jpg","title":"直营销售"},{"bgImageUrl-m":"https://p.ampmake.com/lilibrary/438163842696211/65932232-2aeb-4208-869f-6ecda5e23b7b.jpg","list-button1":{"text":"了解更多","action":"goToSupportService","track":"click_Yp13i5h769","params":{"jumpId":""},"paramsNew":{}},"subtitle":"专业、高效、贴心","bgImageUrl-pc":"https://p.ampmake.com/lilibrary/438163842696211/65932232-2aeb-4208-869f-6ecda5e23b7b.jpg","title":"理想服务"}],"showTrack":"show_77254915Yz","hideInEn":true},{"versionId":"KeQ0YgL0x7O7Ff1MoJ","componentId":"product-home-linklist","componentVersionId":"rqooFTvugU2Q0nit7e","componentVersionName":"3","sort":10,"pageComponentRemark":"四联小入口（置换服务、金融试算器、帮助中心、参数配置）","code":"product-home-linklist","type":"product-home-linklist","name":"scene-operate","list":[{"button":{"text":"查看更多 >","action":"goToReplacement","track":"c_default_6N1N7izuOl"},"icon":"https://p.ampmake.com/lilibrary/839273181716267/a563f016-e9e9-4793-87fd-27bd5a6c700e.png","description":"","title":"置换服务"},{"button":{"text":"查看更多 >","action":"goToCalc_L6","track":"c_default_X831b686m9"},"icon":"https://p.ampmake.com/lilibrary/912003642518054/7d95a92d-4656-4f01-8967-619bc14485b5.png","description":"","title":"金融试算器"},{"button":{"text":"查看更多 >","action":"goToHelp","track":"c_default_pM35MFP659"},"icon":"https://p.ampmake.com/lilibrary/839272767853262/9f55e018-ab5e-4513-a3f5-32449e087968.png","description":"","title":"帮助中心"},{"button":{"text":"查看更多 >","action":"goToConfig_L6","track":"click_qLK6s97CQX"},"icon":"https://p.ampmake.com/lilibrary/839273395849341/405d4d10-9ff2-41cd-8b9d-4d10624b5954.png","description":"","title":"参数配置"}],"showTrack":"c_default_1mx2xc276c"},{"versionId":"KeQ0YgL0x7O7Ff1MoJ","componentId":"product-download","componentVersionId":"4xKo21AycSnKwrz4k3","componentVersionName":"5","sort":11,"pageComponentRemark":"下载app","code":"product-download","type":"product-download","name":"scene-download","theme":"white"}],"lxCdnUrl":"https://live-status.ampmake.com/prodpagecdn/5c7c23de46354a3388027ee05d3f7d22/6130b752-ec90-4e6f-8b6e-f8cfcbd1dbe1.json"};
+            var liveUrl = 'https://live-status.ampmake.com/prodpagecdn/web-home.json';
+        </script>
+        <input
+    type="hidden"
+    id="timestamp"
+    date-timestamp="12/21/2026, 9:20:18 AM"
+    value="1797816018330"
+/>
+<script>
+    var disableInitWx = true;
+    var pageName = 'home';
+    var mobileRefresh = true;
+    window.trackPageName = 'home';
+</script>
+<script>
+    (function() {
+        if (globalData.env !== 'prod') {
+            var head = document.getElementsByTagName('head')[0];
+            var script = document.createElement('script');
+            script.type = 'text/javascript';
+            script.src =
+                'https://p.ampmake.com/fed//tmp/egg-multipart-tmp/fed-server-api/2025/03/28/18/accbed5d-240b-4e19-81ba-19065cfa8877.js';
+            head.appendChild(script);
+            script.onload = function() {
+                localStorage.setItem('develop_mode', false);
+                var c = 0;
+                var timer = null;
+                var f = false;
+                var show = false;
+                var active = '';
+                ['click', 'touchstart'].forEach(function(item) {
+                    window.addEventListener(item, () => {
+                        if (active && active !== item) {
+                            return;
+                        }
+                        active = item;
+                        f = true;
+                        if (c === 0) {
+                            clearTimeout(timer);
+                        }
+                        if (f) {
+                            c++;
+                        }
+                        if (!timer) {
+                            timer = setTimeout(() => {
+                                if (c > 10 && !show) {
+                                    show = true;
+                                    var vConsole = new VConsole();
+                                }
+                                clearTimeout(timer);
+                                timer = null;
+                                c = 0;
+                                f = false;
+                            }, 2000);
+                        }
+                    });
+                });
+            };
+        }
+    })();
+</script>
+<!-- chunks begin -->
+
+<script src="https://p.ampmake.com/fed/m01/chunk-2612/js/6296.c645b7ce.js"></script>
+
+<script src="https://p.ampmake.com/fed/m01/chunk-2612/js/1399.d11d31ac.js"></script>
+
+<script src="https://p.ampmake.com/fed/m01/chunk-2612/js/2837.28c2a1bb.js"></script>
+
+<script src="https://p.ampmake.com/fed/m01/chunk-2612/js/1590.6d4e418d.js"></script>
+
+<script src="https://p.ampmake.com/fed/m01/chunk-2612/js/4964.b4995149.js"></script>
+
+<script src="https://p.ampmake.com/fed/m01/chunk-2612/js/9895.73804de7.js"></script>
+
+<script src="https://p.ampmake.com/fed/m01/chunk-2612/js/2682.ccc334c8.js"></script>
+
+<script src="https://p.ampmake.com/fed/m01/chunk-2612/js/2361.05bfd1a0.js"></script>
+
+<script src="https://p.ampmake.com/fed/m01/chunk-2612/js/5086.a11b35ae.js"></script>
+
+<script src="https://p.ampmake.com/fed/m01/chunk-2612/js/7346.b4e6158d.js"></script>
+
+<script src="https://p.ampmake.com/fed/m01/chunk-2612/js/1674.52fe0f46.js"></script>
+
+<script src="https://p.ampmake.com/fed/m01/chunk-2612/js/6263.afec5f91.js"></script>
+
+<script src="https://p.ampmake.com/fed/m01/chunk-2612/js/9266.72ac98d5.js"></script>
+
+<script src="https://p.ampmake.com/fed/m01/chunk-2612/js/129.0db7ad13.js"></script>
+
+<script src="https://p.ampmake.com/fed/m01/chunk-2612/js/7873.5c84f8c9.js"></script>
+
+<script src="https://p.ampmake.com/fed/m01/chunk-2612/js/4373.f0e4bd65.js"></script>
+
+<script src="https://p.ampmake.com/fed/m01/chunk-2612/js/4749.8aafa812.js"></script>
+
+<script src="https://p.ampmake.com/fed/m01/chunk-2612/js/3778.8a8cc604.js"></script>
+
+<script src="https://p.ampmake.com/fed/m01/chunk-2612/js/7617.25d97fdc.js"></script>
+
+<script src="https://p.ampmake.com/fed/m01/chunk-2612/js/home.0944f329.js"></script>
+<!-- chunks end -->
+
+    </body>
+</html>
