@@ -6531,6 +6531,9 @@ b.neg{color:#c24a22}
       const headwind = windMs * Math.cos(ang); // 正值 = 逆风
       return Object.assign({}, s, { temp, humidity: hum, altitude: alt, windMs, windDir, headwind, cloud, precip });
     });
+    // v5.37：行程规划空调默认开启时，环境温度取当地（始发地）天气温度
+    const localTemp = enriched[0] ? enriched[0].temp : fb.temp;
+    enriched.forEach(e => { e.temp = localTemp; });
     // 将限速区间边界加入分段，保证每个限速区间单独计算
     const ff = new Set(fracs);
     if (route.limits) route.limits.forEach(L => { [L.d0, L.d1].forEach(d => { const f = clamp(d / Math.max(0.01, km), 0, 1); if (f > 0.0005 && f < 0.9995) ff.add(+f.toFixed(4)); }); });
@@ -6821,7 +6824,7 @@ b.neg{color:#c24a22}
     html += '<div class="trip-cond">' +
       '<span>出发时间 <b>' + depTxt + '</b></span>' +
       '<span>座舱空调 <b>' + (trip.hvacOn ? '开 ' + trip.hvacSet.toFixed(0) + '°C' : '关（随页面设定）') + '</b></span>' +
-      '<span>沿途气温（最低~最高） <b>' + env.tempMin.toFixed(0) + '~' + env.tempMax.toFixed(0) + '°C</b></span>' +
+      '<span>环境温度（当地） <b>' + env.tempMin.toFixed(0) + '°C</b></span>' +
       '<span>平均湿度 <b>' + env.humAvg.toFixed(0) + '%</b></span>' +
       '<span>海拔 <b>' + env.altMin.toFixed(0) + '~' + env.altMax.toFixed(0) + ' m</b></span>' +
       '<span>平均逆风 <b>' + (env.headwindAvg >= 0 ? '+' : '') + env.headwindAvg.toFixed(1) + ' m/s</b></span>' +
