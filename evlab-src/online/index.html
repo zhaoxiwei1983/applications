@@ -423,10 +423,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acid);outline-o
 .fc-chip{font-family:var(--mono);font-size:9px;color:var(--muted);border:1px solid rgba(27,30,26,.18);padding:4px 8px;border-radius:8px;background:var(--card);white-space:nowrap}
 .comp-bar{display:flex;align-items:stretch;min-height:26px;border-radius:8px;overflow:hidden;background:rgba(27,30,26,.08);gap:2px}
 .comp-seg{height:auto;min-width:2px;border-radius:3px;transition:flex-grow .35s ease;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.comp-seg-txt{font-family:var(--cjk);font-size:9.5px;font-weight:700;white-space:nowrap;padding:0 5px;line-height:1;letter-spacing:.02em}
+.comp-seg-txt{font-family:var(--cjk);font-size:9.5px;font-weight:700;white-space:nowrap;padding:0 4px;line-height:1;letter-spacing:.02em}
 .comp-seg-txt.light{color:rgba(255,255,255,.94);text-shadow:0 1px 1px rgba(0,0,0,.28)}
 .comp-seg-txt.dark{color:rgba(20,24,20,.88)}
-@media (max-width:820px){.comp-bar{min-height:22px;border-radius:7px}.comp-seg-txt{font-size:8.5px;padding:0 3px}}
+@media (max-width:820px){.comp-bar{min-height:22px;border-radius:7px}.comp-seg-txt{font-size:8.5px;padding:0 3px;letter-spacing:0}}
 .regen-row{display:flex;align-items:center;gap:10px;margin:10px 0 4px;font-size:10.5px;color:var(--muted)}
 .rr-label{white-space:nowrap}
 .rr-track{flex:1;height:5px;border-radius:3px;background:rgba(27,30,26,.1);overflow:hidden}
@@ -1505,6 +1505,104 @@ b.neg{color:#c24a22}
   .lib-dock-params .dk-p{height:46px;padding:5px 8px;column-gap:6px}
   #libDockParams #dkAc{height:46px;padding:0 11px}
 }
+
+/* ================= v5.31 手机单行磁吸条 / 温度气泡 / 电脑车型气泡恢复 / 能量条外标签 / 右侧导航 / 地图地点条 ================= */
+.dk-cabin{display:contents}
+.dk-temp-btn{display:none;align-items:center;gap:5px;height:34px;padding:0 9px;border-radius:12px;background:#ece8dc;border:1px solid rgba(27,30,26,.08);color:#1b1e1a;cursor:pointer;flex:0 0 auto;font-family:var(--mono);transition:background .15s,color .15s,border-color .15s}
+.dk-temp-btn svg{width:13px;height:13px;flex:0 0 auto;color:#5b6259}
+.dk-temp-btn b{font-size:11px;font-weight:700;line-height:1;white-space:nowrap}
+.dk-temp-btn .dtb-dot{width:7px;height:7px;border-radius:50%;background:#b9bfb4;flex:0 0 auto;transition:background .15s,box-shadow .15s}
+.dk-temp-btn .dtb-dot.on{background:#2f9e77;box-shadow:0 0 0 2px rgba(47,158,119,.18)}
+.dk-temp-btn[aria-expanded="true"]{background:#141a17;color:var(--acid);border-color:#141a17}
+.dk-temp-btn[aria-expanded="true"] svg{color:var(--acid)}
+.dk-temp-btn[aria-expanded="true"] .dtb-dot.on{background:#7fe0b8;box-shadow:0 0 0 2px rgba(127,224,184,.22)}
+.comp-outside{display:flex;flex-wrap:wrap;gap:4px 9px;margin-top:6px}
+.comp-outside:empty{display:none}
+.co-item{display:inline-flex;align-items:center;gap:4px;font-family:var(--mono);font-size:9px;color:#5f665c;white-space:nowrap}
+.co-item i{width:7px;height:7px;border-radius:2px;display:inline-block;flex:0 0 auto}
+.trip-map-col{min-width:0;display:flex;flex-direction:column}
+.trip-map-places{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}
+.tmp-hint{font-family:var(--mono);font-size:9px;color:var(--muted);line-height:1.5;margin-right:2px}
+.tmp-chip{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 9px 0 5px;border-radius:14px;border:1px solid var(--line);background:var(--card2);font-size:10.5px;color:#2b302a;cursor:pointer;max-width:100%;transition:border-color .15s,background .15s}
+.tmp-chip:hover{border-color:#1b1e1a;background:#fff}
+.tmp-chip .tmp-idx{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9px;background:#141a17;color:var(--acid);font-family:var(--mono);font-size:9px;font-weight:700;padding:0 4px;flex:0 0 auto}
+.tmp-chip.charger .tmp-idx{background:#2f9e77;color:#fff}
+.tmp-chip.end .tmp-idx{background:#fff;color:#141a17;border:1px solid rgba(27,30,26,.3)}
+.tmp-chip .tmp-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:220px}
+.tmp-chip .tmp-amap{font-family:var(--mono);font-size:8px;color:var(--muted);flex:0 0 auto}
+.right-rail{gap:8px}
+.rail-nav{display:flex;flex-direction:column;gap:3px;padding:5px;border-radius:16px;background:rgba(20,26,23,.92);border:1px solid rgba(255,255,255,.12);box-shadow:0 14px 32px rgba(0,0,0,.32)}
+.rail-nav button{width:44px;height:36px;border-radius:11px;border:0;background:transparent;color:#aab2a7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:8px;line-height:1;cursor:pointer;font-family:var(--cjk);transition:background .15s,color .15s}
+.rail-nav button svg{width:13px;height:13px;flex:0 0 auto}
+.rail-nav button:hover{color:#fff;background:rgba(255,255,255,.07)}
+.rail-nav button.on{background:rgba(214,255,79,.14);color:var(--acid)}
+.rail-nav-toggle{display:none;width:40px;height:40px;border-radius:50%;background:rgba(20,26,23,.92);border:1px solid rgba(214,255,79,.30);color:var(--acid);font-size:9px;font-family:var(--cjk);font-weight:700;cursor:pointer;box-shadow:0 12px 28px rgba(0,0,0,.34)}
+@media (min-width:821px){
+  /* 需求2：电脑端车型选择恢复气泡 */
+  .lib-cat-wrap{display:block;flex:0 0 auto;min-width:0;position:relative}
+  .lib-cat-btn .lcb-chev{display:block}
+  #libPop,#libPop.show{position:absolute;top:calc(100% + 7px);left:0;z-index:81;display:none;flex-direction:initial;align-items:initial;gap:0;flex:initial;min-width:0;width:max-content;max-width:min(430px,92vw);padding:11px 12px;border:1px solid rgba(27,30,26,.14);border-radius:14px;background:#fff;box-shadow:0 22px 54px rgba(11,14,13,.26);opacity:0;transform:translateY(-4px);pointer-events:auto}
+  #libPop.show{display:block;opacity:1;transform:translateY(0)}
+  #libPop .lib-pop-label{display:block}
+  #libPop #libDockTabs{flex:0 0 auto;padding:0;background:transparent;border:0;border-radius:0;gap:5px;flex-wrap:wrap}
+  #libPop #libDockTabs button{height:24px;padding:0 12px;border-radius:12px;font-size:10.5px;background:#f0ede3;color:#5b6259;font-weight:600}
+  #libPop #libDockTabs button.on{background:#141a17;color:var(--acid);font-weight:700}
+  #libPop #libDockChips{display:flex;flex:0 0 auto;flex-wrap:wrap;min-width:0;max-height:216px;overflow-y:auto;overflow-x:hidden;padding-bottom:0;gap:6px;width:100%}
+  #libPop #libDockChips .m-chip{height:26px;padding:0 11px;border-radius:13px;font-size:11px;white-space:normal}
+  .dk-mode-wrap{margin-left:auto}
+  .dk-temp-btn{display:none}
+}
+@media (max-width:820px){
+  /* 需求1：手机磁吸条收窄为单行，左车型 / 中温度气泡 / 右工况 */
+  .lib-dock-inner{padding:5px 8px;gap:0;position:relative}
+  .lib-dock-row1{display:flex;align-items:center;gap:6px}
+  .lib-cat-wrap{flex:1 1 auto;min-width:0;display:flex}
+  .lib-cat-btn{width:100%;max-width:none;height:34px;padding:0 9px;gap:5px;border-radius:12px;font-size:10.5px}
+  .lib-cat-btn .lcb-car{font-size:11px}
+  .lib-cat-btn .lcb-chev{width:11px;height:11px}
+  .dk-temp-btn{display:inline-flex}
+  .dk-mode-wrap{display:flex;min-width:0;margin-left:0;flex:0 0 auto}
+  #dkMode{display:inline-flex;grid-template-columns:none;width:auto;padding:2px;gap:2px;border-radius:11px;background:#ece8dc}
+  #dkMode button{height:30px;padding:0 8px;border-radius:8px;font-size:10px;line-height:1;white-space:nowrap}
+  .dk-mode-hint{display:none}
+  .lib-dock-params{position:absolute;left:50%;top:calc(100% + 7px);transform:translateX(-50%) translateY(-4px);width:min(92vw,340px);max-width:calc(100vw - 16px);display:none;grid-template-columns:1fr;gap:8px;padding:11px;background:#fff;border:1px solid rgba(27,30,26,.14);border-radius:16px;box-shadow:0 22px 54px rgba(11,14,13,.26);z-index:84;opacity:0;transition:opacity .16s ease,transform .16s ease;overflow:visible}
+  .lib-dock-params.open{display:grid;opacity:1;transform:translateX(-50%) translateY(0)}
+  .lib-dock-params .dk-p{width:100%;min-width:0;height:44px;padding:6px 10px;gap:6px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:14px 18px;column-gap:8px;row-gap:3px;border-radius:13px;background:rgba(236,232,220,.88)}
+  .lib-dock-params .dk-p>span{grid-column:1;grid-row:1;font-size:10.5px;line-height:14px;font-weight:700;color:#55534a}
+  .lib-dock-params .dk-p b{grid-column:2;grid-row:1;min-width:0;font-size:10.5px;line-height:14px;text-align:right}
+  .lib-dock-params .dk-p b.auto::after{content:""}
+  .lib-dock-params .dk-p input[type=range]{grid-column:1 / -1;grid-row:2;width:100%;min-width:0;height:18px;margin:0}
+  .lib-dock-params #dkBtemp{grid-template-columns:minmax(0,1fr) auto 18px}
+  .lib-dock-params #dkBtemp b{grid-column:2}
+  .lib-dock-params #dkBtemp .dk-reset{grid-column:3;grid-row:1;align-self:center;padding:0;font-size:12px}
+  .dk-cabin{grid-column:1/-1;display:flex;align-items:center;gap:10px;background:rgba(236,232,220,.88);border-radius:13px;padding:7px 11px}
+  #libDockParams .dk-cabin #dkHvac{flex:1 1 auto;width:auto;height:auto;min-width:0;padding:0;background:transparent;border:0;border-radius:0;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:15px 18px;column-gap:8px;row-gap:2px}
+  #libDockParams .dk-cabin #dkHvac>span{grid-column:1;grid-row:1;font-size:10.5px;line-height:15px;font-weight:700;color:#55534a}
+  #libDockParams .dk-cabin #dkHvac b{grid-column:2;grid-row:1;min-width:0;font-size:10.5px;line-height:15px;text-align:right}
+  #libDockParams .dk-cabin #dkHvac input[type=range]{grid-column:1 / -1;grid-row:2;width:100%;min-width:0;height:18px;margin:0}
+  #libDockParams .dk-cabin #dkAc{flex:0 0 auto;width:auto;height:auto;padding:0 0 0 10px;border:0;border-left:1px solid rgba(27,30,26,.1);border-radius:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+  #libDockParams .dk-cabin #dkAc b{font-size:10px}
+  #libDockParams .dk-cabin #dkAc .dk-ac-sw{width:32px;height:18px;border-radius:10px}
+  #libDockParams .dk-cabin #dkAc .dk-ac-sw i{width:15px;height:15px}
+  #libDockParams .dk-cabin #dkAc.on .dk-ac-sw i{left:14.5px}
+  .lib-pop{max-width:calc(100vw - 20px)}
+  .rail-nav{display:none;position:absolute;right:calc(100% + 8px);bottom:0;background:#141a17;z-index:71}
+  .right-rail.nav-open .rail-nav{display:flex}
+  .rail-nav-toggle{display:grid;place-items:center}
+  .trip-map-places{gap:5px;margin-top:8px}
+  .tmp-chip{height:26px;font-size:10px;padding:0 8px 0 4px}
+  .tmp-chip .tmp-name{max-width:150px}
+  .tmp-hint{width:100%;margin-right:0}
+}
+@media (max-width:380px){
+  .lib-cat-btn{padding:0 7px;font-size:10px;gap:4px}
+  .lib-cat-btn .lcb-car{font-size:10px}
+  #dkMode button{padding:0 6px;font-size:9.5px}
+  .dk-temp-btn{padding:0 7px;gap:4px}
+  .dk-temp-btn b{font-size:10.5px}
+  .lib-dock-params .dk-p{height:42px;padding:5px 8px;column-gap:6px}
+  .dk-cabin{padding:6px 9px;gap:8px}
+}
 </style>
 
 
@@ -1532,6 +1630,11 @@ b.neg{color:#c24a22}
           <div class="lib-dock-chips lib-pop-chips" id="libDockChips"></div>
         </div>
       </div>
+      <button class="dk-temp-btn" id="dkTempBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="温度与空调设置" title="温度与空调设置">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.2 9.2V3.4a1.8 1.8 0 1 1 3.6 0v5.8a3.2 3.2 0 1 1-3.6 0z"/><path d="M8 5.2v5.2"/></svg>
+        <b id="dkTempBtnVal">23°C</b>
+        <span class="dtb-dot" id="dkTempBtnDot"></span>
+      </button>
       <div class="dk-mode-wrap" id="dkModeWrap">
         <div class="dk-mode" id="dkMode"></div>
         <span class="dk-mode-hint" id="dkModeHint"></span>
@@ -1763,6 +1866,7 @@ b.neg{color:#c24a22}
                 <span class="fc-chip">kWh/100km</span>
               </div>
               <div class="comp-bar" id="compBar"></div>
+              <div class="comp-outside" id="compOutside"></div>
               <div class="flow-list" id="compLegend"></div>
               <div class="flow-total"><span>综合电耗</span><b><span id="flowCons">13.7</span><i>kWh/100km</i></b></div>
               <div class="flow-note" id="flowNote">轮端净需求拆分；驱动效率 86.5%，制动回收效率 60%（随温度变化）</div>
@@ -1886,11 +1990,14 @@ b.neg{color:#c24a22}
               <span class="trip-status" id="tripStatus">正在准备路线数据…</span>
             </div>
           </div>
-          <div class="trip-map-wrap">
-            <canvas id="tripMap"></canvas>
-            <div class="trip-map-zoom"><button id="mapZoomIn" title="放大" aria-label="放大">+</button><button id="mapZoomOut" title="缩小" aria-label="缩小">−</button><button id="mapZoomReset" title="复位" aria-label="复位">⟲</button></div>
-            <div class="trip-map-badge" id="tripMapBadge">地图 © OpenStreetMap</div>
-            <div class="trip-map-legend"><span><i class="lg-route"></i>路线</span><span><i class="lg-charge"></i>充电站</span><span><i class="lg-end"></i>起终点</span></div>
+          <div class="trip-map-col">
+            <div class="trip-map-wrap">
+              <canvas id="tripMap"></canvas>
+              <div class="trip-map-zoom"><button id="mapZoomIn" title="放大" aria-label="放大">+</button><button id="mapZoomOut" title="缩小" aria-label="缩小">−</button><button id="mapZoomReset" title="复位" aria-label="复位">⟲</button></div>
+              <div class="trip-map-badge" id="tripMapBadge">地图 © OpenStreetMap</div>
+              <div class="trip-map-legend"><span><i class="lg-route"></i>路线</span><span><i class="lg-charge"></i>充电站</span><span><i class="lg-end"></i>起终点</span></div>
+            </div>
+            <div class="trip-map-places" id="tripMapPlaces"></div>
           </div>
         </div>
         <div class="trip-results" id="tripResults"></div>
@@ -1923,6 +2030,17 @@ b.neg{color:#c24a22}
 
 <!-- ================= v5.27 右侧悬浮工具轨：分享 / 恢复默认 / 返回顶部（纯图标） ================= -->
 <div class="right-rail" id="rightRail">
+  <nav class="rail-nav" id="railNav" aria-label="页面导航">
+    <button type="button" data-goto="secModel" title="车型库"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9.4h12M3.4 9.4 4.6 5h6.8l1.2 4.4M3.4 9.4v2.2h9.2V9.4"/><circle cx="5" cy="11.8" r="1.2"/><circle cx="11" cy="11.8" r="1.2"/></svg><span>车型</span></button>
+    <button type="button" data-goto="secSpecs" title="全维参数"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3 5h10M3 8h10M3 11h10"/><circle cx="6" cy="5" r="1.3" fill="currentColor" stroke="none"/><circle cx="10" cy="8" r="1.3" fill="currentColor" stroke="none"/><circle cx="7" cy="11" r="1.3" fill="currentColor" stroke="none"/></svg><span>参数</span></button>
+    <button type="button" data-goto="secBattery" title="电池与预热"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2.2" y="5" width="10" height="6.4" rx="1.4"/><path d="M14 7v2.4M4.6 7.2v2"/></svg><span>电池</span></button>
+    <button type="button" data-goto="secDrive" title="驾驶与环境"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2.2 4 9h3.2l-.6 4.8L11.6 7H8.3z"/></svg><span>驱动</span></button>
+    <button type="button" data-goto="secAtlas" title="全工况电耗图谱"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.4 13h11.2M4 10.4l2.6-3 2.2 1.8L12.6 4"/></svg><span>图谱</span></button>
+    <button type="button" data-goto="secWheel" title="轮毂与轮胎"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="5.4"/><circle cx="8" cy="8" r="2"/><path d="M8 2.6v3.4M8 10v3.4M2.6 8h3.4M10 8h3.4" stroke-linecap="round"/></svg><span>轮毂</span></button>
+    <button type="button" data-goto="secGarage" title="方案库"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2.6h8v11l-4-2.4-4 2.4z"/></svg><span>方案</span></button>
+    <button type="button" data-goto="secTrip" title="行程规划"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 14.2s4.6-4.2 4.6-7.4A4.6 4.6 0 0 0 8 2.2a4.6 4.6 0 0 0-4.6 4.6C3.4 10 8 14.2 8 14.2z"/><circle cx="8" cy="6.8" r="1.6"/></svg><span>行程</span></button>
+  </nav>
+  <button class="rail-nav-toggle" id="railNavToggle" type="button" aria-label="展开页面导航" title="页面导航">目录</button>
   <button class="float-share" id="btnFloatShare" aria-label="分享本页" title="分享本页">
     <svg viewBox="0 0 16 16"><path d="M11.6 5.4a1.9 1.9 0 1 0 0-3.8 1.9 1.9 0 0 0 0 3.8zM4.4 9.9a1.9 1.9 0 1 0 0-3.8 1.9 1.9 0 0 0 0 3.8zM11.6 14.4a1.9 1.9 0 1 0 0-3.8 1.9 1.9 0 0 0 0 3.8zM5.9 7.1l4.2-2.1M5.9 8.9l4.2 2.1" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
   </button>
@@ -2550,7 +2668,7 @@ b.neg{color:#c24a22}
       const td = TIRE_DATA[name] || {};
       const rimSize = trd.rim != null ? trd.rim : (td.rim != null ? td.rim : (opts.rim != null ? opts.rim : (def.rim != null ? def.rim : 18)));
       const tireW = trd.tireW != null ? trd.tireW : (td.tireW != null ? td.tireW : (opts.tireW != null ? opts.tireW : (def.tireW || 235)));
-      const pressureBar = 2.9; // v5.30 全系默认冷胎胎压 2.9 bar（行驶滚阻按热胎 +0.15 bar，见 VL.HOT_PRESSURE_DELTA）
+      const pressureBar = 2.9; // v5.30 全系默认冷胎胎压 2.9 bar（行驶滚阻按热胎 +0.1 bar，见 VL.HOT_PRESSURE_DELTA）
       const aspectDef = def.aspect || 50;
       const wheelDia = (trd.aspect != null && trd.rim != null && trd.tireW != null) ? +((trd.rim * 25.4 + 2 * trd.aspect / 100 * trd.tireW) / 1000).toFixed(3) : (trd.wheelDia != null ? trd.wheelDia : (td.wheelDia != null ? td.wheelDia : (opts.wheelDia != null ? opts.wheelDia : +((rimSize * 25.4 + 2 * aspectDef / 100 * tireW) / 1000).toFixed(3))));
       const estRange = Math.round((battery / (btype === 'lfp' ? 0.110 : 0.120)) / 5) * 5;
@@ -2584,12 +2702,12 @@ b.neg{color:#c24a22}
   });
   // 自定义车型（可自由修改外观与全部参数）
   (function () {
-    const v = { L: 4.900, W: 1.920, H: 1.460, wb: 2.950, track: 1.650, clearance: 0.135, wheelDia: 0.705, rimSize: 19, tireWidth: 0.245, cd: 0.22, area: 0, curbMass: 2000, battery: 80, motorPower: 250, crr: 0.0095, tirePressure: 2.5 };
+    const v = { L: 4.900, W: 1.920, H: 1.460, wb: 2.950, track: 1.650, clearance: 0.135, wheelDia: 0.705, rimSize: 19, tireWidth: 0.245, cd: 0.22, area: 0, curbMass: 2000, battery: 80, motorPower: 250, crr: 0.0095, tirePressure: 2.9 };
     const sh = Object.assign({}, VL.STYLE_SHAPES.sleek, { wbRatio: +(v.wb / v.L).toFixed(5), trackRatio: +(v.track / v.W).toFixed(5), clearanceRatio: +(v.clearance / v.H).toFixed(5), wheelDiaRatio: +(v.wheelDia / v.H).toFixed(5) });
     VL.PRESETS.custom = {
       id: 'custom', name: '自定义车型', cat: 'custom', segment: '自定义', segId: 'custom', rank: 0, sales: 0, price: '', note: '自由定义外观与全部参数',
       paint: 'bayblue', tire: 'low', batteryType: 'lfp', wheelStyle: 'aero', cdKnown: false, shape: sh,
-      extras: { roofRails: false, rearBox: false, rugged: false }, vehicle: v, recPressure: 2.5, tireWidthMM: 245,
+      extras: { roofRails: false, rearBox: false, rugged: false }, vehicle: v, recPressure: 2.9, tireWidthMM: 245,
       version: '自定义车型 · 自由参数', rangeCLTC: 725, chargePeakKW: 180, chargeTaper: 0.96, curbKnown: false,
       overrides: { wb: false, track: false, clearance: false, wheelDia: false, cd: false, area: false, curbMass: false }, estimated: true
     };
@@ -2670,7 +2788,7 @@ b.neg{color:#c24a22}
 
   function pressureCrrFactor(kPa) { return clamp(Math.pow(VL.tuneVal('pressureRef') / clamp(kPa, VL.tuneVal('pressureKPaMin'), VL.tuneVal('pressureKPaMax')), VL.tuneVal('pressureExp')), VL.tuneVal('pressureMin'), VL.tuneVal('pressureMax')); }
   VL.pressureCrrFactor = pressureCrrFactor;
-  VL.HOT_PRESSURE_DELTA = 0.15; // v5.30 行驶热胎相对冷胎的胎压增量（bar），滚阻按热胎压力计算
+  VL.HOT_PRESSURE_DELTA = 0.1; // v5.31 行驶热胎相对冷胎的胎压增量（bar），滚阻按热胎压力计算
   function tempUsableFactor(type, tempC) {
     const lfp = type === 'lfp', coldRate = lfp ? VL.tuneVal('usableColdLfp') : VL.tuneVal('usableColdNmc'), hotRate = lfp ? VL.tuneVal('usableHotLfp') : VL.tuneVal('usableHotNmc');
     return clamp(1 - Math.max(0, VL.tuneVal('usableColdT') - tempC) * coldRate - Math.max(0, tempC - VL.tuneVal('usableHotT')) * hotRate, VL.tuneVal('usableMin'), 1);
@@ -2720,7 +2838,7 @@ b.neg{color:#c24a22}
     const curbBase = ovr.curbMass ? clamp(v.curbMass, 600, 4500) : curbAuto, curbMass = Math.round(curbBase + stepDef.mass + (ovr.curbMass ? extrasMass : 0));
     const tireWidth = clamp(v.tireWidth != null ? v.tireWidth : 0.235 * (wheelDia / 0.72), 0.145, 0.335);
     const tirePressure = clamp(v.tirePressure != null ? v.tirePressure : 2.9, 1.6, 3.8); // bar（v5.30 冷胎默认 2.9）
-    const hotPressure = +(tirePressure + VL.HOT_PRESSURE_DELTA).toFixed(2); // 行驶热胎 = 冷胎 + 0.15 bar，滚阻按此计算
+    const hotPressure = +(tirePressure + VL.HOT_PRESSURE_DELTA).toFixed(2); // 行驶热胎 = 冷胎 + 0.1 bar，滚阻按此计算
     const crr = clamp(v.crr, 0.005, 0.03), pressureFactor = pressureCrrFactor(hotPressure * 100), crrEff = clamp(crr * pressureFactor * wsDef.crr * (1 + rimDelta * VL.tuneVal('rimCrrK')), 0.003, 0.04);
     const rimRatio = clamp((rimSize * 25.4) / (wheelDia * 1000), 0.48, 0.84);
     const twMM = clamp(Math.round(tireWidth * 1000 / 5) * 5, 145, 325), aspect = clamp(Math.round(((wheelDia * 1000 - rimSize * 25.4) / 2) / twMM * 100 / 5) * 5, 25, 80), tireSpec = twMM + '/' + aspect + ' R' + rimSize;
@@ -4263,6 +4381,18 @@ b.neg{color:#c24a22}
     const fr = $('#btnFloatReset'); if (fr) fr.classList.toggle('show', show && stateModified());
     const ft = $('#btnFloatTop'); if (ft) ft.classList.toggle('show', y > 420);
   }
+  // v5.31：右侧导航栏当前分区高亮
+  function syncRailNav() {
+    const secs = ['secModel', 'secSpecs', 'secBattery', 'secDrive', 'secAtlas', 'secWheel', 'secGarage', 'secTrip'];
+    let cur = '';
+    const y = (window.scrollY || 0) + 150;
+    secs.forEach(id => {
+      const el = document.getElementById(id); if (!el) return;
+      const top = el.getBoundingClientRect().top + (window.scrollY || 0);
+      if (top <= y) cur = id;
+    });
+    $$('#railNav button').forEach(b => b.classList.toggle('on', b.dataset.goto === cur));
+  }
   function computeDockMode() {
     const vis = el => { if (!el) return false; const r = el.getBoundingClientRect(); return r.bottom > window.innerHeight * 0.16 && r.top < window.innerHeight * 0.84; };
     if (vis($('#traceCard'))) dockMode = 'lab';
@@ -4834,7 +4964,7 @@ b.neg{color:#c24a22}
     const show = grid.getBoundingClientRect().bottom < 0 && window.scrollY > 0;
     dock.classList.toggle('show', show);
     dock.setAttribute('aria-hidden', show ? 'false' : 'true');
-    if (!show) { dkPopClose(); libPopClose(); }
+    if (!show) { dkPopClose(); libPopClose(); dkTempPopClose(); }
   }
 
   // ---- v5.28 车型分类气泡（与工况气泡一致的临时 Popover） ----
@@ -4846,12 +4976,29 @@ b.neg{color:#c24a22}
   function libPopOpen() {
     const p = $('#libPop'); if (!p) return;
     dkPopClose();
+    dkTempPopClose();
     p.classList.add('show');
     const b = $('#libCatBtn'); if (b) b.setAttribute('aria-expanded', 'true');
   }
   function libPopToggle() {
     const p = $('#libPop'); if (!p) return;
     if (p.classList.contains('show')) libPopClose(); else libPopOpen();
+  }
+  // ---- v5.31 手机磁吸条中间温度气泡 ----
+  function dkTempPopClose() {
+    const box = $('#libDockParams'); if (box) box.classList.remove('open');
+    const b = $('#dkTempBtn'); if (b) b.setAttribute('aria-expanded', 'false');
+  }
+  function dkTempPopOpen() {
+    const box = $('#libDockParams'); if (!box) return;
+    if (!window.matchMedia('(max-width:820px)').matches) return;
+    libPopClose(); dkPopClose();
+    box.classList.add('open');
+    const b = $('#dkTempBtn'); if (b) b.setAttribute('aria-expanded', 'true');
+  }
+  function dkTempPopToggle() {
+    const box = $('#libDockParams'); if (!box) return;
+    if (box.classList.contains('open')) dkTempPopClose(); else dkTempPopOpen();
   }
   function dockSwitchCat(k) {
     if (!VL.LIB_TREE[k]) return;
@@ -4911,21 +5058,10 @@ b.neg{color:#c24a22}
     const btn = $('#libCatBtn'), pop = $('#libPop');
     if (!btn || !pop || libPopBound) return;
     libPopBound = true;
-    const syncCatBtnHelp = () => {
-      const desktop = window.matchMedia('(min-width:821px)').matches;
-      btn.title = desktop ? '回到车型库' : '选择车型分类与车型';
-    };
-    syncCatBtnHelp();
-    if (window.matchMedia && window.matchMedia('(min-width:821px)').addEventListener) {
-      window.matchMedia('(min-width:821px)').addEventListener('change', syncCatBtnHelp);
-    }
+    btn.title = '选择车型分类与车型';
     btn.addEventListener('click', e => {
       e.stopPropagation();
-      if (window.matchMedia('(min-width:821px)').matches) {
-        const model = $('#secModel');
-        if (model) model.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        return;
-      }
+      // v5.31：电脑端与手机端统一恢复为气泡选择车型
       libPopToggle();
     });
     pop.addEventListener('pointerdown', e => e.stopPropagation());
@@ -4940,20 +5076,23 @@ b.neg{color:#c24a22}
   function buildDockParams() {
     const box = $('#libDockParams'); if (!box) return;
     box.innerHTML = '';
-    const mk = (id, label, min, max, step) => {
+    const mk = (id, label, min, max, step, parent) => {
       const w = document.createElement('div'); w.className = 'dk-p'; w.id = id;
       w.innerHTML = '<span>' + label + '</span><input type="range" min="' + min + '" max="' + max + '" step="' + step + '"><b></b>';
-      box.appendChild(w);
+      (parent || box).appendChild(w);
       return w;
     };
     const t = mk('dkTemp', '环境温度', -20, 45, 1);
     const tb = mk('dkBtemp', '电池温度', -30, 45, 1);
-    const hs = mk('dkHvac', '座舱温度', 16, 30, 0.5);
+    // v5.31：座舱温度与空调开关整合在同一张卡片（手机气泡内为一张卡，电脑端仍为四列）
+    const cabin = document.createElement('div'); cabin.className = 'dk-cabin';
+    const hs = mk('dkHvac', '座舱温度', 16, 30, 0.5, cabin);
     const rst = document.createElement('button'); rst.className = 'dk-reset'; rst.title = '电池温度恢复随环境自动'; rst.textContent = '↺';
     tb.appendChild(rst);
     const ac = document.createElement('button'); ac.className = 'dk-ac'; ac.id = 'dkAc'; ac.type = 'button'; ac.setAttribute('role', 'switch'); ac.setAttribute('aria-label', '座舱空调开关');
     ac.innerHTML = '<span class="dk-ac-sw"><i></i></span><b>空调</b>';
-    box.appendChild(ac);
+    cabin.appendChild(ac);
+    box.appendChild(cabin);
     t.querySelector('input').addEventListener('input', e => {
       const v = +e.target.value, d = v - state.temp; state.temp = v;
       if (state.batteryTempMode === 'manual') state.batteryTemp = clamp(state.batteryTemp + d, -30, 45);
@@ -4965,6 +5104,17 @@ b.neg{color:#c24a22}
     rst.onclick = () => { state.batteryTempMode = 'auto'; state.batteryTemp = state.temp; recompute(); };
     hs.querySelector('input').addEventListener('input', e => { state.hvacSet = +e.target.value; recompute(); });
     ac.onclick = () => { state.hvacOn = !state.hvacOn; recompute(); };
+    const tempBtn = $('#dkTempBtn');
+    if (tempBtn && !tempBtn.__bound) {
+      tempBtn.__bound = 1;
+      tempBtn.addEventListener('click', e => { e.stopPropagation(); dkTempPopToggle(); });
+      document.addEventListener('pointerdown', e => {
+        const b = $('#libDockParams'); if (!b || !b.classList.contains('open')) return;
+        if (e.target.closest('#libDockParams') || e.target.closest('#dkTempBtn')) return;
+        dkTempPopClose();
+      }, true);
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') dkTempPopClose(); });
+    }
   }
 
   // ---- v5.27 磁吸第三行：循环工况 / 定速巡航 + 临时选择气泡（无操作自动收起） ----
@@ -4974,16 +5124,18 @@ b.neg{color:#c24a22}
   function dkPopClose() { dkPopClearTimer(); const p = $('#dkPop'); if (p) p.classList.remove('show'); }
   function dkPopOpen(mode) {
     const p = $('#dkPop'); if (!p) return;
+    libPopClose(); dkTempPopClose();
     if (mode) p.dataset.for = mode;
     renderDkPop();
     p.classList.add('show');
     dkPopScheduleHide();
   }
   function dkPopToggle(mode) {
-    if (state.mode !== mode) { state.mode = mode; recompute(); }
     const p = $('#dkPop'); if (!p) return;
-    if (p.classList.contains('show') && p.dataset.for === mode) dkPopClose();
-    else dkPopOpen(mode);
+    // v5.31：点击当前已展开的同一模式才收起；切换模式时先切换 state 再展开对应气泡
+    if (p.classList.contains('show') && p.dataset.for === mode) { dkPopClose(); return; }
+    if (state.mode !== mode) { state.mode = mode; recompute(); }
+    dkPopOpen(mode);
   }
   function buildDockMode() {
     const md = $('#dkMode');
@@ -5009,8 +5161,9 @@ b.neg{color:#c24a22}
   }
   function renderDkPop() {
     const p = $('#dkPop'); if (!p) return;
-    const wantSteady = p.dataset.for === 'steady' || (state.mode === 'steady' && p.dataset.for !== 'cycle');
-    if (wantSteady) {
+    // v5.31：气泡内容始终跟随当前 state.mode，避免与主面板/磁吸按钮不同步
+    p.dataset.for = state.mode;
+    if (state.mode === 'steady') {
       p.dataset.for = 'steady';
       const quick = [60, 80, 100, 120];
       p.innerHTML = '<div class="dkp-label">巡航速度 KM/H</div>' +
@@ -5069,9 +5222,14 @@ b.neg{color:#c24a22}
     set('#dkHvac', state.hvacSet, state.hvacSet.toFixed(1) + '°C');
     const hs = $('#dkHvac'); if (hs) hs.classList.toggle('dk-hvac-off', !state.hvacOn);
     const ac = $('#dkAc'); if (ac) { ac.classList.toggle('on', !!state.hvacOn); ac.setAttribute('aria-checked', state.hvacOn ? 'true' : 'false'); }
+    // v5.31 手机中间温度气泡按钮：显示环境温度，圆点指示空调开关
+    const tbv = $('#dkTempBtnVal'); if (tbv) tbv.textContent = state.temp + '°C';
+    const tbd = $('#dkTempBtnDot'); if (tbd) tbd.classList.toggle('on', !!state.hvacOn);
+    const tbb = $('#dkTempBtn'); if (tbb) tbb.title = '环境 ' + state.temp + '°C · 座舱 ' + state.hvacSet.toFixed(1) + '°C · 空调' + (state.hvacOn ? '开' : '关');
     const pop = $('#dkPop');
     if (pop && pop.classList.contains('show')) {
-      if (pop.dataset.for !== state.mode) renderDkPop();
+      // v5.31：模式从主面板或其它入口切换后，旧模式气泡直接关闭，避免内容与当前模式错位
+      if (pop.dataset.for !== state.mode) dkPopClose();
       else {
         pop.querySelectorAll('[data-cycle]').forEach(b => b.classList.toggle('on', b.dataset.cycle === state.cycle));
         pop.querySelectorAll('[data-fam]').forEach(b => { const c = VL.CYCLES[state.cycle]; b.classList.toggle('on', !!c && b.dataset.fam === c.family); });
@@ -5334,9 +5492,27 @@ b.neg{color:#c24a22}
     if ($('#shareClose')) $('#shareClose').onclick = closeShare;
     if ($('#shareModal')) $('#shareModal').addEventListener('click', e => { if (e.target === $('#shareModal')) closeShare(); });
     $$('#shareModal .share-opt').forEach(b => { b.onclick = () => handleShare(b.dataset.sh); });
-    window.addEventListener('scroll', () => { syncFloatButtons(); computeDockMode(); updateLibDock(); }, { passive: true });
-    window.addEventListener('resize', () => { syncFloatButtons(); computeDockMode(); updateLibDock(); });
-    syncFloatButtons(); computeDockMode(); updateLibDock();
+    window.addEventListener('scroll', () => { syncFloatButtons(); syncRailNav(); computeDockMode(); updateLibDock(); }, { passive: true });
+    window.addEventListener('resize', () => { syncFloatButtons(); syncRailNav(); computeDockMode(); updateLibDock(); });
+    syncFloatButtons(); syncRailNav(); computeDockMode(); updateLibDock();
+
+    // v5.31 右侧导航栏：点击平滑滚动到对应分区；手机端「目录」展开/收起
+    $$('#railNav button').forEach(b => {
+      b.onclick = () => {
+        const el = document.getElementById(b.dataset.goto);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const rail = $('#rightRail'); if (rail) rail.classList.remove('nav-open');
+      };
+    });
+    const navToggle = $('#railNavToggle');
+    if (navToggle) navToggle.onclick = e => {
+      e.stopPropagation();
+      const rail = $('#rightRail'); if (rail) rail.classList.toggle('nav-open');
+    };
+    document.addEventListener('pointerdown', e => {
+      const rail = $('#rightRail');
+      if (rail && rail.classList.contains('nav-open') && !e.target.closest('#rightRail')) rail.classList.remove('nav-open');
+    }, true);
 
     // quick nav
     $$('.quick-nav button').forEach(b => b.onclick = () => {
@@ -5613,23 +5789,31 @@ b.neg{color:#c24a22}
     // energy flow
     const c = r.comp, pos = Math.max(0.01, r.posTotal), order = ['aero', 'roll', 'accel', 'aux', 'preheat', 'drive', 'ohmic'];
     const bar = $('#compBar'); bar.innerHTML = '';
-    // v5.30 能量条分段直接标注名称 + 百分比（过窄分段仅保留悬停 title，避免裁切）
-    const COMP_SHORT = { aero: '风阻', roll: '滚阻', accel: '加/爬', aux: '空调电器', preheat: '预热', drive: '驱动', ohmic: '内阻' };
+    // v5.31 能量条：能放下的分段在条内标注；过窄放不下的在条外逐项显示名称 + 百分比
+    const COMP_SHORT = { aero: '风阻', roll: '滚阻', accel: '加/爬', aux: '空调', preheat: '预热', drive: '驱动', ohmic: '内阻' };
     const COMP_LIGHT_TXT = { aero: 1, preheat: 1, drive: 1, ohmic: 1, aux: 1 };
+    const outsideSegs = [];
     order.forEach(k => {
       const v = Math.max(0, c[k]); if (v < 0.02) return;
       const pct = Math.round(v / pos * 100);
+      const pctTxt = pct > 0 ? pct + '%' : '<1%';
       const d = document.createElement('div'); d.className = 'comp-seg';
       d.style.background = COMP_COLORS[k]; d.style.flexGrow = String(v / pos); d.style.flexBasis = '0';
-      d.title = COMP_NAMES[k] + ' · ' + v.toFixed(1) + ' kWh/100km · ' + pct + '%';
-      if (pct >= 6) {
+      d.title = COMP_NAMES[k] + ' · ' + v.toFixed(1) + ' kWh/100km · ' + pctTxt;
+      bar.appendChild(d);
+      let inBar = false;
+      if (pct >= 5) {
         const s = document.createElement('span');
         s.className = 'comp-seg-txt' + (COMP_LIGHT_TXT[k] ? ' light' : ' dark');
-        s.textContent = COMP_SHORT[k] + ' ' + pct + '%';
+        s.textContent = COMP_SHORT[k] + ' ' + pctTxt;
         d.appendChild(s);
+        // 实际像素放得下才保留条内文字，避免裁切
+        if (s.scrollWidth <= d.clientWidth - 2) inBar = true; else s.remove();
       }
-      bar.appendChild(d);
+      if (!inBar) outsideSegs.push({ k: k, pctTxt: pctTxt });
     });
+    const outEl = $('#compOutside');
+    if (outEl) outEl.innerHTML = outsideSegs.map(o => '<span class="co-item"><i style="background:' + COMP_COLORS[o.k] + '"></i>' + COMP_SHORT[o.k] + ' ' + o.pctTxt + '</span>').join('');
     const lg = $('#compLegend'); lg.innerHTML = '';
     order.forEach(k => {
       const v = c[k]; if (Math.abs(v) < 0.02) return;
@@ -5661,7 +5845,7 @@ b.neg{color:#c24a22}
       '<div class="kv-line"><span>实际滚阻系数（胎压 × 轮毂）</span><b>' + specs.crrEff.toFixed(4) + '</b></div>' +
       '<div class="kv-line"><span>整备质量（含踏板 +' + (specs.stepMass || 0) + ' / 外饰 +' + (specs.extrasMass || 0) + ' kg）</span><b>' + specs.curbMass + ' kg</b></div>' +
       '<div class="kv-line"><span>外饰套件风阻（相对默认，行李架 / 外挂盒 / 越野包围）</span><b>Cd ' + fmtSigned(specs.extrasCd || 0, 3) + '</b></div>' +
-      '<div class="kv-line"><span>轮胎规格 · 类型 · 胎压（冷胎 / 行驶热胎 +0.15）</span><b>' + specs.tireSpec + ' · ' + VL.TIRES[state.tire].name + ' · ' + specs.tirePressure.toFixed(1) + ' / ' + specs.hotPressure.toFixed(2) + ' bar</b></div>' +
+      '<div class="kv-line"><span>轮胎规格 · 类型 · 胎压（冷胎 / 行驶热胎 +0.1）</span><b>' + specs.tireSpec + ' · ' + VL.TIRES[state.tire].name + ' · ' + specs.tirePressure.toFixed(1) + ' / ' + specs.hotPressure.toFixed(2) + ' bar</b></div>' +
       '<div class="kv-line"><span>迎风面积 · 轮毂尺寸</span><b>' + specs.area.toFixed(2) + ' m² · ' + specs.rimSize + ' 英寸</b></div>';
   }
 
@@ -6089,7 +6273,7 @@ b.neg{color:#c24a22}
 
   let waypoints = [];          // {id, name, type:'via'|'charger', power}
   let routeData = null;        // {points, cum, totalKm, durationSec, names, waypointTypes, env, source}
-  let mapImgCache = new Map(), mapView = null, mapRenderTimer = 0, mapUserView = null, mapDrag = null;
+  let mapImgCache = new Map(), mapView = null, mapRenderTimer = 0, mapUserView = null, mapDrag = null, mapHits = [];
   let planSeq = 0, recomputeTimer = 0;
   let lastTrip = null, plannedStops = [], overpassDown = false;
   const playback = { active: false, hold: false, paused: false, speed: 0, power: 0, cons: 0, range: 0, progress: 0, charging: false, lat: null, lon: null, distKm: 0, seek: null };
@@ -6793,6 +6977,34 @@ b.neg{color:#c24a22}
     };
     img.src = tileUrl(0, z, tx, ty); mapImgCache.set(key, img);
   }
+  function escMapHtml(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  // v5.31：点击地点跳转高德地图，从当前位置导航到目标地
+  function openAmapNav(p) {
+    if (!p || !isFinite(+p.lat) || !isFinite(+p.lon)) return;
+    const nm = encodeURIComponent(p.name || '目的地');
+    const url = 'https://uri.amap.com/navigation?to=' + (+p.lon).toFixed(6) + ',' + (+p.lat).toFixed(6) + ',' + nm + '&mode=car&policy=1&src=evlab&coordinate=gaode&callnative=0';
+    try { window.open(url, '_blank', 'noopener'); } catch (e) { location.href = url; }
+  }
+  function renderMapPlaces() {
+    const box = $('#tripMapPlaces'); if (!box) return;
+    const places = (routeData && routeData.places) || [];
+    if (!places.length) { box.innerHTML = ''; return; }
+    const names = routeData.names || [], types = routeData.waypointTypes || [];
+    let chIdx = 0;
+    let html = '<span class="tmp-hint">点击地点 → 高德地图从当前位置导航</span>';
+    places.forEach((p, i) => {
+      const isStart = i === 0, isEnd = i === places.length - 1;
+      const isCh = !isStart && !isEnd && types[i] === 'charger';
+      const idxTxt = isStart ? '起' : isEnd ? '终' : (isCh ? String(++chIdx) : '途');
+      const cls = isStart ? 'start' : isEnd ? 'end' : (isCh ? 'charger' : 'via');
+      const nm = names[i] || p.name || (isStart ? '起点' : isEnd ? '终点' : '途经点');
+      html += '<button type="button" class="tmp-chip ' + cls + '" data-lat="' + (+p.lat) + '" data-lon="' + (+p.lon) + '" data-name="' + escMapHtml(nm) + '" title="高德地图导航到 ' + escMapHtml(nm) + '（从当前位置出发）"><span class="tmp-idx">' + idxTxt + '</span><span class="tmp-name">' + escMapHtml(nm) + '</span><span class="tmp-amap">高德 ↗</span></button>';
+    });
+    box.innerHTML = html;
+    box.querySelectorAll('.tmp-chip').forEach(b => {
+      b.onclick = () => openAmapNav({ name: b.dataset.name, lat: +b.dataset.lat, lon: +b.dataset.lon });
+    });
+  }
   function renderMap() {
     const cv = $('#tripMap'); if (!cv) return;
     const rect = cv.getBoundingClientRect(), w = Math.max(120, rect.width), h = Math.max(120, rect.height);
@@ -6810,27 +7022,31 @@ b.neg{color:#c24a22}
     const m = pts.map(p => merc(p.lat, p.lon));
     let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
     m.forEach(p => { if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; });
-    const pad = 34; let z = 12;
-    for (; z >= 4; z--) { const s = 256 * Math.pow(2, z); if ((x1 - x0) * s <= w - pad * 2 && (y1 - y0) * s <= h - pad * 2) break; }
-    z = Math.max(4, Math.min(13, z));
-    let scale = 256 * Math.pow(2, z), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    const pad = 34; let fitZ = 12;
+    for (; fitZ >= 4; fitZ--) { const s = 256 * Math.pow(2, fitZ); if ((x1 - x0) * s <= w - pad * 2 && (y1 - y0) * s <= h - pad * 2) break; }
+    fitZ = Math.max(4, Math.min(13, fitZ));
+    let zf = fitZ, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    let scale = 256 * Math.pow(2, zf);
     let ox = cx * scale - w / 2, oy = cy * scale - h / 2;
-    if (mapUserView) { z = clamp(Math.round(mapUserView.z), 4, 16); scale = 256 * Math.pow(2, z); ox = mapUserView.ox; oy = mapUserView.oy; }
-    mapView = { z: z, scale: scale, ox: ox, oy: oy };
+    if (mapUserView) { zf = clamp(mapUserView.z, 4, 16); scale = 256 * Math.pow(2, zf); ox = mapUserView.ox; oy = mapUserView.oy; }
+    // v5.31：支持小数缩放级别（鼠标滚轮 / 双指捏合可平滑连续缩放）
+    const tz = clamp(Math.round(zf), 4, 16);
+    const ts = 256 * Math.pow(2, zf - tz);
+    mapView = { z: zf, tz: tz, scale: scale, ox: ox, oy: oy };
     const S = (lat, lon) => { const p = merc(lat, lon); return [p[0] * scale - ox, p[1] * scale - oy]; };
     // tiles
-    const ts = 256, n = Math.pow(2, z), tx0 = Math.floor(ox / ts), tx1 = Math.floor((ox + w) / ts), ty0 = Math.floor(oy / ts), ty1 = Math.floor((oy + h) / ts);
+    const n = Math.pow(2, tz), tx0 = Math.floor(ox / ts), tx1 = Math.floor((ox + w) / ts), ty0 = Math.floor(oy / ts), ty1 = Math.floor((oy + h) / ts);
     let pending = 0, provUsed = -1, loaded = 0;
     for (let tx = tx0; tx <= tx1; tx++) for (let ty = ty0; ty <= ty1; ty++) {
       if (ty < 0 || ty >= n) continue;
-      const wx = ((tx % n) + n) % n, key = z + '/' + wx + '/' + ty, im = mapImgCache.get(key);
+      const wx = ((tx % n) + n) % n, key = tz + '/' + wx + '/' + ty, im = mapImgCache.get(key);
       const dx = tx * ts - ox, dy = ty * ts - oy;
-      if (im && im.complete && im.naturalWidth) { ctx.globalAlpha = 0.86; ctx.drawImage(im, dx, dy, ts, ts); ctx.globalAlpha = 1; loaded++; provUsed = im.__prov || 0; }
+      if (im && im.complete && im.naturalWidth) { ctx.globalAlpha = 0.86; ctx.drawImage(im, dx, dy, ts + 0.5, ts + 0.5); ctx.globalAlpha = 1; loaded++; provUsed = im.__prov || 0; }
       else if (im && im.__failed) { /* 离线：保留深色网格底图 */ }
       else {
         pending++;
-        loadTile(z, wx, ty, () => { clearTimeout(mapRenderTimer); mapRenderTimer = setTimeout(renderMap, 80); });
-        ctx.fillStyle = 'rgba(255,255,255,.025)'; ctx.fillRect(dx, dy, ts, ts);
+        loadTile(tz, wx, ty, () => { clearTimeout(mapRenderTimer); mapRenderTimer = setTimeout(renderMap, 80); });
+        ctx.fillStyle = 'rgba(255,255,255,.025)'; ctx.fillRect(dx, dy, ts + 0.5, ts + 0.5);
       }
     }
     if (hasRoute) {
@@ -6839,25 +7055,54 @@ b.neg{color:#c24a22}
     ctx.beginPath(); pts.forEach((p, i) => { const s = S(p.lat, p.lon); if (i === 0) ctx.moveTo(s[0], s[1]); else ctx.lineTo(s[0], s[1]); });
     ctx.strokeStyle = 'rgba(8,12,10,.75)'; ctx.lineWidth = 6; ctx.stroke();
     ctx.strokeStyle = '#d6ff4f'; ctx.lineWidth = 3; ctx.stroke();
-    // markers: start, end, waypoints, charging stops
+    // markers: start, end, waypoints, charging stops（v5.31 充电站编号 + 全部标签防碰撞布局）
     const names = routeData.names || [];
     const places = routeData.places || [];
+    mapHits = [];
+    const placedLabels = [];
+    const shortName = (s) => { s = String(s || '').replace(/[（(][^）)]*[）)]/g, '').trim(); return s.length > 12 ? s.slice(0, 12) + '…' : s; };
+    const drawTag = (text, sx, sy, color) => {
+      ctx.font = '600 9px "IBM Plex Mono", monospace';
+      const tw = Math.min(w - 8, ctx.measureText(text).width + 8), th = 14;
+      // 多层上下候选位置：站点密集时自动错层，尽量让每个站名都不重叠
+      const cands = [];
+      for (let lv = 1; lv <= 4; lv++) {
+        cands.push([sx - tw / 2, sy - 12 - lv * th - (lv - 1) * 2]);
+        cands.push([sx - tw / 2, sy + 10 + (lv - 1) * (th + 2)]);
+      }
+      cands.push([sx + 9, sy - th / 2], [sx - tw - 9, sy - th / 2]);
+      let box = null;
+      for (const cd of cands) {
+        const x = clamp(cd[0], 2, w - tw - 2), y = clamp(cd[1], 2, h - th - 2), b = { x: x, y: y, w: tw, h: th };
+        if (!placedLabels.some(o => !(b.x > o.x + o.w + 1 || b.x + b.w < o.x - 1 || b.y > o.y + o.h + 1 || b.y + b.h < o.y - 1))) { box = b; break; }
+      }
+      if (!box) box = { x: clamp(sx - tw / 2, 2, w - tw - 2), y: clamp(sy + 12, 2, h - th - 2), w: tw, h: th };
+      placedLabels.push(box);
+      ctx.fillStyle = 'rgba(8,12,10,.82)'; ctx.fillRect(box.x, box.y, tw, th);
+      ctx.fillStyle = color; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillText(text, box.x + 4, box.y + th / 2 + 0.5);
+      ctx.textBaseline = 'alphabetic';
+    };
+    let chIdx = 0;
     places.forEach((p, i) => {
       const s = S(p.lat, p.lon);
-      if (i === 0 || i === places.length - 1) {
-        ctx.beginPath(); ctx.arc(s[0], s[1], 5.5, 0, Math.PI * 2); ctx.fillStyle = i === 0 ? '#d6ff4f' : '#ffffff'; ctx.fill();
+      const isStart = i === 0, isEnd = i === places.length - 1;
+      const isCh = !isStart && !isEnd && routeData.waypointTypes[i] === 'charger';
+      const idx = isCh ? (++chIdx) : 0;
+      mapHits.push({ x: s[0], y: s[1], place: { name: names[i] || (isStart ? '起点' : isEnd ? '终点' : '途经点'), lat: p.lat, lon: p.lon }, type: isStart ? 'start' : isEnd ? 'end' : (isCh ? 'charger' : 'via'), idx: idx });
+      if (isStart || isEnd) {
+        ctx.beginPath(); ctx.arc(s[0], s[1], 5.5, 0, Math.PI * 2); ctx.fillStyle = isStart ? '#d6ff4f' : '#ffffff'; ctx.fill();
         ctx.strokeStyle = '#0b0e0d'; ctx.lineWidth = 2; ctx.stroke();
+      } else if (isCh) {
+        ctx.beginPath(); ctx.arc(s[0], s[1], 8, 0, Math.PI * 2); ctx.fillStyle = '#2f9e77'; ctx.fill();
+        ctx.strokeStyle = '#0b0e0d'; ctx.lineWidth = 1.8; ctx.stroke();
+        ctx.fillStyle = '#fff'; ctx.font = '700 8.5px "IBM Plex Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(String(idx), s[0], s[1] + 0.5); ctx.textBaseline = 'alphabetic';
       } else {
-        const isCh = routeData.waypointTypes[i] === 'charger';
-        ctx.beginPath(); ctx.arc(s[0], s[1], 4.5, 0, Math.PI * 2); ctx.fillStyle = isCh ? '#2f9e77' : '#f0a23a'; ctx.fill();
+        ctx.beginPath(); ctx.arc(s[0], s[1], 4.5, 0, Math.PI * 2); ctx.fillStyle = '#f0a23a'; ctx.fill();
         ctx.strokeStyle = '#0b0e0d'; ctx.lineWidth = 1.6; ctx.stroke();
       }
-      if (names[i]) {
-        ctx.font = '600 10px "IBM Plex Mono", monospace'; ctx.textAlign = 'center';
-        const tw = ctx.measureText(names[i]).width + 10, tx = clamp(s[0], tw / 2 + 4, w - tw / 2 - 4), ty = clamp(s[1] - 16, 12, h - 10);
-        ctx.fillStyle = 'rgba(8,12,10,.78)'; ctx.fillRect(tx - tw / 2, ty - 10, tw, 15);
-        ctx.fillStyle = i === 0 ? '#d6ff4f' : '#fff'; ctx.fillText(names[i], tx, ty + 1);
-      }
+      if (names[i]) drawTag(shortName(names[i]), s[0], s[1], isStart ? '#d6ff4f' : '#fff');
     });
     } else {
       ctx.fillStyle = 'rgba(8,12,10,.72)';
@@ -6865,10 +7110,13 @@ b.neg{color:#c24a22}
       ctx.fillStyle = 'rgba(255,255,255,.72)';
       ctx.font = '11px "IBM Plex Mono", monospace';
       ctx.textAlign = 'center';
-      ctx.fillText('输入起终点规划路线；地图可双指缩放', w / 2, h - 19);
+      ctx.fillText('输入起终点规划路线；地图支持滚轮 / 双指缩放', w / 2, h - 19);
     }
     if (lastTrip && lastTrip.stops) {
+      const placeList = (routeData && routeData.places) || [];
       lastTrip.stops.forEach(s => {
+        // 已作为起终点/途经充电站绘制的点不再重复画方块，避免遮挡编号
+        if (placeList.some(p => Math.abs(p.lat - s.lat) < 1e-4 && Math.abs(p.lon - s.lon) < 1e-4)) return;
         const sp = S(s.lat, s.lon);
         ctx.beginPath(); ctx.rect(sp[0] - 4, sp[1] - 4, 8, 8); ctx.fillStyle = '#2f9e77'; ctx.fill();
         ctx.strokeStyle = '#0b0e0d'; ctx.lineWidth = 1.5; ctx.stroke();
@@ -6888,7 +7136,7 @@ b.neg{color:#c24a22}
       ctx.restore();
     }
     const badge = $('#tripMapBadge');
-    if (badge) badge.textContent = (loaded > 0 ? (provUsed === 0 ? '底图 © 高德地图' : '底图 © OpenStreetMap') : (pending ? '底图加载中…' : '离线示意底图')) + (hasRoute ? ' · 路线 ' + ((routeData && routeData.routeSrc) || 'OSRM') : ' · 双指缩放');
+    if (badge) badge.textContent = (loaded > 0 ? (provUsed === 0 ? '底图 © 高德地图' : '底图 © OpenStreetMap') : (pending ? '底图加载中…' : '离线示意底图')) + (hasRoute ? ' · 路线 ' + ((routeData && routeData.routeSrc) || 'OSRM') : ' · 滚轮 / 双指缩放');
   }
 
   // ---------- waypoints UI ----------
@@ -6916,7 +7164,7 @@ b.neg{color:#c24a22}
   }
 
   // ---------- 地址自动补全 ----------
-  let acTimer = 0, acItems = [];
+  let acTimer = 0, acItems = [], acSuppressUntil = 0;
   function hideAc() { const el = $('#tripAc'); if (el) el.classList.remove('show'); acItems = []; }
   function showAc(input, items) {
     const el = $('#tripAc'); if (!el) return;
@@ -6930,6 +7178,10 @@ b.neg{color:#c24a22}
     $$('.ac-item', el).forEach(node => {
       node.onmousedown = (e) => {
         e.preventDefault(); const it = acItems[+node.dataset.i]; if (!it) return;
+        // v5.31：选定地址后抑制联想再次弹出（含已发出但尚未返回的请求）
+        acSuppressUntil = Date.now() + 1600;
+        clearTimeout(acTimer);
+        input.dataset.skipAc = '1';
         input.value = it.name; geoCache.set(it.name, { name: it.name, lat: it.lat, lon: it.lon, online: true });
         input.dispatchEvent(new Event('input', { bubbles: true })); hideAc();
       };
@@ -6938,9 +7190,12 @@ b.neg{color:#c24a22}
   function attachAuto(input) {
     if (!input || input.dataset.ac) return; input.dataset.ac = '1';
     input.addEventListener('input', () => {
+      if (input.dataset.skipAc) { delete input.dataset.skipAc; clearTimeout(acTimer); return; }
+      acSuppressUntil = 0;
       const q = (input.value || '').trim(); clearTimeout(acTimer);
       if (q.length < 1) { hideAc(); return; }
       acTimer = setTimeout(async () => {
+        if (Date.now() < acSuppressUntil) return;
         const local = [];
         Object.keys(CITY).forEach(c => { if (c.indexOf(q) >= 0 || q.indexOf(c) >= 0) local.push({ name: c, sub: '城市 · 内置坐标', lat: CITY[c][0], lon: CITY[c][1] }); });
         let items = local.slice(0, 4);
@@ -6978,7 +7233,7 @@ b.neg{color:#c24a22}
             } catch (e) { /* offline */ }
           }
         }
-        if (document.activeElement === input) showAc(input, items.slice(0, 10));
+        if (document.activeElement === input && Date.now() >= acSuppressUntil) showAc(input, items.slice(0, 10));
       }, 260);
     });
     input.addEventListener('blur', () => setTimeout(hideAc, 160));
@@ -7080,12 +7335,13 @@ b.neg{color:#c24a22}
   }
 
   function updateTripResults() {
-    if (!routeData) { renderResults(null); return; }
+    if (!routeData) { renderResults(null); renderMapPlaces(); return; }
     const st = VL.getState && VL.getState(), sp = VL.getSpecs && VL.getSpecs();
     if (!st || !sp) return;
     lastTrip = computeTrip(st, sp, optsFromUI());
     const spEl = $('#tripSpeed'); if (spEl && lastTrip && lastTrip.speed > 0) spEl.value = String(Math.round(lastTrip.speed));
     renderResults(lastTrip);
+    renderMapPlaces();
     renderMap();
   }
 
@@ -7206,12 +7462,15 @@ b.neg{color:#c24a22}
     let autoStops = [];
     plannedStops = []; overpassDown = false;
     let finalRouteData = null;
-    for (let iter = 0; iter < 5; iter++) {
+    // v5.31：每轮把本次模拟产生的全部自动充电站一并纳入途经点（不再每轮只取 1 个、最多 5 轮），
+    // 长路线（如北京→喀什 12 站）也能全部显示在路线与地图上。
+    const MAX_AUTO_STOPS = 16;
+    for (let iter = 0; iter < 10; iter++) {
       const places = resolved.slice(0, -1).concat(autoStops.map(s => ({ name: s.name, lat: s.lat, lon: s.lon, online: true })), [resolved[resolved.length - 1]]);
       const types = wpTypes.slice(0, -1).concat(autoStops.map(() => 'charger'), ['end']);
       const powers = waypointPowers.slice(0, -1).concat(autoStops.map(s => s.power), [null]);
       const pNames = places.map(p => p.name);
-      setStatus(iter === 0 ? '正在规划路线（OSRM 分段路况）…' : '正在规划第 ' + (iter + 1) + ' 段充电路线…');
+      setStatus(iter === 0 ? '正在规划路线（高德 / OSRM）…' : '正在规划第 ' + (iter + 1) + ' 轮充电路线…');
       const route = await getRoute(places);
       if (seq !== planSeq) return;
       setStatus('正在抓取沿途天气、海拔与分段车速…');
@@ -7228,16 +7487,36 @@ b.neg{color:#c24a22}
       finalRouteData = routeData;
       const sp = VL.getSpecs(), st = VL.getState();
       const trip = computeTrip(st, sp, opts);
-      const autoStop = trip.stops.find(s => s.auto);
-      if (!autoStop || iter === 4 || autoStop.frac <= 0.01) break;
-      const nearExisting = autoStops.some(s => haversine({ lat: s.lat, lon: s.lon }, { lat: autoStop.lat, lon: autoStop.lon }) < 35);
-      if (nearExisting) break;
-      setStatus('正在搜索附近 18 km 内可到达的充电站（比较绕行 + 充电总用时）…');
-      const city = nearestCity(autoStop.lat, autoStop.lon), road = nearestRoad(route, autoStop.lat, autoStop.lon);
-      const hint = (road ? road + ' · ' : '') + (city ? city.replace(/市$/, '') + '服务区' : ('K' + Math.round(autoStop.frac * route.distanceKm) + ' 服务区')) + '超充站';
-      const chosen = await chooseStation({ lat: autoStop.lat, lon: autoStop.lon }, autoStop.socFrom, opts, sp, autoStop.temp0, trip.avgCons, hint);
-      if (seq !== planSeq) return;
-      autoStops.push(chosen); plannedStops = autoStops.slice();
+      const autoAll = trip.stops.filter(s => s.auto && s.frac > 0.01 && s.frac < 0.995);
+      const fresh = autoAll.filter(s => !autoStops.some(a => haversine({ lat: a.lat, lon: a.lon }, { lat: s.lat, lon: s.lon }) < 35));
+      if (!fresh.length || autoStops.length >= MAX_AUTO_STOPS) break;
+      const room = MAX_AUTO_STOPS - autoStops.length;
+      setStatus('正在搜索附近 18 km 内可到达的充电站（' + Math.min(fresh.length, room) + ' 处，比较绕行 + 充电总用时）…');
+      let added = 0;
+      for (const autoStop of fresh.slice(0, room)) {
+        if (seq !== planSeq) return;
+        const city = nearestCity(autoStop.lat, autoStop.lon), road = nearestRoad(route, autoStop.lat, autoStop.lon);
+        const hint = (road ? road + ' · ' : '') + (city ? city.replace(/市$/, '') + '服务区' : ('K' + Math.round(autoStop.frac * route.distanceKm) + ' 服务区')) + '超充站';
+        const chosen = await chooseStation({ lat: autoStop.lat, lon: autoStop.lon }, autoStop.socFrom, opts, sp, autoStop.temp0, trip.avgCons, hint);
+        if (seq !== planSeq) return;
+        if (autoStops.some(a => haversine({ lat: a.lat, lon: a.lon }, { lat: chosen.lat, lon: chosen.lon }) < 35)) continue;
+        autoStops.push(chosen); added++;
+      }
+      if (!added) break;
+      // v5.31：新增站可能是补在既有两站之间的中间站，按当前路线沿线顺序重排，避免途经点顺序折返
+      const rp = route.points || [];
+      const posOnRoute = s => {
+        let bi = 0, bd = Infinity;
+        for (let i = 0; i < rp.length; i += 3) {
+          const d = (rp[i].lat - s.lat) * (rp[i].lat - s.lat) + (rp[i].lon - s.lon) * (rp[i].lon - s.lon);
+          if (d < bd) { bd = d; bi = i; }
+        }
+        return bi;
+      };
+      autoStops.forEach(s => { s.__pos = posOnRoute(s); });
+      autoStops.sort((a, b) => a.__pos - b.__pos);
+      autoStops.forEach(s => { delete s.__pos; });
+      plannedStops = autoStops.slice();
     }
     if (!finalRouteData) return;
     routeData = finalRouteData; routeData.autoStops = plannedStops.slice();
@@ -7260,15 +7539,21 @@ b.neg{color:#c24a22}
       const v = mapView; if (!v) return;
       const w = cv.clientWidth || 1, h = cv.clientHeight || 1, px = cx == null ? w / 2 : cx, py = cy == null ? h / 2 : cy;
       const wx = (v.ox + px) / v.scale, wy = (v.oy + py) / v.scale;
-      const nz = clamp(Math.round(v.z + Math.log2(factor)), 4, 16), ns = 256 * Math.pow(2, nz);
+      // v5.31：小数缩放，滚轮/捏合每一小步都能生效
+      const nz = clamp(v.z + Math.log2(factor), 4, 16), ns = 256 * Math.pow(2, nz);
       mapUserView = { z: nz, ox: wx * ns - px, oy: wy * ns - py }; renderMap();
     };
     const zi = $('#mapZoomIn'), zo = $('#mapZoomOut'), zr = $('#mapZoomReset');
     if (zi) zi.onclick = () => zoomAt(1.45);
     if (zo) zo.onclick = () => zoomAt(1 / 1.45);
     if (zr) zr.onclick = () => { mapUserView = null; renderMap(); };
-    cv.addEventListener('wheel', e => { e.preventDefault(); const r = cv.getBoundingClientRect(); zoomAt(e.deltaY < 0 ? 1.25 : 0.8, e.clientX - r.left, e.clientY - r.top); }, { passive: false });
-    // v5.28：触屏双指捏合缩放（以双指中点为锚点），单指拖拽平移保留
+    cv.addEventListener('wheel', e => {
+      e.preventDefault();
+      const r = cv.getBoundingClientRect();
+      const factor = clamp(Math.exp(-e.deltaY * 0.0015), 0.6, 1.6);
+      zoomAt(factor, e.clientX - r.left, e.clientY - r.top);
+    }, { passive: false });
+    // v5.28 / v5.31：触屏双指捏合缩放（以双指中点为锚点，小数级别连续缩放），单指拖拽平移保留
     let pinch = null;
     const pinchDist = t => Math.max(1, Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY));
     cv.addEventListener('touchstart', e => {
@@ -7284,7 +7569,7 @@ b.neg{color:#c24a22}
         e.preventDefault();
         const r = cv.getBoundingClientRect(), a = e.touches[0], b = e.touches[1];
         const mx = (a.clientX + b.clientX) / 2 - r.left, my = (a.clientY + b.clientY) / 2 - r.top;
-        const nz = clamp(Math.round(pinch.z + Math.log2(pinchDist(e.touches) / pinch.d)), 4, 16);
+        const nz = clamp(pinch.z + Math.log2(pinchDist(e.touches) / pinch.d), 4, 16);
         const ns = 256 * Math.pow(2, nz), baseScale = 256 * Math.pow(2, pinch.z);
         const wx = (pinch.ox + pinch.mx) / baseScale, wy = (pinch.oy + pinch.my) / baseScale;
         mapUserView = { z: nz, ox: wx * ns - mx, oy: wy * ns - my };
@@ -7297,10 +7582,25 @@ b.neg{color:#c24a22}
     cv.addEventListener('pointerdown', e => {
       if (e.pointerType === 'touch' && !e.isPrimary) return; // 第二指交由 touch 捏合处理
       if (pinch) return;
-      const v = mapView; if (!v) return; mapDrag = { x: e.clientX, y: e.clientY, ox: v.ox, oy: v.oy }; try { cv.setPointerCapture(e.pointerId); } catch (err) { }
+      const v = mapView; if (!v) return; mapDrag = { x: e.clientX, y: e.clientY, ox: v.ox, oy: v.oy, moved: 0 }; try { cv.setPointerCapture(e.pointerId); } catch (err) { }
     });
-    cv.addEventListener('pointermove', e => { if (!mapDrag || !mapView || pinch) return; const dx = e.clientX - mapDrag.x, dy = e.clientY - mapDrag.y; if (Math.abs(dx) + Math.abs(dy) < 1) return; mapUserView = { z: mapView.z, ox: mapDrag.ox - dx, oy: mapDrag.oy - dy }; renderMap(); });
-    cv.addEventListener('pointerup', () => { mapDrag = null; });
+    cv.addEventListener('pointermove', e => {
+      if (!mapDrag || !mapView || pinch) return;
+      const dx = e.clientX - mapDrag.x, dy = e.clientY - mapDrag.y;
+      if (Math.abs(dx) + Math.abs(dy) < 1) return;
+      mapDrag.moved = Math.max(mapDrag.moved || 0, Math.abs(dx) + Math.abs(dy));
+      mapUserView = { z: mapView.z, ox: mapDrag.ox - dx, oy: mapDrag.oy - dy }; renderMap();
+    });
+    cv.addEventListener('pointerup', e => {
+      // v5.31：轻点地图上的起点/途经点/充电站/终点标记 → 高德地图从当前位置导航到该点
+      if (mapDrag && (mapDrag.moved || 0) < 5 && mapHits.length) {
+        const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+        let best = null, bd = 20;
+        mapHits.forEach(h => { const d = Math.hypot(h.x - x, h.y - y); if (d < bd) { bd = d; best = h; } });
+        if (best) openAmapNav(best.place);
+      }
+      mapDrag = null;
+    });
     cv.addEventListener('pointercancel', () => { mapDrag = null; });
   }
 
