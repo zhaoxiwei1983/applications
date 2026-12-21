@@ -6531,9 +6531,6 @@ b.neg{color:#c24a22}
       const headwind = windMs * Math.cos(ang); // 正值 = 逆风
       return Object.assign({}, s, { temp, humidity: hum, altitude: alt, windMs, windDir, headwind, cloud, precip });
     });
-    // v5.34：行程规划环境温度统一取始发地温度（沿途天气仅保留湿度/风/降水等）
-    const originTemp = enriched[0] ? enriched[0].temp : fb.temp;
-    enriched.forEach(e => { e.temp = originTemp; });
     // 将限速区间边界加入分段，保证每个限速区间单独计算
     const ff = new Set(fracs);
     if (route.limits) route.limits.forEach(L => { [L.d0, L.d1].forEach(d => { const f = clamp(d / Math.max(0.01, km), 0, 1); if (f > 0.0005 && f < 0.9995) ff.add(+f.toFixed(4)); }); });
@@ -6637,8 +6634,8 @@ b.neg{color:#c24a22}
     VL._car = (VL.PRESETS[st.preset] && VL.PRESETS[st.preset].name) || VL._car || '';
     const soh = VL.currentSoh(st), nominal = st.vehicle.battery * soh / 100, btype = st.batteryType || 'lfp';
     const segs = data.env.segments, names = data.names, wpTypes = data.waypointTypes;
-    // v5.34：行程规划空调默认开启；环境/电池温度取始发地温度；座舱冬季 26°C、夏季 24°C
-    const originTemp = segs[0].temp;
+    // v5.34：行程规划空调默认开启；座舱温度按始发地温度分冬季 26°C / 夏季 24°C
+    const originTemp = (data.env.samples && data.env.samples[0] && isFinite(data.env.samples[0].temp)) ? data.env.samples[0].temp : segs[0].temp;
     const tripHvacOn = true;
     const tripHvacSet = originTemp <= 15 ? 26 : originTemp >= 25 ? 24 : 22;
     const car = { name: (VL.PRESETS[st.preset] && VL.PRESETS[st.preset].name) || '', cd: specs.cd, area: specs.area, crr: specs.crrEff, mass: specs.curbMass + st.payload, battery: st.vehicle.battery, batteryType: btype, hvacOn: tripHvacOn, hvacSet: tripHvacSet, preheat: !!st.preheat, taperExp: specs.chargeTaper };
@@ -6647,9 +6644,9 @@ b.neg{color:#c24a22}
     segs.forEach(sg => { const a0 = sg.speedKmh || 90, a1 = sg.speedEndKmh != null ? sg.speedEndKmh : a0, sp = clamp((a0 + a1) / 2, 15, 140); _sd += sg.distKm; _st += sg.distKm / sp; });
     const routeAvgSpeed = _st > 0 ? _sd / _st : 90;
     let reserveSoc = Math.min(opts.reserveSoc, opts.chargeTo - 10); if (reserveSoc < 5) reserveSoc = 5;
-    // 出发电池温度：v5.34 固定取始发地温度（不再读取页面手动电池温度）
-    const amb0 = originTemp;
-    let Tb = amb0, TbStart = Tb;
+    // 出发电池温度：自动模式取环境温度（始发地）；手动模式沿用页面电池温度
+    const amb0 = segs[0].temp;
+    let Tb = st.batteryTempMode === 'manual' ? st.batteryTemp : amb0, TbStart = Tb;
     let preheatLeft = st.preheat ? VL.HEATER_MAX_SEC : 0; // 单次预热最长 30 分钟
     const usableAt = tb => nominal * VL.tempUsableFactor(btype, tb); // 温度联动最大可用电量
     let socPct = clamp(opts.startSoc, 0, 100), ambientNow = amb0;
@@ -6824,7 +6821,7 @@ b.neg{color:#c24a22}
     html += '<div class="trip-cond">' +
       '<span>出发时间 <b>' + depTxt + '</b></span>' +
       '<span>座舱空调 <b>' + (trip.hvacOn ? '开 ' + trip.hvacSet.toFixed(0) + '°C' : '关（随页面设定）') + '</b></span>' +
-      '<span>环境温度（始发地） <b>' + env.tempMin.toFixed(0) + '°C</b></span>' +
+      '<span>沿途气温（最低~最高） <b>' + env.tempMin.toFixed(0) + '~' + env.tempMax.toFixed(0) + '°C</b></span>' +
       '<span>平均湿度 <b>' + env.humAvg.toFixed(0) + '%</b></span>' +
       '<span>海拔 <b>' + env.altMin.toFixed(0) + '~' + env.altMax.toFixed(0) + ' m</b></span>' +
       '<span>平均逆风 <b>' + (env.headwindAvg >= 0 ? '+' : '') + env.headwindAvg.toFixed(1) + ' m/s</b></span>' +
