@@ -1,0 +1,562 @@
+[
+ {
+  "name": "宏光MINIEV",
+  "cat": "sedan",
+  "segment": "微型车"
+ },
+ {
+  "name": "奔腾小马",
+  "cat": "sedan",
+  "segment": "微型车"
+ },
+ {
+  "name": "熊猫",
+  "cat": "sedan",
+  "segment": "微型车"
+ },
+ {
+  "name": "smart精灵#2",
+  "cat": "sedan",
+  "segment": "微型车"
+ },
+ {
+  "name": "长安Lumin",
+  "cat": "sedan",
+  "segment": "微型车"
+ },
+ {
+  "name": "拾月",
+  "cat": "sedan",
+  "segment": "微型车"
+ },
+ {
+  "name": "易至EV2",
+  "cat": "sedan",
+  "segment": "微型车"
+ },
+ {
+  "name": "埃尚",
+  "cat": "sedan",
+  "segment": "微型车"
+ },
+ {
+  "name": "凌宝Uni",
+  "cat": "sedan",
+  "segment": "微型车"
+ },
+ {
+  "name": "凌宝BOX",
+  "cat": "sedan",
+  "segment": "微型车"
+ },
+ {
+  "name": "星愿",
+  "cat": "sedan",
+  "segment": "小型车"
+ },
+ {
+  "name": "海豚",
+  "cat": "sedan",
+  "segment": "小型车"
+ },
+ {
+  "name": "缤果Pro",
+  "cat": "sedan",
+  "segment": "小型车"
+ },
+ {
+  "name": "奇瑞QQ3EV",
+  "cat": "sedan",
+  "segment": "小型车"
+ },
+ {
+  "name": "极狐 贝塔T1",
+  "cat": "sedan",
+  "segment": "小型车"
+ },
+ {
+  "name": "海鸥",
+  "cat": "sedan",
+  "segment": "小型车"
+ },
+ {
+  "name": "firefly萤火虫",
+  "cat": "sedan",
+  "segment": "小型车"
+ },
+ {
+  "name": "零跑A05",
+  "cat": "sedan",
+  "segment": "小型车"
+ },
+ {
+  "name": "缤果S",
+  "cat": "sedan",
+  "segment": "小型车"
+ },
+ {
+  "name": "长城欧拉好猫",
+  "cat": "sedan",
+  "segment": "小型车"
+ },
+ {
+  "name": "MG4",
+  "cat": "sedan",
+  "segment": "紧凑型车"
+ },
+ {
+  "name": "小鹏MONA M03",
+  "cat": "sedan",
+  "segment": "紧凑型车"
+ },
+ {
+  "name": "零跑B01",
+  "cat": "sedan",
+  "segment": "紧凑型车"
+ },
+ {
+  "name": "AION RT",
+  "cat": "sedan",
+  "segment": "紧凑型车"
+ },
+ {
+  "name": "零跑Lafa5",
+  "cat": "sedan",
+  "segment": "紧凑型车"
+ },
+ {
+  "name": "秦PLUS",
+  "cat": "sedan",
+  "segment": "紧凑型车"
+ },
+ {
+  "name": "AION UT",
+  "cat": "sedan",
+  "segment": "紧凑型车"
+ },
+ {
+  "name": "荣威D6",
+  "cat": "sedan",
+  "segment": "紧凑型车"
+ },
+ {
+  "name": "比亚迪e5",
+  "cat": "sedan",
+  "segment": "紧凑型车"
+ },
+ {
+  "name": "AION S",
+  "cat": "sedan",
+  "segment": "紧凑型车"
+ },
+ {
+  "name": "Model 3",
+  "cat": "sedan",
+  "segment": "中型车"
+ },
+ {
+  "name": "MG 07",
+  "cat": "sedan",
+  "segment": "中型车"
+ },
+ {
+  "name": "极狐 贝塔S3",
+  "cat": "sedan",
+  "segment": "中型车"
+ },
+ {
+  "name": "海豹06",
+  "cat": "sedan",
+  "segment": "中型车"
+ },
+ {
+  "name": "深蓝L06",
+  "cat": "sedan",
+  "segment": "中型车"
+ },
+ {
+  "name": "极狐 阿尔法S5",
+  "cat": "sedan",
+  "segment": "中型车"
+ },
+ {
+  "name": "秦MAX",
+  "cat": "sedan",
+  "segment": "中型车"
+ },
+ {
+  "name": "捷达M6",
+  "cat": "sedan",
+  "segment": "中型车"
+ },
+ {
+  "name": "极氪007GT",
+  "cat": "sedan",
+  "segment": "中型车"
+ },
+ {
+  "name": "银河A7 EV",
+  "cat": "sedan",
+  "segment": "中型车"
+ },
+ {
+  "name": "小米SU7",
+  "cat": "sedan",
+  "segment": "中大型车"
+ },
+ {
+  "name": "银河TT",
+  "cat": "sedan",
+  "segment": "中大型车"
+ },
+ {
+  "name": "方程S",
+  "cat": "sedan",
+  "segment": "中大型车"
+ },
+ {
+  "name": "海豹08",
+  "cat": "sedan",
+  "segment": "中大型车"
+ },
+ {
+  "name": "海豹07",
+  "cat": "sedan",
+  "segment": "中大型车"
+ },
+ {
+  "name": "尚界Z7",
+  "cat": "sedan",
+  "segment": "中大型车"
+ },
+ {
+  "name": "领克10",
+  "cat": "sedan",
+  "segment": "中大型车"
+ },
+ {
+  "name": "日产N7",
+  "cat": "sedan",
+  "segment": "中大型车"
+ },
+ {
+  "name": "铂智7",
+  "cat": "sedan",
+  "segment": "中大型车"
+ },
+ {
+  "name": "腾势Z9GT",
+  "cat": "sedan",
+  "segment": "中大型车"
+ },
+ {
+  "name": "大汉",
+  "cat": "sedan",
+  "segment": "大型车"
+ },
+ {
+  "name": "仰望U7",
+  "cat": "sedan",
+  "segment": "大型车"
+ },
+ {
+  "name": "蔚来ET9",
+  "cat": "sedan",
+  "segment": "大型车"
+ },
+ {
+  "name": "尊界S800",
+  "cat": "sedan",
+  "segment": "大型车"
+ },
+ {
+  "name": "元UP",
+  "cat": "suv",
+  "segment": "小型SUV"
+ },
+ {
+  "name": "零跑A10",
+  "cat": "suv",
+  "segment": "小型SUV"
+ },
+ {
+  "name": "smart精灵#1",
+  "cat": "suv",
+  "segment": "小型SUV"
+ },
+ {
+  "name": "宝骏悦也Plus",
+  "cat": "suv",
+  "segment": "小型SUV"
+ },
+ {
+  "name": "沃尔沃EX30",
+  "cat": "suv",
+  "segment": "小型SUV"
+ },
+ {
+  "name": "纳米06",
+  "cat": "suv",
+  "segment": "小型SUV"
+ },
+ {
+  "name": "长安启源Q05",
+  "cat": "suv",
+  "segment": "紧凑型SUV"
+ },
+ {
+  "name": "元PLUS",
+  "cat": "suv",
+  "segment": "紧凑型SUV"
+ },
+ {
+  "name": "零跑B10",
+  "cat": "suv",
+  "segment": "紧凑型SUV"
+ },
+ {
+  "name": "AION i60",
+  "cat": "suv",
+  "segment": "紧凑型SUV"
+ },
+ {
+  "name": "小鹏MONA L03",
+  "cat": "suv",
+  "segment": "紧凑型SUV"
+ },
+ {
+  "name": "海狮05",
+  "cat": "suv",
+  "segment": "紧凑型SUV"
+ },
+ {
+  "name": "深蓝S05",
+  "cat": "suv",
+  "segment": "紧凑型SUV"
+ },
+ {
+  "name": "铂智3X",
+  "cat": "suv",
+  "segment": "紧凑型SUV"
+ },
+ {
+  "name": "银河E5",
+  "cat": "suv",
+  "segment": "紧凑型SUV"
+ },
+ {
+  "name": "钛3",
+  "cat": "suv",
+  "segment": "紧凑型SUV"
+ },
+ {
+  "name": "Model Y",
+  "cat": "suv",
+  "segment": "中型SUV"
+ },
+ {
+  "name": "海狮06",
+  "cat": "suv",
+  "segment": "中型SUV"
+ },
+ {
+  "name": "小鹏MONA L05",
+  "cat": "suv",
+  "segment": "中型SUV"
+ },
+ {
+  "name": "零跑C10",
+  "cat": "suv",
+  "segment": "中型SUV"
+ },
+ {
+  "name": "ID.AURA T6",
+  "cat": "suv",
+  "segment": "中型SUV"
+ },
+ {
+  "name": "长安启源Q06",
+  "cat": "suv",
+  "segment": "中型SUV"
+ },
+ {
+  "name": "宋Ultra",
+  "cat": "suv",
+  "segment": "中型SUV"
+ },
+ {
+  "name": "极氪7X",
+  "cat": "suv",
+  "segment": "中型SUV"
+ },
+ {
+  "name": "零跑C11",
+  "cat": "suv",
+  "segment": "中型SUV"
+ },
+ {
+  "name": "深蓝S07",
+  "cat": "suv",
+  "segment": "中型SUV"
+ },
+ {
+  "name": "理想i6",
+  "cat": "suv",
+  "segment": "中大型SUV"
+ },
+ {
+  "name": "钛7",
+  "cat": "suv",
+  "segment": "中大型SUV"
+ },
+ {
+  "name": "极狐 阿尔法T7",
+  "cat": "suv",
+  "segment": "中大型SUV"
+ },
+ {
+  "name": "小米YU7",
+  "cat": "suv",
+  "segment": "中大型SUV"
+ },
+ {
+  "name": "北汽星钽5X",
+  "cat": "suv",
+  "segment": "中大型SUV"
+ },
+ {
+  "name": "问界M6",
+  "cat": "suv",
+  "segment": "中大型SUV"
+ },
+ {
+  "name": "海狮08",
+  "cat": "suv",
+  "segment": "中大型SUV"
+ },
+ {
+  "name": "零跑C16",
+  "cat": "suv",
+  "segment": "中大型SUV"
+ },
+ {
+  "name": "小鹏G9L",
+  "cat": "suv",
+  "segment": "中大型SUV"
+ },
+ {
+  "name": "岚图追光S",
+  "cat": "suv",
+  "segment": "中大型SUV"
+ },
+ {
+  "name": "唐L EV",
+  "cat": "suv",
+  "segment": "中大型SUV"
+ },
+ {
+  "name": "大唐",
+  "cat": "suv",
+  "segment": "大型SUV"
+ },
+ {
+  "name": "蔚来ES8",
+  "cat": "suv",
+  "segment": "大型SUV"
+ },
+ {
+  "name": "蔚来ES9",
+  "cat": "suv",
+  "segment": "大型SUV"
+ },
+ {
+  "name": "理想i9",
+  "cat": "suv",
+  "segment": "大型SUV"
+ },
+ {
+  "name": "乐道L80",
+  "cat": "suv",
+  "segment": "大型SUV"
+ },
+ {
+  "name": "问界M8",
+  "cat": "suv",
+  "segment": "大型SUV"
+ },
+ {
+  "name": "乐道L90",
+  "cat": "suv",
+  "segment": "大型SUV"
+ },
+ {
+  "name": "问界M9",
+  "cat": "suv",
+  "segment": "大型SUV"
+ },
+ {
+  "name": "小鹏GX",
+  "cat": "suv",
+  "segment": "大型SUV"
+ },
+ {
+  "name": "享界G9",
+  "cat": "suv",
+  "segment": "大型SUV"
+ },
+ {
+  "name": "理想MEGA",
+  "cat": "mpv",
+  "segment": "MPV"
+ },
+ {
+  "name": "星光730新能源",
+  "cat": "mpv",
+  "segment": "MPV"
+ },
+ {
+  "name": "岚图梦想家",
+  "cat": "mpv",
+  "segment": "MPV"
+ },
+ {
+  "name": "极氪009",
+  "cat": "mpv",
+  "segment": "MPV"
+ },
+ {
+  "name": "腾势D9",
+  "cat": "mpv",
+  "segment": "MPV"
+ },
+ {
+  "name": "零跑D99",
+  "cat": "mpv",
+  "segment": "MPV"
+ },
+ {
+  "name": "瑞风E3",
+  "cat": "mpv",
+  "segment": "MPV"
+ },
+ {
+  "name": "享界V8",
+  "cat": "mpv",
+  "segment": "MPV"
+ },
+ {
+  "name": "锐胜王牌M7新能源",
+  "cat": "mpv",
+  "segment": "MPV"
+ },
+ {
+  "name": "大家7",
+  "cat": "mpv",
+  "segment": "MPV"
+ },
+ {
+  "name": "自定义车型",
+  "cat": "custom",
+  "segment": "自定义"
+ }
+]
