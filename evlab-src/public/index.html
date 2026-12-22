@@ -6363,6 +6363,7 @@ body.modal-open{overflow:hidden}
     const rcl = $('#resConsLabel'); if (rcl) rcl.textContent = consLabel;
     const scl = $('#scConsLabel'); if (scl) scl.textContent = consLabel;
     const dcl = $('#dockConsLabel'); if (dcl) dcl.textContent = consLabel;
+    const dockEl0 = $('#dock'); if (dockEl0) dockEl0.dataset.labLabel = consLabel;
     $('#scCons').textContent = r.cons.toFixed(1);
     $('#scRange').textContent = Math.round(r.range);
     $('#scMeta').textContent = 'Cd ' + specs.cd.toFixed(3) + ' · A ' + specs.area.toFixed(2) + ' m² · ' + fmtInt(specs.curbMass) + ' kg';
@@ -6706,6 +6707,9 @@ body.modal-open{overflow:hidden}
       if (stageReady && Math.abs(liveSpeed - lastStageSpeed) > 0.08) { lastStageSpeed = liveSpeed; VL.Car3D.setSpeed(liveSpeed); }
       lastLiveKey = 'pb';
       if (dockEl) dockEl.classList.add('show-scrub');
+      // v5.49：滑动条移动/回放中显示「实时电耗」；到终点自动回到最左并静止后显示「平均电耗」
+      const wantLabel = pb.active ? '实时电耗' : '平均电耗';
+      const dcl = $('#dockConsLabel'); if (dcl && dcl.textContent !== wantLabel) dcl.textContent = wantLabel;
       const scrub = $('#dockScrub');
       if (scrub && document.activeElement !== scrub && pb.active && !pb.paused) {
         scrub.value = Math.round((pb.progress || 0) * 1000);
@@ -6722,15 +6726,19 @@ body.modal-open{overflow:hidden}
     } else if (lastLiveKey.indexOf('pb') === 0) {
       lastLiveKey = '';
       if (dockEl) dockEl.classList.remove('show-scrub');
+      const dcl = $('#dockConsLabel'); if (dcl) dcl.textContent = (dockEl && dockEl.dataset.labLabel) || 'CLTC电耗';
     }
     // 不在「工况速度曲线」或「行程规划」区域：工具条保持初始状态（最大续航、车速 0、瞬时功率 0）
     if (dockMode !== 'lab') {
-      if (lastLiveKey !== 'idle') {
+      if (dockEl) dockEl.classList.remove('show-scrub');
+      const dcl = $('#dockConsLabel'); const labLabel = (dockEl && dockEl.dataset.labLabel) || 'CLTC电耗';
+      if (dcl && dcl.textContent !== labLabel) dcl.textContent = labLabel;
+      const dcEl = $('#dockCons'), drEl = $('#dockRange'), dsEl = $('#dockSpeed'), dpEl = $('#dockPower');
+      const cTxt = r.cons.toFixed(1), rTxt = String(Math.round(r.range));
+      if (lastLiveKey !== 'idle' || (dcEl && dcEl.textContent !== cTxt) || (drEl && drEl.textContent !== rTxt) || (dsEl && dsEl.textContent !== '0') || (dpEl && dpEl.textContent !== '0.0')) {
         lastLiveKey = 'idle';
-        $('#dockCons').textContent = r.cons.toFixed(1);
-        $('#dockRange').textContent = Math.round(r.range);
-        $('#dockSpeed').textContent = '0';
-        $('#dockPower').textContent = '0.0';
+        if (dcEl) dcEl.textContent = cTxt; if (drEl) drEl.textContent = rTxt;
+        if (dsEl) dsEl.textContent = '0'; if (dpEl) dpEl.textContent = '0.0';
         const scs = $('#scSpeed'); if (scs) scs.textContent = '0';
         const scp = $('#scPower'); if (scp) scp.textContent = '0.0';
         const lsb = $('#liveSpeedBig'); if (lsb) lsb.textContent = '0';
@@ -7076,7 +7084,7 @@ body.modal-open{overflow:hidden}
     if (!tripInit) { const s = seasonComfort(departDate()); tripInit = { cabinMode: 'outdoor', cabinTemp: s.cabin, battMode: 'outdoor', battTemp: s.batt }; }
     return tripInit;
   }
-  const playback = { active: false, hold: false, paused: false, speed: 0, power: 0, cons: 0, range: 0, progress: 0, charging: false, lat: null, lon: null, distKm: 0, seek: null };
+  const playback = { active: false, hold: false, paused: false, speed: 0, power: 0, cons: 0, range: 0, progress: 0, charging: false, lat: null, lon: null, distKm: 0, seek: null, avgCons: 0, avgRange: 0, avgRemainE: 0, finish: null };
   if (VL) VL.TripPlayback = playback;
 
   // ---------- utils ----------
@@ -7365,7 +7373,7 @@ body.modal-open{overflow:hidden}
       const endsLeg = wpSet.some(f => Math.abs(f - b.frac) < 1e-5);
       segments.push({
         distKm: dKm, speedKmh: speed, temp: (a.temp + b.temp) / 2, humidity: (a.humidity + b.humidity) / 2,
-        altitude: (a.altitude + b.altitude) / 2, headwind: (a.headwind + b.headwind) / 2, slopePct: slopePct,
+        altitude: (a.altitude + b.altitude) / 2, altStart: a.altitude, altEnd: b.altitude, headwind: (a.headwind + b.headwind) / 2, slopePct: slopePct,
         precip: Math.max(a.precip, b.precip), cloud: a.cloud, startFrac: a.frac, endFrac: b.frac, leg: leg, endsLeg: endsLeg,
         bearing: a.bearing
       });
@@ -7380,8 +7388,10 @@ body.modal-open{overflow:hidden}
         const vA = prevSp / 3.6, vB = sp / 3.6, a = sp > prevSp ? A_ACC : A_DEC, dT = Math.abs(vB * vB - vA * vA) / (2 * a) / 1000; // km
         if (dT > 0.004 && sg.distKm > dT + 0.2) {
           const fT = (dT / sg.distKm) * (sg.endFrac - sg.startFrac);
-          segsOut.push(Object.assign({}, sg, { distKm: dT, speedKmh: prevSp, speedEndKmh: sp, startFrac: sg.startFrac, endFrac: sg.startFrac + fT, endsLeg: false }));
-          sg.startFrac += fT; sg.distKm -= dT;
+          const a0 = sg.altStart != null ? sg.altStart : sg.altitude, a1 = sg.altEnd != null ? sg.altEnd : sg.altitude;
+          const aMid = a0 + (a1 - a0) * (dT / sg.distKm);
+          segsOut.push(Object.assign({}, sg, { distKm: dT, speedKmh: prevSp, speedEndKmh: sp, startFrac: sg.startFrac, endFrac: sg.startFrac + fT, endsLeg: false, altStart: a0, altEnd: aMid }));
+          sg.startFrac += fT; sg.distKm -= dT; sg.altStart = aMid;
         }
       }
       segsOut.push(sg); prevSp = sp;
@@ -7473,25 +7483,27 @@ body.modal-open{overflow:hidden}
     function startSub(name, km, tb) {
       curSub = { startName: name || '起点', endName: '', kmStart: km, kmEnd: km, distKm: 0, driveSec: 0, energy: 0, baseE: 0, baseParts: { aero: 0, roll: 0, drive: 0, ohmic: 0, aux: 0, accel: 0, regen: 0 }, avgSpeed: 0, avgCons: 0, factors: zeroFac(), tempStart: null, tempEnd: null, tempMin: Infinity, tempMax: -Infinity, altStart: null, altEnd: null, altMin: Infinity, altMax: -Infinity, tbStart: tb, tbEnd: tb, cabinStart: null, cabinEnd: null, socStart: socPct, arriveSoc: 0, points: [], charge: null };
     }
-    function addDriveSeg(sg, kmStart, kmEnd, speed, ev, dtSec) {
+    function addDriveSeg(sg, kmStart, kmEnd, speed, ev, dtSec, alt0, alt1) {
       if (!curSub) startSub(names[sg.leg] || '起点', kmStart, Tb);
+      const a0 = alt0 != null ? alt0 : (sg.altStart != null ? sg.altStart : sg.altitude);
+      const a1 = alt1 != null ? alt1 : (sg.altEnd != null ? sg.altEnd : sg.altitude);
       curSub.energy += ev.actual.energyKWh; curSub.baseE += ev.baseE; curSub.driveSec += dtSec;
       if (ev.baseParts) {
         Object.keys(basePartsTotal).forEach(k => { basePartsTotal[k] += ev.baseParts[k]; curSub.baseParts[k] += ev.baseParts[k]; });
       }
       Object.keys(curSub.factors).forEach(k => { curSub.factors[k] += ev.factors[k]; });
-      if (curSub.tempStart == null) { curSub.tempStart = sg.temp; curSub.altStart = sg.altitude; }
-      curSub.tempEnd = sg.temp; curSub.altEnd = sg.altitude;
+      if (curSub.tempStart == null) { curSub.tempStart = sg.temp; curSub.altStart = a0; }
+      curSub.tempEnd = sg.temp; curSub.altEnd = a1;
       curSub.tempMin = Math.min(curSub.tempMin, sg.temp); curSub.tempMax = Math.max(curSub.tempMax, sg.temp);
-      curSub.altMin = Math.min(curSub.altMin, sg.altitude); curSub.altMax = Math.max(curSub.altMax, sg.altitude);
+      curSub.altMin = Math.min(curSub.altMin, a0, a1); curSub.altMax = Math.max(curSub.altMax, a0, a1);
       const tbSegStart = ev.actual && ev.actual.tbStart != null ? ev.actual.tbStart : Tb;
       const tbSegEnd = ev.actual && ev.actual.tbEnd != null ? ev.actual.tbEnd : Tb;
       const cabinSegStart = ev.actual && ev.actual.cabinTStart != null ? ev.actual.cabinTStart : cabinT;
       const cabinSegEnd = ev.actual && ev.actual.cabinTEnd != null ? ev.actual.cabinTEnd : cabinT;
       if (curSub.cabinStart == null) curSub.cabinStart = cabinSegStart;
       curSub.cabinEnd = cabinSegEnd;
-      curSub.points.push({ km: kmStart, speed: speed, temp: sg.temp, alt: sg.altitude, tb: tbSegStart });
-      curSub.points.push({ km: kmEnd, speed: speed, temp: sg.temp, alt: sg.altitude, tb: tbSegEnd });
+      curSub.points.push({ km: kmStart, speed: speed, temp: sg.temp, alt: a0, tb: tbSegStart });
+      curSub.points.push({ km: kmEnd, speed: speed, temp: sg.temp, alt: a1, tb: tbSegEnd });
     }
     function closeSub(endName, km, soc, tb) {
       if (!curSub) return;
@@ -7540,7 +7552,9 @@ body.modal-open{overflow:hidden}
           Tb = full.tbEnd; bmsState = full.bmsState || bmsState; cabinT = full.cabinTEnd != null ? full.cabinTEnd : cabinT; preheatLeft = Math.max(0, preheatLeft - (full.heaterSec || 0)); socPct = Math.max(0, socPct - full.energyKWh * 100 / usableAt(Tb)); totalE += full.energyKWh; baseTotal += evFull.baseE;
           Object.keys(facTotal).forEach(k => { facTotal[k] += evFull.factors[k]; });
           const dtSec = full.hours * 3600; driveSec += dtSec; timeSec += dtSec;
-          addDriveSeg(sg, distKm, distKm + distLeft, speed, evFull, dtSec);
+          const segA0 = sg.altStart != null ? sg.altStart : sg.altitude, segA1 = sg.altEnd != null ? sg.altEnd : sg.altitude;
+          const fA0 = clamp((sg.distKm - distLeft) / Math.max(0.01, sg.distKm), 0, 1);
+          addDriveSeg(sg, distKm, distKm + distLeft, speed, evFull, dtSec, segA0 + (segA1 - segA0) * fA0, segA1);
           rows.push({ type: 'drive', idx: rows.length + 1, label: '行驶 · ' + legName, sub: spLabel + ' km/h · ' + distLeft.toFixed(1) + ' km', env: { temp: sg.temp, humidity: sg.humidity, altitude: sg.altitude, headwind: sg.headwind, slope: sg.slopePct, precip: sg.precip }, energy: full.energyKWh, baseE: evFull.baseE, factors: evFull.factors, socArrive: socPct, tb: Tb, distKm: distLeft, speed: speed, hours: full.hours });
           distKm += distLeft; distLeft = 0;
         } else {
@@ -7550,7 +7564,9 @@ body.modal-open{overflow:hidden}
           Tb = part.tbEnd; bmsState = part.bmsState || bmsState; cabinT = part.cabinTEnd != null ? part.cabinTEnd : cabinT; preheatLeft = Math.max(0, preheatLeft - (part.heaterSec || 0)); socPct = Math.max(0, socPct - part.energyKWh * 100 / usableAt(Tb)); totalE += part.energyKWh; baseTotal += evPart.baseE;
           Object.keys(facTotal).forEach(k => { facTotal[k] += evPart.factors[k]; });
           const dtSec = part.hours * 3600; driveSec += dtSec; timeSec += dtSec;
-          addDriveSeg(sg, distKm, distKm + partDist, speed, evPart, dtSec);
+          const segB0 = sg.altStart != null ? sg.altStart : sg.altitude, segB1 = sg.altEnd != null ? sg.altEnd : sg.altitude;
+          const fB0 = clamp((sg.distKm - distLeft) / Math.max(0.01, sg.distKm), 0, 1), fB1 = clamp((sg.distKm - distLeft + partDist) / Math.max(0.01, sg.distKm), 0, 1);
+          addDriveSeg(sg, distKm, distKm + partDist, speed, evPart, dtSec, segB0 + (segB1 - segB0) * fB0, segB0 + (segB1 - segB0) * fB1);
           rows.push({ type: 'drive', idx: rows.length + 1, label: '行驶 · ' + legName, sub: spLabel + ' km/h · ' + partDist.toFixed(1) + ' km', env: { temp: sg.temp, humidity: sg.humidity, altitude: sg.altitude, headwind: sg.headwind, slope: sg.slopePct, precip: sg.precip }, energy: part.energyKWh, baseE: evPart.baseE, factors: evPart.factors, socArrive: socPct, tb: Tb, distKm: partDist, speed: speed, hours: part.hours });
           distKm += partDist;
           const stopFrac = fracStart + fracPerKm * partDist;
@@ -7609,10 +7625,49 @@ body.modal-open{overflow:hidden}
     const span = Math.max(0.01, x1 - x0);
     const X = km => padL + clamp((km - x0) / span, 0, 1) * (W - padL - padR);
     const Y = v => padT + (1 - clamp((v - mn) / (mx - mn), 0, 1)) * (H - padT - padB);
-    let pts = '';
-    points.forEach((p, i) => { pts += (i ? ' ' : '') + X(p.km).toFixed(1) + ',' + Y(p[key]).toFixed(1); });
+    let lineSvg = '';
+    if (key === 'alt') {
+      // v5.49 海拔图平滑：按里程去重（分段边界同里程取平均）→ 轻度三点平滑 → 单调三次样条（PCHIP），消除直上直下折线
+      const raw = [];
+      points.forEach(p => {
+        const km = +p.km, v = +p.alt; if (!isFinite(km) || !isFinite(v)) return;
+        const last = raw[raw.length - 1];
+        if (last && Math.abs(km - last.km) < 1e-6) last.alt = (last.alt + v) / 2; else raw.push({ km: km, alt: v });
+      });
+      const sm = raw.map(p => ({ km: p.km, alt: p.alt }));
+      for (let i = 1; i < sm.length - 1; i++) sm[i].alt = raw[i - 1].alt * 0.22 + raw[i].alt * 0.56 + raw[i + 1].alt * 0.22;
+      const sp = sm.map(p => ({ x: X(p.km), y: Y(p.alt) }));
+      if (sp.length >= 2) {
+        const n = sp.length, dx = [], d = [];
+        for (let i = 0; i < n - 1; i++) { dx[i] = Math.max(0.0001, sp[i + 1].x - sp[i].x); d[i] = (sp[i + 1].y - sp[i].y) / dx[i]; }
+        const m = new Array(n).fill(0);
+        m[0] = d[0]; m[n - 1] = d[n - 2];
+        for (let i = 1; i < n - 1; i++) {
+          if (d[i - 1] * d[i] <= 0) m[i] = 0;
+          else { const w1 = 2 * dx[i] + dx[i - 1], w2 = dx[i] + 2 * dx[i - 1]; m[i] = (w1 + w2) / (w1 / d[i - 1] + w2 / d[i]); }
+        }
+        for (let i = 0; i < n - 1; i++) {
+          if (Math.abs(d[i]) < 1e-9) { m[i] = 0; m[i + 1] = 0; }
+          else {
+            const a = m[i] / d[i], b = m[i + 1] / d[i], s = a * a + b * b;
+            if (s > 9) { const t = 3 / Math.sqrt(s); m[i] = t * a * d[i]; m[i + 1] = t * b * d[i]; }
+          }
+        }
+        let dd = 'M' + sp[0].x.toFixed(1) + ',' + sp[0].y.toFixed(1);
+        for (let i = 0; i < n - 1; i++) {
+          const h = dx[i];
+          dd += ' C' + (sp[i].x + h / 3).toFixed(1) + ',' + (sp[i].y + m[i] * h / 3).toFixed(1) + ' ' + (sp[i + 1].x - h / 3).toFixed(1) + ',' + (sp[i + 1].y - m[i + 1] * h / 3).toFixed(1) + ' ' + sp[i + 1].x.toFixed(1) + ',' + sp[i + 1].y.toFixed(1);
+        }
+        lineSvg = '<path class="spark-smooth" d="' + dd + '" fill="none" stroke="' + color + '" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>';
+      } else if (sp.length === 1) {
+        lineSvg = '<circle cx="' + sp[0].x.toFixed(1) + '" cy="' + sp[0].y.toFixed(1) + '" r="1.8" fill="' + color + '"/>';
+      }
+    } else {
+      let pts = '';
+      points.forEach((p, i) => { pts += (i ? ' ' : '') + X(p.km).toFixed(1) + ',' + Y(p[key]).toFixed(1); });
+      lineSvg = '<polyline points="' + pts + '" fill="none" stroke="' + color + '" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>';
+    }
     const midY = (padT + (H - padB)) / 2;
-    const dec = key === 'temp' ? 0 : 0;
     const labels = [
       '<text x="' + (padL - 4) + '" y="' + (padT + 4) + '" text-anchor="end" class="sv-lb">' + Math.round(mx) + unit + '</text>',
       '<text x="' + (padL - 4) + '" y="' + (H - padB + 2) + '" text-anchor="end" class="sv-lb">' + Math.round(mn) + unit + '</text>',
@@ -7623,7 +7678,7 @@ body.modal-open{overflow:hidden}
       '<line x1="' + padL + '" y1="' + padT + '" x2="' + (W - padR) + '" y2="' + padT + '" class="sv-grid"/>' +
       '<line x1="' + padL + '" y1="' + midY + '" x2="' + (W - padR) + '" y2="' + midY + '" class="sv-grid"/>' +
       '<line x1="' + padL + '" y1="' + (H - padB) + '" x2="' + (W - padR) + '" y2="' + (H - padB) + '" class="sv-grid"/>' +
-      '<polyline points="' + pts + '" fill="none" stroke="' + color + '" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>' + labels + '</svg>';
+      lineSvg + labels + '</svg>';
   }
   function renderResults(trip) {
     const box = $('#tripResults'); if (!box) return;
@@ -8279,7 +8334,7 @@ body.modal-open{overflow:hidden}
   // ---------- 行程回放（底部工具条 30 秒走完全程，地图同步小点，可拖动进度） ----------
   let playCtx = null;
   function stopPlayback() {
-    playback.active = false; playback.paused = false;
+    playback.active = false; playback.paused = false; playback.finish = null;
     if (playCtx) { playCtx.cancel = true; playCtx.running = false; }
   }
   function startPlayback(trip) {
@@ -8302,7 +8357,18 @@ body.modal-open{overflow:hidden}
     if (!phases.length) return;
     const totalT = cumT || 1, totalDist = trip.distKm || 1, totalKm = routeData.totalKm || totalDist;
     const startE = trip.nominal * (trip.startSoc / 100);
-    const ctx = { trip: trip, phases: phases, totalT: totalT, totalDist: totalDist, totalKm: totalKm, startE: startE, lastCons: lastCons, cancel: false };
+    // v5.49：全程时间加权平均电池剩余电量（kWh），用于静止态「平均电耗」下的续航 = 平均剩余电量 / 平均能耗
+    let eCur = startE, eSum = 0;
+    phases.forEach(ph => {
+      const dur = Math.max(0, ph.t1 - ph.t0);
+      const eEnd = ph.type === 'drive' ? Math.max(0, eCur - ph.power * dur / 3600) : eCur + (ph.addE || 0);
+      ph.e0 = eCur; ph.e1 = eEnd; eSum += (eCur + eEnd) / 2 * dur; eCur = eEnd;
+    });
+    const avgRemainE = totalT > 0 ? eSum / totalT : startE;
+    const avgCons = trip.avgCons || lastCons || 15;
+    const avgRange = avgCons > 0 ? avgRemainE / avgCons * 100 : 0;
+    const baseStatus = '已更新 · ' + (routeData.source || '') + (plannedStops.length ? ' · 自动规划 ' + plannedStops.length + ' 个充电站' : '');
+    const ctx = { trip: trip, phases: phases, totalT: totalT, totalDist: totalDist, totalKm: totalKm, startE: startE, lastCons: lastCons, cancel: false, avgRemainE: avgRemainE, avgCons: avgCons, avgRange: avgRange, baseStatus: baseStatus };
     playCtx = ctx;
     let lastMap = 0;
     function renderAt(p) {
@@ -8327,6 +8393,7 @@ body.modal-open{overflow:hidden}
       playback.progress = p; playback.speed = speed; playback.power = power; playback.cons = cons; playback.range = range; playback.distKm = driven; playback.charging = charging; playback.lat = pos.lat; playback.lon = pos.lon;
       // v5.30 回放循环直接驱动底部滑块，避免另一套 UI tick 因 dockMode/焦点判断导致“黄点在动、滑块不动”
       const dockEl9 = $('#dock'); if (dockEl9 && (playback.active || playback.hold)) dockEl9.classList.add('show-scrub');
+      const dcl9 = $('#dockConsLabel'); if (dcl9 && playback.active) dcl9.textContent = '实时电耗';
       const scrubEl = $('#dockScrub');
       if (scrubEl && document.activeElement !== scrubEl) {
         const sv = Math.round(p * 1000);
@@ -8338,23 +8405,37 @@ body.modal-open{overflow:hidden}
       const now = performance.now();
       if (now - lastMap > 110) { lastMap = now; renderMap(); }
     }
+    // v5.49：滑动条到头后自动回到最左并静止；显示平均电耗（联动行程总览平均电耗）与平均续航，车速/功率归零
+    function finishPlayback() {
+      ctx.cancel = true; ctx.running = false;
+      playback.active = false; playback.paused = false; playback.hold = true;
+      playback.speed = 0; playback.power = 0; playback.charging = false;
+      playback.progress = 0; playback.distKm = 0;
+      playback.cons = avgCons; playback.range = avgRange;
+      playback.avgCons = avgCons; playback.avgRange = avgRange; playback.avgRemainE = avgRemainE;
+      playback.lat = null; playback.lon = null;
+      const scrubEl = $('#dockScrub'); if (scrubEl) { scrubEl.value = '0'; scrubEl.style.setProperty('--p', '0%'); }
+      const dcl = $('#dockConsLabel'); if (dcl) dcl.textContent = '平均电耗';
+      const dc = $('#dockCons'); if (dc) dc.textContent = avgCons.toFixed(1);
+      const dr = $('#dockRange'); if (dr) dr.textContent = String(Math.max(0, Math.round(avgRange)));
+      const ds = $('#dockSpeed'); if (ds) ds.textContent = '0';
+      const dp = $('#dockPower'); if (dp) dp.textContent = '0.0';
+      const lsb = $('#liveSpeedBig'); if (lsb) lsb.textContent = '0';
+      const stEl = $('#tripStatus'); if (stEl) stEl.textContent = baseStatus;
+      renderMap();
+    }
     ctx.renderAt = renderAt;
+    ctx.finish = finishPlayback;
+    playback.finish = finishPlayback;
     playback.seek = (p) => { if (!playCtx) return; const pp = clamp(p, 0, 1); ctx.pausedAt = pp; renderAt(pp); };
     ctx.t0 = performance.now(); ctx.running = true;
     playback.active = true; playback.paused = false; playback.hold = false; playback.progress = 0;
-    const baseStatus = '已更新 · ' + (routeData.source || '') + (plannedStops.length ? ' · 自动规划 ' + plannedStops.length + ' 个充电站' : '');
     ctx.loop = () => {
       if (ctx.cancel) return;
       if (!playback.paused) {
         const p = Math.min(1, (performance.now() - ctx.t0) / 30000);
         renderAt(p);
-        if (p >= 1) {
-          ctx.running = false;
-          playback.active = false; playback.hold = true; playback.speed = 0; playback.power = 0; playback.charging = false; playback.progress = 1;
-          renderMap();
-          const stEl = $('#tripStatus'); if (stEl) stEl.textContent = baseStatus;
-          return;
-        }
+        if (p >= 1) { finishPlayback(); return; }
       }
       requestAnimationFrame(ctx.loop);
     };
@@ -8367,7 +8448,7 @@ body.modal-open{overflow:hidden}
     playCtx.renderAt(p);
     if (!resume) { playback.paused = true; return; }
     playback.paused = false; playback.hold = false;
-    if (!playCtx.running) { playCtx.running = true; requestAnimationFrame(playCtx.loop); }
+    if (!playCtx.running) { playCtx.cancel = false; playCtx.running = true; requestAnimationFrame(playCtx.loop); }
   }
 
   // ---------- plan（含自动充电站规划） ----------
@@ -8603,9 +8684,7 @@ body.modal-open{overflow:hidden}
         updateTripResults();
         if (lastTrip) {
           startPlayback(lastTrip);
-          scrubTo(1, false);
-          playback.active = false; playback.hold = true; playback.speed = 0; playback.power = 0; playback.charging = false; playback.progress = 1;
-          const stEl = $('#tripStatus'); if (stEl) stEl.textContent = '已更新 · ' + (routeData.source || '') + (plannedStops.length ? ' · 自动规划 ' + plannedStops.length + ' 个充电站' : '');
+          if (playback.finish) playback.finish();
           renderMap();
         }
       }, 160);
