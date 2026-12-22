@@ -1625,6 +1625,84 @@ b.neg{color:#c24a22}
   .lib-dock{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(247,245,237,.985);box-shadow:0 4px 14px rgba(11,14,13,.08)}
   .stage-card,.view-btns button,.live-pill,.trip-map-badge,.trip-map-legend,.trip-map-zoom button,.modal,.stage-badge,.view-btn{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 }
+
+/* ================= v5.40 大类内小类折叠卡片 ================= */
+.fold-stack{display:flex;flex-direction:column;gap:10px}
+.fold{border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 4px 14px rgba(27,30,26,.035);transition:border-color .15s,box-shadow .15s}
+.fold-head{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:12px 14px;border:0;background:transparent;text-align:left;cursor:pointer;font-family:inherit;color:#1b1e1a;-webkit-tap-highlight-color:transparent}
+.fold-head:hover{background:rgba(27,30,26,.03)}
+.fold-title{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;min-width:0;font-size:12.5px;font-weight:700;color:#1b1e1a;line-height:1.3}
+.fold-title em{font-style:normal;font-family:var(--mono);font-size:8.5px;letter-spacing:.12em;color:var(--faint);font-weight:400;text-transform:uppercase}
+.fold-sum{margin-left:auto;font-family:var(--mono);font-size:10px;color:#6d6b61;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:58%;text-align:right;line-height:1.4}
+.fold-chev{flex:0 0 auto;width:18px;height:18px;display:grid;place-items:center;color:#7a786e;transition:transform .18s ease}
+.fold-chev svg{width:12px;height:12px;display:block}
+.fold.open > .fold-head .fold-chev{transform:rotate(180deg)}
+.fold-body{display:none;padding:2px 14px 14px;border-top:1px solid rgba(27,30,26,.08)}
+.fold.open > .fold-body{display:block}
+.fold-body > .spec-grid{margin-top:10px}
+.fold .note-line:first-child{margin-top:0}
+
+/* 全维度参数表：折叠卡内 4 列参数卡，保持原卡片尺寸 */
+.spec-grid.spec-grid-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:1100px){.spec-grid.spec-grid-4{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:820px){.spec-grid.spec-grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* 电池摘要常显 */
+.battery-summary-top{margin:0 0 12px}
+
+/* 行驶与环境：曲线卡为深色折叠卡本体，能量流卡去掉内层边框 */
+.fold.trace-fold{background:radial-gradient(120% 110% at 82% 0%,#1e2b22 0%,#0f1612 52%,#0a0d0c 100%);border-color:rgba(255,255,255,.08);color:#eef1ea;box-shadow:0 18px 42px rgba(11,14,13,.3)}
+.fold.trace-fold > .fold-head{color:#eef1ea}
+.fold.trace-fold > .fold-head:hover{background:rgba(255,255,255,.04)}
+.fold.trace-fold .fold-title{color:#eef1ea}
+.fold.trace-fold .fold-title em{color:#8d968a}
+.fold.trace-fold .fold-sum{color:#aab2a7}
+.fold.trace-fold .fold-chev{color:#98a094}
+.fold.trace-fold > .fold-body{border-top-color:rgba(255,255,255,.08);padding:0}
+.fold.trace-fold .trace-card{border:0;border-radius:0;box-shadow:none;background:transparent;padding:12px 16px 14px}
+.fold.trace-fold .tc-head{display:none}
+.flow-fold .flow-card{border:0;border-radius:0;box-shadow:none;background:transparent;padding:0}
+.flow-fold .fc-head{display:none}
+.flow-fold > .fold-body{padding:12px 14px 14px}
+.drive-fold .drive-pane{padding-top:2px}
+
+/* 轮毂轮胎踏板 */
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:560px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.fold .wheel-tire-row{margin-top:12px}
+
+/* 行程规划：主卡片（深色）与子行程卡片 */
+.trip-overview.fold{padding:0;cursor:default;border-radius:18px;background:radial-gradient(120% 130% at 78% 0%,#1d2b22 0%,#0f1512 46%,#090c0b 100%);border:1px solid rgba(255,255,255,.08);color:#eef1ea;box-shadow:0 16px 36px rgba(11,14,13,.22);overflow:hidden}
+.trip-overview.fold > .fold-head{padding:13px 16px;min-height:54px;color:#eef1ea}
+.trip-overview.fold > .fold-head:hover{background:rgba(255,255,255,.04)}
+.trip-overview.fold .fold-title{color:#eef1ea}
+.trip-overview.fold .fold-title em{color:#8d968a}
+.trip-overview.fold .fold-sum{color:#c7cfc4}
+.trip-overview.fold .fold-chev{color:#98a094}
+.trip-overview.fold > .fold-body{padding:0 16px 14px;border-top:1px solid rgba(255,255,255,.08)}
+.trip-overview.fold > .fold-body > .trip-summary{margin-top:12px}
+.sub-fold-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 2px 6px}
+.sub-fold-title{font-size:12.5px;font-weight:700;color:#1b1e1a;display:flex;align-items:baseline;gap:8px}
+.sub-fold-title em{font-style:normal;font-family:var(--mono);font-size:8.5px;letter-spacing:.12em;color:var(--faint);font-weight:400;text-transform:uppercase}
+.sub-fold-btns{display:inline-flex;gap:6px}
+.sub-fold-btns button{height:26px;padding:0 10px;border-radius:13px;border:1px solid var(--line2);background:var(--card);font-size:10.5px;color:#4b4a43;font-family:inherit}
+.sub-fold-btns button:hover{border-color:#141a17;color:#1b1e1a}
+.sub-trip-wrap.sub-fold{background:transparent;border:0;border-radius:0;box-shadow:none;overflow:visible}
+.sub-trip-wrap.sub-fold > .st-head{width:100%;min-height:0;padding:8px 12px;border-radius:10px;background:#141a17;color:#eef1ea;cursor:pointer}
+.sub-trip-wrap.sub-fold > .st-head:hover{background:#1a221e}
+.sub-trip-wrap.sub-fold .fold-chev{color:#98a094;margin-left:auto}
+.sub-trip-wrap.sub-fold > .fold-body{padding:0;border-top:0;margin-top:0}
+.fold > .fold-body.sub-fold-body{flex-direction:column;gap:6px}
+.fold.open > .fold-body.sub-fold-body{display:flex}
+@media (max-width:820px){
+  .fold-head{padding:11px 12px;min-height:46px}
+  .fold-body{padding:2px 12px 12px}
+  .fold-sum{font-size:9.5px;max-width:50%}
+  .trip-overview.fold > .fold-head{padding:11px 12px}
+  .trip-overview.fold > .fold-body{padding:0 10px 10px}
+  .flow-fold > .fold-body{padding:10px 12px 12px}
+  .fold.trace-fold .trace-card{padding:10px 12px 12px}
+}
 </style>
 <script src="/assets/cms-runtime.js" defer></script>
 
@@ -1772,19 +1850,33 @@ b.neg{color:#c24a22}
         <span class="badge">B</span><h2>全维度参数表</h2><span class="en">ALL DIMENSIONS · LIVE EDIT</span>
         <button class="reset-all" id="btnResetAll">↺ 全部恢复自动派生</button>
       </div>
-      <div class="card specs-card">
-        <div class="spec-cols">
-          <div class="spec-group">
-            <div class="sub-label">外型尺寸 <em>DIMENSIONS</em></div>
-            <div class="spec-grid" id="dimSpecs"></div>
-          </div>
-          <div class="spec-group">
-            <div class="sub-label">气动 · 质量 · 三电 <em>AERO / MASS / POWERTRAIN</em></div>
-            <div class="spec-grid" id="aeroSpecs"></div>
-          </div>
+      <div class="fold-stack">
+        <div class="fold" data-fold="specs-dim">
+          <button class="fold-head" type="button" aria-expanded="false">
+            <span class="fold-title">外型尺寸 <em>DIMENSIONS</em></span>
+            <span class="fold-sum" data-fold-sum="specs-dim"></span>
+            <span class="fold-chev"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.2 4.2 6 8l3.8-3.8"/></svg></span>
+          </button>
+          <div class="fold-body"><div class="spec-grid spec-grid-4" id="dimSpecs"></div></div>
         </div>
-        <div class="spec-note" id="specNote"></div>
+        <div class="fold" data-fold="specs-aero">
+          <button class="fold-head" type="button" aria-expanded="false">
+            <span class="fold-title">气动与质量 <em>AERO / MASS</em></span>
+            <span class="fold-sum" data-fold-sum="specs-aero"></span>
+            <span class="fold-chev"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.2 4.2 6 8l3.8-3.8"/></svg></span>
+          </button>
+          <div class="fold-body"><div class="spec-grid spec-grid-4" id="aeroSpecs"></div></div>
+        </div>
+        <div class="fold" data-fold="specs-power">
+          <button class="fold-head" type="button" aria-expanded="false">
+            <span class="fold-title">三电与轮胎 <em>POWERTRAIN / TIRES</em></span>
+            <span class="fold-sum" data-fold-sum="specs-power"></span>
+            <span class="fold-chev"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.2 4.2 6 8l3.8-3.8"/></svg></span>
+          </button>
+          <div class="fold-body"><div class="spec-grid spec-grid-4" id="powerSpecs"></div></div>
+        </div>
       </div>
+      <div class="spec-note" id="specNote"></div>
     </section>
 
     <!-- ============ C 电池与热管理 ============ -->
@@ -1792,36 +1884,64 @@ b.neg{color:#c24a22}
       <div class="block-head">
         <span class="badge">C</span><h2>电池与热管理</h2><span class="en">CHEMISTRY · BATTERY TEMP · PREHEAT</span>
       </div>
-      <div class="card">
-        <div class="grid4">
-          <div class="pcard btype-card">
-            <div class="pc-head"><span class="pc-label">电池类型</span><span class="pc-tag">实时</span></div>
-            <div class="seg fill dark-seg" id="btypeSeg">
-              <button data-btype="lfp">磷酸铁锂 LFP</button>
-              <button data-btype="nmc">三元锂 NMC</button>
+      <div class="summary-strip battery-summary-top" id="batterySummary"></div>
+      <div class="fold-stack">
+        <div class="fold" data-fold="batt-thermal">
+          <button class="fold-head" type="button" aria-expanded="false">
+            <span class="fold-title">电池类型与热管理 <em>CHEMISTRY / THERMAL</em></span>
+            <span class="fold-sum" data-fold-sum="batt-thermal"></span>
+            <span class="fold-chev"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.2 4.2 6 8l3.8-3.8"/></svg></span>
+          </button>
+          <div class="fold-body">
+            <div class="grid4">
+              <div class="pcard btype-card">
+                <div class="pc-head"><span class="pc-label">电池类型</span><span class="pc-tag">实时</span></div>
+                <div class="seg fill dark-seg" id="btypeSeg">
+                  <button data-btype="lfp">磷酸铁锂 LFP</button>
+                  <button data-btype="nmc">三元锂 NMC</button>
+                </div>
+                <div class="btype-foot" id="btypeFoot"></div>
+              </div>
+              <div class="pcard" id="preheatCard">
+                <div class="pc-head"><span class="pc-label">电池预热 <span class="pc-tag" id="preheatTag">2.0 kW 加热功率，目标 25°C，30 分钟</span></span></div>
+                <div class="preheat-line">
+                  <span class="preheat-state" id="preheatState">已关闭</span>
+                  <button class="switch" id="preheatToggle" role="switch" aria-label="电池预热"></button>
+                </div>
+                <div class="sub-note" id="preheatNote"></div>
+              </div>
+              <div id="btempField"></div>
+              <div id="usableField"></div>
             </div>
-            <div class="btype-foot" id="btypeFoot"></div>
+            <div class="note-line">带「自动」标签的数值由外型、电池与车漆/套件实时派生；直接输入即可改为「手动」锁定，点击 ↺ 可恢复自动。所有修改实时同步到 3D 模型、能耗、曲线与方案库。</div>
           </div>
-          <div class="pcard" id="preheatCard">
-            <div class="pc-head"><span class="pc-label">电池预热 <span class="pc-tag" id="preheatTag">2.0 kW 加热功率，目标 25°C，30 分钟</span></span></div>
-            <div class="preheat-line">
-              <span class="preheat-state" id="preheatState">已关闭</span>
-              <button class="switch" id="preheatToggle" role="switch" aria-label="电池预热"></button>
+        </div>
+        <div class="fold" data-fold="batt-aging">
+          <button class="fold-head" type="button" aria-expanded="false">
+            <span class="fold-title">电池健康与费用 <em>HEALTH / COST</em></span>
+            <span class="fold-sum" data-fold-sum="batt-aging"></span>
+            <span class="fold-chev"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.2 4.2 6 8l3.8-3.8"/></svg></span>
+          </button>
+          <div class="fold-body">
+            <div class="grid4 aging-row" id="agingFields"></div>
+            <div class="note-line">行驶里程与行驶年月联动电池健康度 SOH（LFP：0.26%/年 + 0.32%/万 km；NMC：0.30%/年 + 0.45%/万 km，下限 60%）；可用电量默认按 100% 基准 × SOH × 温度可用率计算，用于极限续航；电价用于折算百公里电费与每公里电费。</div>
+          </div>
+        </div>
+        <div class="fold" data-fold="batt-charge">
+          <button class="fold-head" type="button" aria-expanded="false">
+            <span class="fold-title">充电方式与损耗 <em>CHARGE METHOD</em></span>
+            <span class="fold-sum" data-fold-sum="batt-charge"></span>
+            <span class="fold-chev"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.2 4.2 6 8l3.8-3.8"/></svg></span>
+          </button>
+          <div class="fold-body">
+            <div class="charge-method-row">
+              <span class="tt-label">充电方式与损耗</span>
+              <span class="seg dark-seg" id="chargeMethodSeg"></span>
+              <span class="tt-now" id="chargeMethodNow"></span>
             </div>
-            <div class="sub-note" id="preheatNote"></div>
+            <div class="note-line">充电方式损耗用于折算百公里电费与每公里电费；当前方式的充电效率 η 与折合电费显示在上方。</div>
           </div>
-          <div id="btempField"></div>
-          <div id="usableField"></div>
         </div>
-        <div class="summary-strip" id="batterySummary"></div>
-        <div class="note-line">带「自动」标签的数值由外型、电池与车漆/套件实时派生；直接输入即可改为「手动」锁定，点击 ↺ 可恢复自动。所有修改实时同步到 3D 模型、能耗、曲线与方案库。</div>
-        <div class="grid4 aging-row" id="agingFields"></div>
-        <div class="charge-method-row">
-          <span class="tt-label">充电方式与损耗</span>
-          <span class="seg dark-seg" id="chargeMethodSeg"></span>
-          <span class="tt-now" id="chargeMethodNow"></span>
-        </div>
-        <div class="note-line">行驶里程与行驶年月联动电池健康度 SOH（LFP：0.26%/年 + 0.32%/万 km；NMC：0.30%/年 + 0.45%/万 km，下限 60%）；可用电量默认按 100% 基准 × SOH × 温度可用率计算，用于极限续航；电价与充电方式损耗用于折算百公里电费与每公里电费。</div>
       </div>
     </section>
 
@@ -1831,65 +1951,97 @@ b.neg{color:#c24a22}
       <div class="divider"></div>
       <div class="drive-layout">
         <div class="drive-row drive-row-1">
-          <div class="drive-pane drive-mode">
-            <div class="sub-label">行驶模式 <em>DRIVE MODE</em></div>
-            <div class="mode-row">
-              <span class="seg big dark-seg" id="modeSeg">
-                <button data-mode="cycle">循环工况</button>
-                <button data-mode="steady">定速巡航</button>
-              </span>
-            </div>
-            <div id="cycleBox">
-              <div class="std-box">
-                <div class="std-head">
-                  <span class="sub-label">标准工况 <em>STANDARD CYCLES</em></span>
-                  <span class="std-env" id="stdEnvNote"></span>
+          <div class="fold drive-fold" data-fold="drive-mode">
+            <button class="fold-head" type="button" aria-expanded="false">
+              <span class="fold-title">行驶模式 <em>DRIVE MODE</em></span>
+              <span class="fold-sum" data-fold-sum="drive-mode"></span>
+              <span class="fold-chev"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.2 4.2 6 8l3.8-3.8"/></svg></span>
+            </button>
+            <div class="fold-body">
+              <div class="drive-pane drive-mode">
+                <div class="mode-row">
+                  <span class="seg big dark-seg" id="modeSeg">
+                    <button data-mode="cycle">循环工况</button>
+                    <button data-mode="steady">定速巡航</button>
+                  </span>
                 </div>
-                <div class="std-tabs seg dark-seg" id="stdTabs"></div>
-                <div class="std-subs" id="stdSubs"></div>
+                <div id="cycleBox">
+                  <div class="std-box">
+                    <div class="std-head">
+                      <span class="sub-label">标准工况 <em>STANDARD CYCLES</em></span>
+                      <span class="std-env" id="stdEnvNote"></span>
+                    </div>
+                    <div class="std-tabs seg dark-seg" id="stdTabs"></div>
+                    <div class="std-subs" id="stdSubs"></div>
+                  </div>
+                  <div class="sub-label custom-label">自定义工况 <em>CUSTOM CYCLES</em></div>
+                  <div class="cycle-grid" id="cycleChoices"></div>
+                </div>
+                <div id="steadyBox"><div id="speedField"></div></div>
               </div>
-              <div class="sub-label custom-label">自定义工况 <em>CUSTOM CYCLES</em></div>
-              <div class="cycle-grid" id="cycleChoices"></div>
             </div>
-            <div id="steadyBox"><div id="speedField"></div></div>
           </div>
 
-          <div class="trace-card" id="traceCard">
-            <div class="tc-head">
-              <div><div class="tc-en" id="traceEn">SPEED TRACE</div><div class="tc-title" id="traceTitle">工况速度曲线</div></div>
-              <span class="tc-chip" id="traceChip">CLTC</span>
-            </div>
-            <div class="tc-live"><b id="liveSpeedBig">0</b><span id="liveUnit">km/h</span><i id="liveLabel">实时车速</i><em id="tracePlayTag">×8 时移</em></div>
-            <div class="tc-chart"><canvas id="traceChart"></canvas></div>
-            <div class="tc-stats" id="tcStats">
-              <div><label id="stL1">时长</label><b><span id="stV1">30:00</span><i id="stU1"></i></b></div>
-              <div><label id="stL2">均速</label><b><span id="stV2">29.1</span><i id="stU2">km/h</i></b></div>
-              <div><label id="stL3">极速</label><b><span id="stV3">114</span><i id="stU3">km/h</i></b></div>
-              <div><label id="stL4">里程</label><b><span id="stV4">14.5</span><i id="stU4">km</i></b></div>
+          <div class="fold trace-fold" data-fold="drive-trace">
+            <button class="fold-head" type="button" aria-expanded="false">
+              <span class="fold-title">工况速度曲线 <em>SPEED TRACE</em></span>
+              <span class="fold-sum" data-fold-sum="drive-trace"></span>
+              <span class="fold-chev"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.2 4.2 6 8l3.8-3.8"/></svg></span>
+            </button>
+            <div class="fold-body">
+              <div class="trace-card" id="traceCard">
+                <div class="tc-head">
+                  <div><div class="tc-en" id="traceEn">SPEED TRACE</div><div class="tc-title" id="traceTitle">工况速度曲线</div></div>
+                  <span class="tc-chip" id="traceChip">CLTC</span>
+                </div>
+                <div class="tc-live"><b id="liveSpeedBig">0</b><span id="liveUnit">km/h</span><i id="liveLabel">实时车速</i><em id="tracePlayTag">×8 时移</em></div>
+                <div class="tc-chart"><canvas id="traceChart"></canvas></div>
+                <div class="tc-stats" id="tcStats">
+                  <div><label id="stL1">时长</label><b><span id="stV1">30:00</span><i id="stU1"></i></b></div>
+                  <div><label id="stL2">均速</label><b><span id="stV2">29.1</span><i id="stU2">km/h</i></b></div>
+                  <div><label id="stL3">极速</label><b><span id="stV3">114</span><i id="stU3">km/h</i></b></div>
+                  <div><label id="stL4">里程</label><b><span id="stV4">14.5</span><i id="stU4">km</i></b></div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
 
         <div class="drive-row drive-row-2">
-          <div class="drive-pane drive-env">
-            <div class="sub-label">环境与气候 <em>ENVIRONMENT &amp; CLIMATE</em></div>
-            <div class="hvac-row">
-              <div><b>座舱空调</b> · 热泵自动制冷 / 制热 / 除湿</div>
-              <button class="switch" id="hvacToggle" role="switch" aria-label="座舱空调"></button>
-            </div>
-            <div class="env-grid" id="envFields"></div>
-          </div>
-          <div class="drive-stack">
-            <div class="card flow-card">
-              <div class="fc-head">
-                <div><div class="tc-en dark">ENERGY FLOW</div><div class="fc-title">能量都去哪了？</div></div>
-                <span class="fc-chip">kWh/100km</span>
+          <div class="fold drive-fold" data-fold="drive-env">
+            <button class="fold-head" type="button" aria-expanded="false">
+              <span class="fold-title">环境与气候 <em>ENVIRONMENT &amp; CLIMATE</em></span>
+              <span class="fold-sum" data-fold-sum="drive-env"></span>
+              <span class="fold-chev"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.2 4.2 6 8l3.8-3.8"/></svg></span>
+            </button>
+            <div class="fold-body">
+              <div class="drive-pane drive-env">
+                <div class="hvac-row">
+                  <div><b>座舱空调</b> · 热泵自动制冷 / 制热 / 除湿</div>
+                  <button class="switch" id="hvacToggle" role="switch" aria-label="座舱空调"></button>
+                </div>
+                <div class="env-grid" id="envFields"></div>
               </div>
-              <div class="comp-bar" id="compBar"></div>
-              <div class="comp-outside" id="compOutside"></div>
-              <div class="flow-list" id="compLegend"></div>
-              <div class="flow-total"><span>综合电耗</span><b><span id="flowCons">13.7</span><i>kWh/100km</i></b></div>
-              <div class="flow-note" id="flowNote">轮端净需求拆分；驱动效率 86.5%，制动回收效率 60%（随温度变化）</div>
+            </div>
+          </div>
+          <div class="fold flow-fold" data-fold="drive-flow">
+            <button class="fold-head" type="button" aria-expanded="false">
+              <span class="fold-title">能量都去哪了 <em>ENERGY FLOW</em></span>
+              <span class="fold-sum" data-fold-sum="drive-flow"></span>
+              <span class="fold-chev"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.2 4.2 6 8l3.8-3.8"/></svg></span>
+            </button>
+            <div class="fold-body">
+              <div class="card flow-card">
+                <div class="fc-head">
+                  <div><div class="tc-en dark">ENERGY FLOW</div><div class="fc-title">能量都去哪了？</div></div>
+                  <span class="fc-chip">kWh/100km</span>
+                </div>
+                <div class="comp-bar" id="compBar"></div>
+                <div class="comp-outside" id="compOutside"></div>
+                <div class="flow-list" id="compLegend"></div>
+                <div class="flow-total"><span>综合电耗</span><b><span id="flowCons">13.7</span><i>kWh/100km</i></b></div>
+                <div class="flow-note" id="flowNote">轮端净需求拆分；驱动效率 86.5%，制动回收效率 60%（随温度变化）</div>
+              </div>
             </div>
           </div>
         </div>
@@ -1925,31 +2077,60 @@ b.neg{color:#c24a22}
       <div class="block-head">
         <span class="badge">D</span><h2>轮毂 · 轮胎 · 踏板</h2><span class="en">WHEELS · TIRES · SIDE STEPS</span>
       </div>
-      <div class="card">
-        <div class="grid4 wheel-grid">
-          <div id="rimField"></div>
-          <div class="pcard">
-            <div class="pc-head"><span class="pc-label">轮毂样式</span><span class="pc-tag">选装</span></div>
-            <div class="choice-grid c2" id="wheelChoices"></div>
-            <div class="wheel-foot" id="wheelFoot"></div>
-          </div>
-          <div class="pcard">
-            <div class="pc-head"><span class="pc-label">脚踏板</span><span class="pc-tag">选装</span></div>
-            <div class="choice-grid c3" id="stepChoices"></div>
-            <div class="wheel-foot" id="stepFoot"></div>
-          </div>
-          <div class="pcard">
-            <div class="pc-head"><span class="pc-label">外饰套件</span><span class="pc-tag">选装 · 含风阻</span></div>
-            <div class="toggle-chips extra-chips" id="extraChips"></div>
-            <div class="wheel-foot" id="extraFoot"></div>
+      <div class="fold-stack">
+        <div class="fold" data-fold="wheel-tire">
+          <button class="fold-head" type="button" aria-expanded="false">
+            <span class="fold-title">轮毂与轮胎 <em>WHEELS / TIRES</em></span>
+            <span class="fold-sum" data-fold-sum="wheel-tire"></span>
+            <span class="fold-chev"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.2 4.2 6 8l3.8-3.8"/></svg></span>
+          </button>
+          <div class="fold-body">
+            <div class="grid2 wheel-grid">
+              <div id="rimField"></div>
+              <div class="pcard">
+                <div class="pc-head"><span class="pc-label">轮毂样式</span><span class="pc-tag">选装</span></div>
+                <div class="choice-grid c2" id="wheelChoices"></div>
+                <div class="wheel-foot" id="wheelFoot"></div>
+              </div>
+            </div>
+            <div class="tire-type-row wheel-tire-row">
+              <span class="tt-label">轮胎类型</span>
+              <span class="seg dark-seg" id="tireTypeSeg"></span>
+              <span class="tt-now" id="tireTypeNow"></span>
+            </div>
           </div>
         </div>
-        <div class="tire-type-row wheel-tire-row">
-          <span class="tt-label">轮胎类型</span>
-          <span class="seg dark-seg" id="tireTypeSeg"></span>
-          <span class="tt-now" id="tireTypeNow"></span>
+        <div class="fold" data-fold="wheel-steps">
+          <button class="fold-head" type="button" aria-expanded="false">
+            <span class="fold-title">踏板与外饰套件 <em>SIDE STEPS / EXTRAS</em></span>
+            <span class="fold-sum" data-fold-sum="wheel-steps"></span>
+            <span class="fold-chev"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.2 4.2 6 8l3.8-3.8"/></svg></span>
+          </button>
+          <div class="fold-body">
+            <div class="grid2">
+              <div class="pcard">
+                <div class="pc-head"><span class="pc-label">脚踏板</span><span class="pc-tag">选装</span></div>
+                <div class="choice-grid c3" id="stepChoices"></div>
+                <div class="wheel-foot" id="stepFoot"></div>
+              </div>
+              <div class="pcard">
+                <div class="pc-head"><span class="pc-label">外饰套件</span><span class="pc-tag">选装 · 含风阻</span></div>
+                <div class="toggle-chips extra-chips" id="extraChips"></div>
+                <div class="wheel-foot" id="extraFoot"></div>
+              </div>
+            </div>
+          </div>
         </div>
-        <div class="pcard derived-box" id="aeroDerived" style="margin-top:12px"></div>
+        <div class="fold" data-fold="wheel-derived">
+          <button class="fold-head" type="button" aria-expanded="false">
+            <span class="fold-title">选装派生汇总 <em>DERIVED</em></span>
+            <span class="fold-sum" data-fold-sum="wheel-derived"></span>
+            <span class="fold-chev"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.2 4.2 6 8l3.8-3.8"/></svg></span>
+          </button>
+          <div class="fold-body">
+            <div class="pcard derived-box" id="aeroDerived"></div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -4820,7 +5001,7 @@ b.neg{color:#c24a22}
       getText: () => String(Math.round((specs.L - specs.wb) / 2 * 1000))
     });
 
-    const as = $('#aeroSpecs');
+    const as = $('#aeroSpecs'), ps = $('#powerSpecs');
     buildSpecCard(as, {
       key: 'cd', label: '风阻系数', unit: 'Cd', min: 0.15, max: 0.65, step: 0.005, btn: 0.01, dec: 3, kind: 'auto',
       get: () => specs.cdBase, set: v => { state.vehicle.cd = v; state.overrides.cd = true; },
@@ -4839,31 +5020,31 @@ b.neg{color:#c24a22}
       resetTitle: '恢复自动估算整备质量', reset: () => { state.overrides.curbMass = false; },
       override: () => !!state.overrides.curbMass
     });
-    buildSpecCard(as, {
+    buildSpecCard(ps, {
       key: 'battery', label: '电池容量', unit: 'kWh', min: 15, max: 200, step: 0.5, btn: 1, dec: 1, kind: 'input',
       get: () => state.vehicle.battery, set: v => { const old = state.vehicle.battery; state.vehicle.battery = v; if (state.overrides.curbMass) state.vehicle.curbMass = clamp(state.vehicle.curbMass + (v - old) * 6, 600, 4500); if (state.usableMode === 'manual') state.usableManual = clamp(state.usableManual, 0, 200); },
       changed: () => Math.abs(state.vehicle.battery - P().vehicle.battery) > 0.01,
       resetTitle: '恢复车型原始电池容量', reset: () => { state.vehicle.battery = P().vehicle.battery; }
     });
-    buildSpecCard(as, {
+    buildSpecCard(ps, {
       key: 'motorPower', label: '电机峰值功率', unit: 'kW', min: 20, max: 900, step: 5, btn: 10, dec: 0, kind: 'input',
       get: () => state.vehicle.motorPower, set: v => { state.vehicle.motorPower = v; },
       changed: () => Math.abs(state.vehicle.motorPower - P().vehicle.motorPower) > 0.5,
       resetTitle: '恢复车型原始电机功率', reset: () => { state.vehicle.motorPower = P().vehicle.motorPower; }
     });
-    buildSpecCard(as, {
+    buildSpecCard(ps, {
       key: 'crr', label: '滚阻系数', unit: 'Crr', min: 0.005, max: 0.03, step: 0.0005, btn: 0.0005, dec: 4, kind: 'input',
       get: () => state.vehicle.crr, set: v => { state.vehicle.crr = v; },
       changed: () => Math.abs(state.vehicle.crr - VL.TIRES[state.tire].crr) > 0.00005,
       resetTitle: '恢复当前轮胎基准 Crr', reset: () => { state.vehicle.crr = VL.TIRES[state.tire].crr; }
     });
-    buildSpecCard(as, {
+    buildSpecCard(ps, {
       key: 'tirePressure', label: '胎压', unit: 'bar', min: 1.6, max: 3.8, step: 0.05, btn: 0.1, dec: 2, kind: 'input',
       get: () => specs.tirePressure, set: v => { state.vehicle.tirePressure = v; },
       changed: () => Math.abs(specs.tirePressure - specs.recPressure) > 0.02,
       resetTitle: '恢复厂家建议胎压', reset: () => { state.vehicle.tirePressure = specs.recPressure; }
     });
-    buildSpecCard(as, {
+    buildSpecCard(ps, {
       key: 'crrEff', label: '实际滚阻', unit: 'Crr', readonly: true,
       get: () => specs.crrEff, getText: () => specs.crrEff.toFixed(4)
     });
@@ -5887,7 +6068,6 @@ b.neg{color:#c24a22}
       $('#extraFoot').innerHTML = '车顶行李架 Cd +0.010 / +12 kg · 尾部外挂盒 Cd +0.016 / +25 kg · 越野包围 Cd +0.012 / +80 kg<br>当前 <b>' + (exOn.length ? exOn.join('、') : '未选装') + '</b> · 相对默认 Cd <b>+' + (specs.extrasCd || 0).toFixed(3) + '</b> / <b>+' + (specs.extrasMass || 0) + ' kg</b>';
     }
     $('#aeroDerived').innerHTML =
-      '<div class="sub-label">选装派生汇总 <em>DERIVED</em></div>' +
       '<div class="kv-line"><span>最终风阻系数 Cd</span><b class="hl">' + specs.cd.toFixed(3) + '</b></div>' +
       '<div class="kv-line"><span>基础 ' + specs.cdBase.toFixed(3) + ' · 轮毂 ' + fmtSigned(specs.wheelCd, 3) + ' · 踏板 ' + fmtSigned(specs.stepCd, 3) + '</span><b>CdA ' + specs.cdA.toFixed(3) + ' m²</b></div>' +
       '<div class="kv-line"><span>实际滚阻系数（胎压 × 轮毂）</span><b>' + specs.crrEff.toFixed(4) + '</b></div>' +
@@ -6210,6 +6390,79 @@ b.neg{color:#c24a22}
     rd.readAsText(f);
   }
 
+  // ---------------- v5.40 折叠卡片：小类可展开/收起 + 状态记忆 ----------------
+  const FOLD_KEY = 'evlab_folds_v1';
+  function foldChevHTML() {
+    return '<span class="fold-chev"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.2 4.2 6 8l3.8-3.8"/></svg></span>';
+  }
+  function foldSaved() {
+    try { const raw = localStorage.getItem(FOLD_KEY); const o = raw ? JSON.parse(raw) : null; return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; }
+  }
+  function setFold(el, open, persist) {
+    if (!el) return;
+    const wasOpen = el.classList.contains('open');
+    el.classList.toggle('open', !!open);
+    const head = el.querySelector('.fold-head');
+    if (head) head.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (persist) {
+      const id = el.getAttribute('data-fold');
+      if (id) {
+        const saved = foldSaved(); saved[id] = !!open;
+        try { localStorage.setItem(FOLD_KEY, JSON.stringify(saved)); } catch (e) { /* ignore */ }
+      }
+    }
+    if (open && !wasOpen && el.querySelector('#traceChart')) {
+      const redraw = function () { try { sizeCharts(); drawTrace(); } catch (e) { /* ignore */ } };
+      if (window.requestAnimationFrame) requestAnimationFrame(redraw); else setTimeout(redraw, 0);
+    }
+  }
+  function bindFolds(root) {
+    $$('.fold[data-fold]', root || document).forEach(el => {
+      if (el.__foldBound) return;
+      const head = el.querySelector('.fold-head');
+      if (!head) return;
+      el.__foldBound = true;
+      head.addEventListener('click', function (e) {
+        if (e.target.closest('a,label,input,select,textarea')) return;
+        setFold(el, !el.classList.contains('open'), true);
+      });
+    });
+  }
+  function applyFoldState(root) {
+    const saved = foldSaved(), isMobile = window.matchMedia('(max-width:820px)').matches;
+    $$('.fold[data-fold]', root || document).forEach(el => {
+      const id = el.getAttribute('data-fold');
+      const open = Object.prototype.hasOwnProperty.call(saved, id) ? !!saved[id] : !isMobile;
+      setFold(el, open, false);
+    });
+  }
+  VL.folds = { bind: bindFolds, apply: applyFoldState, set: setFold, chev: foldChevHTML };
+  function updateFoldSummaries() {
+    const set = (id, txt) => { const el = document.querySelector('[data-fold-sum="' + id + '"]'); if (el) el.textContent = txt || ''; };
+    if (specs && state) {
+      set('specs-dim', Math.round(specs.L * 1000) + ' × ' + Math.round(specs.W * 1000) + ' × ' + Math.round(specs.H * 1000) + ' mm');
+      set('specs-aero', 'Cd ' + specs.cd.toFixed(3) + ' · ' + specs.area.toFixed(2) + ' m² · ' + (specs.curbMass / 1000).toFixed(1) + ' t');
+      set('specs-power', state.vehicle.battery.toFixed(1) + ' kWh · ' + Math.round(state.vehicle.motorPower) + ' kW · ' + specs.tirePressure.toFixed(1) + ' bar');
+    }
+    if (current && current.res && state) {
+      const r = current.res;
+      const bName = state.batteryType === 'lfp' ? 'LFP' : 'NMC';
+      set('batt-thermal', state.vehicle.battery.toFixed(1) + ' kWh ' + bName + ' · ' + r.batteryTempStart.toFixed(0) + '→' + r.batteryTempEnd.toFixed(0) + '°C' + (state.preheat ? ' · 预热开' : ''));
+      set('batt-aging', 'SOH ' + r.soh.toFixed(0) + '% · ¥' + state.price.toFixed(2) + '/kWh');
+      const cm = VL.CHARGE_METHODS[state.chargeMethod] || VL.CHARGE_METHODS.home;
+      set('batt-charge', cm.name + ' ' + cm.sub + ' · η ' + Math.round(cm.eff * 100) + '%');
+      const isSteady = state.mode === 'steady';
+      set('drive-mode', isSteady ? '定速 ' + state.speed + ' km/h' : VL.CYCLES[state.cycle].name + ' · ' + r.avgSpeed.toFixed(1) + ' km/h');
+      set('drive-trace', isSteady ? '定速 ' + state.speed + ' km/h · 等速续航 ' + Math.round(r.range) + ' km' : VL.CYCLES[state.cycle].name + ' · 均速 ' + r.avgSpeed.toFixed(1) + ' · 极速 ' + r.maxSpeed.toFixed(1) + ' km/h');
+      set('drive-env', state.temp + '°C · ' + state.humidity + '% · ' + state.altitude + ' m · 空调' + (state.hvacOn ? '开' : '关'));
+      set('drive-flow', r.cons.toFixed(1) + ' kWh/100km');
+      set('wheel-tire', specs.rimSize + ' 英寸 · ' + VL.WHEEL_STYLES[state.wheelStyle].name.replace(/轮毂$/, '') + ' · ' + VL.TIRES[state.tire].name.replace(/轮胎$/, ''));
+      const exOn = ['roofRails', 'rearBox', 'rugged'].filter(k => state.extras[k]).length;
+      set('wheel-steps', VL.SIDE_STEPS[state.sideStep].name + ' · 外饰' + (exOn ? ' ' + exOn + ' 项' : '未选装'));
+      set('wheel-derived', 'Cd ' + specs.cd.toFixed(3) + ' · CdA ' + specs.cdA.toFixed(3) + ' · Crr ' + specs.crrEff.toFixed(4));
+    }
+  }
+
   // ---------------- main recompute ----------------
   function recompute(o) {
     o = o || {};
@@ -6220,6 +6473,7 @@ b.neg{color:#c24a22}
     updateBatteryPanel();
     updateDrivePanel();
     updateWheelPanel();
+    updateFoldSummaries();
     updateAtlas();
     updateModelSelected();
     refreshChips();
@@ -6243,6 +6497,7 @@ b.neg{color:#c24a22}
     current = VL.computeAll(state, specs);
 
     buildAllRows();
+    VL.folds.bind(document); VL.folds.apply(document);
     buildModelControls();
     buildStaticControls();
     buildScenarios();
@@ -6824,7 +7079,15 @@ b.neg{color:#c24a22}
     const autoStops = trip.stops.filter(s => s.auto);
     const depTxt = trip.departAt ? (trip.departAt.getMonth() + 1) + '/' + trip.departAt.getDate() + ' ' + String(trip.departAt.getHours()).padStart(2, '0') + ':' + String(trip.departAt.getMinutes()).padStart(2, '0') : '—';
     const overallSpd = trip.totalSec > 0 ? (trip.distKm / (trip.totalSec / 3600)).toFixed(0) : '0';
-    let html = '<div class="trip-overview"><div class="trip-summary">' +
+    const mainSum = trip.distKm.toFixed(0) + ' km · ' + trip.avgCons.toFixed(1) + ' kWh/100km · ' + trip.speed.toFixed(0) + ' km/h · ' + fmtHMS(trip.totalSec);
+    const chev = VL.folds ? VL.folds.chev() : '';
+    let html = '<div class="trip-overview fold" data-fold="trip-main">' +
+      '<button class="fold-head trip-fold-head" type="button" aria-expanded="false">' +
+        '<span class="fold-title">行程总览 <em>TRIP OVERVIEW</em></span>' +
+        '<span class="fold-sum" data-fold-sum="trip-main">' + mainSum + '</span>' + chev +
+      '</button>' +
+      '<div class="fold-body">' +
+      '<div class="trip-summary">' +
       '<div class="ts-cell"><label>全程里程</label><b>' + trip.distKm.toFixed(0) + '<i>km</i></b></div>' +
       '<div class="ts-cell"><label>平均电耗</label><b>' + trip.avgCons.toFixed(1) + '<i>kWh/100km</i></b></div>' +
       '<div class="ts-cell"><label>均速（不含充电）</label><b>' + trip.speed.toFixed(0) + '<i>km/h</i></b></div>' +
@@ -6869,8 +7132,9 @@ b.neg{color:#c24a22}
       '<span title="' + facTip.wind + '">风（逆/顺风）<b class="' + facClass(ft.wind) + '">' + sgn(ft.wind) + ' kWh</b><em>（风速 ' + (avgHead >= 0 ? '+' : '') + avgHead.toFixed(1) + ' m/s）</em></span>' +
       (Math.abs(ft.heater || 0) >= 0.05 ? '<span title="' + facTip.batt + '">电池预热 <b class="' + facClass(ft.heater) + '">' + sgn(ft.heater) + ' kWh</b><em>（' + VL.tuneVal('heaterPower').toFixed(1) + ' kW 加热，' + Math.round(VL.tuneVal('heaterMaxSec') / 60) + ' 分钟上限/至 ' + VL.tuneVal('heaterTarget') + '°C）</em></span>' : '') +
       '</div></div>';
-    html += '</div>'; // trip-overview
+    html += '</div></div>'; // trip-overview（fold-body + fold）
     // 子行程卡片
+    html += '<div class="sub-fold-bar"><span class="sub-fold-title">子行程 <em>SUB-TRIPS</em></span><span class="sub-fold-btns"><button type="button" data-subfold="open">全部展开</button><button type="button" data-subfold="close">全部收起</button></span></div>';
     html += '<div class="sub-trips">';
     trip.subTrips.forEach((st, i) => {
       const f = st.factors || {};
@@ -6882,8 +7146,8 @@ b.neg{color:#c24a22}
       const aTxt = st.altStart == null ? '—' : (Math.round(st.altStart) + ' → ' + Math.round(st.altEnd) + ' m（' + Math.round(st.altMin) + '~' + Math.round(st.altMax) + ' m）');
       const socTxt = Math.round(st.socStart != null ? st.socStart : trip.startSoc) + '%→' + Math.round(st.arriveSoc) + '%';
       const sHead = st.distKm > 0 ? (f.headKm || 0) / st.distKm : 0;
-      html += '<div class="sub-trip-wrap"><div class="st-head"><span class="st-idx">子行程 ' + (i + 1) + '</span><span class="st-soc">' + socTxt + '</span><span class="st-used" title="本子行程耗电量（含充电损耗，电网口径）">' + stGridE.toFixed(1) + ' kWh</span><span class="st-km">' + Math.round(st.distKm) + ' km</span><span class="st-dur">' + fmtHM2(st.driveSec) + '</span><b>' + st.startName + ' → ' + st.endName + '</b></div>' +
-        '<div class="sub-trip"><div class="st-energy">耗电总量 <b>' + stGridE.toFixed(1) + 'kWh</b> ＝ 基准能耗 ' + st.baseE.toFixed(1) + '<em class="base-detail">' + baseBreak(st.baseParts, st.baseE) + '</em>' +
+      html += '<div class="sub-trip-wrap fold sub-fold" data-fold="sub-' + i + '"><button class="st-head fold-head" type="button" aria-expanded="false"><span class="st-idx">子行程 ' + (i + 1) + '</span><span class="st-soc">' + socTxt + '</span><span class="st-used" title="本子行程耗电量（含充电损耗，电网口径）">' + stGridE.toFixed(1) + ' kWh</span><span class="st-km">' + Math.round(st.distKm) + ' km</span><span class="st-dur">' + fmtHM2(st.driveSec) + '</span><b>' + st.startName + ' → ' + st.endName + '</b>' + chev + '</button>' +
+        '<div class="fold-body sub-fold-body"><div class="sub-trip"><div class="st-energy">耗电总量 <b>' + stGridE.toFixed(1) + 'kWh</b> ＝ 基准能耗 ' + st.baseE.toFixed(1) + '<em class="base-detail">' + baseBreak(st.baseParts, st.baseE) + '</em>' +
           ' · 温度 <b class="' + facClass(f.temp) + '" title="' + facTip.temp + '">' + sgn(f.temp) + '</b><em>（空调 ' + sgn(f.tempHvac || 0) + ' · 驱动效率 ' + sgn(f.tempDrive || 0) + ' · 动能回收效率 ' + sgn(f.tempRegen || 0) + ' · 温度风阻 ' + sgn(f.tempWind || 0) + ' · 低温内阻 ' + sgn(f.tempOhmic || 0) + '）</em>' +
           (Math.abs(f.air || 0) >= 0.05 ? ' · 空气密度 <b class="' + facClass(f.air) + '" title="' + facTip.air + '">' + sgn(f.air) + '</b><em>（空气密度降低，风阻减小）</em>' : '') +
           ' · 海拔 <b class="' + facClass(f.alt) + '" title="' + facTip.alt + '">' + sgn(f.alt) + '</b><em>（爬升 ' + Math.round(f.climbM || 0) + ' m / 下降 ' + Math.round(f.descM || 0) + ' m）</em>' +
@@ -6903,7 +7167,7 @@ b.neg{color:#c24a22}
           '<div class="st-chart"><label title="时速图（' + Math.round(st.kmStart) + '–' + Math.round(st.kmEnd) + ' 公里 · km/h）">时速 km/h</label>' + sparkSvg(st.points, 'speed', '#1b1e1a', '', st.kmStart, st.kmEnd) + '</div>' +
           '<div class="st-chart"><label title="海拔图（' + Math.round(st.kmStart) + '–' + Math.round(st.kmEnd) + ' 公里 · m）">海拔 m</label>' + sparkSvg(st.points, 'alt', '#2f9e77', '', st.kmStart, st.kmEnd) + '</div>' +
           '<div class="st-chart"><label title="电池温度图（' + Math.round(st.kmStart) + '–' + Math.round(st.kmEnd) + ' 公里 · °C）">电池温度 °C</label>' + sparkSvg(st.points, 'tb', '#c24a22', '°', st.kmStart, st.kmEnd) + '</div>' +
-        '</div></div></div>';
+        '</div></div>';
       const c = st.charge;
       if (c) {
         const atTxt = c.at ? String(c.at.getHours()).padStart(2, '0') + ':' + String(c.at.getMinutes()).padStart(2, '0') : '';
@@ -6913,6 +7177,7 @@ b.neg{color:#c24a22}
         html += '<div class="sub-charge"><div class="sc-head"><span class="sc-ico">⚡</span><b>充电 ' + fmtHM(c.timeSec) + '</b><span class="sc-kwh" title="本次从电网取电量（含充电损耗）">' + chargeKwh.toFixed(1) + ' kWh</span><span class="sc-name">' + cname + '</span><span class="sc-time">到达 ' + atTxt + '</span></div>' +
           '<div class="sc-body"><span>电量 <b>' + c.socFrom.toFixed(0) + '% → ' + c.socTo.toFixed(0) + '%</b></span><span>桩 <b>' + (c.chargerKW || c.power) + ' kW</b> → 实际 <b>' + c.power + ' kW</b> / 车型峰值 ' + c.carPeak + ' kW</span><span>时长 <b>' + fmtHM(c.timeSec) + '</b></span><span>电网 <b>' + c.gridKWh.toFixed(1) + ' kWh</b>（损耗 ' + c.lossKWh.toFixed(1) + '）</span><span>电池 <b>' + (Math.abs(c.temp0) < 0.05 ? 0 : c.temp0).toFixed(1) + '→' + (Math.abs(c.temp1) < 0.05 ? 0 : c.temp1).toFixed(1) + '°C</b>（温升 +' + Math.max(0, c.temp1 - c.temp0).toFixed(1) + '°C）</span></div></div>';
       }
+      html += '</div></div>';
     });
     html += '</div>';
     const st0 = trip.stops[0];
@@ -6939,7 +7204,7 @@ b.neg{color:#c24a22}
     }
   }
 
-  // ---------------- v5.27 行程卡片精简：条件小字与能耗分解移入详情弹窗 ----------------
+  // ---------------- v5.40 行程卡片折叠：主卡内联展开 + 子卡独立折叠 ----------------
   function openTripDetail(title, contentHTML) {
     const m = $('#tripDetailModal'), body = $('#tripDetailBody'), t = $('#tripDetailTitle');
     if (!m || !body) return;
@@ -6950,41 +7215,13 @@ b.neg{color:#c24a22}
   function closeTripDetail() { const m = $('#tripDetailModal'); if (m) { m.classList.remove('show'); m.setAttribute('aria-hidden', 'true'); } }
   function enhanceTripCards(box) {
     if (!box) return;
-    const ov = box.querySelector('.trip-overview');
-    if (ov) {
-      const parts = [];
-      const cond = ov.querySelector('.trip-cond');
-      const fac = ov.querySelector('.trip-factor-total');
-      if (cond) { parts.push(cond.outerHTML); cond.remove(); }
-      if (fac) { parts.push(fac.outerHTML); fac.remove(); }
-      if (parts.length) {
-        const badge = document.createElement('span');
-        badge.className = 'trip-info-badge'; badge.textContent = '详情';
-        ov.appendChild(badge);
-        ov.setAttribute('role', 'button'); ov.setAttribute('tabindex', '0');
-        ov.title = '点击查看出发时间、沿途条件与全程能耗分解';
-        const open = () => openTripDetail('全程条件与能耗分解', '<div class="td-stack">' + parts.join('') + '</div>');
-        ov.addEventListener('click', e => { if (e.target.closest('a,button,input,select,textarea,label')) return; open(); });
-        ov.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
-      }
-    }
-    box.querySelectorAll('.sub-trip-wrap').forEach(wrap => {
-      const energy = wrap.querySelector('.st-energy');
-      const head = wrap.querySelector('.st-head');
-      if (!energy || !head) return;
-      const energyHTML = energy.outerHTML;
-      energy.remove();
-      const badge = document.createElement('span');
-      badge.className = 'trip-info-badge'; badge.textContent = '能耗分解';
-      head.appendChild(badge);
-      head.setAttribute('role', 'button'); head.setAttribute('tabindex', '0');
-      head.title = '点击查看本段耗电总量分解';
-      const idxEl = head.querySelector('.st-idx'), bEl = head.querySelector('b');
-      const idx = idxEl ? idxEl.textContent : '子行程';
-      const nm = bEl ? bEl.textContent : '';
-      const open = () => openTripDetail(idx + ' · ' + nm + ' · 耗电分解', '<div class="td-stack">' + energyHTML + '</div>');
-      head.addEventListener('click', e => { if (e.target.closest('a,button,input,select,textarea,label')) return; open(); });
-      head.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+    if (VL.folds) { VL.folds.bind(box); VL.folds.apply(box); }
+    box.querySelectorAll('[data-subfold]').forEach(btn => {
+      if (btn.__subBound) return; btn.__subBound = true;
+      btn.addEventListener('click', function () {
+        const open = btn.getAttribute('data-subfold') === 'open';
+        box.querySelectorAll('.sub-fold[data-fold]').forEach(el => { if (VL.folds) VL.folds.set(el, open, true); });
+      });
     });
   }
 
