@@ -7311,7 +7311,7 @@ body.modal-open{overflow:hidden}
     const km = route.distanceKm, dur = route.durationSec;
     // 采样点：均匀 + 途经点位置
     const fr = new Set([0, 1]);
-    const n = clamp(Math.round(km / 60), 5, 10);
+    const n = clamp(Math.round(km / 15), 5, 60);
     for (let i = 1; i < n; i++) fr.add(+(i / n).toFixed(4));
     // 途经点对应 fraction
     const wpFracs = [];
@@ -7332,9 +7332,9 @@ body.modal-open{overflow:hidden}
     const depart = departDate || new Date();
     let elev = null, weather = null, online = false;
     const latStr = samples.map(s => s.lat.toFixed(4)).join(','), lonStr = samples.map(s => s.lon.toFixed(4)).join(',');
-    const pElev = fetchJSON('https://api.open-meteo.com/v1/elevation?latitude=' + latStr + '&longitude=' + lonStr, 6500).then(ej => { if (ej && Array.isArray(ej.elevation)) { elev = ej.elevation; online = true; } }).catch(() => {});
+    const pElev = fetchJSON('https://api.open-meteo.com/v1/elevation?latitude=' + latStr + '&longitude=' + lonStr, 9000).then(ej => { if (ej && Array.isArray(ej.elevation)) { elev = ej.elevation; online = true; } }).catch(() => {});
     const pWeather = fetchJSON('https://api.open-meteo.com/v1/forecast?latitude=' + latStr + '&longitude=' + lonStr +
-      '&hourly=temperature_2m,relative_humidity_2m,surface_pressure,wind_speed_10m,wind_direction_10m,cloud_cover,precipitation&wind_speed_unit=ms&forecast_days=2&timezone=auto', 7000).then(wj => {
+      '&hourly=temperature_2m,relative_humidity_2m,surface_pressure,wind_speed_10m,wind_direction_10m,cloud_cover,precipitation&wind_speed_unit=ms&forecast_days=2&timezone=auto', 12000).then(wj => {
         const arr = Array.isArray(wj) ? wj : [wj];
         if (arr[0] && arr[0].hourly) { weather = arr; online = true; }
       }).catch(() => {});
@@ -7499,7 +7499,7 @@ body.modal-open{overflow:hidden}
     const depart = data.env.departAt || new Date();
     let curSub = null;
     function startSub(name, km, tb) {
-      curSub = { startName: name || '起点', endName: '', kmStart: km, kmEnd: km, distKm: 0, driveSec: 0, energy: 0, baseE: 0, baseParts: { aero: 0, roll: 0, drive: 0, ohmic: 0, aux: 0, accel: 0, regen: 0 }, avgSpeed: 0, avgCons: 0, factors: zeroFac(), tempStart: null, tempEnd: null, tempMin: Infinity, tempMax: -Infinity, altStart: null, altEnd: null, altMin: Infinity, altMax: -Infinity, tbStart: tb, tbEnd: tb, cabinStart: null, cabinEnd: null, socStart: socPct, arriveSoc: 0, points: [], charge: null };
+      curSub = { startName: name || '起点', endName: '', kmStart: km, kmEnd: km, distKm: 0, driveSec: 0, energy: 0, baseE: 0, baseParts: { aero: 0, roll: 0, drive: 0, ohmic: 0, aux: 0, accel: 0, regen: 0 }, avgSpeed: 0, avgCons: 0, factors: zeroFac(), tempStart: null, tempEnd: null, tempMin: Infinity, tempMax: -Infinity, altStart: null, altEnd: null, altMin: Infinity, altMax: -Infinity, tbStart: tb, tbEnd: tb, cabinStart: null, cabinEnd: null, socStart: socPct, arriveSoc: 0, points: [], pieces: [], charge: null };
     }
     function addDriveSeg(sg, kmStart, kmEnd, speed, ev, dtSec, alt0, alt1, temp0, temp1, wind0, wind1) {
       if (!curSub) startSub(names[sg.leg] || '起点', kmStart, Tb);
@@ -7525,8 +7525,27 @@ body.modal-open{overflow:hidden}
       const cabinSegEnd = ev.actual && ev.actual.cabinTEnd != null ? ev.actual.cabinTEnd : cabinT;
       if (curSub.cabinStart == null) curSub.cabinStart = cabinSegStart;
       curSub.cabinEnd = cabinSegEnd;
-      curSub.points.push({ km: kmStart, speed: speed, temp: t0, alt: a0, wind: w0, tb: tbSegStart });
-      curSub.points.push({ km: kmEnd, speed: spEnd, temp: t1, alt: a1, wind: w1, tb: tbSegEnd });
+      // v5.54：保存原始分段数据，关闭子行程时按高密度真实采样重建 5 张图（不再做模拟平滑）
+      curSub.pieces.push({ km0: kmStart, km1: kmEnd, sp0: speed, sp1: spEnd, alt0: a0, alt1: a1, temp0: t0, temp1: t1, wind0: w0, wind1: w1, tb0: tbSegStart, tb1: tbSegEnd });
+    }
+    // v5.54：按约 1 km 级高密度采样真实分段数据；保留分段边界点以呈现时速阶跃（120 km/h 为长横线）
+    function buildSubPoints(pieces, x0, x1) {
+      if (!pieces || !pieces.length) return [];
+      const totalKm = Math.max(0.01, x1 - x0);
+      const stepKm = Math.max(0.5, totalKm / 260);
+      const out = [];
+      const pushAt = (p, f) => {
+        const t = clamp(f, 0, 1), km = p.km0 + (p.km1 - p.km0) * t;
+        out.push({ km: km, speed: p.sp0 + (p.sp1 - p.sp0) * t, temp: p.temp0 + (p.temp1 - p.temp0) * t, alt: p.alt0 + (p.alt1 - p.alt0) * t, wind: p.wind0 + (p.wind1 - p.wind0) * t, tb: p.tb0 + (p.tb1 - p.tb0) * t });
+      };
+      pieces.forEach((p) => {
+        const len = Math.max(0, p.km1 - p.km0);
+        const n = Math.max(1, Math.round(len / stepKm));
+        pushAt(p, 0);
+        for (let k = 1; k < n; k++) pushAt(p, k / n);
+        pushAt(p, 1);
+      });
+      return out;
     }
     function closeSub(endName, km, soc, tb) {
       if (!curSub) return;
@@ -7535,6 +7554,7 @@ body.modal-open{overflow:hidden}
       curSub.avgCons = curSub.distKm > 0.01 ? curSub.energy / curSub.distKm * 100 : 0;
       curSub.arriveSoc = soc; curSub.tbEnd = tb;
       if (curSub.tempStart == null) { curSub.tempStart = sg0Temp; curSub.tempEnd = sg0Temp; curSub.tempMin = sg0Temp; curSub.tempMax = sg0Temp; curSub.altStart = 0; curSub.altEnd = 0; curSub.altMin = 0; curSub.altMax = 0; }
+      curSub.points = buildSubPoints(curSub.pieces, curSub.kmStart, curSub.kmEnd);
       subTrips.push(curSub); curSub = null;
     }
     let sg0Temp = segs[0].temp;
@@ -7659,43 +7679,8 @@ body.modal-open{overflow:hidden}
     const X = km => padL + clamp((km - x0) / span, 0, 1) * (W - padL - padR);
     const Y = v => padT + (1 - clamp((v - mn) / (mx - mn), 0, 1)) * (H - padT - padB);
     let lineSvg = '';
-    if (key === 'alt' || key === 'speed' || key === 'temp' || key === 'wind') {
-      // v5.53 平滑曲线（海拔/时速/环境温度/风速）：按里程去重（分段边界同里程取平均）→ 轻度三点平滑 → 单调三次样条（PCHIP），消除直上直下折线
-      const raw = [];
-      points.forEach(p => {
-        const km = +p.km, v = +p[key]; if (!isFinite(km) || !isFinite(v)) return;
-        const last = raw[raw.length - 1];
-        if (last && Math.abs(km - last.km) < 1e-6) last.v = (last.v + v) / 2; else raw.push({ km: km, v: v });
-      });
-      const sm = raw.map(p => ({ km: p.km, v: p.v }));
-      for (let i = 1; i < sm.length - 1; i++) sm[i].v = raw[i - 1].v * 0.22 + raw[i].v * 0.56 + raw[i + 1].v * 0.22;
-      const sp = sm.map(p => ({ x: X(p.km), y: Y(p.v) }));
-      if (sp.length >= 2) {
-        const n = sp.length, dx = [], d = [];
-        for (let i = 0; i < n - 1; i++) { dx[i] = Math.max(0.0001, sp[i + 1].x - sp[i].x); d[i] = (sp[i + 1].y - sp[i].y) / dx[i]; }
-        const m = new Array(n).fill(0);
-        m[0] = d[0]; m[n - 1] = d[n - 2];
-        for (let i = 1; i < n - 1; i++) {
-          if (d[i - 1] * d[i] <= 0) m[i] = 0;
-          else { const w1 = 2 * dx[i] + dx[i - 1], w2 = dx[i] + 2 * dx[i - 1]; m[i] = (w1 + w2) / (w1 / d[i - 1] + w2 / d[i]); }
-        }
-        for (let i = 0; i < n - 1; i++) {
-          if (Math.abs(d[i]) < 1e-9) { m[i] = 0; m[i + 1] = 0; }
-          else {
-            const a = m[i] / d[i], b = m[i + 1] / d[i], s = a * a + b * b;
-            if (s > 9) { const t = 3 / Math.sqrt(s); m[i] = t * a * d[i]; m[i + 1] = t * b * d[i]; }
-          }
-        }
-        let dd = 'M' + sp[0].x.toFixed(1) + ',' + sp[0].y.toFixed(1);
-        for (let i = 0; i < n - 1; i++) {
-          const h = dx[i];
-          dd += ' C' + (sp[i].x + h / 3).toFixed(1) + ',' + (sp[i].y + m[i] * h / 3).toFixed(1) + ' ' + (sp[i + 1].x - h / 3).toFixed(1) + ',' + (sp[i + 1].y - m[i + 1] * h / 3).toFixed(1) + ' ' + sp[i + 1].x.toFixed(1) + ',' + sp[i + 1].y.toFixed(1);
-        }
-        lineSvg = '<path class="spark-smooth" d="' + dd + '" fill="none" stroke="' + color + '" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>';
-      } else if (sp.length === 1) {
-        lineSvg = '<circle cx="' + sp[0].x.toFixed(1) + '" cy="' + sp[0].y.toFixed(1) + '" r="1.8" fill="' + color + '"/>';
-      }
-    } else {
+    // v5.54：5 张图全部使用高密度真实采样折线（不做样条/三点模拟平滑），时速恒定段为长横线、限速切换处为真实阶跃
+    {
       let pts = '';
       points.forEach((p, i) => { pts += (i ? ' ' : '') + X(p.km).toFixed(1) + ',' + Y(p[key]).toFixed(1); });
       lineSvg = '<polyline points="' + pts + '" fill="none" stroke="' + color + '" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>';
