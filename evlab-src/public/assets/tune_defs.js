@@ -2489,5 +2489,83 @@ window.VL_TUNE_DEFS = [
     "type": "number",
     "formula": "reserveSoc = min(reserve, chargeTo − gap)",
     "desc": "预留电量与充电目标差"
+  },
+  {
+    "id": "cabinHeatKJm3K",
+    "group": "hvac",
+    "name": "座舱等效体积热容",
+    "unit": "kJ/(m³·K)",
+    "def": 25,
+    "min": 8,
+    "max": 60,
+    "step": 1,
+    "type": "number",
+    "formula": "C_cabin = 座舱容积 × cabinHeatKJm3K / 3600 (kWh/K)",
+    "desc": "座舱空气+内饰等效热容，随车型座舱容积缩放"
+  },
+  {
+    "id": "hvacHeatMaxKw",
+    "group": "hvac",
+    "name": "空调最大制热电功率",
+    "unit": "kW",
+    "def": 4,
+    "min": 1,
+    "max": 8,
+    "step": 0.1,
+    "type": "number",
+    "formula": "P_heat ≤ hvacHeatMaxKw",
+    "desc": "升温阶段制热电功率上限"
+  },
+  {
+    "id": "hvacCoolMaxKw",
+    "group": "hvac",
+    "name": "空调最大制冷电功率",
+    "unit": "kW",
+    "def": 4,
+    "min": 1,
+    "max": 8,
+    "step": 0.1,
+    "type": "number",
+    "formula": "P_cool ≤ hvacCoolMaxKw",
+    "desc": "降温阶段制冷电功率上限"
+  },
+  {
+    "id": "hvacHeatRateMax",
+    "group": "hvac",
+    "name": "舒适升温速率上限",
+    "unit": "°C/min",
+    "def": 2.5,
+    "min": 0.5,
+    "max": 6,
+    "step": 0.1,
+    "type": "number",
+    "formula": "dTc/dt ≤ hvacHeatRateMax/60",
+    "desc": "兼顾人体舒适的座舱升温速率上限"
+  },
+  {
+    "id": "hvacCoolRateMax",
+    "group": "hvac",
+    "name": "舒适降温速率上限",
+    "unit": "°C/min",
+    "def": 2,
+    "min": 0.5,
+    "max": 6,
+    "step": 0.1,
+    "type": "number",
+    "formula": "−dTc/dt ≤ hvacCoolRateMax/60",
+    "desc": "兼顾人体舒适的座舱降温速率上限"
+  },
+  {
+    "id": "hvacComfortTau",
+    "group": "hvac",
+    "name": "座舱温度趋近时间常数",
+    "unit": "s",
+    "def": 360,
+    "min": 120,
+    "max": 900,
+    "step": 10,
+    "type": "number",
+    "formula": "dTc/dt = clamp((Tset−Tc)/τ, 0, rmax)",
+    "desc": "一阶趋近设定温度的时间常数，避免温度突变"
   }
 ];

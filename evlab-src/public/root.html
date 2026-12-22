@@ -825,6 +825,18 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acid);outline-o
 .modal-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:12px;flex-wrap:wrap}
 .modal-hint{flex:1;font-family:var(--mono);font-size:9px;color:var(--muted);min-width:120px}
 .modal-actions .btn-dark{height:34px;padding:0 15px;font-size:12px;border-radius:17px}
+/* v5.47 行程出发状态弹窗 */
+.trip-init-card{width:min(500px,100%)}
+.trip-init-group{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:9px;background:var(--card2)}
+.trip-init-title{font-size:12.5px;font-weight:800;color:#151815;margin-bottom:6px}
+.trip-init-opt{display:flex;align-items:flex-start;gap:7px;padding:4px 0;font-size:12px;color:var(--ink2);cursor:pointer;line-height:1.45}
+.trip-init-opt input{margin:2px 0 0;accent-color:#141a17}
+.trip-init-opt em{font-style:normal;color:var(--muted);font-size:10.5px}
+.trip-init-input{display:flex;align-items:center;gap:5px;margin:2px 0 0 22px;font-size:11px;color:var(--muted)}
+.trip-init-input input{width:76px;height:30px;border-radius:9px;border:1px solid var(--line2);background:#fff;padding:0 8px;font-size:12.5px;color:#1b1e1a}
+.trip-init-input input:disabled{background:var(--card);color:var(--muted);opacity:.65}
+.trip-init-input input:focus{outline:none;border-color:#141a17}
+@media (max-width:480px){.trip-init-input input{height:34px;font-size:13px}}
 
 /* ================= v4.3 响应式 ================= */
 @media (max-width:1100px){
@@ -1212,9 +1224,9 @@ b.neg{color:#c24a22}
 .st-head b{color:#fff;font-size:13px}
 .st-head .st-idx{background:transparent;color:var(--acid);font-family:var(--cjk);font-size:13px;font-weight:700;padding:0;border-radius:0}
 .st-head .st-range{color:#98a094}
-.st-stats{grid-template-columns:repeat(7,minmax(0,1fr))}
+.st-stats{grid-template-columns:repeat(8,minmax(0,1fr))}
 @media (max-width:1100px){.trip-summary{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (max-width:820px){.trip-overview{padding:10px 10px 8px;border-radius:14px}.st-stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:820px){.trip-overview{padding:10px 10px 8px;border-radius:14px}.st-stats{grid-template-columns:repeat(4,minmax(0,1fr))}.st-stats b{font-size:16px}}
 @media (max-width:560px){.trip-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* ================= v4.8 子行程头外置 / 充电条 / 规划按钮禁用 ================= */
@@ -2429,6 +2441,34 @@ body.modal-open{overflow:hidden}
   </div>
 </div>
 
+<!-- ================= v5.47 行程出发状态弹窗 ================= -->
+<div class="modal" id="tripInitModal" aria-hidden="true">
+  <div class="modal-card trip-init-card" role="dialog" aria-modal="true" aria-label="出发状态">
+    <div class="modal-head">
+      <div><div class="modal-title">出发状态</div></div>
+      <button class="modal-close" id="tripInitClose" aria-label="关闭">×</button>
+    </div>
+    <p class="modal-sub">选择出发时的座舱与电池起始温度。座舱升温/降温按实际行驶时间积分，短途只计算已经发生的部分，不会直接加上升到目标温度的全部能耗；空调负荷随车型座舱空间变化。</p>
+    <div class="trip-init-group">
+      <div class="trip-init-title">出发时座舱温度</div>
+      <label class="trip-init-opt"><input type="radio" name="tripCabinMode" value="outdoor" checked><span>当前室外温度<em>（未预热/预冷，按出发地天气）</em></span></label>
+      <label class="trip-init-opt"><input type="radio" name="tripCabinMode" value="custom"><span>自定义温度<em id="tripCabinSeasonHint">（冬季舒适 26°C）</em></span></label>
+      <div class="trip-init-input"><input id="tripCabinTemp" type="number" min="-20" max="40" step="0.5" value="26"><span>°C</span></div>
+    </div>
+    <div class="trip-init-group">
+      <div class="trip-init-title">出发时电池温度</div>
+      <label class="trip-init-opt"><input type="radio" name="tripBattMode" value="outdoor" checked><span>室外温度<em>（自然温度，随沿途天气变化）</em></span></label>
+      <label class="trip-init-opt"><input type="radio" name="tripBattMode" value="custom"><span>自定义温度<em id="tripBattSeasonHint">（冬季 10°C）</em></span></label>
+      <div class="trip-init-input"><input id="tripBattTemp" type="number" min="-20" max="45" step="0.5" value="10"><span>°C</span></div>
+    </div>
+    <div class="modal-actions">
+      <span class="modal-hint" id="tripInitHint">自定义温度仅在选中「自定义温度」时生效</span>
+      <button class="btn-line" id="tripInitCancel">取消</button>
+      <button class="btn-dark" id="tripInitGo">开始规划</button>
+    </div>
+  </div>
+</div>
+
 <div class="ac-list" id="tripAc"></div>
 <button class="float-reset" id="btnFloatReset" aria-label="恢复当前车型默认设定" title="恢复当前车型默认设定">
   <svg viewBox="0 0 16 16"><path d="M13 8a5 5 0 1 1-1.5-3.5M13 2.8V5h-2.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -2475,7 +2515,7 @@ body.modal-open{overflow:hidden}
   VL.pchip = pchip;
 
   // ===== v5.24 参数后台：可调系数引擎（全局 / 单车覆盖；默认值见 assets/tune_defs.js） =====
-  VL.TUNE_DEFAULTS = {"etaDrive":0.865,"regenBase":0.6,"auxBase":0.42,"coldEtaK":0.0035,"coldEtaT":12,"etaMin":0.68,"regenColdT":12,"regenColdK_lfp":0.026,"regenColdK_nmc":0.018,"regenMin":0.35,"regenFactor":0.92,"slopeRegenFloor":0.25,"slopeMin":-0.2,"gravity":9.81,"usableColdT":12,"usableHotT":35,"usableColdLfp":0.0075,"usableColdNmc":0.0045,"usableHotLfp":0.002,"usableHotNmc":0.003,"usableMin":0.45,"sohAgeLfp":0.26,"sohAgeNmc":0.3,"sohOdoLfp":0.32,"sohOdoNmc":0.45,"sohMin":60,"thermalKgLfp":7.0,"thermalKgNmc":5.6,"thermalCpLfp":1.05,"thermalCpNmc":1.0,"thermalPackFactor":1.1,"thermalMinKWhPerK":0.03,"selfHeatBase":385,"selfHeatLowK":10,"selfHeatMidK":11,"selfHeatMin":330,"selfHeatMax":700,"selfHeatMidT":5,"uaDrive":28,"uaDriveCold":10,"uaWarmT":25,"uaColdT":15,"uaDriveSpeedW":36,"uaDriveSpeedHalf":24,"battElectronicsW":20,"uaPark":25,"chillerW":3000,"chillerT":35,"chillerSpan":10,"tbMin":-35,"tbMax":55,"heaterPower":2.0,"heaterTarget":25,"heaterMaxSec":1800,"rArrhenius":2800,"rTref":298.15,"rFactorMin":0.55,"rFactorMax":8,"r25Base":0.02,"r25RefKWh":100,"r25MinKWh":20,"r25Flash":0.45,"vpackLfp":350,"vpackNmc":380,"hvacHeatGain":0.095,"hvacHeatBase":0.2,"hvacHeatConst":0.06,"hvacDefrostRH":65,"hvacDefrostT":8,"hvacDefrostK":0.55,"hvacHeatCopA":3.5,"hvacHeatCopK":0.058,"hvacHeatCopMin":1.55,"hvacCoolGain":0.17,"hvacCoolBase":0.16,"hvacCoolConst":0.08,"hvacLatRH":45,"hvacLatK":0.85,"hvacCoolCopA":3.7,"hvacCoolCopK":0.028,"hvacCoolCopMin":2.1,"hvacVentRH":72,"hvacVentHigh":0.12,"hvacVentLow":0.03,"hvacDeadband":1,"airRda":287.058,"airRdv":461.495,"airEs0":611.2,"airEsA":17.62,"airEsB":243.12,"airP0":101325,"airAltK":2.25577e-05,"airAltP":5.25588,"cdHLK":1.15,"cdWLK":0.45,"cdFastback":0.45,"cdTumble":0.35,"cdHood":0.12,"cdMin":0.16,"cdMax":0.55,"areaAdd":0.016,"areaMin":1.0,"areaMax":5.0,"rimCdPerInch":0.0015,"extrasRoofCd":0.01,"extrasBoxCd":0.016,"extrasRuggedCd":0.012,"extrasRoofKg":12,"extrasBoxKg":25,"extrasRuggedKg":80,"crrLow":0.0095,"crrComfort":0.0108,"crrSport":0.0128,"crrWinter":0.0145,"pressureRef":250,"pressureExp":0.6,"pressureMin":0.72,"pressureMax":1.45,"pressureKPaMin":150,"pressureKPaMax":400,"rimCrrK":0.012,"wheelAeroCd":-0.005,"wheelAeroCrr":0.985,"wheelMultiCd":0.004,"wheelMultiCrr":1.008,"stepFixedMass":18,"stepFixedCd":0.01,"stepElecMass":28,"stepElecCd":0.003,"massBase":540,"massLW":76,"massH":52,"massBatt":6.0,"awdMass":80,"awdEtaFactor":0.98,"awdDragKW":0.12,"chargeEffHome":0.9,"chargeEffAc":0.88,"chargeEffDc":0.93,"chargeEffSuper":0.94,"chargeEffFlash":0.94,"chargeEffPortable":0.85,"chargeAcLimit":22,"chargeDcLimit":200,"chargeAcEff":0.9,"chargeDefaultEff":0.93,"chargeTempT":15,"chargeTempHotT":40,"chargeTempLfpA":0.58,"chargeTempLfpB":0.42,"chargeTempLfpMin":0.52,"chargeTempNmcA":0.72,"chargeTempNmcB":0.28,"chargeTempNmcMin":0.68,"chargeTempHotK":0.03,"chargeTempHotMin":0.7,"chargeRHeatK":0.008,"chargeRHotK":0.002,"chargeCoolUA":25,"chargeChillerW":5000,"chargeChillerT":35,"chargeChillerSpan":5,"chargeTbMax":48,"chargeMinKw":0.5,"chargeTaperExp":1,"chargeTaperMin":0.005,"chargeTaperFlash":[[0,1],[50,1],[65,0.96],[70,0.88],[78,0.76],[84,0.63],[90,0.49],[95,0.36],[97,0.26],[100,0.05]],"chargeTaperLfp":[[0,1],[55,1],[70,0.9],[82,0.64],[90,0.42],[95,0.28],[100,0.1]],"chargeTaperNmc":[[0,1],[40,1],[60,0.85],[80,0.5],[90,0.28],[95,0.16],[100,0.06]],"styleEcoAccel":0.78,"styleEcoSpeed":0.95,"styleEcoDecel":0.9,"styleNormalAccel":1.0,"styleNormalSpeed":1.0,"styleNormalDecel":1.0,"styleSportAccel":1.32,"styleSportSpeed":1.055,"styleSportDecel":1.08,"priceDefault":1.0,"payloadDefault":150,"autoStopRadiusKm":18,"autoStopMergeKm":35,"reserveSocMin":5,"reserveSocGap":10};
+  VL.TUNE_DEFAULTS = {"etaDrive":0.865,"regenBase":0.6,"auxBase":0.42,"coldEtaK":0.0035,"coldEtaT":12,"etaMin":0.68,"regenColdT":12,"regenColdK_lfp":0.026,"regenColdK_nmc":0.018,"regenMin":0.35,"regenFactor":0.92,"slopeRegenFloor":0.25,"slopeMin":-0.2,"gravity":9.81,"usableColdT":12,"usableHotT":35,"usableColdLfp":0.0075,"usableColdNmc":0.0045,"usableHotLfp":0.002,"usableHotNmc":0.003,"usableMin":0.45,"sohAgeLfp":0.26,"sohAgeNmc":0.3,"sohOdoLfp":0.32,"sohOdoNmc":0.45,"sohMin":60,"thermalKgLfp":7.0,"thermalKgNmc":5.6,"thermalCpLfp":1.05,"thermalCpNmc":1.0,"thermalPackFactor":1.1,"thermalMinKWhPerK":0.03,"selfHeatBase":385,"selfHeatLowK":10,"selfHeatMidK":11,"selfHeatMin":330,"selfHeatMax":700,"selfHeatMidT":5,"uaDrive":28,"uaDriveCold":10,"uaWarmT":25,"uaColdT":15,"uaDriveSpeedW":36,"uaDriveSpeedHalf":24,"battElectronicsW":20,"uaPark":25,"chillerW":3000,"chillerT":35,"chillerSpan":10,"tbMin":-35,"tbMax":55,"heaterPower":2.0,"heaterTarget":25,"heaterMaxSec":1800,"rArrhenius":2800,"rTref":298.15,"rFactorMin":0.55,"rFactorMax":8,"r25Base":0.02,"r25RefKWh":100,"r25MinKWh":20,"r25Flash":0.45,"vpackLfp":350,"vpackNmc":380,"hvacHeatGain":0.095,"hvacHeatBase":0.2,"hvacHeatConst":0.06,"hvacDefrostRH":65,"hvacDefrostT":8,"hvacDefrostK":0.55,"hvacHeatCopA":3.5,"hvacHeatCopK":0.058,"hvacHeatCopMin":1.55,"hvacCoolGain":0.17,"hvacCoolBase":0.16,"hvacCoolConst":0.08,"hvacLatRH":45,"hvacLatK":0.85,"hvacCoolCopA":3.7,"hvacCoolCopK":0.028,"hvacCoolCopMin":2.1,"hvacVentRH":72,"hvacVentHigh":0.12,"hvacVentLow":0.03,"hvacDeadband":1,"airRda":287.058,"airRdv":461.495,"airEs0":611.2,"airEsA":17.62,"airEsB":243.12,"airP0":101325,"airAltK":2.25577e-05,"airAltP":5.25588,"cdHLK":1.15,"cdWLK":0.45,"cdFastback":0.45,"cdTumble":0.35,"cdHood":0.12,"cdMin":0.16,"cdMax":0.55,"areaAdd":0.016,"areaMin":1.0,"areaMax":5.0,"rimCdPerInch":0.0015,"extrasRoofCd":0.01,"extrasBoxCd":0.016,"extrasRuggedCd":0.012,"extrasRoofKg":12,"extrasBoxKg":25,"extrasRuggedKg":80,"crrLow":0.0095,"crrComfort":0.0108,"crrSport":0.0128,"crrWinter":0.0145,"pressureRef":250,"pressureExp":0.6,"pressureMin":0.72,"pressureMax":1.45,"pressureKPaMin":150,"pressureKPaMax":400,"rimCrrK":0.012,"wheelAeroCd":-0.005,"wheelAeroCrr":0.985,"wheelMultiCd":0.004,"wheelMultiCrr":1.008,"stepFixedMass":18,"stepFixedCd":0.01,"stepElecMass":28,"stepElecCd":0.003,"massBase":540,"massLW":76,"massH":52,"massBatt":6.0,"awdMass":80,"awdEtaFactor":0.98,"awdDragKW":0.12,"chargeEffHome":0.9,"chargeEffAc":0.88,"chargeEffDc":0.93,"chargeEffSuper":0.94,"chargeEffFlash":0.94,"chargeEffPortable":0.85,"chargeAcLimit":22,"chargeDcLimit":200,"chargeAcEff":0.9,"chargeDefaultEff":0.93,"chargeTempT":15,"chargeTempHotT":40,"chargeTempLfpA":0.58,"chargeTempLfpB":0.42,"chargeTempLfpMin":0.52,"chargeTempNmcA":0.72,"chargeTempNmcB":0.28,"chargeTempNmcMin":0.68,"chargeTempHotK":0.03,"chargeTempHotMin":0.7,"chargeRHeatK":0.008,"chargeRHotK":0.002,"chargeCoolUA":25,"chargeChillerW":5000,"chargeChillerT":35,"chargeChillerSpan":5,"chargeTbMax":48,"chargeMinKw":0.5,"chargeTaperExp":1,"chargeTaperMin":0.005,"chargeTaperFlash":[[0,1],[50,1],[65,0.96],[70,0.88],[78,0.76],[84,0.63],[90,0.49],[95,0.36],[97,0.26],[100,0.05]],"chargeTaperLfp":[[0,1],[55,1],[70,0.9],[82,0.64],[90,0.42],[95,0.28],[100,0.1]],"chargeTaperNmc":[[0,1],[40,1],[60,0.85],[80,0.5],[90,0.28],[95,0.16],[100,0.06]],"styleEcoAccel":0.78,"styleEcoSpeed":0.95,"styleEcoDecel":0.9,"styleNormalAccel":1.0,"styleNormalSpeed":1.0,"styleNormalDecel":1.0,"styleSportAccel":1.32,"styleSportSpeed":1.055,"styleSportDecel":1.08,"priceDefault":1.0,"payloadDefault":150,"autoStopRadiusKm":18,"autoStopMergeKm":35,"reserveSocMin":5,"reserveSocGap":10,"cabinHeatKJm3K":25,"hvacHeatMaxKw":4.0,"hvacCoolMaxKw":4.0,"hvacHeatRateMax":2.5,"hvacCoolRateMax":2.0,"hvacComfortTau":360};
   VL.TUNE_JSON_IDS = ["chargeTaperFlash", "chargeTaperLfp", "chargeTaperNmc"];
   VL.TUNE = { values: Object.assign({}, VL.TUNE_DEFAULTS), byCar: {} };
   VL._car = '';
@@ -3196,8 +3236,13 @@ body.modal-open{overflow:hidden}
     const twMM = clamp(Math.round(tireWidth * 1000 / 5) * 5, 145, 325), aspect = clamp(Math.round(((wheelDia * 1000 - rimSize * 25.4) / 2) / twMM * 100 / 5) * 5, 25, 80), tireSpec = twMM + '/' + aspect + ' R' + rimSize;
     const R = wheelDia / 2, halfTrack = track / 2, outerZ = halfTrack + tireWidth / 2, archZ = outerZ - 0.065, tF = 0.5 + wb / (2 * L), tR = 0.5 - wb / (2 * L);
     const awd = state.driveType === '4wd';
+    // v5.47：座舱容积按外廓体积 × 车身形态系数估算，用于座舱热容与空调换热面积（不同车型空间差异）
+    const CABIN_VOL_FACTOR = { sleek: 0.215, sedan: 0.225, sport: 0.205, shooting: 0.23, hatch: 0.245, mini: 0.255, suv: 0.245, boxy: 0.26, mpv: 0.275 };
+    const cabinVolume = Math.max(1.6, L * W * H * (CABIN_VOL_FACTOR[profile.style] || 0.23));
+    const cabinSizeFactor = clamp(Math.pow(cabinVolume / 3.0, 2 / 3), 0.78, 1.35); // 相对 3m³ 中型轿车座舱的换热面积系数
     return {
       L, W, H, wb, track, clearance, wheelDia, wheelR: R, tireWidth, cd, cdBase, cdAuto, cdComputed, area, areaAuto, curbMass, curbBase, curbAuto, curbComputed, cdA: cd * area,
+      cabinVolume, cabinSizeFactor,
       awd: awd, awdMass: awd ? VL.tuneVal('awdMass') : 0, awdEtaFactor: awd ? VL.tuneVal('awdEtaFactor') : 1, awdDragKW: awd ? VL.tuneVal('awdDragKW') : 0,
       tirePressure, hotPressure, pressureKPa: tirePressure * 100, recPressure: preP && preP.recPressure != null ? preP.recPressure : 2.9,
       crr, crrEff, pressureFactor, rimSize, rimRatio, wheelStyle, sideStep, stepMass: stepDef.mass, stepCd: stepDef.cd, wheelCd, extrasCd: knownCd != null ? extrasCdRel : extrasCd, extrasMass, tireSpec, profile,
@@ -3351,12 +3396,73 @@ body.modal-open{overflow:hidden}
     return { kw: rh > VL.tuneVal('hvacVentRH') ? VL.tuneVal('hvacVentHigh') : VL.tuneVal('hvacVentLow'), mode: 'vent', cop: 0, therm: 0, sens: 0, latent: 0 };
   }
   VL.hvacInfo = hvacInfo;
+  // v5.47 座舱热模型：等效热容（随车型座舱容积）+ 人体舒适升温速率 + 稳态维持
+  VL.cabinThermalKWh = function (cabinVolume) {
+    return Math.max(0.008, (cabinVolume || 3.0) * VL.tuneVal('cabinHeatKJm3K') / 3600); // kWh/K
+  };
+  // 单步座舱热平衡：返回本步空调电功率与座舱温度（含升温/降温瞬态与稳态维持）
+  // 舒适策略：目标温度按一阶指数趋近 dT/dt = clamp((Tset−Tc)/τ, 0, rmax)，升温/降温速率上限考虑人体舒适；
+  // 热功率 Q = C_cabin·dT/dt + UA·(Tc−Tamb) + 基础/除霜/除湿负荷，电功率 = Q / COP，受最大空调功率限制。
+  function hvacStep(temp, humidity, setpoint, on, cabinT, Cc, sizeF, dtS) {
+    const sp = setpoint == null ? 22 : setpoint, rh = humidity == null ? 55 : humidity;
+    const size = sizeF || 1, dt = Math.max(0.1, dtS || 1);
+    const Tc0 = cabinT == null ? temp : cabinT;
+    const heatGain = VL.tuneVal('hvacHeatGain') * size, coolGain = VL.tuneVal('hvacCoolGain') * size;
+    const baseHeat = VL.tuneVal('hvacHeatBase') + VL.tuneVal('hvacHeatConst');
+    const baseCool = VL.tuneVal('hvacCoolBase') + VL.tuneVal('hvacCoolConst');
+    const defrost = (rh > VL.tuneVal('hvacDefrostRH') && temp < VL.tuneVal('hvacDefrostT')) ? (rh - VL.tuneVal('hvacDefrostRH')) / 100 * VL.tuneVal('hvacDefrostK') : 0;
+    const latent = Math.max(0, rh - VL.tuneVal('hvacLatRH')) / 100 * VL.tuneVal('hvacLatK');
+    const copHeat = clamp(VL.tuneVal('hvacHeatCopA') - VL.tuneVal('hvacHeatCopK') * Math.max(0, sp - temp), VL.tuneVal('hvacHeatCopMin'), VL.tuneVal('hvacHeatCopA'));
+    const copCool = clamp(VL.tuneVal('hvacCoolCopA') - VL.tuneVal('hvacCoolCopK') * Math.max(0, temp - sp), VL.tuneVal('hvacCoolCopMin'), VL.tuneVal('hvacCoolCopA'));
+    const tau = Math.max(60, VL.tuneVal('hvacComfortTau'));
+    const eps = 0.15; // 舒适保持带 ±0.15°C
+    if (on === false) {
+      const UA = Math.max(0.02, heatGain * 0.8), tauP = Math.max(120, Cc / UA * 3600);
+      return { kw: 0, mode: 'off', cop: 0, therm: 0, sens: 0, latent: 0, TcNext: Tc0 + (temp - Tc0) * (1 - Math.exp(-dt / tauP)), rate: 0 };
+    }
+    if (Tc0 < sp - eps) {
+      const rMax = VL.tuneVal('hvacHeatRateMax') / 60;
+      let r = clamp((sp - Tc0) / tau, 0, rMax);
+      const loss = Math.max(0, Tc0 - temp) * heatGain + baseHeat + defrost;
+      let Q = Cc * r * 3600 + loss, kw = Q / copHeat;
+      const maxKw = Math.max(0.2, VL.tuneVal('hvacHeatMaxKw'));
+      if (kw > maxKw) { kw = maxKw; Q = kw * copHeat; r = Math.max(0, (Q - loss) / (Cc * 3600)); }
+      const TcNext = Math.min(sp, Tc0 + r * dt);
+      return { kw, mode: 'heating', cop: copHeat, therm: Q, sens: Math.max(0, Q - defrost), latent: defrost, TcNext, rate: r };
+    }
+    if (Tc0 > sp + eps) {
+      const rMax = VL.tuneVal('hvacCoolRateMax') / 60;
+      let r = clamp((Tc0 - sp) / tau, 0, rMax);
+      const gain = Math.max(0, temp - Tc0) * coolGain + baseCool + latent;
+      let Q = Cc * r * 3600 + gain, kw = Q / copCool;
+      const maxKw = Math.max(0.2, VL.tuneVal('hvacCoolMaxKw'));
+      if (kw > maxKw) { kw = maxKw; Q = kw * copCool; r = Math.max(0, (Q - gain) / (Cc * 3600)); }
+      const TcNext = Math.max(sp, Tc0 - r * dt);
+      return { kw, mode: 'cooling', cop: copCool, therm: Q, sens: Math.max(0, Q - latent), latent, TcNext, rate: -r };
+    }
+    // 舒适保持带内：按设定温度稳态维持（或通风）
+    if (temp < sp - eps) {
+      const Q = (sp - temp) * heatGain + baseHeat + defrost;
+      return { kw: Q / copHeat, mode: 'heating', cop: copHeat, therm: Q, sens: Math.max(0, Q - defrost), latent: defrost, TcNext: sp, rate: 0 };
+    }
+    if (temp > sp + eps) {
+      const Q = (temp - sp) * coolGain + baseCool + latent;
+      return { kw: Q / copCool, mode: 'cooling', cop: copCool, therm: Q, sens: Math.max(0, Q - latent), latent, TcNext: sp, rate: 0 };
+    }
+    const kw = rh > VL.tuneVal('hvacVentRH') ? VL.tuneVal('hvacVentHigh') : VL.tuneVal('hvacVentLow');
+    return { kw, mode: 'vent', cop: 0, therm: 0, sens: 0, latent: 0, TcNext: sp, rate: 0 };
+  }
+  VL.hvacStep = hvacStep;
 
   // ---------- simulation ----------
   function simulateCore(trace, p) {
     VL._car = p.carName || VL._car || '';
     const v = trace.vms, dt = 1, rho = airDensity(p.temp, p.humidity, p.altitude), g = VL.tuneVal('gravity'), theta = Math.atan(p.slope / 100), mass = p.curbMass + p.payload + (p.massExtra || 0);
-    const hvac = hvacInfo(p.temp, p.humidity, p.hvacSet, p.hvacOn), bType = p.batteryType || 'lfp', Cb = VL.batteryThermalKWhPerK(p.battery, bType), flash = !!p.flash;
+    const bType = p.batteryType || 'lfp', Cb = VL.batteryThermalKWhPerK(p.battery, bType), flash = !!p.flash;
+    // v5.47：座舱热容/换热面积随车型空间变化；初始座舱温度默认等于环境温度（浸车状态）
+    const cabinCc = VL.cabinThermalKWh(p.cabinVolume || 3.0), cabinSize = p.cabinSizeFactor || 1;
+    let cabinT = p.cabinTemp != null ? p.cabinTemp : p.temp; const cabinTStart = cabinT;
+    let Ehvac = 0, hvacThermE = 0, hvacCopW = 0, hvacCopSum = 0, hvacPeak = 0; const hvacModeTime = {};
     let Tb = p.batteryTemp != null ? p.batteryTemp : p.temp; const TbStart = Tb;
     let Epos = 0, Eneg = 0, EnegBatt = 0, Eaux = 0, Eheater = 0, dist = 0, heaterTime = 0, heaterDist = 0, driveE = 0, ohmicE = 0;
     const parts = { aero: 0, roll: 0, accel: 0, grade: 0, gradeDown: 0 }, n = v.length, instPower = new Float32Array(n), instCons = new Float32Array(n);
@@ -3380,7 +3486,13 @@ body.modal-open{overflow:hidden}
     for (let i = 1; i < n; i++) {
       const vm = (v[i - 1] + v[i]) / 2, a = (v[i] - v[i - 1]) / dt; dist += vm * dt;
       usableFactorSum += tempUsableFactor(bType, Tb);
-      const auxKW = VL.tuneVal('auxBase') + hvac.kw; Eaux += auxKW * dt / 3600;
+      const hs = hvacStep(p.temp, p.humidity, p.hvacSet, p.hvacOn, cabinT, cabinCc, cabinSize, dt);
+      cabinT = hs.TcNext;
+      const auxKW = VL.tuneVal('auxBase') + hs.kw; Eaux += auxKW * dt / 3600;
+      Ehvac += hs.kw * dt / 3600; hvacThermE += hs.therm * dt / 3600;
+      if (hs.kw > hvacPeak) hvacPeak = hs.kw;
+      if (hs.cop > 0 && hs.kw > 0) { hvacCopW += hs.kw * dt / 3600; hvacCopSum += hs.cop * hs.kw * dt / 3600; }
+      hvacModeTime[hs.mode] = (hvacModeTime[hs.mode] || 0) + dt;
       let Pbatt = auxKW; const etaRegenStep = VL.tuneVal('regenBase') * regenTempFactor(Tb, bType);
       // 低温下驱动效率下降（与行程规划同口径）：η = η0 × (1 − max(0, 12 − Tb) × 0.0035)
       const coldPenalty = Math.max(0, VL.tuneVal('coldEtaT') - Tb) * VL.tuneVal('coldEtaK'), etaStep = Math.max(VL.tuneVal('etaMin'), VL.tuneVal('etaDrive') * (1 - coldPenalty) * (p.etaFactor || 1));
@@ -3404,7 +3516,10 @@ body.modal-open{overflow:hidden}
       Tb += (qgen - (Tb - p.temp) * UA - chiller) * dt / (Cb * 3.6e6);
     }
     const distKm = dist / 1000, gross = Epos + driveE + Eaux, regenRaw = EnegBatt, etaDriveAvg = Epos > 0 ? Epos / Math.max(1e-6, Epos + driveE) : VL.tuneVal('etaDrive');
-    return { distKm, Epos, Eneg, EnegBatt, Eaux, Eheater, parts, gross, regenRaw, ohmicE, driveE, auxKW: VL.tuneVal('auxBase') + hvac.kw, hvac, etaDrive: etaDriveAvg, etaRegenAvg: Eneg > 0 ? EnegBatt / Eneg : VL.tuneVal('regenBase'), mass, rho, TbStart, TbEnd: Tb, Cb, instPower, instCons, heaterTime, heaterDistKm: heaterDist / 1000, usableFactorAvg: usableFactorSum / Math.max(1, n - 1), preheatReachSec };
+    const totalH = Math.max(0.0001, ((n - 1) * dt) / 3600);
+    const hvacMode = Object.keys(hvacModeTime).sort((a, b) => hvacModeTime[b] - hvacModeTime[a])[0] || (p.hvacOn === false ? 'off' : 'vent');
+    const hvac = { kw: Ehvac / totalH, mode: hvacMode, cop: hvacCopW > 0 ? hvacCopSum / hvacCopW : 0, therm: hvacThermE / totalH, energyKWh: Ehvac, peakKW: hvacPeak, cabinTStart: cabinTStart, cabinTEnd: cabinT };
+    return { distKm, Epos, Eneg, EnegBatt, Eaux, Eheater, parts, gross, regenRaw, ohmicE, driveE, auxKW: VL.tuneVal('auxBase') + hvac.kw, hvac, cabinTStart: cabinTStart, cabinTEnd: cabinT, etaDrive: etaDriveAvg, etaRegenAvg: Eneg > 0 ? EnegBatt / Eneg : VL.tuneVal('regenBase'), mass, rho, TbStart, TbEnd: Tb, Cb, instPower, instCons, heaterTime, heaterDistKm: heaterDist / 1000, usableFactorAvg: usableFactorSum / Math.max(1, n - 1), preheatReachSec };
   }
   function simulate(trace, p) {
     VL._car = p.carName || VL._car || '';
@@ -3423,7 +3538,7 @@ body.modal-open{overflow:hidden}
     const range = usable / Math.max(cons, 0.2) * 100, price = p.price != null ? p.price : VL.tuneVal('priceDefault'), chargeEff = p.chargeEff != null ? p.chargeEff : 1;
     return {
       cons, range, usable, usableAuto, usableStart, usableEnd, usableFactorAvg, usablePctAvg: usableAuto / Math.max(0.1, p.battery * soh / 100) * 100, usablePctStart: usableStart / Math.max(0.1, p.battery * soh / 100) * 100, usablePctEnd: usableEnd / Math.max(0.1, p.battery * soh / 100) * 100, distKm: base.distKm, avgSpeed: trace.avg, maxSpeed: trace.max, dur: trace.dur, comp, posTotal, regenAbs: -comp.regen, instPower: base.instPower, instCons: base.instCons,
-      hvacKW: base.hvac.kw, hvac: base.hvac, auxKW: base.auxKW, heaterEnergy: base.Eheater, heaterTimeSec: base.heaterTime, heaterDistKm: base.heaterDistKm,
+      hvacKW: base.hvac.kw, hvac: base.hvac, auxKW: base.auxKW, cabinTempStart: base.cabinTStart, cabinTempEnd: base.cabinTEnd, hvacEnergy: base.hvac.energyKWh, heaterEnergy: base.Eheater, heaterTimeSec: base.heaterTime, heaterDistKm: base.heaterDistKm,
       etaDrive: base.etaDrive, etaRegen: base.etaRegenAvg, mass: base.mass, rho: base.rho, pressure: pressureAt(p.altitude), batteryTempStart: base.TbStart, batteryTempEnd: base.TbEnd, batteryType: p.batteryType, preheat: p.preheat, usableManual: p.usableMode === 'manual',
       preheatReachSec: base.preheatReachSec, crrEff: p.crr, soh, cost100: cons * price / chargeEff, costKm: cons * price / chargeEff / 100, price, chargeEff
     };
@@ -3433,7 +3548,7 @@ body.modal-open{overflow:hidden}
   function simParams(state, specs) {
     const bTemp = state.batteryTempMode === 'manual' ? state.batteryTemp : state.temp, soh = currentSoh(state);
     const cm = VL.CHARGE_METHODS[state.chargeMethod] || VL.CHARGE_METHODS.home;
-    return { carName: (VL.PRESETS[state.preset] && VL.PRESETS[state.preset].name) || '', curbMass: specs.curbMass, massExtra: specs.awdMass || 0, etaFactor: specs.awdEtaFactor || 1, dragKW: specs.awdDragKW || 0, cd: specs.cd, area: specs.area, crr: specs.crrEff, battery: state.vehicle.battery, batteryType: state.batteryType || 'lfp', temp: state.temp, humidity: state.humidity, altitude: state.altitude, hvacSet: state.hvacSet, hvacOn: state.hvacOn, wind: state.wind, slope: state.slope, payload: state.payload, preheat: !!state.preheat, batteryTemp: bTemp, usableMode: state.usableMode || 'auto', usableManual: state.usableManual || 0, soh, price: state.price != null ? state.price : VL.DEFAULT_PRICE, chargeEff: cm.eff, flash: specs.chargeTaper === 'flash' };
+    return { carName: (VL.PRESETS[state.preset] && VL.PRESETS[state.preset].name) || '', curbMass: specs.curbMass, massExtra: specs.awdMass || 0, etaFactor: specs.awdEtaFactor || 1, dragKW: specs.awdDragKW || 0, cd: specs.cd, area: specs.area, crr: specs.crrEff, battery: state.vehicle.battery, batteryType: state.batteryType || 'lfp', temp: state.temp, humidity: state.humidity, altitude: state.altitude, hvacSet: state.hvacSet, hvacOn: state.hvacOn, wind: state.wind, slope: state.slope, payload: state.payload, preheat: !!state.preheat, batteryTemp: bTemp, usableMode: state.usableMode || 'auto', usableManual: state.usableManual || 0, cabinVolume: specs.cabinVolume || 3.0, cabinSizeFactor: specs.cabinSizeFactor || 1, soh, price: state.price != null ? state.price : VL.DEFAULT_PRICE, chargeEff: cm.eff, flash: specs.chargeTaper === 'flash' };
   }
   function computeAll(state, specs) {
     const params = simParams(state, specs);
@@ -3457,7 +3572,11 @@ body.modal-open{overflow:hidden}
     const steps = isRamp ? Math.max(8, Math.min(60, Math.ceil(seg.distKm / 0.02))) : Math.max(3, Math.ceil(seg.distKm / 2));
     const dtH = hours / steps, dtS = dtH * 3600, rho = airDensity(seg.temp, seg.humidity, seg.altitude);
     const accel = hours > 0 ? (v2 - v1) / (hours * 3600) : 0; // m/s²，正=加速、负=减速回收
-    const hvac = hvacInfo(seg.temp, seg.humidity, car.hvacSet, car.hvacOn), bType = car.batteryType || 'lfp';
+    const bType = car.batteryType || 'lfp';
+    // v5.47：座舱温度沿行程连续演化（含升温/降温瞬态），初始座舱温度由调用方传入
+    const cabinCc = VL.cabinThermalKWh(car.cabinVolume || 3.0), cabinSize = car.cabinSizeFactor || 1;
+    let cabinT = seg.startCabinT != null ? seg.startCabinT : seg.temp; const cabinTStart = cabinT;
+    let hvacE = 0, hvacThermE = 0, hvacCopW = 0, hvacCopSum = 0; const hvacModeTime = {};
     const coldEtaOff = !!car.coldEtaOff, regenColdOff = !!car.regenColdOff, flash = car.taperExp === 'flash';
     const Cb = VL.batteryThermalKWhPerK(car.battery, bType), Cj = Cb * 3.6e6, theta = Math.atan((seg.slopePct || 0) / 100), mass = car.mass;
     const dAlt = (seg.slopePct || 0) / 100 * seg.distKm * 1000; // 本段海拔变化（m），上坡为正
@@ -3476,7 +3595,13 @@ body.modal-open{overflow:hidden}
           heaterKW = eStep / dtH;
         }
       }
-      const auxKW = VL.tuneVal('auxBase') + hvac.kw + heaterKW; auxE += auxKW * dtH;
+      const hs = VL.hvacStep(seg.temp, seg.humidity, car.hvacSet, car.hvacOn, cabinT, cabinCc, cabinSize, dtS);
+      cabinT = hs.TcNext;
+      const hvacKW = hs.kw;
+      const auxKW = VL.tuneVal('auxBase') + hvacKW + heaterKW; auxE += auxKW * dtH;
+      hvacE += hvacKW * dtH; hvacThermE += hs.therm * dtH;
+      if (hs.cop > 0 && hvacKW > 0) { hvacCopW += hvacKW * dtH; hvacCopSum += hs.cop * hvacKW * dtH; }
+      hvacModeTime[hs.mode] = (hvacModeTime[hs.mode] || 0) + dtS;
       const v = isRamp ? v1 + (v2 - v1) * ((i + 0.5) / steps) : v1;
       const vrel = v + (seg.headwind || 0);
       const Fa = 0.5 * rho * car.cd * car.area * vrel * Math.abs(vrel), Fr = mass * VL.tuneVal('gravity') * car.crr * Math.cos(theta);
@@ -3516,7 +3641,10 @@ body.modal-open{overflow:hidden}
       Tb += (qgen * dtS - UA * (Tb - seg.temp) * dtS - chiller) / Cj;
       Tb = clamp(Tb, VL.tuneVal('tbMin'), VL.tuneVal('tbMax'));
     }
-    return { energyKWh: energy, tbStart: tbStart, tbEnd: Tb, aeroKWh: aeroE, rollKWh: rollE, accelKWh: accelE, gradeKWh: gradeE, altKWh: altE, auxKWh: auxE, heaterKWh: heaterE, heaterSec: heaterE / VL.tuneVal('heaterPower') * 3600, regenKWh: regenE, driveLossKWh: driveLoss, ohmicKWh: ohmicE, auxKW: VL.tuneVal('auxBase') + hvac.kw, hvacKW: hvac.kw, hours };
+    const avgHvacKW = hours > 0 ? hvacE / hours : 0;
+    const hvacMode = Object.keys(hvacModeTime).sort((a, b) => hvacModeTime[b] - hvacModeTime[a])[0] || (car.hvacOn === false ? 'off' : 'vent');
+    const hvac = { kw: avgHvacKW, mode: hvacMode, cop: hvacCopW > 0 ? hvacCopSum / hvacCopW : 0, therm: hours > 0 ? hvacThermE / hours : 0, energyKWh: hvacE, cabinTStart: cabinTStart, cabinTEnd: cabinT };
+    return { energyKWh: energy, tbStart: tbStart, tbEnd: Tb, aeroKWh: aeroE, rollKWh: rollE, accelKWh: accelE, gradeKWh: gradeE, altKWh: altE, auxKWh: auxE, heaterKWh: heaterE, heaterSec: heaterE / VL.tuneVal('heaterPower') * 3600, regenKWh: regenE, driveLossKWh: driveLoss, ohmicKWh: ohmicE, auxKW: VL.tuneVal('auxBase') + avgHvacKW, hvacKW: avgHvacKW, hvac, hvacKWh: hvacE, cabinTStart: cabinTStart, cabinTEnd: cabinT, hours };
   };
 
   // 充电功率曲线（按 SOC 分段线性；低功率交流桩几乎不衰减）
@@ -5109,8 +5237,8 @@ body.modal-open{overflow:hidden}
         const pre = '';
         const hv = current.res.hvac, kw = hv.kw || 0, base = VL.AUX_BASE;
         if (!state.hvacOn || hv.mode === 'off') return pre + '空调关闭 · 仅基础电器 ' + base.toFixed(2) + ' kW';
-        if (hv.mode === 'heating') return pre + (kw < 0.8 ? '空调微调 ' : '暖风制热 ') + kw.toFixed(1) + ' kW · COP ' + (hv.cop || 0).toFixed(1) + ' · 电器合计 ' + (base + kw).toFixed(2) + ' kW';
-        if (hv.mode === 'cooling') return pre + '制冷除湿 ' + kw.toFixed(2) + ' kW · COP ' + (hv.cop || 0).toFixed(1) + ' · 电器合计 ' + (base + kw).toFixed(2) + ' kW';
+        if (hv.mode === 'heating') return pre + (kw < 0.8 ? '空调微调 ' : '暖风制热 ') + kw.toFixed(1) + ' kW（周期平均，含座舱升温）· COP ' + (hv.cop || 0).toFixed(1) + ' · 座舱 ' + (hv.cabinTStart != null ? hv.cabinTStart.toFixed(0) : '—') + '→' + (hv.cabinTEnd != null ? hv.cabinTEnd.toFixed(0) : '—') + '°C · 电器合计 ' + (base + kw).toFixed(2) + ' kW';
+        if (hv.mode === 'cooling') return pre + '制冷除湿 ' + kw.toFixed(2) + ' kW（周期平均，含座舱降温）· COP ' + (hv.cop || 0).toFixed(1) + ' · 座舱 ' + (hv.cabinTStart != null ? hv.cabinTStart.toFixed(0) : '—') + '→' + (hv.cabinTEnd != null ? hv.cabinTEnd.toFixed(0) : '—') + '°C · 电器合计 ' + (base + kw).toFixed(2) + ' kW';
         return pre + '通风待机 ' + kw.toFixed(2) + ' kW · 电器合计 ' + (base + kw).toFixed(2) + ' kW';
       }
     });
@@ -6881,6 +7009,18 @@ body.modal-open{overflow:hidden}
   const MAP_MIN_Z = 2; // v5.32 允许更小缩放级别，手机端长距离路线（如北京→喀什）也能完整显示
   let planSeq = 0, recomputeTimer = 0;
   let lastTrip = null, plannedStops = [], overpassDown = false;
+  // v5.47 出发状态：座舱/电池起始温度（室外或自定义）
+  let tripInit = null;
+  function seasonComfort(d) {
+    const m = ((d || new Date()).getMonth() + 1);
+    if (m === 12 || m <= 2) return { season: 'winter', label: '冬季', cabin: 26, batt: 10 };
+    if (m >= 6 && m <= 8) return { season: 'summer', label: '夏季', cabin: 24, batt: 25 };
+    return { season: 'mild', label: '春秋', cabin: 22, batt: 20 };
+  }
+  function ensureTripInit() {
+    if (!tripInit) { const s = seasonComfort(departDate()); tripInit = { cabinMode: 'outdoor', cabinTemp: s.cabin, battMode: 'outdoor', battTemp: s.batt }; }
+    return tripInit;
+  }
   const playback = { active: false, hold: false, paused: false, speed: 0, power: 0, cons: 0, range: 0, progress: 0, charging: false, lat: null, lon: null, distKm: 0, seek: null };
   if (VL) VL.TripPlayback = playback;
 
@@ -7205,20 +7345,21 @@ body.modal-open{overflow:hidden}
 
   // ---------- trip computation ----------
   function chargeEffFor(power) { return power <= VL.tuneVal('chargeAcLimit') ? VL.tuneVal('chargeAcEff') : (power <= VL.tuneVal('chargeDcLimit') ? VL.tuneVal('chargeEffDc') : VL.tuneVal('chargeEffSuper')); }
-  function segEval(sg, car, distKm, speed, startTb, preheatLeft) {
+  function segEval(sg, car, distKm, speed, startTb, preheatLeft, cabinT) {
+    const cabinStart = cabinT != null ? cabinT : sg.temp;
     const carP = preheatLeft != null ? Object.assign({}, car, { preheatLeft: preheatLeft }) : car;
     // 基准 E0~E5 不启用预热（仅 actual 启用），避免基准里的预热耗电被算进“低温效率”
     const carBase = Object.assign({}, carP, { preheat: false, preheatLeft: 0 });
-    const base = { distKm: distKm, speedKmh: speed, speedEndKmh: sg.speedEndKmh, temp: 23, humidity: 50, altitude: 0, headwind: 0, slopePct: 0, startTb: 23 };
+    const base = { distKm: distKm, speedKmh: speed, speedEndKmh: sg.speedEndKmh, temp: 23, humidity: 50, altitude: 0, headwind: 0, slopePct: 0, startTb: 23, startCabinT: 23 };
     const r0 = VL.tripSegment(base, carBase), E0 = r0.energyKWh;
     const baseAccel = r0.accelKWh != null ? r0.accelKWh : Math.max(0, E0 - r0.aeroKWh - r0.rollKWh - r0.driveLossKWh - r0.auxKWh + r0.regenKWh);
     const baseParts = { aero: r0.aeroKWh, roll: r0.rollKWh, drive: r0.driveLossKWh, ohmic: r0.ohmicKWh || 0, aux: r0.auxKWh, accel: baseAccel, regen: -r0.regenKWh };
-    const t1 = Object.assign({}, base, { temp: sg.temp }), E1 = VL.tripSegment(t1, carBase).energyKWh;
+    const t1 = Object.assign({}, base, { temp: sg.temp, startCabinT: cabinStart }), E1 = VL.tripSegment(t1, carBase).energyKWh;
     const t2 = Object.assign({}, t1, { humidity: sg.humidity }), E2 = VL.tripSegment(t2, carBase).energyKWh;
     const t3 = Object.assign({}, t2, { altitude: sg.altitude }), E3 = VL.tripSegment(t3, carBase).energyKWh;
     const t4 = Object.assign({}, t3, { headwind: sg.headwind }), E4 = VL.tripSegment(t4, carBase).energyKWh;
     const t5 = Object.assign({}, t4, { slopePct: sg.slopePct }), r5 = VL.tripSegment(t5, carBase), E5 = r5.energyKWh;
-    const actual = VL.tripSegment(Object.assign({}, t5, { startTb: startTb }), carP);
+    const actual = VL.tripSegment(Object.assign({}, t5, { startTb: startTb, startCabinT: cabinStart }), carP);
     // 温度拆分：空调（HVAC）、温度风阻（气温→空气密度）、驱动效率（低温 η 下降）、动能回收效率（低温回收系数下降）
     const carNoHvac = Object.assign({}, carBase, { hvacOn: false });
     const E0h = VL.tripSegment(base, carNoHvac).energyKWh, E1h = VL.tripSegment(t1, carNoHvac).energyKWh;
@@ -7227,7 +7368,7 @@ body.modal-open{overflow:hidden}
     const carRegenOff = Object.assign({}, carNoHvac, { regenColdOff: true });
     const t1NoCold = VL.tripSegment(t1, carNoCold).energyKWh, baseNoCold = VL.tripSegment(base, carNoCold).energyKWh;
     const t1RegenOff = VL.tripSegment(t1, carRegenOff).energyKWh;
-    const t5Actual = Object.assign({}, t5, { startTb: startTb });
+    const t5Actual = Object.assign({}, t5, { startTb: startTb, startCabinT: cabinStart });
     const actualNoCold = VL.tripSegment(t5Actual, Object.assign({}, carP, { coldEtaOff: true, regenColdOff: true }));
     const actualRegenOff = VL.tripSegment(t5Actual, Object.assign({}, carP, { regenColdOff: true }));
     const tempWind = t1NoCold - baseNoCold;
@@ -7251,15 +7392,17 @@ body.modal-open{overflow:hidden}
     const originTemp = (data.env.samples && data.env.samples[0] && isFinite(data.env.samples[0].temp)) ? data.env.samples[0].temp : segs[0].temp;
     const tripHvacOn = true;
     const tripHvacSet = originTemp <= 15 ? 26 : originTemp >= 25 ? 24 : 22;
-    const car = { name: (VL.PRESETS[st.preset] && VL.PRESETS[st.preset].name) || '', cd: specs.cd, area: specs.area, crr: specs.crrEff, mass: specs.curbMass + st.payload + (specs.awdMass || 0), battery: st.vehicle.battery, batteryType: btype, hvacOn: tripHvacOn, hvacSet: tripHvacSet, preheat: !!st.preheat, taperExp: specs.chargeTaper, awdEtaFactor: specs.awdEtaFactor || 1, awdDragKW: specs.awdDragKW || 0 };
+    const car = { name: (VL.PRESETS[st.preset] && VL.PRESETS[st.preset].name) || '', cd: specs.cd, area: specs.area, crr: specs.crrEff, mass: specs.curbMass + st.payload + (specs.awdMass || 0), battery: st.vehicle.battery, batteryType: btype, hvacOn: tripHvacOn, hvacSet: tripHvacSet, preheat: !!st.preheat, taperExp: specs.chargeTaper, awdEtaFactor: specs.awdEtaFactor || 1, awdDragKW: specs.awdDragKW || 0, cabinVolume: specs.cabinVolume || 3.0, cabinSizeFactor: specs.cabinSizeFactor || 1 };
     const carPeak = specs.chargePeakKW || 999, taper = specs.chargeTaper != null ? specs.chargeTaper : 1;
     let _sd = 0, _st = 0;
     segs.forEach(sg => { const a0 = sg.speedKmh || 90, a1 = sg.speedEndKmh != null ? sg.speedEndKmh : a0, sp = clamp((a0 + a1) / 2, 15, 140); _sd += sg.distKm; _st += sg.distKm / sp; });
     const routeAvgSpeed = _st > 0 ? _sd / _st : 90;
     let reserveSoc = Math.min(opts.reserveSoc, opts.chargeTo - 10); if (reserveSoc < 5) reserveSoc = 5;
-    // 出发电池温度：自动模式取环境温度（始发地）；手动模式沿用页面电池温度
+    // v5.47：出发时座舱/电池起始温度由开始规划弹窗选择（室外温度或自定义温度）
     const amb0 = segs[0].temp;
-    let Tb = st.batteryTempMode === 'manual' ? st.batteryTemp : amb0, TbStart = Tb;
+    const cabinStartT = opts.cabinMode === 'custom' ? clamp(opts.cabinTemp != null ? +opts.cabinTemp : originTemp, -20, 40) : amb0;
+    let cabinT = cabinStartT;
+    let Tb = opts.battMode === 'custom' ? clamp(opts.battTemp != null ? +opts.battTemp : 10, -20, 45) : amb0, TbStart = Tb;
     let preheatLeft = st.preheat ? VL.HEATER_MAX_SEC : 0; // 单次预热最长 30 分钟
     const usableAt = tb => nominal * VL.tempUsableFactor(btype, tb); // 温度联动最大可用电量
     let socPct = clamp(opts.startSoc, 0, 100), ambientNow = amb0;
@@ -7272,7 +7415,7 @@ body.modal-open{overflow:hidden}
     const depart = data.env.departAt || new Date();
     let curSub = null;
     function startSub(name, km, tb) {
-      curSub = { startName: name || '起点', endName: '', kmStart: km, kmEnd: km, distKm: 0, driveSec: 0, energy: 0, baseE: 0, baseParts: { aero: 0, roll: 0, drive: 0, ohmic: 0, aux: 0, accel: 0, regen: 0 }, avgSpeed: 0, avgCons: 0, factors: zeroFac(), tempStart: null, tempEnd: null, tempMin: Infinity, tempMax: -Infinity, altStart: null, altEnd: null, altMin: Infinity, altMax: -Infinity, tbStart: tb, tbEnd: tb, socStart: socPct, arriveSoc: 0, points: [], charge: null };
+      curSub = { startName: name || '起点', endName: '', kmStart: km, kmEnd: km, distKm: 0, driveSec: 0, energy: 0, baseE: 0, baseParts: { aero: 0, roll: 0, drive: 0, ohmic: 0, aux: 0, accel: 0, regen: 0 }, avgSpeed: 0, avgCons: 0, factors: zeroFac(), tempStart: null, tempEnd: null, tempMin: Infinity, tempMax: -Infinity, altStart: null, altEnd: null, altMin: Infinity, altMax: -Infinity, tbStart: tb, tbEnd: tb, cabinStart: null, cabinEnd: null, socStart: socPct, arriveSoc: 0, points: [], charge: null };
     }
     function addDriveSeg(sg, kmStart, kmEnd, speed, ev, dtSec) {
       if (!curSub) startSub(names[sg.leg] || '起点', kmStart, Tb);
@@ -7287,6 +7430,10 @@ body.modal-open{overflow:hidden}
       curSub.altMin = Math.min(curSub.altMin, sg.altitude); curSub.altMax = Math.max(curSub.altMax, sg.altitude);
       const tbSegStart = ev.actual && ev.actual.tbStart != null ? ev.actual.tbStart : Tb;
       const tbSegEnd = ev.actual && ev.actual.tbEnd != null ? ev.actual.tbEnd : Tb;
+      const cabinSegStart = ev.actual && ev.actual.cabinTStart != null ? ev.actual.cabinTStart : cabinT;
+      const cabinSegEnd = ev.actual && ev.actual.cabinTEnd != null ? ev.actual.cabinTEnd : cabinT;
+      if (curSub.cabinStart == null) curSub.cabinStart = cabinSegStart;
+      curSub.cabinEnd = cabinSegEnd;
       curSub.points.push({ km: kmStart, speed: speed, temp: sg.temp, alt: sg.altitude, tb: tbSegStart });
       curSub.points.push({ km: kmEnd, speed: speed, temp: sg.temp, alt: sg.altitude, tb: tbSegEnd });
     }
@@ -7330,11 +7477,11 @@ body.modal-open{overflow:hidden}
       while (distLeft > 0.05 && guard++ < 24) {
         const fracPerKm = (fracEnd - fracStart) / Math.max(0.01, sg.distKm);
         const segCar = Object.assign({}, car, { crr: car.crr * (sg.precip > 0.2 ? 1.04 : 1) });
-        const evFull = segEval(sg, segCar, distLeft, speed, Tb, preheatLeft);
+        const evFull = segEval(sg, segCar, distLeft, speed, Tb, preheatLeft, cabinT);
         const full = evFull.actual;
         const availE = Math.max(0, (socPct / 100) * usableAt(Tb) - segReserve);
         if (full.energyKWh <= availE || distLeft < 0.2) {
-          Tb = full.tbEnd; preheatLeft = Math.max(0, preheatLeft - (full.heaterSec || 0)); socPct = Math.max(0, socPct - full.energyKWh * 100 / usableAt(Tb)); totalE += full.energyKWh; baseTotal += evFull.baseE;
+          Tb = full.tbEnd; cabinT = full.cabinTEnd != null ? full.cabinTEnd : cabinT; preheatLeft = Math.max(0, preheatLeft - (full.heaterSec || 0)); socPct = Math.max(0, socPct - full.energyKWh * 100 / usableAt(Tb)); totalE += full.energyKWh; baseTotal += evFull.baseE;
           Object.keys(facTotal).forEach(k => { facTotal[k] += evFull.factors[k]; });
           const dtSec = full.hours * 3600; driveSec += dtSec; timeSec += dtSec;
           addDriveSeg(sg, distKm, distKm + distLeft, speed, evFull, dtSec);
@@ -7343,8 +7490,8 @@ body.modal-open{overflow:hidden}
         } else {
           const fracUse = clamp(availE / Math.max(full.energyKWh, 0.01), 0, 1);
           const partDist = Math.max(0.1, distLeft * fracUse);
-          const evPart = segEval(sg, segCar, partDist, speed, Tb, preheatLeft), part = evPart.actual;
-          Tb = part.tbEnd; preheatLeft = Math.max(0, preheatLeft - (part.heaterSec || 0)); socPct = Math.max(0, socPct - part.energyKWh * 100 / usableAt(Tb)); totalE += part.energyKWh; baseTotal += evPart.baseE;
+          const evPart = segEval(sg, segCar, partDist, speed, Tb, preheatLeft, cabinT), part = evPart.actual;
+          Tb = part.tbEnd; cabinT = part.cabinTEnd != null ? part.cabinTEnd : cabinT; preheatLeft = Math.max(0, preheatLeft - (part.heaterSec || 0)); socPct = Math.max(0, socPct - part.energyKWh * 100 / usableAt(Tb)); totalE += part.energyKWh; baseTotal += evPart.baseE;
           Object.keys(facTotal).forEach(k => { facTotal[k] += evPart.factors[k]; });
           const dtSec = part.hours * 3600; driveSec += dtSec; timeSec += dtSec;
           addDriveSeg(sg, distKm, distKm + partDist, speed, evPart, dtSec);
@@ -7386,7 +7533,9 @@ body.modal-open{overflow:hidden}
       rows: rows, stops: stops, subTrips: subTrips, baseParts: basePartsTotal, nominal: nominal, soh: soh, btype: btype, reserveSoc: reserveSoc, chargeTo: opts.chargeTo, power: opts.power, carPeak: carPeak, taper: taper, speed: routeAvgSpeed, chargeEff: chargeEff,
       distKm: distKm, driveSec: driveSec, chargeSec: chargeSec, totalSec: driveSec + chargeSec, totalE: totalE, baseTotal: baseTotal, facTotal: facTotal, avgCons: avgCons,
       gridTotal: gridTotal, lossTotal: lossTotal,
-      startSoc: opts.startSoc, arriveSoc: socPct, TbStart: TbStart, TbEnd: Tb, usablePctStart: VL.tempUsableFactor(btype, TbStart) * 100, usablePctEnd: VL.tempUsableFactor(btype, Tb) * 100, departAt: depart, env: data.env, hvacOn: tripHvacOn, hvacSet: tripHvacSet
+      startSoc: opts.startSoc, arriveSoc: socPct, TbStart: TbStart, TbEnd: Tb, usablePctStart: VL.tempUsableFactor(btype, TbStart) * 100, usablePctEnd: VL.tempUsableFactor(btype, Tb) * 100, departAt: depart, env: data.env, hvacOn: tripHvacOn, hvacSet: tripHvacSet,
+      cabinStartT: cabinStartT, cabinEndT: cabinT, cabinInitMode: opts.cabinMode || 'outdoor', cabinInitTemp: opts.cabinTemp != null ? +opts.cabinTemp : null,
+      battInitMode: opts.battMode || 'outdoor', battInitTemp: opts.battTemp != null ? +opts.battTemp : null
     };
   }
 
@@ -7449,18 +7598,19 @@ body.modal-open{overflow:hidden}
     html += '<div class="trip-cond">' +
       '<span>出发时间 <b>' + depTxt + '</b></span>' +
       '<span>座舱空调 <b>' + (trip.hvacOn ? '开 ' + trip.hvacSet.toFixed(0) + '°C' : '关（随页面设定）') + '</b></span>' +
+      '<span>座舱 <b>' + (trip.cabinStartT != null ? trip.cabinStartT.toFixed(1) + '°C → ' + trip.cabinEndT.toFixed(1) + '°C' : '—') + '</b>（起始 ' + (trip.cabinInitMode === 'custom' ? '自定义 ' + (+trip.cabinInitTemp).toFixed(0) + '°C' : '室外温度') + '）</span>' +
       '<span>沿途气温（最低~最高） <b>' + env.tempMin.toFixed(0) + '~' + env.tempMax.toFixed(0) + '°C</b></span>' +
       '<span>平均湿度 <b>' + env.humAvg.toFixed(0) + '%</b></span>' +
       '<span>海拔 <b>' + env.altMin.toFixed(0) + '~' + env.altMax.toFixed(0) + ' m</b></span>' +
       '<span>平均逆风 <b>' + (env.headwindAvg >= 0 ? '+' : '') + env.headwindAvg.toFixed(1) + ' m/s</b></span>' +
       '<span>出发电量 <b>' + trip.startSoc.toFixed(0) + '%</b> → 到达 <b>' + trip.arriveSoc.toFixed(1) + '%</b></span>' +
       '<span>充电 <b>' + trip.stops.length + ' 次</b>（自动规划 <b>' + plannedStops.length + '</b>）· 充电效率 ' + Math.round(trip.chargeEff * 100) + '% · 车型峰值 <b>' + trip.carPeak + ' kW</b></span>' +
-      '<span>电池 <b>' + trip.TbStart.toFixed(0) + '°C → ' + trip.TbEnd.toFixed(0) + '°C</b> · 可用 <b>' + (trip.usablePctStart != null ? trip.usablePctStart.toFixed(0) : 100) + '% → ' + (trip.usablePctEnd != null ? trip.usablePctEnd.toFixed(0) : 100) + '%</b></span>' +
+      '<span>电池 <b>' + trip.TbStart.toFixed(0) + '°C → ' + trip.TbEnd.toFixed(0) + '°C</b>（起始 ' + (trip.battInitMode === 'custom' ? '自定义 ' + (+trip.battInitTemp).toFixed(0) + '°C' : '室外温度') + '）· 可用 <b>' + (trip.usablePctStart != null ? trip.usablePctStart.toFixed(0) : 100) + '% → ' + (trip.usablePctEnd != null ? trip.usablePctEnd.toFixed(0) : 100) + '%</b></span>' +
       '<span>数据源 <b>' + srcTxt + '</b></span>' +
       '</div>';
     const ft = trip.facTotal, sumDelta = trip.totalE - trip.baseTotal;
     const facTip = {
-      temp: '公式：温度 = E(实际气温, 含空调) − E(23°C, 含空调)。其中 空调 = [E(气温,空调开)−E(23°C,空调开)] − [E(气温,空调关)−E(23°C,空调关)]，空调功率 = 热负荷 / COP（制热 COP=clamp(3.5−0.058ΔT,1.55,3.5)；制冷 COP=clamp(3.7−0.028ΔT,2.1,3.7)）；温度项另拆四项：驱动效率 = 低温下 η=η0×(1−max(0,12−Tb)×0.0035) 下降带来的额外耗电；动能回收效率 = 低温回收系数 clamp(1−max(0,12−Tb)×(0.026 LFP/0.018 NMC),0.35,1) 下降减少的回收；温度风阻 = 气温偏离 23°C 使空气密度 ρ 变化导致的风阻差；低温内阻 = 行驶内阻热损耗 I²R(Tb) 随温度的变化（低温内阻升高，变成热的化学能计入电耗；可逆容量下降只影响可用电量/续航，不计入电耗）',
+      temp: '公式：温度 = E(实际气温, 含空调) − E(23°C, 含空调)。座舱按一阶热容模型逐秒积分：dTc/dt = clamp((Tset−Tc)/τ, 0, rmax)（制热 rmax=2.5°C/min、制冷 rmax=2.0°C/min、τ=360s，兼顾人体舒适），所需热功率 Q = C_cabin·dTc/dt + UA·(Tc−Tamb) + 基础/除霜/除湿负荷，电功率 = Q / COP（制热 COP=clamp(3.5−0.058ΔT,1.55,3.5)；制冷 COP=clamp(3.7−0.028ΔT,2.1,3.7)）；C_cabin 随车型座舱容积（L×W×H×车身形态系数）变化，UA 按座舱容积^(2/3)缩放；短途按实际行驶时间积分，只计算已发生的升温/降温能耗。其中 空调 = [E(气温,空调开)−E(23°C,空调开)] − [E(气温,空调关)−E(23°C,空调关)]；温度项另拆四项：驱动效率 = 低温下 η=η0×(1−max(0,12−Tb)×0.0035) 下降带来的额外耗电；动能回收效率 = 低温回收系数 clamp(1−max(0,12−Tb)×(0.026 LFP/0.018 NMC),0.35,1) 下降减少的回收；温度风阻 = 气温偏离 23°C 使空气密度 ρ 变化导致的风阻差；低温内阻 = 行驶内阻热损耗 I²R(Tb) 随温度的变化（低温内阻升高，变成热的化学能计入电耗；可逆容量下降只影响可用电量/续航，不计入电耗）',
       air: '公式：空气密度 = 同一温度与空调状态下 E(实际海拔) − E(海平面)；ρ=p/(287.058T)+pv/(461.495T)，p=101325×(1−2.25577e−5·h)^5.25588',
       alt: '公式：海拔势能 = Σ m·g·Δh/η（上坡耗电）；下坡回收 = Σ m·g·Δh×η_reg×k_regen×0.92（Δh<0）',
       wind: '公式：风 = E(实际逆风) − E(无风)，气动阻力 Fa=0.5·ρ·Cd·A·(v+v_wind)²，逆风 v_wind>0 增阻、顺风减小',
@@ -7510,6 +7660,7 @@ body.modal-open{overflow:hidden}
           '<div><label>行驶区间段</label><b class="st-range-num">' + Math.round(st.kmStart) + '–<br>' + Math.round(st.kmEnd) + '<i>km</i></b></div>' +
           '<div><label>到达电量</label><b>' + st.arriveSoc.toFixed(1) + '<i>%</i></b></div>' +
           '<div><label>电池温度</label><b>' + (st.tbStart != null ? (Math.abs(st.tbStart) < 0.05 ? 0 : st.tbStart).toFixed(1) + '→' + (Math.abs(st.tbEnd) < 0.05 ? 0 : st.tbEnd).toFixed(1) + '<i>°C</i>' : '—') + '</b></div>' +
+          '<div><label>座舱温度</label><b>' + (st.cabinStart != null ? st.cabinStart.toFixed(1) + '→' + (st.cabinEnd != null ? st.cabinEnd : st.cabinStart).toFixed(1) + '<i>°C</i>' : '—') + '</b></div>' +
         '</div>' +
         '<div class="st-charts">' +
           '<div class="st-chart"><label title="时速图（' + Math.round(st.kmStart) + '–' + Math.round(st.kmEnd) + ' 公里 · km/h）">时速 km/h</label>' + sparkSvg(st.points, 'speed', '#1b1e1a', '', st.kmStart, st.kmEnd) + '</div>' +
@@ -7540,7 +7691,7 @@ body.modal-open{overflow:hidden}
       '<div class="fold-body">' +
         '<div class="trip-curve-box"><div><canvas id="tripCurveCanvas"></canvas></div>' +
           '<div class="trip-curve-note" id="tripCurveNote"></div></div>' +
-        '<div class="trip-notes">说明：充电时长按当前车型的电池容量、化学体系（' + (trip.btype === 'lfp' ? 'LFP' : 'NMC') + '）、车型峰值充电功率（由官方快充时间校准）与锥度曲线、充电桩功率、电池温度衰减积分得到（实际功率取「充电桩功率」与「车型峰值」的较小值；比亚迪闪充车型采用闪充曲线，1500 kW 闪充下 10→97% 约 9 分钟）；行驶时长与能耗按路段限速分段模拟（根据高德 / OSRM 道路名称与编号推断：高速 120、快速/高架/环路 100、国道 80、省道 70、城市道路 60–80 km/h），逐段计算能耗后求和得到总能耗、平均电耗与平均时速；温度 / 空气密度 / 海拔 / 风 / 电池温度按逐段顺序分解，正值为额外能耗损失、负值为收益（温度：空调负荷与电池/驱动效率变化；空气密度：海拔升高、空气密度降低，风阻减小；海拔：车重×高差势能，上坡耗电、下坡回收；风：逆风增阻、顺风减阻；电池温度：低温效率/回收受限与主动预热）；电池温度按「行驶产热 + 车速相关风冷 + 充电升温 + 主动预热」动态演化，并联动低温驱动效率、回收功率与最大可用电量；计算式：温度 = E(实际气温) − E(23°C)（空调项取 HVAC 功率差；驱动效率、动能回收效率、温度风阻三项按低温 η、低温回收系数与气温→空气密度分别对比基准）；电池预热 = ' + VL.tuneVal('heaterPower').toFixed(1) + ' kW × 加热时长（≤' + Math.round(VL.tuneVal('heaterMaxSec') / 60) + ' 分钟或至 ' + VL.tuneVal('heaterTarget') + '°C），基准能耗 = 按 23°C / 湿度 50% / 海平面 0 m / 无风 / 平路 / 电池 23°C / 不预热（保持当前空调开关状态）逐段计算的能耗，包含空气阻力、滚动阻力、加速与回收、驱动损耗、基础电器及 23°C 下的空调负荷；实际全程 = 基准 + 温度（空调/驱动效率/动能回收效率/温度风阻）+ 空气密度 + 海拔 + 风 + 电池预热；沿途天气、海拔、风向风速来自 Open-Meteo，路线优先高德驾车路线、不可用时回退 OSRM 或离线估算（内置城市坐标与当前环境设定）。</div>' +
+        '<div class="trip-notes">说明：充电时长按当前车型的电池容量、化学体系（' + (trip.btype === 'lfp' ? 'LFP' : 'NMC') + '）、车型峰值充电功率（由官方快充时间校准）与锥度曲线、充电桩功率、电池温度衰减积分得到（实际功率取「充电桩功率」与「车型峰值」的较小值；比亚迪闪充车型采用闪充曲线，1500 kW 闪充下 10→97% 约 9 分钟）；行驶时长与能耗按路段限速分段模拟（根据高德 / OSRM 道路名称与编号推断：高速 120、快速/高架/环路 100、国道 80、省道 70、城市道路 60–80 km/h），逐段计算能耗后求和得到总能耗、平均电耗与平均时速；温度 / 空气密度 / 海拔 / 风 / 电池温度按逐段顺序分解，正值为额外能耗损失、负值为收益（温度：空调负荷与电池/驱动效率变化；空气密度：海拔升高、空气密度降低，风阻减小；海拔：车重×高差势能，上坡耗电、下坡回收；风：逆风增阻、顺风减阻；电池温度：低温效率/回收受限与主动预热）；电池温度按「行驶产热 + 车速相关风冷 + 充电升温 + 主动预热」动态演化，并联动低温驱动效率、回收功率与最大可用电量；座舱温度按一阶热容模型随行驶时间连续演化（dTc/dt = clamp((Tset−Tc)/τ, 0, rmax)，制热 rmax=2.5°C/min、制冷 2.0°C/min、τ=360s；C_cabin 与 UA 随车型座舱容积/空间缩放），短途只计算实际行驶时间内发生的升温/降温能耗；计算式：温度 = E(实际气温) − E(23°C)（空调项取 HVAC 功率差；驱动效率、动能回收效率、温度风阻三项按低温 η、低温回收系数与气温→空气密度分别对比基准）；电池预热 = ' + VL.tuneVal('heaterPower').toFixed(1) + ' kW × 加热时长（≤' + Math.round(VL.tuneVal('heaterMaxSec') / 60) + ' 分钟或至 ' + VL.tuneVal('heaterTarget') + '°C），基准能耗 = 按 23°C / 湿度 50% / 海平面 0 m / 无风 / 平路 / 电池 23°C / 不预热（保持当前空调开关状态）逐段计算的能耗，包含空气阻力、滚动阻力、加速与回收、驱动损耗、基础电器及 23°C 下的空调负荷；实际全程 = 基准 + 温度（空调/驱动效率/动能回收效率/温度风阻）+ 空气密度 + 海拔 + 风 + 电池预热；沿途天气、海拔、风向风速来自 Open-Meteo，路线优先高德驾车路线、不可用时回退 OSRM 或离线估算（内置城市坐标与当前环境设定）。</div>' +
       '</div></div>';
     box.innerHTML = html;
     try { enhanceTripCards(box); } catch (e) { /* v5.27 卡片详情增强不阻塞主流程 */ }
@@ -7825,7 +7976,7 @@ body.modal-open{overflow:hidden}
         '<button class="tw-del" title="删除" aria-label="删除">×</button>';
       const inp = row.querySelector('input');
       inp.addEventListener('input', e => { wp.name = e.target.value; markRouteStale(); });
-      inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); plan(); } });
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); openTripInitModal(); } });
       attachAuto(inp);
       const sel = row.querySelector('select'); if (sel) sel.addEventListener('change', e => { wp.power = +e.target.value; markRouteStale(); });
       row.querySelector('.tw-del').onclick = () => { waypoints = waypoints.filter(x => x.id !== wp.id); renderWaypoints(); markRouteStale(); };
@@ -8006,7 +8157,50 @@ body.modal-open{overflow:hidden}
     let reserveSoc = numVal('tripSocReserve', 10, 5, 50);
     if (reserveSoc > chargeTo - 10) { reserveSoc = Math.max(5, chargeTo - 10); const el = $('#tripSocReserve'); if (el) el.value = reserveSoc; }
     const power = +(($('#tripPower') || {}).value || 180);
-    return { startSoc, reserveSoc, chargeTo, power, depart: departDate() };
+    const ti = ensureTripInit();
+    return { startSoc, reserveSoc, chargeTo, power, depart: departDate(), cabinMode: ti.cabinMode, cabinTemp: ti.cabinTemp, battMode: ti.battMode, battTemp: ti.battTemp };
+  }
+  function syncTripInitInputs() {
+    const cm = document.querySelector('input[name="tripCabinMode"]:checked'), bm = document.querySelector('input[name="tripBattMode"]:checked');
+    const ci = $('#tripCabinTemp'), bi = $('#tripBattTemp');
+    if (ci) ci.disabled = !(cm && cm.value === 'custom');
+    if (bi) bi.disabled = !(bm && bm.value === 'custom');
+  }
+  function openTripInitModal() {
+    ensureTripInit();
+    const m = $('#tripInitModal'); if (!m) { plan(); return; }
+    const s = seasonComfort(departDate());
+    const ch = $('#tripCabinSeasonHint'), bh = $('#tripBattSeasonHint');
+    if (ch) ch.textContent = '（' + s.label + '舒适 ' + s.cabin + '°C）';
+    if (bh) bh.textContent = '（' + s.label + ' ' + s.batt + '°C）';
+    document.querySelectorAll('input[name="tripCabinMode"]').forEach(r => { r.checked = r.value === tripInit.cabinMode; });
+    document.querySelectorAll('input[name="tripBattMode"]').forEach(r => { r.checked = r.value === tripInit.battMode; });
+    const ci = $('#tripCabinTemp'), bi = $('#tripBattTemp');
+    if (ci) ci.value = tripInit.cabinTemp; if (bi) bi.value = tripInit.battTemp;
+    syncTripInitInputs();
+    m.classList.add('show'); m.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('modal-open');
+    setTimeout(() => { const f = m.querySelector('input[name="tripCabinMode"]:checked'); if (f) { try { f.focus({ preventScroll: true }); } catch (e) {} } }, 30);
+  }
+  function closeTripInitModal() {
+    const m = $('#tripInitModal'); if (!m) return;
+    m.classList.remove('show'); m.setAttribute('aria-hidden', 'true');
+    if (!document.querySelector('.modal.show')) document.body.classList.remove('modal-open');
+    const btn = $('#tripPlanBtn'); if (btn) { try { btn.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  function confirmTripInit() {
+    ensureTripInit();
+    const cm = document.querySelector('input[name="tripCabinMode"]:checked'), bm = document.querySelector('input[name="tripBattMode"]:checked');
+    const s = seasonComfort(departDate());
+    const ct = parseFloat(($('#tripCabinTemp') || {}).value), bt = parseFloat(($('#tripBattTemp') || {}).value);
+    tripInit.cabinMode = cm && cm.value === 'custom' ? 'custom' : 'outdoor';
+    tripInit.battMode = bm && bm.value === 'custom' ? 'custom' : 'outdoor';
+    tripInit.cabinTemp = clamp(isFinite(ct) ? ct : s.cabin, -20, 40);
+    tripInit.battTemp = clamp(isFinite(bt) ? bt : s.batt, -20, 45);
+    const ci = $('#tripCabinTemp'), bi = $('#tripBattTemp');
+    if (ci) ci.value = tripInit.cabinTemp; if (bi) bi.value = tripInit.battTemp;
+    closeTripInitModal();
+    plan();
   }
 
   function updateTripResults() {
@@ -8315,13 +8509,20 @@ body.modal-open{overflow:hidden}
   function bindUI() {
     $('#tripAddWaypoint').onclick = () => { waypoints.push({ id: Date.now() + Math.random(), name: '', type: 'via' }); renderWaypoints(); const ins = $$('#tripWaypoints input'); if (ins.length) ins[ins.length - 1].focus(); };
     $('#tripAddCharger').onclick = () => { waypoints.push({ id: Date.now() + Math.random(), name: '', type: 'charger', power: 180 }); renderWaypoints(); const ins = $$('#tripWaypoints input'); if (ins.length) ins[ins.length - 1].focus(); };
-    $('#tripPlanBtn').onclick = () => { plan(); };
+    $('#tripPlanBtn').onclick = () => { openTripInitModal(); };
+    const tiClose = $('#tripInitClose'), tiCancel = $('#tripInitCancel'), tiGo = $('#tripInitGo'), tiModal = $('#tripInitModal');
+    if (tiClose) tiClose.onclick = () => closeTripInitModal();
+    if (tiCancel) tiCancel.onclick = () => closeTripInitModal();
+    if (tiGo) tiGo.onclick = () => confirmTripInit();
+    if (tiModal) tiModal.addEventListener('click', e => { if (e.target === tiModal) closeTripInitModal(); });
+    document.querySelectorAll('input[name="tripCabinMode"],input[name="tripBattMode"]').forEach(r => r.addEventListener('change', syncTripInitInputs));
+    ['tripCabinTemp', 'tripBattTemp'].forEach(id => { const el = $('#' + id); if (el) el.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); confirmTripInit(); } }); });
     const tdClose = $('#tripDetailClose');
     if (tdClose) tdClose.onclick = () => closeTripDetail();
     const tdModal = $('#tripDetailModal');
     if (tdModal) tdModal.addEventListener('click', e => { if (e.target === tdModal) closeTripDetail(); });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape' && tdModal && tdModal.classList.contains('show')) closeTripDetail(); });
-    ['tripStart', 'tripEnd'].forEach(id => { const el = $('#' + id); if (el) { attachAuto(el); el.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) plan(); }); el.addEventListener('input', markRouteStale); } });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (tiModal && tiModal.classList.contains('show')) closeTripInitModal(); else if (tdModal && tdModal.classList.contains('show')) closeTripDetail(); } });
+    ['tripStart', 'tripEnd'].forEach(id => { const el = $('#' + id); if (el) { attachAuto(el); el.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) openTripInitModal(); }); el.addEventListener('input', markRouteStale); } });
     ['tripSocStart', 'tripSocReserve', 'tripSocCharge', 'tripPower'].forEach(id => { const el = $('#' + id); if (el) el.addEventListener('change', () => { if (VL.folds && VL.getState) { try { window.__evlabUpdateFolds && window.__evlabUpdateFolds(); } catch (e) {} } if (routeData) updateTripResults(); }); });
     const depEl = $('#tripDepart'); if (depEl) depEl.addEventListener('change', () => { if (routeData) plan(); });
     const scrub = $('#dockScrub');
@@ -8366,6 +8567,7 @@ body.modal-open{overflow:hidden}
     if (!$('#secTrip')) return;
     const dep = $('#tripDepart');
     if (dep && !dep.value) { const d = new Date(Date.now() + 10 * 60000); d.setMinutes(Math.ceil(d.getMinutes() / 10) * 10, 0, 0); dep.value = d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + 'T' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+    ensureTripInit();
     renderWaypoints();
     bindUI();
     renderResults(null);
