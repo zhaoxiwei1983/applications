@@ -667,8 +667,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acid);outline-o
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 
 /* 01 行驶与环境：两行两列对齐（图五） */
-.drive-layout{display:flex;flex-direction:column;align-items:stretch;gap:22px}
-.drive-row{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr);gap:24px;align-items:start}
+.drive-layout{display:flex;flex-direction:column;align-items:stretch;gap:6px}
+.drive-row{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr);gap:6px;align-items:start}
 .drive-pane{min-width:0}
 .drive-stack{display:flex;flex-direction:column;gap:14px;min-width:0}
 .std-box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:14px}
@@ -1702,6 +1702,10 @@ b.neg{color:#c24a22}
 .sub-trip-wrap.sub-fold > .fold-body{padding:0;border-top:0;margin-top:0}
 .fold > .fold-body.sub-fold-body{flex-direction:column;gap:6px}
 .fold.open > .fold-body.sub-fold-body{display:flex}
+.trip-curve-fold{margin-top:12px}
+.trip-curve-fold > .fold-body{padding:10px 12px 12px}
+.trip-curve-fold .trip-curve-box{margin-top:0}
+.trip-curve-fold .trip-notes{margin-top:8px}
 .trip-charge-fold{margin-top:12px}
 .trip-charge-fold > .fold-body{padding:2px 10px 10px}
 .trip-charge-fold .trip-fields{padding-top:8px}
@@ -2205,9 +2209,9 @@ b.neg{color:#c24a22}
         <div class="trip-grid">
           <div class="trip-form">
             <div class="sub-label">路线</div>
-            <div class="trip-loc-row"><span class="tl-dot start"></span><input id="tripStart" value="北京" placeholder="起点（城市 / 地址）" autocomplete="off"></div>
+            <div class="trip-loc-row"><span class="tl-dot start"></span><input id="tripStart" value="我的位置" placeholder="起点（城市 / 地址）" autocomplete="off"></div>
             <div id="tripWaypoints"></div>
-            <div class="trip-loc-row"><span class="tl-dot end"></span><input id="tripEnd" value="上海" placeholder="终点（城市 / 地址）" autocomplete="off"></div>
+            <div class="trip-loc-row"><span class="tl-dot end"></span><input id="tripEnd" value="" placeholder="终点（城市 / 地址）" autocomplete="off" autofocus></div>
             <div class="trip-add-row">
               <button class="btn-line" id="tripAddWaypoint">＋ 添加途经点</button>
               <button class="btn-line" id="tripAddCharger">＋ 添加充电站</button>
@@ -4759,11 +4763,38 @@ b.neg{color:#c24a22}
     const fr = $('#btnFloatReset'); if (fr) fr.classList.toggle('show', show && stateModified());
     const ft = $('#btnFloatTop'); if (ft) ft.classList.toggle('show', y > 420);
   }
-  // v5.31：右侧导航栏当前分区高亮
+  // v5.43：右侧目录顺序与高亮跟随实际区块顺序（后台调整顺序后自动同步）
+  function syncRailOrder() {
+    const nav = $('#railNav'), host = $('main.sheet .wrap'); if (!nav || !host) return;
+    const order = [];
+    $$('section.block', host).forEach(sec => {
+      if (sec.parentElement !== host) return;
+      const visible = getComputedStyle(sec).display !== 'none';
+      const btn = nav.querySelector('button[data-goto="' + sec.id + '"]');
+      if (btn) btn.style.display = visible ? '' : 'none';
+      if (visible) {
+        order.push(sec.id);
+        if (sec.id === 'secDrive' && document.getElementById('drive-atlas')) order.push('drive-atlas');
+      }
+    });
+    const atlasBtn = nav.querySelector('button[data-goto="drive-atlas"]');
+    if (atlasBtn) atlasBtn.style.display = document.getElementById('drive-atlas') ? '' : 'none';
+    order.forEach(id => { const btn = nav.querySelector('button[data-goto="' + id + '"]'); if (btn) nav.appendChild(btn); });
+  }
   function syncRailNav() {
-    const secs = ['secModel', 'secSpecs', 'secBattery', 'secDrive', 'drive-atlas', 'secWheel', 'secTrip', 'secGarage'];
+    const host = $('main.sheet .wrap');
+    const secs = [];
+    if (host) {
+      $$('section.block', host).forEach(sec => {
+        if (sec.parentElement !== host) return;
+        if (getComputedStyle(sec).display === 'none') return;
+        secs.push(sec.id);
+        if (sec.id === 'secDrive' && document.getElementById('drive-atlas')) secs.push('drive-atlas');
+      });
+    }
     let cur = '';
-    const y = (window.scrollY || 0) + 150;
+    const dockH = parseInt(document.documentElement.style.getPropertyValue('--dock-h'), 10) || 64;
+    const y = (window.scrollY || 0) + dockH + 80;
     secs.forEach(id => {
       const el = document.getElementById(id); if (!el) return;
       const top = el.getBoundingClientRect().top + (window.scrollY || 0);
@@ -6082,7 +6113,7 @@ b.neg{color:#c24a22}
     $('#resCons').textContent = r.cons.toFixed(1);
     $('#resRange').textContent = Math.round(r.range);
     $('#resCost').textContent = r.cost100.toFixed(1);
-    const consLabel = isSteady ? '定速电耗' : ((VL.CYCLES[state.cycle] ? VL.CYCLES[state.cycle].name : '') + '电耗');
+    const consLabel = isSteady ? ('定速 ' + state.speed + ' km/h 电耗') : ((VL.CYCLES[state.cycle] ? VL.CYCLES[state.cycle].name : '') + '电耗');
     const rcl = $('#resConsLabel'); if (rcl) rcl.textContent = consLabel;
     const scl = $('#scConsLabel'); if (scl) scl.textContent = consLabel;
     const dcl = $('#dockConsLabel'); if (dcl) dcl.textContent = consLabel;
@@ -6587,9 +6618,12 @@ b.neg{color:#c24a22}
         try { localStorage.setItem(FOLD_KEY, JSON.stringify(saved)); } catch (e) { /* ignore */ }
       }
     }
-    if (open && !wasOpen && el.querySelector('#traceChart')) {
-      const redraw = function () { try { sizeCharts(); drawTrace(); } catch (e) { /* ignore */ } };
-      if (window.requestAnimationFrame) requestAnimationFrame(redraw); else setTimeout(redraw, 0);
+    if (open && !wasOpen) {
+      try { document.dispatchEvent(new CustomEvent('evlab:foldopen', { detail: { el: el } })); } catch (e) { /* ignore */ }
+      if (el.querySelector('#traceChart')) {
+        const redraw = function () { try { sizeCharts(); drawTrace(); } catch (e) { /* ignore */ } };
+        if (window.requestAnimationFrame) requestAnimationFrame(redraw); else setTimeout(redraw, 0);
+      }
     }
     const fb = document.getElementById('btnFoldAll');
     if (fb) {
@@ -6703,7 +6737,16 @@ b.neg{color:#c24a22}
     buildAllRows();
     VL.folds.bind(document); VL.folds.apply(document);
     relabelBlocks();
-    document.addEventListener('cms:applied', function () { try { relabelBlocks(); } catch (e) {} });
+    syncRailOrder();
+    document.addEventListener('cms:applied', function () {
+      try {
+        relabelBlocks(); syncRailOrder(); syncRailNav();
+        const te = document.getElementById('tripEnd');
+        if (te && !te.value && (document.activeElement === document.body || document.activeElement === null)) {
+          try { te.focus({ preventScroll: true }); } catch (e) { try { te.focus(); } catch (e2) { /* ignore */ } }
+        }
+      } catch (e) { /* ignore */ }
+    });
     buildModelControls();
     buildStaticControls();
     buildScenarios();
@@ -6821,8 +6864,37 @@ b.neg{color:#c24a22}
     try { return await fetchJSON('/api/' + action + '?q=' + encodeURIComponent(q), ms || 4200); }
     catch (e) { return null; }
   }
+  function locateMe() {
+    return new Promise(resolve => {
+      let done = false;
+      const finish = v => { if (done) return; done = true; resolve(v); };
+      const fallback = async () => {
+        try {
+          const j = await fetchJSON('/api/ip-locate', 4500);
+          if (j && isFinite(+j.lat) && isFinite(+j.lon)) return finish({ lat: +j.lat, lon: +j.lon, src: 'ip' });
+        } catch (e) { /* ignore */ }
+        finish({ lat: CITY['北京'][0], lon: CITY['北京'][1], src: 'fallback' });
+      };
+      if (navigator.geolocation) {
+        try {
+          navigator.geolocation.getCurrentPosition(
+            p => finish({ lat: p.coords.latitude, lon: p.coords.longitude, src: 'gps' }),
+            () => { fallback(); },
+            { enableHighAccuracy: false, timeout: 3500, maximumAge: 300000 }
+          );
+          setTimeout(() => { if (!done) fallback(); }, 3800);
+        } catch (e) { fallback(); }
+      } else fallback();
+    });
+  }
   async function geocode(q) {
     const key = (q || '').trim(); if (!key) return null;
+    if (/^(我的位置|当前位置|定位)$/.test(key)) {
+      if (geoCache.has(key)) return geoCache.get(key);
+      const loc = await locateMe();
+      const r = { name: '我的位置', lat: loc.lat, lon: loc.lon, online: true, approx: true };
+      geoCache.set(key, r); return r;
+    }
     if (geoCache.has(key)) return geoCache.get(key);
     if (CITY[key]) { const r = { name: key, lat: CITY[key][0], lon: CITY[key][1], online: false }; geoCache.set(key, r); return r; }
     for (const c in CITY) if (key.indexOf(c) >= 0) { const r = { name: key, lat: CITY[c][0], lon: CITY[c][1], online: false, approx: true }; geoCache.set(key, r); return r; }
@@ -7352,7 +7424,7 @@ b.neg{color:#c24a22}
       const aTxt = st.altStart == null ? '—' : (Math.round(st.altStart) + ' → ' + Math.round(st.altEnd) + ' m（' + Math.round(st.altMin) + '~' + Math.round(st.altMax) + ' m）');
       const socTxt = Math.round(st.socStart != null ? st.socStart : trip.startSoc) + '%→' + Math.round(st.arriveSoc) + '%';
       const sHead = st.distKm > 0 ? (f.headKm || 0) / st.distKm : 0;
-      html += '<div class="sub-trip-wrap fold sub-fold" data-fold="sub-' + i + '"><button class="st-head fold-head" type="button" aria-expanded="false"><span class="st-idx">子行程 ' + (i + 1) + '</span><span class="st-soc">' + socTxt + '</span><span class="st-used" title="本子行程耗电量（含充电损耗，电网口径）">' + stGridE.toFixed(1) + ' kWh</span><span class="st-km">' + Math.round(st.distKm) + ' km</span><span class="st-dur">' + fmtHM2(st.driveSec) + '</span><b>' + st.startName + ' → ' + st.endName + '</b>' + chev + '</button>' +
+      html += '<div class="sub-trip-wrap fold sub-fold" data-fold="sub-' + i + '"><button class="st-head fold-head" type="button" aria-expanded="false"><span class="st-idx">子行程 ' + (i + 1) + '</span><span class="st-km">' + Math.round(st.distKm) + ' km</span><span class="st-dur">' + fmtHM2(st.driveSec) + '</span><span class="st-used" title="本子行程耗电量（含充电损耗，电网口径）">' + stGridE.toFixed(1) + ' kWh</span><span class="st-soc">' + socTxt + '</span><b>' + st.startName + ' → ' + st.endName + '</b>' + chev + '</button>' +
         '<div class="fold-body sub-fold-body"><div class="sub-trip"><div class="st-energy">耗电总量 <b>' + stGridE.toFixed(1) + 'kWh</b> ＝ 基准能耗 ' + st.baseE.toFixed(1) + '<em class="base-detail">' + baseBreak(st.baseParts, st.baseE) + '</em>' +
           ' · 温度 <b class="' + facClass(f.temp) + '" title="' + facTip.temp + '">' + sgn(f.temp) + '</b><em>（空调 ' + sgn(f.tempHvac || 0) + ' · 驱动效率 ' + sgn(f.tempDrive || 0) + ' · 动能回收效率 ' + sgn(f.tempRegen || 0) + ' · 温度风阻 ' + sgn(f.tempWind || 0) + ' · 低温内阻 ' + sgn(f.tempOhmic || 0) + '）</em>' +
           (Math.abs(f.air || 0) >= 0.05 ? ' · 空气密度 <b class="' + facClass(f.air) + '" title="' + facTip.air + '">' + sgn(f.air) + '</b><em>（空气密度降低，风阻减小）</em>' : '') +
@@ -7389,9 +7461,17 @@ b.neg{color:#c24a22}
     const st0 = trip.stops[0];
     const fromSoc = st0 ? st0.socFrom : Math.max(10, trip.reserveSoc);
     const toSoc = st0 ? st0.socTo : trip.chargeTo;
-    html += '<div class="trip-curve-box"><div><canvas id="tripCurveCanvas"></canvas></div>' +
-      '<div class="trip-curve-note" id="tripCurveNote"></div></div>';
-    html += '<div class="trip-notes">说明：充电时长按当前车型的电池容量、化学体系（' + (trip.btype === 'lfp' ? 'LFP' : 'NMC') + '）、车型峰值充电功率（由官方快充时间校准）与锥度曲线、充电桩功率、电池温度衰减积分得到（实际功率取「充电桩功率」与「车型峰值」的较小值；比亚迪闪充车型采用闪充曲线，1500 kW 闪充下 10→97% 约 9 分钟）；行驶时长与能耗按路段限速分段模拟（根据 OSRM 道路名称/编号推断：高速 120、快速/高架/环路 100、国道 80、省道 70、城市道路 60–80 km/h），逐段计算能耗后求和得到总能耗、平均电耗与平均时速；温度 / 空气密度 / 海拔 / 风 / 电池温度按逐段顺序分解，正值为额外能耗损失、负值为收益（温度：空调负荷与电池/驱动效率变化；空气密度：海拔升高、空气密度降低，风阻减小；海拔：车重×高差势能，上坡耗电、下坡回收；风：逆风增阻、顺风减阻；电池温度：低温效率/回收受限与主动预热）；电池温度按「行驶产热 + 车速相关风冷 + 充电升温 + 主动预热」动态演化，并联动低温驱动效率、回收功率与最大可用电量；计算式：温度 = E(实际气温) − E(23°C)（空调项取 HVAC 功率差；驱动效率、动能回收效率、温度风阻三项按低温 η、低温回收系数与气温→空气密度分别对比基准）；电池预热 = ' + VL.tuneVal('heaterPower').toFixed(1) + ' kW × 加热时长（≤' + Math.round(VL.tuneVal('heaterMaxSec') / 60) + ' 分钟或至 ' + VL.tuneVal('heaterTarget') + '°C），基准能耗 = 按 23°C / 湿度 50% / 海平面 0 m / 无风 / 平路 / 电池 23°C / 不预热（保持当前空调开关状态）逐段计算的能耗，包含空气阻力、滚动阻力、加速与回收、驱动损耗、基础电器及 23°C 下的空调负荷；实际全程 = 基准 + 温度（空调/驱动效率/动能回收效率/温度风阻）+ 空气密度 + 海拔 + 风 + 电池预热；沿途天气、海拔、风向风速来自 Open-Meteo，路线来自 OSRM，离线时回退到内置城市坐标与当前环境设定。</div>';
+    const curveEffP = Math.min(trip.power, trip.carPeak || trip.power);
+    html += '<div class="fold trip-curve-fold" data-fold="trip-curve">' +
+      '<button class="fold-head" type="button" aria-expanded="false">' +
+        '<span class="fold-title">车型充电曲线</span>' +
+        '<span class="fold-sum" data-fold-sum="trip-curve">' + (trip.btype === 'lfp' ? 'LFP' : 'NMC') + ' · 峰值 ' + trip.carPeak + ' kW · 实际 ' + curveEffP + ' kW</span>' + chev +
+      '</button>' +
+      '<div class="fold-body">' +
+        '<div class="trip-curve-box"><div><canvas id="tripCurveCanvas"></canvas></div>' +
+          '<div class="trip-curve-note" id="tripCurveNote"></div></div>' +
+        '<div class="trip-notes">说明：充电时长按当前车型的电池容量、化学体系（' + (trip.btype === 'lfp' ? 'LFP' : 'NMC') + '）、车型峰值充电功率（由官方快充时间校准）与锥度曲线、充电桩功率、电池温度衰减积分得到（实际功率取「充电桩功率」与「车型峰值」的较小值；比亚迪闪充车型采用闪充曲线，1500 kW 闪充下 10→97% 约 9 分钟）；行驶时长与能耗按路段限速分段模拟（根据 OSRM 道路名称/编号推断：高速 120、快速/高架/环路 100、国道 80、省道 70、城市道路 60–80 km/h），逐段计算能耗后求和得到总能耗、平均电耗与平均时速；温度 / 空气密度 / 海拔 / 风 / 电池温度按逐段顺序分解，正值为额外能耗损失、负值为收益（温度：空调负荷与电池/驱动效率变化；空气密度：海拔升高、空气密度降低，风阻减小；海拔：车重×高差势能，上坡耗电、下坡回收；风：逆风增阻、顺风减阻；电池温度：低温效率/回收受限与主动预热）；电池温度按「行驶产热 + 车速相关风冷 + 充电升温 + 主动预热」动态演化，并联动低温驱动效率、回收功率与最大可用电量；计算式：温度 = E(实际气温) − E(23°C)（空调项取 HVAC 功率差；驱动效率、动能回收效率、温度风阻三项按低温 η、低温回收系数与气温→空气密度分别对比基准）；电池预热 = ' + VL.tuneVal('heaterPower').toFixed(1) + ' kW × 加热时长（≤' + Math.round(VL.tuneVal('heaterMaxSec') / 60) + ' 分钟或至 ' + VL.tuneVal('heaterTarget') + '°C），基准能耗 = 按 23°C / 湿度 50% / 海平面 0 m / 无风 / 平路 / 电池 23°C / 不预热（保持当前空调开关状态）逐段计算的能耗，包含空气阻力、滚动阻力、加速与回收、驱动损耗、基础电器及 23°C 下的空调负荷；实际全程 = 基准 + 温度（空调/驱动效率/动能回收效率/温度风阻）+ 空气密度 + 海拔 + 风 + 电池预热；沿途天气、海拔、风向风速来自 Open-Meteo，路线来自 OSRM，离线时回退到内置城市坐标与当前环境设定。</div>' +
+      '</div></div>';
     box.innerHTML = html;
     try { enhanceTripCards(box); } catch (e) { /* v5.27 卡片详情增强不阻塞主流程 */ }
     const cv = $('#tripCurveCanvas');
@@ -8147,6 +8227,16 @@ b.neg{color:#c24a22}
         }
       }, 160);
     });
+    document.addEventListener('evlab:foldopen', function (e) {
+      const el = e && e.detail && e.detail.el;
+      if (!el || !el.querySelector || !el.querySelector('#tripCurveCanvas') || !lastTrip) return;
+      const cv = $('#tripCurveCanvas'); if (!cv) return;
+      const st0 = lastTrip.stops && lastTrip.stops[0];
+      const fromSoc = st0 ? st0.socFrom : Math.max(10, lastTrip.reserveSoc);
+      const toSoc = st0 ? st0.socTo : lastTrip.chargeTo;
+      const redraw = () => drawChargeCurve(cv, lastTrip, fromSoc, toSoc);
+      if (window.requestAnimationFrame) requestAnimationFrame(redraw); else setTimeout(redraw, 0);
+    });
     window.addEventListener('resize', () => { clearTimeout(mapRenderTimer); mapRenderTimer = setTimeout(() => { renderMap(); if (lastTrip) { const cv = $('#tripCurveCanvas'); if (cv) { const st0 = lastTrip.stops[0]; drawChargeCurve(cv, lastTrip, st0 ? st0.socFrom : Math.max(10, lastTrip.reserveSoc), st0 ? st0.socTo : lastTrip.chargeTo); } } }, 120); });
     if (window.ResizeObserver) { const ro = new ResizeObserver(() => { clearTimeout(mapRenderTimer); mapRenderTimer = setTimeout(renderMap, 120); }); const mw = $('.trip-map-wrap'); if (mw) ro.observe(mw); }
   }
@@ -8160,7 +8250,12 @@ b.neg{color:#c24a22}
     bindUI();
     renderResults(null);
     renderMap();
-    setTimeout(() => { if ($('#tripPlanBtn')) plan(); }, 350);
+    const endEl = $('#tripEnd');
+    if (endEl) { try { endEl.focus({ preventScroll: true }); } catch (e) { try { endEl.focus(); } catch (e2) { /* ignore */ } } }
+    setTimeout(() => {
+      const s0 = ($('#tripStart') && $('#tripStart').value || '').trim(), e0 = ($('#tripEnd') && $('#tripEnd').value || '').trim();
+      if ($('#tripPlanBtn') && s0 && e0) plan();
+    }, 350);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();

@@ -123,6 +123,18 @@ async function handleGeocode(q) {
   return { lat: null, lon: null };
 }
 
+async function handleIpLocate(req) {
+  const raw = String(req.headers['x-forwarded-for'] || req.headers['x-real-ip'] || (req.socket && req.socket.remoteAddress) || '').split(',')[0].trim();
+  const ip = raw.replace(/^::ffff:/, '');
+  const pub = ip && ip !== '127.0.0.1' && ip !== '::1' && !/^10\./.test(ip) && !/^192\.168\./.test(ip) && !/^172\.(1[6-9]|2\d|3[01])\./.test(ip);
+  try {
+    const j = await amapJson('ip', pub ? { ip } : {});
+    const m = String(j.rectangle || '').match(/(-?[\d.]+),(-?[\d.]+);(-?[\d.]+),(-?[\d.]+)/);
+    if (!m) return {};
+    return { lat: (+m[2] + +m[4]) / 2, lon: (+m[1] + +m[3]) / 2, city: j.city || '', src: 'amap-ip' };
+  } catch (e) { return {}; }
+}
+
 async function handleChargers(query) {
   const lat = Number(query.get('lat')), lon = Number(query.get('lon')), radius = Math.min(50000, Math.max(1000, Number(query.get('radius')) || 18000));
   if (!Number.isFinite(lat) || !Number.isFinite(lon)) return { items: [] };
@@ -194,6 +206,7 @@ async function handleApi(req, res, url) {
   try {
     if (p === '/api/suggest') return sendJson(res, 200, await handleSuggest(url.searchParams.get('q') || ''));
     if (p === '/api/geocode') return sendJson(res, 200, await handleGeocode(url.searchParams.get('q') || ''));
+    if (p === '/api/ip-locate') return sendJson(res, 200, await handleIpLocate(req));
     if (p === '/api/chargers') return sendJson(res, 200, await handleChargers(url.searchParams));
     if (p === '/api/route') return sendJson(res, 200, await handleRoute(url.searchParams));
     sendJson(res, 404, { code: 'NOT_FOUND', message: p });
