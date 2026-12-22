@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>EVLAB 参数后台</title>
+<style>
+:root{--bg:#0b100e;--card:#121a17;--card2:#0f1614;--line:rgba(238,241,234,.10);--txt:#eef1ea;--muted:#9aa39b;--acid:#d6ff4f;--warn:#ff8a4c;--ok:#58d68d;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-size:13px}
+a{color:var(--acid)}
+button,input,select,textarea{font:inherit;color:var(--txt)}
+button{cursor:pointer;border:1px solid var(--line);background:#18211d;border-radius:7px;padding:6px 11px;transition:.15s}
+button:hover{border-color:rgba(214,255,79,.5);color:var(--acid)}
+button.primary{background:var(--acid);color:#10140f;border-color:var(--acid);font-weight:700}
+button.primary:hover{filter:brightness(1.06);color:#10140f}
+button.ghost{background:transparent}
+button.danger{border-color:rgba(255,138,76,.45);color:var(--warn)}
+input[type=number],input[type=text],select,textarea{background:#0c1311;border:1px solid var(--line);border-radius:6px;padding:5px 8px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--acid)}
+.gate{position:fixed;inset:0;z-index:99;background:radial-gradient(circle at 50% 30%,#16231e,#080c0a 70%);display:flex;align-items:center;justify-content:center;padding:20px}
+.gate .box{width:min(420px,100%);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:26px;box-shadow:0 24px 80px rgba(0,0,0,.55)}
+.gate h1{margin:0 0 6px;font-size:19px;letter-spacing:.02em}
+.gate p{margin:0 0 16px;color:var(--muted);line-height:1.6}
+.gate .row{display:flex;gap:8px}
+.gate input{flex:1}
+.gate .err{color:var(--warn);font-size:12px;min-height:18px;margin-top:8px}
+.wrap{max-width:1500px;margin:0 auto;padding:18px 18px 80px}
+.top{position:sticky;top:0;z-index:20;background:rgba(11,16,14,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);margin:0 -18px 14px;padding:12px 18px}
+.top-in{max-width:1500px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.brand{font-family:var(--mono);font-weight:800;letter-spacing:.08em;font-size:14px;margin-right:6px}
+.brand i{color:var(--acid);font-style:normal}
+.badge{font-family:var(--mono);font-size:10px;border:1px solid var(--line);border-radius:20px;padding:3px 8px;color:var(--muted)}
+.badge.ok{color:var(--ok);border-color:rgba(88,214,141,.4)}
+.badge.warn{color:var(--warn);border-color:rgba(255,138,76,.4)}
+.spacer{flex:1}
+.search{width:min(320px,100%);}
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.hint{color:var(--muted);font-size:12px;line-height:1.65;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:14px}
+.hint b{color:var(--txt)}
+.layout{display:flex;gap:16px;align-items:flex-start}
+.nav{position:sticky;top:86px;width:176px;flex:0 0 176px;display:flex;flex-direction:column;gap:4px;max-height:calc(100vh - 110px);overflow:auto;padding-right:4px}
+.nav button{text-align:left;background:transparent;border-color:transparent;color:var(--muted);padding:7px 10px;border-radius:7px;display:flex;justify-content:space-between;gap:8px}
+.nav button:hover{background:#111a17;color:var(--txt)}
+.nav button.on{background:#17231e;color:var(--acid);border-color:rgba(214,255,79,.35)}
+.nav em{font-style:normal;font-family:var(--mono);font-size:10px;opacity:.7}
+.main{flex:1;min-width:0}
+.group{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:14px;overflow:hidden}
+.group-h{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line);background:#101815;position:sticky;top:60px;z-index:5}
+.group-h h2{font-size:13px;margin:0;letter-spacing:.02em}
+.group-h span{font-family:var(--mono);font-size:10px;color:var(--muted)}
+.param{border-bottom:1px solid rgba(238,241,234,.06);padding:11px 14px}
+.param:last-child{border-bottom:0}
+.param-top{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.pname{min-width:210px;flex:1 1 240px}
+.pname b{display:block;font-size:12.5px}
+.pname code{font-family:var(--mono);font-size:10px;color:var(--muted)}
+.pval{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.pval input[type=number]{width:112px;text-align:right;font-family:var(--mono)}
+.pval input[type=text],.pval textarea{width:300px;font-family:var(--mono);font-size:11px}
+.pval .unit{font-family:var(--mono);font-size:10px;color:var(--muted);min-width:44px}
+.pval .def{font-family:var(--mono);font-size:10px;color:var(--muted)}
+.over{color:var(--acid);font-family:var(--mono);font-size:10px;border:1px solid rgba(214,255,79,.35);border-radius:20px;padding:1px 6px}
+.pmeta{margin-top:7px;color:var(--muted);font-size:11.5px;line-height:1.6}
+.pmeta .formula{font-family:var(--mono);font-size:10.5px;color:#c8d4c9;background:#0b1210;border:1px solid var(--line);border-radius:6px;padding:4px 7px;display:inline-block;margin:2px 0}
+details.car{margin-top:7px}
+details.car summary{cursor:pointer;color:var(--muted);font-size:11px;user-select:none}
+details.car summary:hover{color:var(--acid)}
+.car-edit{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:7px}
+.car-edit select{max-width:200px}
+.car-edit input{width:110px;text-align:right;font-family:var(--mono)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:#0d1512;border:1px solid rgba(214,255,79,.3);border-radius:20px;padding:2px 4px 2px 9px;font-size:11px;font-family:var(--mono)}
+.chip button{border:0;background:transparent;padding:1px 5px;color:var(--warn);font-size:12px;line-height:1}
+.chip button:hover{color:#fff}
+.toast{position:fixed;right:18px;bottom:18px;z-index:120;background:#16231e;border:1px solid rgba(214,255,79,.4);color:var(--txt);padding:10px 14px;border-radius:9px;font-size:12px;box-shadow:0 12px 40px rgba(0,0,0,.5);opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;max-width:360px}
+.toast.show{opacity:1;transform:none}
+.modal{position:fixed;inset:0;z-index:110;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;padding:20px}
+.modal.show{display:flex}
+.modal .box{width:min(760px,100%);max-height:86vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.modal h3{margin:0 0 10px;font-size:14px}
+.modal textarea{width:100%;height:300px;font-family:var(--mono);font-size:11px;resize:vertical}
+@media (max-width:860px){.nav{display:none}.pval input[type=number]{width:96px}.pval input[type=text],.pval textarea{width:100%}.param{padding:10px 12px}}
+</style>
+</head>
+<body>
+<div class="gate" id="gate">
+  <div class="box">
+    <h1>EVLAB 参数后台</h1>
+    <p>独立管理页面（前端页面无入口）。请输入管理口令后进入。</p>
+    <div class="row">
+      <input type="password" id="gateKey" placeholder="管理口令" autocomplete="off">
+      <button class="primary" id="gateBtn">进入</button>
+    </div>
+    <div class="err" id="gateErr"></div>
+    <p style="margin-top:14px;font-size:11px;color:#6e7a72">默认口令：evlab-admin（进入后可在右上角修改，仅作入口遮挡）</p>
+  </div>
+</div>
+
+<div class="wrap" id="app" style="display:none">
+  <div class="top">
+    <div class="top-in">
+      <div class="brand">EVLAB <i>参数后台</i></div>
+      <span class="badge" id="stDefs">参数加载中…</span>
+      <span class="badge" id="stCfg">配置加载中…</span>
+      <span class="badge" id="stPublish">发布文件：未知</span>
+      <div class="spacer"></div>
+      <input class="search" type="text" id="search" placeholder="搜索参数名 / ID / 公式…">
+      <a class="ghost" href="/editor/" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">可视化编辑页面</a>
+      <button class="ghost" id="btnKey">修改口令</button>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="primary" id="btnPublish">保存并发布 · 全员生效</button>
+    <button id="btnSave">仅保存到本机草稿</button>
+    <button id="btnExport">导出 params.json</button>
+    <button id="btnImport">导入 JSON</button>
+    <button id="btnCopy">复制 JSON</button>
+    <button class="danger" id="btnClear">清空本机覆盖</button>
+    <button class="ghost" id="btnReset">全部恢复默认</button>
+    <span class="badge" id="stDirty">未修改</span>
+    <span class="badge" id="stCloud">云端：检查中…</span>
+  </div>
+  <div class="hint">
+    <b>使用说明：</b>每个系数均可设置<b>全局值</b>（对全部车型生效），也可在参数下方添加<b>单车覆盖</b>（只对指定车型生效，优先级高于全局值）。
+    <b>保存并发布 · 全员生效</b>：写入云端参数库，<b>所有设备、所有访客刷新页面后自动生效</b>（同时在本机留一份草稿）。
+    <b>仅保存到本机草稿</b>：只写入当前浏览器 localStorage，用于预览调试，不会影响其他设备。
+    云端不可用时，仍可点击「导出 params.json」覆盖站点根目录 <code>/params.json</code> 后重新部署。
+    公式与默认值来自前端计算内核；车型基础参数（Cd、电池容量、车重等）仍在前端页面调整。<br>
+    <b>站长留言</b>：左侧「站长留言」可查看前端页面提交的留言（云端同步 + 本机副本），支持刷新与导出 JSON。
+  </div>
+
+  <div class="layout">
+    <div class="nav" id="nav"></div>
+    <div class="main" id="main"></div>
+  </div>
+</div>
+
+<div class="modal" id="importModal">
+  <div class="box">
+    <h3>导入配置 JSON</h3>
+    <textarea id="importText" placeholder='粘贴 {"v":1,"global":{...},"byCar":{...}}'></textarea>
+    <div class="actions" style="margin:10px 0 0">
+      <button class="primary" id="btnImportApply">导入并应用</button>
+      <button class="ghost" id="btnImportClose">取消</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="/assets/tune_defs.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = s => document.querySelector(s);
+  const LS_KEY = 'evlab_admin_params_v1';
+  const KEY_KEY = 'evlab_admin_key';
+  const GROUPS = {
+    drive: '驱动与回收', battery: '电池可用容量 / SOH', thermal: '电池热模型', ohmic: '低温内阻',
+    hvac: '空调 HVAC', aero: '空气密度与风阻', tire: '轮胎 / 滚阻 / 整备质量', charge: '充电模型',
+    style: '驾驶风格', misc: '行程与其他'
+  };
+  const defs = Array.isArray(window.VL_TUNE_DEFS) ? window.VL_TUNE_DEFS : [];
+  const defMap = {};
+  defs.forEach(d => { defMap[d.id] = d; });
+  let cars = [];
+  let cfg = { global: {}, byCar: {} };
+  let saved = { global: {}, byCar: {} };
+  let activeGroup = 'all';
+  let query = '';
+  let msgs = [];
+  const MSG_API = 'https://mantledb.sh/v2/evlab-guestbook-9k4m2x/msgs';
+  // v5.28：全局参数云端 KV（与前端 root.html 中 VL.PARAMS_KV 保持一致）
+  const PARAMS_API = 'https://mantledb.sh/v2/evlab-params-7k3m9x/params';
+  let cloudDoc = null;
+  function fetchJson(u, ms) {
+    const c = new AbortController(), t = setTimeout(() => c.abort(), ms || 7000);
+    return fetch(u, { cache: 'no-store', signal: c.signal })
+      .then(r => r.ok ? r.json() : null).catch(() => null)
+      .then(j => { clearTimeout(t); return j; });
+  }
+  // 三层合并：随版本 params.json < 云端发布 < 本机草稿
+  function mergeLayers(staticPj, cloud, local) {
+    const base = cfgFromObj(staticPj || {});
+    const merged = { global: clone(base.global), byCar: clone(base.byCar) };
+    [cloud, local].forEach(src => {
+      if (!src) return;
+      const l = cfgFromObj(src);
+      Object.assign(merged.global, l.global);
+      Object.keys(l.byCar).forEach(car => { merged.byCar[car] = Object.assign({}, merged.byCar[car] || {}, l.byCar[car]); });
+    });
+    return merged;
+  }
+
+  function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 2600); }
+  function clone(o) { return JSON.parse(JSON.stringify(o || {})); }
+  function currentKey() { return localStorage.getItem(KEY_KEY) || 'evlab-admin'; }
+  function cfgFromObj(o) {
+    const g = (o && (o.global || o.values)) || {}, bc = (o && o.byCar) || {};
+    const out = { global: {}, byCar: {} };
+    Object.keys(g).forEach(id => { if (defMap[id]) { const v = normVal(id, g[id]); if (v !== undefined) out.global[id] = v; } });
+    Object.keys(bc).forEach(car => { const src = bc[car] || {}, o2 = {}; Object.keys(src).forEach(id => { if (defMap[id]) { const v = normVal(id, src[id]); if (v !== undefined) o2[id] = v; } }); if (Object.keys(o2).length) out.byCar[car] = o2; });
+    return out;
+  }
+  function normVal(id, raw) {
+    const d = defMap[id]; if (!d) return undefined;
+    if (raw === undefined || raw === null || raw === '') return undefined;
+    if (d.type === 'json') { try { const a = typeof raw === 'string' ? JSON.parse(raw) : raw; if (Array.isArray(a) && a.length) return a; } catch (e) {} return undefined; }
+    const n = +raw; return isFinite(n) ? n : undefined;
+  }
+  function effVal(id, car) {
+    if (car && cfg.byCar[car] && Object.prototype.hasOwnProperty.call(cfg.byCar[car], id)) return cfg.byCar[car][id];
+    if (Object.prototype.hasOwnProperty.call(cfg.global, id)) return cfg.global[id];
+    return defMap[id].def;
+  }
+  function isDirty() { return JSON.stringify(cfg) !== JSON.stringify(saved); }
+  function setDirty() { const b = $('#stDirty'); const d = isDirty(); b.textContent = d ? '有未保存修改' : '已同步'; b.className = 'badge' + (d ? ' warn' : ' ok'); }
+
+  function load() {
+    return fetch('/assets/cars.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : []).catch(() => []).then(list => { cars = Array.isArray(list) ? list : []; })
+      .then(() => Promise.all([
+        fetchJson('/params.json', 5000),
+        // 云端：同源 /api/params 优先，函数缺失时直连 MantleDB
+        fetchJson('/api/params', 5000).then(cp => (cp && (cp.global || cp.byCar || cp.values)) ? cp : fetchJson(PARAMS_API, 5000))
+      ]))
+      .then(res => {
+        const pj = res[0], cloud = res[1];
+        cloudDoc = cloud || null;
+        let local = null; try { const raw = localStorage.getItem(LS_KEY); if (raw) local = JSON.parse(raw); } catch (e) {}
+        // 已发布基线（静态 + 云端）作为 saved，再叠加本机草稿得到当前表单
+        saved = mergeLayers(pj, cloud, null);
+        cfg = mergeLayers(pj, cloud, local);
+        $('#stPublish').textContent = pj ? 'params.json：已加载' : 'params.json：无（用云端/默认）';
+        $('#stPublish').className = 'badge' + (pj ? ' ok' : '');
+        const cb = $('#stCloud');
+        if (cloud && (Object.keys(cloud.global || {}).length || Object.keys(cloud.byCar || {}).length)) {
+          const n = Object.keys(cloud.global || {}).length + Object.keys(cloud.byCar || {}).length;
+          cb.textContent = '云端：已发布 ' + n + ' 项' + (cloud.updatedAt ? ' · ' + new Date(cloud.updatedAt).toLocaleString('zh-CN') : '');
+          cb.className = 'badge ok';
+        } else { cb.textContent = '云端：暂无自定义发布'; cb.className = 'badge'; }
+        $('#stCfg').textContent = '已加载 ' + defs.length + ' 个参数 · ' + cars.length + ' 款车型';
+        $('#stCfg').className = 'badge ok';
+        $('#stDefs').textContent = '内核：默认值来自 tune_defs.js';
+        $('#stDefs').className = 'badge ok';
+        render();
+        loadMsgs(false);
+      });
+  }
+
+  function render() {
+    const nav = $('#nav'); nav.innerHTML = '';
+    const groups = Object.keys(GROUPS);
+    const allBtn = document.createElement('button');
+    allBtn.innerHTML = '<span>全部参数</span><em>' + defs.length + '</em>';
+    allBtn.className = activeGroup === 'all' ? 'on' : '';
+    allBtn.onclick = () => { activeGroup = 'all'; render(); };
+    nav.appendChild(allBtn);
+    groups.forEach(g => {
+      const list = defs.filter(d => d.group === g);
+      if (!list.length) return;
+      const b = document.createElement('button');
+      b.innerHTML = '<span>' + GROUPS[g] + '</span><em>' + list.length + '</em>';
+      b.className = activeGroup === g ? 'on' : '';
+      b.onclick = () => { activeGroup = g; render(); };
+      nav.appendChild(b);
+    });
+    const msgBtn = document.createElement('button');
+    msgBtn.innerHTML = '<span>站长留言</span><em>' + (msgs.length || '') + '</em>';
+    msgBtn.className = activeGroup === 'msgs' ? 'on' : '';
+    msgBtn.onclick = () => { activeGroup = 'msgs'; loadMsgs(true); render(); };
+    nav.appendChild(msgBtn);
+    const main = $('#main'); main.innerHTML = '';
+    if (activeGroup === 'msgs') { renderMsgs(main); setDirty(); return; }
+    const q = query.trim().toLowerCase();
+    groups.forEach(g => {
+      if (activeGroup !== 'all' && activeGroup !== g) return;
+      const list = defs.filter(d => d.group === g && (!q || (d.name + ' ' + d.id + ' ' + (d.formula || '') + ' ' + (d.desc || '')).toLowerCase().indexOf(q) >= 0));
+      if (!list.length) return;
+      const sec = document.createElement('section'); sec.className = 'group';
+      sec.innerHTML = '<div class="group-h"><h2>' + GROUPS[g] + '</h2><span>' + list.length + ' / ' + defs.filter(d => d.group === g).length + '</span></div>';
+      list.forEach(d => sec.appendChild(renderParam(d)));
+      main.appendChild(sec);
+    });
+    if (!main.children.length) main.innerHTML = '<div class="hint">没有匹配的参数，请更换关键词或分组。</div>';
+    setDirty();
+  }
+
+  function renderParam(d) {
+    const row = document.createElement('div'); row.className = 'param';
+    const top = document.createElement('div'); top.className = 'param-top';
+    const pn = document.createElement('div'); pn.className = 'pname';
+    pn.innerHTML = '<b>' + escapeHtml(d.name) + '</b><code>' + d.id + '</code>';
+    const pv = document.createElement('div'); pv.className = 'pval';
+    const isJson = d.type === 'json';
+    let input;
+    if (isJson) { input = document.createElement('textarea'); input.rows = 2; input.value = JSON.stringify(effVal(d.id)); }
+    else { input = document.createElement('input'); input.type = 'number'; input.step = d.step != null ? d.step : 'any'; if (d.min != null) input.min = d.min; if (d.max != null) input.max = d.max; input.value = effVal(d.id); }
+    input.title = '全局值（全部车型）';
+    input.addEventListener('change', () => {
+      const v = normVal(d.id, input.value);
+      if (v === undefined) { toast('数值无效：' + d.name); input.value = JSON.stringify(effVal(d.id)); return; }
+      if (String(v) === String(d.def) && !isJson) delete cfg.global[d.id]; else cfg.global[d.id] = v;
+      input.value = isJson ? JSON.stringify(v) : v;
+      updateParamBadge(row, d); setDirty();
+    });
+    pv.appendChild(input);
+    if (d.unit) { const u = document.createElement('span'); u.className = 'unit'; u.textContent = d.unit; pv.appendChild(u); }
+    const def = document.createElement('span'); def.className = 'def'; def.textContent = '默认 ' + (isJson ? '曲线' : d.def); pv.appendChild(def);
+    top.appendChild(pn); top.appendChild(pv);
+    row.appendChild(top);
+    const meta = document.createElement('div'); meta.className = 'pmeta';
+    meta.innerHTML = (d.formula ? '<span class="formula">' + escapeHtml(d.formula) + '</span><br>' : '') + (d.desc ? escapeHtml(d.desc) : '');
+    row.appendChild(meta);
+    const det = document.createElement('details'); det.className = 'car';
+    const sum = document.createElement('summary'); det.appendChild(sum);
+    const chips = document.createElement('div'); chips.className = 'chips'; det.appendChild(chips);
+    const edit = document.createElement('div'); edit.className = 'car-edit'; det.appendChild(edit);
+    const sel = document.createElement('select');
+    cars.forEach(c => { const o = document.createElement('option'); o.value = c.name; o.textContent = c.name + (c.segment ? '（' + c.segment + '）' : ''); sel.appendChild(o); });
+    const cin = document.createElement('input'); cin.type = 'number'; cin.step = d.step != null ? d.step : 'any'; cin.placeholder = '覆盖值'; cin.value = isJson ? '' : effVal(d.id);
+    if (isJson) { cin.type = 'text'; cin.placeholder = '[[soc,kw],...]'; cin.style.width = '200px'; }
+    const add = document.createElement('button'); add.textContent = '添加单车覆盖';
+    add.onclick = () => {
+      const car = sel.value; if (!car) return;
+      const v = normVal(d.id, cin.value); if (v === undefined) { toast('请输入有效的覆盖值'); return; }
+      if (!cfg.byCar[car]) cfg.byCar[car] = {};
+      cfg.byCar[car][d.id] = v;
+      renderChips(chips, sum, d, row); setDirty(); toast('已添加：' + car + ' · ' + d.name + ' = ' + (isJson ? '曲线' : v));
+    };
+    edit.appendChild(sel); edit.appendChild(cin); edit.appendChild(add);
+    row.appendChild(det);
+    renderChips(chips, sum, d, row);
+    return row;
+  }
+  function renderChips(chips, sum, d, row) {
+    chips.innerHTML = '';
+    let n = 0;
+    Object.keys(cfg.byCar).forEach(car => {
+      const o = cfg.byCar[car]; if (!o || !Object.prototype.hasOwnProperty.call(o, d.id)) return;
+      n++;
+      const c = document.createElement('span'); c.className = 'chip';
+      c.innerHTML = escapeHtml(car) + ' = ' + (d.type === 'json' ? '曲线' : o[d.id]) + '<button title="删除覆盖">×</button>';
+      c.querySelector('button').onclick = () => { delete cfg.byCar[car][d.id]; if (!Object.keys(cfg.byCar[car]).length) delete cfg.byCar[car]; renderChips(chips, sum, d, row); setDirty(); };
+      chips.appendChild(c);
+    });
+    sum.textContent = '单车覆盖（' + n + '）' + (n ? '' : ' · 点击添加指定车型覆盖');
+    if (n) sum.style.color = 'var(--acid)'; else sum.style.color = '';
+    updateParamBadge(row, d);
+  }
+  function updateParamBadge(row, d) {
+    let b = row.querySelector('.over');
+    const g = Object.prototype.hasOwnProperty.call(cfg.global, d.id);
+    const carN = Object.keys(cfg.byCar).filter(c => cfg.byCar[c] && Object.prototype.hasOwnProperty.call(cfg.byCar[c], d.id)).length;
+    if (g || carN) {
+      if (!b) { b = document.createElement('span'); b.className = 'over'; row.querySelector('.pval').appendChild(b); }
+      b.textContent = (g ? '全局已改' : '') + (g && carN ? ' · ' : '') + (carN ? '单车 ' + carN : '');
+    } else if (b) b.remove();
+  }
+
+  function loadMsgs(showToast) {
+    let local = []; try { local = JSON.parse(localStorage.getItem('evlab_messages') || '[]') || []; } catch (e) { local = []; }
+    const getJson = u => fetch(u, { cache: 'no-store' })
+      .then(r => r.ok ? r.text() : Promise.reject(new Error('bad ' + r.status)))
+      .then(t => { try { const a = JSON.parse(t || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } })
+      .catch(() => []);
+    // v5.27：同源 /api/guestbook 代理与云端直连双源合并（按 at|name|text 去重）
+    Promise.allSettled([getJson('/api/guestbook'), getJson(MSG_API)])
+      .then(rs => { const merged = []; rs.forEach(r => { if (r.status === 'fulfilled' && Array.isArray(r.value)) r.value.forEach(m => merged.push(m)); }); return merged; })
+      .then(remote => {
+        const map = {};
+        remote.forEach(m => { if (m && m.text) map[(m.at || '') + '|' + (m.name || '') + '|' + m.text] = Object.assign({ src: '云端' }, m); });
+        local.forEach(m => { if (m && m.text) { const k = (m.at || '') + '|' + (m.name || '') + '|' + m.text; if (!map[k]) map[k] = Object.assign({ src: '本机' }, m); } });
+        msgs = Object.keys(map).map(k => map[k]).sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')));
+        if (showToast) toast('已刷新留言：共 ' + msgs.length + ' 条');
+        if (activeGroup === 'msgs') render();
+      });
+  }
+  function renderMsgs(main) {
+    const sec = document.createElement('section'); sec.className = 'group';
+    const h = document.createElement('div'); h.className = 'group-h';
+    h.innerHTML = '<h2>站长留言</h2><span>' + msgs.length + ' 条</span>';
+    sec.appendChild(h);
+    const bar = document.createElement('div'); bar.className = 'param';
+    const top = document.createElement('div'); top.className = 'param-top';
+    const pn = document.createElement('div'); pn.className = 'pname';
+    pn.innerHTML = '<b>留言列表</b><code>前端页面提交的留言同步到云端留言存储，本机留言副本也会一并显示</code>';
+    const pv = document.createElement('div'); pv.className = 'pval';
+    const b1 = document.createElement('button'); b1.textContent = '刷新留言'; b1.className = 'primary'; b1.onclick = () => loadMsgs(true);
+    const b2 = document.createElement('button'); b2.textContent = '导出留言 JSON';
+    b2.onclick = () => { const blob = new Blob([JSON.stringify(msgs, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'evlab_messages.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); toast('已导出留言 JSON'); };
+    const b3 = document.createElement('button'); b3.textContent = '清空本机留言'; b3.className = 'danger';
+    b3.onclick = () => { if (!confirm('清空本机留言副本？（云端留言不受影响）')) return; localStorage.removeItem('evlab_messages'); loadMsgs(true); };
+    [b1, b2, b3].forEach(b => pv.appendChild(b));
+    top.appendChild(pn); top.appendChild(pv); bar.appendChild(top);
+    sec.appendChild(bar);
+    if (!msgs.length) {
+      const empty = document.createElement('div'); empty.className = 'param';
+      empty.innerHTML = '<div class="pmeta">暂无留言。前端页面点击「留言」提交后会显示在这里。</div>';
+      sec.appendChild(empty);
+    }
+    msgs.forEach(m => {
+      const row = document.createElement('div'); row.className = 'param';
+      const dt = m.at ? new Date(m.at) : null;
+      const tstr = dt && !isNaN(dt) ? dt.toLocaleString('zh-CN') : (m.at || '');
+      row.innerHTML = '<div class="param-top"><div class="pname"><b>' + escapeHtml(m.name || '匿名') + '</b><code>' + escapeHtml(m.contact || '') + ' · ' + escapeHtml(tstr) + '</code></div><div class="pval"><span class="badge' + (m.src === '云端' ? ' ok' : '') + '">' + escapeHtml(m.src || '') + '</span></div></div>' +
+        '<div class="pmeta">' + escapeHtml(m.text || '').replace(/\n/g, '<br>') + (m.page ? '<br><span style="opacity:.65;font-family:var(--mono);font-size:10px">' + escapeHtml(m.page) + '</span>' : '') + '</div>';
+      sec.appendChild(row);
+    });
+    main.appendChild(sec);
+  }
+  function saveLocal() {
+    const out = { v: 1, global: cfg.global, byCar: cfg.byCar };
+    localStorage.setItem(LS_KEY, JSON.stringify(out));
+    saved = clone(cfg); setDirty();
+    toast('已保存为本机草稿（仅当前浏览器生效）；点「保存并发布 · 全员生效」同步给所有设备');
+  }
+  // v5.28：发布到云端参数库，所有设备刷新后生效
+  function postCloud(out) {
+    return fetch('/api/params', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(out) })
+      .then(r => { if (r.ok) return true; throw new Error('proxy HTTP ' + r.status); })
+      .catch(() => fetch(PARAMS_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(out) })
+        .then(r => r.ok).catch(() => false));
+  }
+  function publishCloud() {
+    const out = { v: 1, updatedAt: new Date().toISOString(), global: cfg.global, byCar: cfg.byCar };
+    const btn = $('#btnPublish'); btn.disabled = true; const old = btn.textContent; btn.textContent = '发布中…';
+    try { localStorage.setItem(LS_KEY, JSON.stringify(out)); } catch (e) {}
+    postCloud(out).then(ok => {
+      btn.disabled = false; btn.textContent = old;
+      if (ok) {
+        saved = clone(cfg); setDirty(); cloudDoc = out;
+        const cb = $('#stCloud');
+        cb.textContent = '云端：已发布 · 全员生效 · ' + new Date().toLocaleString('zh-CN');
+        cb.className = 'badge ok';
+        toast('已发布到云端，所有设备 / 访客刷新页面后生效');
+      } else {
+        toast('云端发布失败：网络或存储不可用，可改用「导出 params.json」部署');
+      }
+    });
+  }
+  function exportJson() {
+    const out = { v: 1, updatedAt: new Date().toISOString(), global: cfg.global, byCar: cfg.byCar };
+    const blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'params.json'; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    toast('已导出 params.json；覆盖站点根 /params.json 并部署即可全员生效');
+  }
+  function escapeHtml(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+  // 口令门
+  function showApp() { $('#gate').style.display = 'none'; $('#app').style.display = ''; load(); }
+  function tryKey(k) { if (k === currentKey()) { showApp(); return true; } return false; }
+  $('#gateBtn').onclick = () => { const k = $('#gateKey').value.trim(); if (!tryKey(k)) { $('#gateErr').textContent = '口令错误'; $('#gateKey').select(); } };
+  $('#gateKey').addEventListener('keydown', e => { if (e.key === 'Enter') $('#gateBtn').click(); });
+  const qs = new URLSearchParams(location.search);
+  if (qs.get('key')) { if (tryKey(qs.get('key'))) { try { history.replaceState(null, '', location.pathname); } catch (e) {} } }
+  if (localStorage.getItem(KEY_KEY) && tryKey(currentKey())) { /* 已登录 */ }
+
+  // 按钮
+  $('#btnSave').onclick = saveLocal;
+  $('#btnPublish').onclick = publishCloud;
+  $('#btnExport').onclick = exportJson;
+  $('#btnReset').onclick = () => { if (!confirm('全部恢复默认？将清空当前编辑中的全局修改和单车覆盖（发布后才会影响云端）')) return; cfg = { global: {}, byCar: {} }; render(); toast('已恢复为默认值，确认后点「保存并发布 · 全员生效」'); };
+  $('#btnClear').onclick = () => { localStorage.removeItem(LS_KEY); saved = mergeLayers(null, cloudDoc, null); cfg = mergeLayers(null, cloudDoc, null); render(); toast('已清空本机草稿（云端发布与 params.json 不受影响）'); };
+  $('#btnCopy').onclick = () => { const out = { v: 1, global: cfg.global, byCar: cfg.byCar }; navigator.clipboard && navigator.clipboard.writeText(JSON.stringify(out, null, 2)).then(() => toast('已复制 JSON 到剪贴板')).catch(() => toast('复制失败，请用导出')); };
+  $('#btnImport').onclick = () => { $('#importText').value = ''; $('#importModal').classList.add('show'); };
+  $('#btnImportClose').onclick = () => $('#importModal').classList.remove('show');
+  $('#btnImportApply').onclick = () => {
+    try { const o = JSON.parse($('#importText').value); cfg = cfgFromObj(o); $('#importModal').classList.remove('show'); render(); toast('已导入，点击「保存并应用到本机」生效'); }
+    catch (e) { toast('JSON 解析失败：' + e.message); }
+  };
+  $('#search').addEventListener('input', e => { query = e.target.value || ''; render(); });
+  $('#btnKey').onclick = () => { const k = prompt('设置新的管理口令（仅保存在本机浏览器）：', currentKey()); if (k && k.trim()) { localStorage.setItem(KEY_KEY, k.trim()); toast('口令已更新（仅本机）'); } };
+})();
+</script>
+</body>
+</html>
