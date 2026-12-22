@@ -520,6 +520,19 @@ window.VL_TUNE_DEFS = [
     "desc": "冷包热管理旁路后的低散热系数"
   },
   {
+    "id": "uaDriveColdSpeedW",
+    "group": "thermal",
+    "name": "冷包车速散热系数",
+    "unit": "W/K",
+    "def": 10,
+    "min": 0,
+    "max": 60,
+    "step": 1,
+    "type": "number",
+    "formula": "UA_cold = uaDriveCold + uaDriveColdSpeedW × (1 − e^(−v/uaDriveSpeedHalf))；UA 随 (电池容量/80)^(2/3) 缩放",
+    "desc": "低温电池包随车速/风冷增加的散热系数（行驶温控保持功率会随车速升高）"
+  },
+  {
     "id": "uaWarmT",
     "group": "thermal",
     "name": "暖包温度阈值",
@@ -724,8 +737,8 @@ window.VL_TUNE_DEFS = [
     "max": 30,
     "step": 0.5,
     "type": "number",
-    "formula": "Tb < T_full 启动 → Tb ≥ T_target 停止",
-    "desc": "BMS 行驶加热目标温度，尽量保持电池温度"
+    "formula": "Tb < T_full 启动加热；保持 P_heat = max(0, UA·(T_target − Tamb) − Q_gen) + C_b·3.6e6·(T_target − Tb)/τ，上限 P_max",
+    "desc": "BMS 行驶加热目标温度，到达后持续保持（非到温即停机）"
   },
   {
     "id": "bmsHeatMaxKw",
@@ -738,7 +751,7 @@ window.VL_TUNE_DEFS = [
     "step": 0.1,
     "type": "number",
     "formula": "P_heat_elec = P_max；P_heat_therm = P_max × COP",
-    "desc": "BMS 主动加热满功率电功率，计入电耗"
+    "desc": "BMS 主动加热最大电功率（保持/趋近功率上限），计入电耗"
   },
   {
     "id": "bmsHeatCop",
@@ -776,8 +789,8 @@ window.VL_TUNE_DEFS = [
     "max": 45,
     "step": 0.5,
     "type": "number",
-    "formula": "Tb > T_full 启动 → Tb ≤ T_target 停止",
-    "desc": "BMS 行驶制冷目标温度，尽量保持电池温度"
+    "formula": "Tb > T_full 启动制冷；保持 P_cool = max(0, UA·(Tamb − T_target) + Q_gen) + C_b·3.6e6·(Tb − T_target)/τ，上限 P_max",
+    "desc": "BMS 行驶制冷目标温度，到达后持续保持（非到温即停机）"
   },
   {
     "id": "bmsCoolMaxKw",
@@ -790,7 +803,7 @@ window.VL_TUNE_DEFS = [
     "step": 0.1,
     "type": "number",
     "formula": "P_cool_elec = P_max；P_cool_therm = P_max × COP",
-    "desc": "BMS 主动制冷满功率电功率，计入电耗"
+    "desc": "BMS 主动制冷最大电功率（保持/趋近功率上限），计入电耗"
   },
   {
     "id": "bmsCoolCop",
@@ -804,6 +817,19 @@ window.VL_TUNE_DEFS = [
     "type": "number",
     "formula": "P_cool_therm = P_cool_elec × COP",
     "desc": "压缩机制冷能效比"
+  },
+  {
+    "id": "bmsHoldTau",
+    "group": "thermal",
+    "name": "行驶温控趋近时间常数",
+    "unit": "s",
+    "def": 600,
+    "min": 60,
+    "max": 3600,
+    "step": 30,
+    "type": "number",
+    "formula": "P_pull = C_b × 3.6e6 × (T_target − Tb) / τ",
+    "desc": "行驶 BMS 加热/制冷趋近目标温度的时间常数，越小响应越快；电池热容 C_b 随电池容量/化学体系变化"
   },
   {
     "id": "rArrhenius",
