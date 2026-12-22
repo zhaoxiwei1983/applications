@@ -226,7 +226,7 @@ async function handleChargers(req, res, url) {
       if (!isFinite(plat) || !isFinite(plon)) continue;
       items.push({
         id: String(p.id || ''), name: String(p.name || '高德充电站'), lat: plat, lon: plon,
-        address: typeof p.address === 'string' ? p.address : '', dist: Number(p.distance) || 0, src: 'amap'
+        address: typeof p.address === 'string' ? p.address : '', dist: (Number(p.distance) || 0) / 1000, src: 'amap'
       });
     }
     return sendJson(res, 200, { items });
