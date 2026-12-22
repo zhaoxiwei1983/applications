@@ -737,8 +737,8 @@ window.VL_TUNE_DEFS = [
     "max": 30,
     "step": 0.5,
     "type": "number",
-    "formula": "Tb < T_full 启动加热；保持 P_heat = max(0, UA·(T_target − Tamb) − Q_gen) + C_b·3.6e6·(T_target − Tb)/τ，上限 P_max",
-    "desc": "BMS 行驶加热目标温度，到达后持续保持（非到温即停机）"
+    "formula": "Tb < T_full 启动加热（满功率）；Tb ≥ T_target 停止主动加热",
+    "desc": "BMS 行驶加热目标温度，升至该温度后停止主动加热"
   },
   {
     "id": "bmsHeatMaxKw",
@@ -789,8 +789,8 @@ window.VL_TUNE_DEFS = [
     "max": 45,
     "step": 0.5,
     "type": "number",
-    "formula": "Tb > T_full 启动制冷；保持 P_cool = max(0, UA·(Tamb − T_target) + Q_gen) + C_b·3.6e6·(Tb − T_target)/τ，上限 P_max",
-    "desc": "BMS 行驶制冷目标温度，到达后持续保持（非到温即停机）"
+    "formula": "Tb > T_full 启动制冷（满功率）；Tb ≤ T_target 停止主动制冷",
+    "desc": "BMS 行驶制冷目标温度，降至该温度后停止主动制冷"
   },
   {
     "id": "bmsCoolMaxKw",
@@ -817,19 +817,6 @@ window.VL_TUNE_DEFS = [
     "type": "number",
     "formula": "P_cool_therm = P_cool_elec × COP",
     "desc": "压缩机制冷能效比"
-  },
-  {
-    "id": "bmsHoldTau",
-    "group": "thermal",
-    "name": "行驶温控趋近时间常数",
-    "unit": "s",
-    "def": 600,
-    "min": 60,
-    "max": 3600,
-    "step": 30,
-    "type": "number",
-    "formula": "P_pull = C_b × 3.6e6 × (T_target − Tb) / τ",
-    "desc": "行驶 BMS 加热/制冷趋近目标温度的时间常数，越小响应越快；电池热容 C_b 随电池容量/化学体系变化"
   },
   {
     "id": "rArrhenius",
