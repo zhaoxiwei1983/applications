@@ -3550,11 +3550,13 @@ body.modal-open{overflow:hidden}
     const Vpack = btype === 'lfp' ? VL.tuneVal('vpackLfp') : VL.tuneVal('vpackNmc'); // 电池包标称电压 V
     const R25 = VL.tuneVal('r25Base') * (VL.tuneVal('r25RefKWh') / Math.max(VL.tuneVal('r25MinKWh'), batteryKWh)) * (taperExp === 'flash' ? VL.tuneVal('r25Flash') : 1); // 25°C 电池包内阻 Ω
     let heaterKWh = 0, heaterSec = 0;
-    for (let soc = lo; soc < hi - 1e-6; soc += 1) {
-      const taper = chargeTaper(soc + 0.5, btype, taperExp), tempF = chargeTempFactor(Tb, btype);
+    for (let soc = lo; soc < hi - 1e-9; soc += 1) {
+      // v5.46：按实际 SOC 步长积分（支持小数起止电量），避免非整数 SOC 起点多算 1% 电量与损耗
+      const step = Math.min(1, hi - soc);
+      const taper = chargeTaper(soc + step / 2, btype, taperExp), tempF = chargeTempFactor(Tb, btype);
       const accept = peakCar * taper * tempF; // 车辆当前 SOC/温度下能接受的最大功率
       const Pgrid = Math.max(VL.tuneVal('chargeMinKw'), Math.min(chargerKW, accept)), Pbatt = Pgrid * e;
-      const dE = batteryKWh * 0.01, dt = dE / Pbatt;
+      const dE = batteryKWh * step / 100, dt = dE / Pbatt;
       const dGrid = Pgrid * dt, dLoss = dGrid - dE;
       // 低温主动加热：Tb<25°C 时 2.0 kW 加热（由充电桩供电），到 25°C 停止
       const heaterKW = Tb < VL.tuneVal('heaterTarget') ? VL.tuneVal('heaterPower') : 0;
@@ -3572,7 +3574,7 @@ body.modal-open{overflow:hidden}
       Tb = Math.min(VL.tuneVal('chargeTbMax'), Math.max(tbStart, Tb + dT));
       if (heaterKW > 0) { heaterKWh += dHeater; heaterSec += dt * 3600; }
       tH += dt; grid += dGrid + dHeater; batt += dE; loss += dLoss + dHeater; if (Pgrid > peak) peak = Pgrid;
-      curve.push({ soc: Math.min(hi, soc + 1), kw: Pgrid, tb: Tb });
+      curve.push({ soc: Math.min(hi, soc + step), kw: Pgrid, tb: Tb });
     }
     return { timeSec: tH * 3600, gridKWh: grid, battKWh: batt, lossKWh: loss, tempEnd: Tb, peakKW: peak, avgKW: tH > 0 ? grid / tH : 0, curve, heaterKWh, heaterSec };
   };
@@ -7486,21 +7488,20 @@ body.modal-open{overflow:hidden}
     trip.subTrips.forEach((st, i) => {
       const f = st.factors || {};
       const rangeNum = Math.round(st.kmStart) + '–' + Math.round(st.kmEnd);
-      // v5.32：子行程能耗按电网口径（电池耗电 + 充电损耗）
-      const chgLoss = st.charge ? Math.max(0, st.charge.lossKWh || 0) : 0;
-      const stGridE = st.energy + chgLoss;
+      // v5.46：子行程耗电量按电池侧口径（不含充电损耗），与平均电耗、全程能耗保持一致
+      const stE = st.energy;
       const tTxt = st.tempStart == null ? '—' : (Math.round(st.tempStart) + '°C → ' + Math.round(st.tempEnd) + '°C（' + Math.round(st.tempMin) + '~' + Math.round(st.tempMax) + '°C）');
       const aTxt = st.altStart == null ? '—' : (Math.round(st.altStart) + ' → ' + Math.round(st.altEnd) + ' m（' + Math.round(st.altMin) + '~' + Math.round(st.altMax) + ' m）');
       const socTxt = Math.round(st.socStart != null ? st.socStart : trip.startSoc) + '%→' + Math.round(st.arriveSoc) + '%';
       const sHead = st.distKm > 0 ? (f.headKm || 0) / st.distKm : 0;
-      html += '<div class="sub-trip-wrap fold sub-fold" data-fold="sub-' + i + '"><button class="st-head fold-head" type="button" aria-expanded="false"><span class="st-idx">子行程 ' + (i + 1) + '</span><span class="st-km">' + Math.round(st.distKm) + ' km</span><span class="st-dur">' + fmtHM2(st.driveSec) + '</span><span class="st-used" title="本子行程耗电量（含充电损耗，电网口径）">' + stGridE.toFixed(1) + ' kWh</span><span class="st-soc">' + socTxt + '</span><b>' + escHtml(st.startName) + ' → ' + escHtml(st.endName) + '</b>' + chev + '</button>' +
-        '<div class="fold-body sub-fold-body"><div class="sub-trip"><div class="st-energy">耗电总量 <b>' + stGridE.toFixed(1) + 'kWh</b> ＝ 基准能耗 ' + st.baseE.toFixed(1) + '<em class="base-detail">' + baseBreak(st.baseParts, st.baseE) + '</em>' +
+      html += '<div class="sub-trip-wrap fold sub-fold" data-fold="sub-' + i + '"><button class="st-head fold-head" type="button" aria-expanded="false"><span class="st-idx">子行程 ' + (i + 1) + '</span><span class="st-km">' + Math.round(st.distKm) + ' km</span><span class="st-dur">' + fmtHM2(st.driveSec) + '</span><span class="st-used" title="本子行程耗电量（电池侧，不含充电损耗）">' + stE.toFixed(1) + ' kWh</span><span class="st-soc">' + socTxt + '</span><b>' + escHtml(st.startName) + ' → ' + escHtml(st.endName) + '</b>' + chev + '</button>' +
+        '<div class="fold-body sub-fold-body"><div class="sub-trip"><div class="st-energy">耗电总量 <b>' + stE.toFixed(1) + 'kWh</b> ＝ 基准能耗 ' + st.baseE.toFixed(1) + '<em class="base-detail">' + baseBreak(st.baseParts, st.baseE) + '</em>' +
           ' · 温度 <b class="' + facClass(f.temp) + '" title="' + facTip.temp + '">' + sgn(f.temp) + '</b><em>（空调 ' + sgn(f.tempHvac || 0) + ' · 驱动效率 ' + sgn(f.tempDrive || 0) + ' · 动能回收效率 ' + sgn(f.tempRegen || 0) + ' · 温度风阻 ' + sgn(f.tempWind || 0) + ' · 低温内阻 ' + sgn(f.tempOhmic || 0) + '）</em>' +
           (Math.abs(f.air || 0) >= 0.05 ? ' · 空气密度 <b class="' + facClass(f.air) + '" title="' + facTip.air + '">' + sgn(f.air) + '</b><em>（空气密度降低，风阻减小）</em>' : '') +
           ' · 海拔 <b class="' + facClass(f.alt) + '" title="' + facTip.alt + '">' + sgn(f.alt) + '</b><em>（爬升 ' + Math.round(f.climbM || 0) + ' m / 下降 ' + Math.round(f.descM || 0) + ' m）</em>' +
           ' · 风 <b class="' + facClass(f.wind) + '" title="' + facTip.wind + '">' + sgn(f.wind) + '</b><em>（风速 ' + (sHead >= 0 ? '+' : '') + sHead.toFixed(1) + ' m/s）</em>' +
           (Math.abs(f.heater || 0) >= 0.05 ? ' · 电池预热 <b class="' + facClass(f.heater) + '" title="' + facTip.batt + '">' + sgn(f.heater) + '</b><em>（' + VL.tuneVal('heaterPower').toFixed(1) + ' kW 加热，' + Math.round(VL.tuneVal('heaterMaxSec') / 60) + ' 分钟上限/至 ' + VL.tuneVal('heaterTarget') + '°C）</em>' : '') +
-          (chgLoss > 0.05 ? ' · 充电损耗 <b>' + chgLoss.toFixed(1) + '</b>' : '') + ' kWh</div>' +
+          ' kWh</div>' +
         '<div class="st-stats">' +
           '<div><label>平均电耗</label><b>' + st.avgCons.toFixed(1) + '<i>kWh/100km</i></b></div>' +
           '<div><label>行驶里程</label><b>' + st.distKm.toFixed(0) + '<i>km</i></b></div>' +
@@ -7519,10 +7520,10 @@ body.modal-open{overflow:hidden}
       if (c) {
         const atTxt = c.at ? String(c.at.getHours()).padStart(2, '0') + ':' + String(c.at.getMinutes()).padStart(2, '0') : '';
         const cname = c.label.replace(/^充电(站)?\s*·?\s*/, '');
-        // v5.32：充电量直接显示电网侧数值（含充电损耗）
-        const chargeKwh = c.gridKWh != null ? c.gridKWh : (c.battKWh != null ? c.battKWh : 0);
-        html += '<div class="sub-charge"><div class="sc-head"><span class="sc-ico">⚡</span><b>充电 ' + fmtHM(c.timeSec) + '</b><span class="sc-kwh" title="本次从电网取电量（含充电损耗）">' + chargeKwh.toFixed(1) + ' kWh</span><span class="sc-name">' + escHtml(cname) + '</span><span class="sc-time">到达 ' + atTxt + '</span></div>' +
-          '<div class="sc-body"><span>电量 <b>' + c.socFrom.toFixed(0) + '% → ' + c.socTo.toFixed(0) + '%</b></span><span>桩 <b>' + (c.chargerKW || c.power) + ' kW</b> → 实际 <b>' + c.power + ' kW</b> / 车型峰值 ' + c.carPeak + ' kW</span><span>时长 <b>' + fmtHM(c.timeSec) + '</b></span><span>电网 <b>' + c.gridKWh.toFixed(1) + ' kWh</b>（损耗 ' + c.lossKWh.toFixed(1) + '）</span><span>电池 <b>' + (Math.abs(c.temp0) < 0.05 ? 0 : c.temp0).toFixed(1) + '→' + (Math.abs(c.temp1) < 0.05 ? 0 : c.temp1).toFixed(1) + '°C</b>（温升 +' + Math.max(0, c.temp1 - c.temp0).toFixed(1) + '°C）</span></div></div>';
+        // v5.46：主显示充入电池电量（不含充电损耗）；电网取电与损耗仅在明细中展示
+        const chargeKwh = c.battKWh != null ? c.battKWh : Math.max(0, (c.gridKWh || 0) - (c.lossKWh || 0));
+        html += '<div class="sub-charge"><div class="sc-head"><span class="sc-ico">⚡</span><b>充电 ' + fmtHM(c.timeSec) + '</b><span class="sc-kwh" title="本次充入电池电量（不含充电损耗）">' + chargeKwh.toFixed(1) + ' kWh</span><span class="sc-name">' + escHtml(cname) + '</span><span class="sc-time">到达 ' + atTxt + '</span></div>' +
+          '<div class="sc-body"><span>电量 <b>' + c.socFrom.toFixed(0) + '% → ' + c.socTo.toFixed(0) + '%</b></span><span>桩 <b>' + (c.chargerKW || c.power) + ' kW</b> → 实际 <b>' + c.power + ' kW</b> / 车型峰值 ' + c.carPeak + ' kW</span><span>时长 <b>' + fmtHM(c.timeSec) + '</b></span><span>电网 <b>' + c.gridKWh.toFixed(1) + ' kWh</b>（含损耗 ' + c.lossKWh.toFixed(1) + '）</span><span>电池 <b>' + (Math.abs(c.temp0) < 0.05 ? 0 : c.temp0).toFixed(1) + '→' + (Math.abs(c.temp1) < 0.05 ? 0 : c.temp1).toFixed(1) + '°C</b>（温升 +' + Math.max(0, c.temp1 - c.temp0).toFixed(1) + '°C）</span></div></div>';
       }
       html += '</div></div>';
     });
