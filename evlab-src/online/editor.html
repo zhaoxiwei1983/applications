@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EVLAB 可视化编辑后台</title>
+<style>
+:root{--bg:#0b0e0d;--panel:#121714;--panel2:#171d19;--line:rgba(255,255,255,.1);--txt:#eef1ea;--muted:#9aa396;--acid:#d6ff4f;--orange:#ff6a2b;--blue:#7c9cff;--danger:#ff5d52;--radius:14px;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{background:var(--bg);color:var(--txt);overflow:hidden}button,input,select,textarea{font:inherit}button{cursor:pointer}.app{height:100vh;display:grid;grid-template-rows:56px 1fr}.topbar{display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid var(--line);background:rgba(10,13,12,.96);z-index:5}.logo{font-weight:800;letter-spacing:.08em}.logo i{color:var(--acid);font-style:normal}.topbar .sub{color:var(--muted);font-size:12px}.spacer{flex:1}.btn{border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--txt);border-radius:10px;padding:8px 12px;font-size:12px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.btn:hover{border-color:rgba(214,255,79,.45);background:rgba(255,255,255,.1)}.btn.primary{background:var(--acid);color:#11150a;border-color:var(--acid);font-weight:700}.btn.primary:hover{filter:brightness(1.06)}.btn.active{border-color:var(--acid);color:var(--acid);background:rgba(214,255,79,.1)}.btn.danger{color:#ffd7d3;border-color:rgba(255,93,82,.35)}.status{font-size:12px;color:var(--muted);min-width:150px;text-align:right}.status.ok{color:var(--acid)}.status.err{color:var(--danger)}
+.main{min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 392px}.stage{min-width:0;min-height:0;display:flex;flex-direction:column;background:#050706}.stage-tools{height:46px;display:flex;align-items:center;gap:8px;padding:0 12px;border-bottom:1px solid var(--line);background:#0e1210}.seg{display:flex;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:10px;padding:2px}.seg button{border:0;background:transparent;color:var(--muted);padding:5px 10px;border-radius:8px;font-size:12px}.seg button.on{background:var(--acid);color:#11150a;font-weight:700}.stage-body{flex:1;min-height:0;overflow:auto;display:flex;justify-content:center;align-items:flex-start;background:radial-gradient(circle at 50% 0%,#18201b,#070908 60%);padding:14px}.frame-wrap{width:100%;height:100%;min-height:600px;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.08)}.frame-wrap.device{border-radius:22px}.frame-wrap iframe{width:100%;height:100%;border:0;display:block;background:#fff}
+.side{min-height:0;border-left:1px solid var(--line);background:var(--panel);display:grid;grid-template-rows:auto 1fr auto}.tabs{display:flex;gap:4px;padding:10px 10px 0;border-bottom:1px solid var(--line);overflow-x:auto}.etab{border:0;background:transparent;color:var(--muted);padding:9px 11px;border-radius:10px 10px 0 0;font-size:12px;white-space:nowrap;border-bottom:2px solid transparent}.etab.on{color:var(--acid);border-bottom-color:var(--acid);background:rgba(214,255,79,.06)}.panels{overflow:auto;padding:14px}.epanel{display:none}.epanel.on{display:block}.field{margin-bottom:12px}.field label,.row-label{display:block;font-size:11px;color:var(--muted);margin:0 0 6px;letter-spacing:.03em}.field input[type=text],.field input:not([type]),.field textarea,.field select{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:9px 10px;font-size:12px;outline:none}.field textarea{min-height:92px;resize:vertical;line-height:1.55;font-family:ui-monospace,Menlo,monospace}.field input:focus,.field textarea:focus,.field select:focus{border-color:rgba(214,255,79,.55)}.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.color-row{display:grid;grid-template-columns:42px 1fr auto;gap:8px;align-items:center}.color-row input[type=color]{width:42px;height:36px;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}.color-row input[type=text]{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:8px;font-size:12px}.hint{font-size:11px;line-height:1.65;color:var(--muted);background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0}.sel-path{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--acid);word-break:break-all;background:#0a0e0c;border:1px solid var(--line);border-radius:10px;padding:9px 10px;margin-bottom:10px}.check{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--txt);margin:10px 0}.check input{accent-color:var(--acid)}.section-row{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center;padding:9px;border:1px solid var(--line);background:var(--panel2);border-radius:12px;margin-bottom:8px}.section-row .idx{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;background:rgba(214,255,79,.12);color:var(--acid);font-size:11px;font-weight:700}.section-row .nm{font-size:12px;min-width:0}.section-row .nm b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.section-row .nm span{display:block;color:var(--muted);font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mini-actions{display:flex;gap:4px}.icon-btn{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--txt);font-size:13px}.icon-btn:hover{border-color:var(--acid);color:var(--acid)}.icon-btn.off{color:var(--danger);border-color:rgba(255,93,82,.35)}.preset-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}.preset{text-align:left;border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:10px;color:var(--txt);font-size:12px}.preset .dots{display:flex;gap:5px;margin-bottom:8px}.preset .dots i{width:16px;height:16px;border-radius:50%;display:block;border:1px solid rgba(255,255,255,.2)}.footer{border-top:1px solid var(--line);padding:12px 14px;display:grid;gap:8px;background:var(--panel)}.footer .row{display:flex;gap:8px}.footer .btn{flex:1;justify-content:center}.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#1c241f;border:1px solid rgba(214,255,79,.35);color:var(--txt);padding:10px 16px;border-radius:999px;font-size:12px;opacity:0;pointer-events:none;transition:.22s;z-index:99}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}.gate{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:radial-gradient(circle at 50% 20%,#1a241d,#080a09 65%)}.gate.hidden{display:none}.gate-card{width:min(380px,calc(100vw - 32px));background:rgba(18,23,20,.92);border:1px solid var(--line);border-radius:20px;padding:26px;box-shadow:0 30px 90px rgba(0,0,0,.5)}.gate-card h1{margin:0 0 6px;font-size:22px}.gate-card p{margin:0 0 18px;color:var(--muted);font-size:12px;line-height:1.7}.gate-card input{width:100%;padding:12px 13px;border-radius:12px;border:1px solid var(--line);background:#0d110f;color:var(--txt);outline:none}.gate-card .btn{width:100%;justify-content:center;margin-top:10px;padding:12px}.gate-err{color:var(--danger);font-size:12px;min-height:18px;margin-top:8px}
+@media(max-width:980px){.main{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) 46vh}.side{border-left:0;border-top:1px solid var(--line)}.topbar .sub{display:none}.status{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="logo">EV<i>LAB</i> 页面编辑后台</div>
+    <div class="sub">点选页面元素，修改文字、颜色、布局与自定义样式；发布后全站生效</div>
+    <div class="spacer"></div>
+    <a class="btn" href="/" target="_blank" rel="noopener">查看站点 ↗</a>
+    <button class="btn" id="refreshBtn" type="button">刷新预览</button>
+    <button class="btn primary" id="saveBtn" type="button">保存并发布</button>
+    <div class="status" id="saveState">未加载</div>
+  </header>
+  <div class="main">
+    <section class="stage">
+      <div class="stage-tools">
+        <div class="seg" id="deviceSeg">
+          <button type="button" data-w="100%" class="on">电脑</button>
+          <button type="button" data-w="820">平板</button>
+          <button type="button" data-w="390">手机</button>
+        </div>
+        <button class="btn active" id="pickBtn" type="button">◉ 选择模式：开</button>
+        <span class="hint" style="margin:0;padding:6px 10px">在预览中点击任意文字、卡片或区块进行编辑</span>
+      </div>
+      <div class="stage-body" id="stageBody">
+        <div class="frame-wrap" id="frameWrap"><iframe id="frame" title="EVLAB 前端预览" src="/root.html?cmsEditor=1"></iframe></div>
+      </div>
+    </section>
+    <aside class="side">
+      <nav class="tabs">
+        <button class="etab on" data-tab="content" type="button">文字</button>
+        <button class="etab" data-tab="style" type="button">样式</button>
+        <button class="etab" data-tab="theme" type="button">主题</button>
+        <button class="etab" data-tab="sections" type="button">区块</button>
+        <button class="etab" data-tab="advanced" type="button">高级</button>
+      </nav>
+      <div class="panels">
+        <section class="epanel on" data-panel="content">
+          <div class="sel-path" id="selInfo">尚未选择元素</div>
+          <div class="field" id="tagInfoWrap" style="display:none"><label>元素</label><input type="text" id="tagInfo" readonly></div>
+          <div class="field"><label>显示文字（保存后替换为该文案）</label><textarea id="textInput" placeholder="点击左侧页面中的标题、按钮、标签或段落"></textarea></div>
+          <button class="btn" id="textReset" type="button">恢复该元素原文</button>
+          <div class="hint">提示：适合修改静态标题、按钮、标签和说明文字。带实时数值的元素（如电耗、车速）由业务引擎持续更新，不建议锁定。</div>
+        </section>
+        <section class="epanel" data-panel="style">
+          <div class="sel-path" id="selInfo2">尚未选择元素</div>
+          <label class="check"><input type="checkbox" id="hiddenToggle"> 在前端隐藏此元素</label>
+          <div class="field-grid">
+            <div class="field"><label>文字颜色</label><input type="color" data-style="color"></div>
+            <div class="field"><label>背景颜色</label><input type="color" data-style="background"></div>
+            <div class="field"><label>字号</label><input type="text" data-style="font-size" placeholder="16px"></div>
+            <div class="field"><label>字重</label><select data-style="font-weight"><option value="">默认</option><option>300</option><option>400</option><option>500</option><option>600</option><option>700</option><option>800</option></select></div>
+            <div class="field"><label>对齐</label><select data-style="text-align"><option value="">默认</option><option value="left">左</option><option value="center">居中</option><option value="right">右</option></select></div>
+            <div class="field"><label>行高</label><input type="text" data-style="line-height" placeholder="1.5"></div>
+            <div class="field"><label>字间距</label><input type="text" data-style="letter-spacing" placeholder="0px"></div>
+            <div class="field"><label>透明度</label><input type="text" data-style="opacity" placeholder="1"></div>
+            <div class="field"><label>内边距</label><input type="text" data-style="padding" placeholder="12px 16px"></div>
+            <div class="field"><label>外边距</label><input type="text" data-style="margin" placeholder="0 0 12px"></div>
+            <div class="field"><label>圆角</label><input type="text" data-style="border-radius" placeholder="12px"></div>
+            <div class="field"><label>边框</label><input type="text" data-style="border" placeholder="1px solid #d6ff4f"></div>
+            <div class="field"><label>宽度</label><input type="text" data-style="width" placeholder="auto / 320px / 100%"></div>
+            <div class="field"><label>最大宽度</label><input type="text" data-style="max-width" placeholder="980px"></div>
+          </div>
+          <button class="btn danger" id="clearStyleBtn" type="button">清除该元素的全部编辑</button>
+        </section>
+        <section class="epanel" data-panel="theme">
+          <div class="row-label">一键配色方案</div>
+          <div class="preset-grid" id="presetList"></div>
+          <div class="row-label">主题变量（影响使用 CSS 变量的组件）</div>
+          <div id="themeList"></div>
+          <div class="hint">站点大量卡片为专用浅色纸面风格；若需要更深层换肤，可在「高级 → 自定义 CSS」中补充选择器规则。</div>
+        </section>
+        <section class="epanel" data-panel="sections">
+          <div class="row-label">首页区块顺序与显隐</div>
+          <div id="sectionList"><div class="hint">等待预览加载…</div></div>
+          <button class="btn" id="refreshSections" type="button">刷新区块列表</button>
+        </section>
+        <section class="epanel" data-panel="advanced">
+          <div class="field"><label>自定义 CSS（发布后注入全站）</label><textarea id="cssInput" style="min-height:170px" placeholder="例如：&#10;.hero h1{letter-spacing:-.04em}&#10;#secTrip{border:1px solid #d6ff4f}"></textarea></div>
+          <div class="field"><label>完整配置 JSON</label><textarea id="jsonInput" style="min-height:150px"></textarea></div>
+          <div class="field-grid">
+            <button class="btn" id="applyJsonBtn" type="button">应用 JSON 到预览</button>
+            <button class="btn" id="exportBtn" type="button">导出配置</button>
+            <button class="btn" id="importBtn" type="button">导入 JSON</button>
+            <input type="file" id="importFile" accept="application/json,.json" hidden>
+            <button class="btn danger" id="resetBtn" type="button">清空并恢复默认</button>
+          </div>
+        </section>
+      </div>
+      <footer class="footer">
+        <div class="row"><button class="btn" id="draftBtn" type="button">保存本机草稿</button><button class="btn primary" id="saveBtn2" type="button">保存并发布</button></div>
+        <div class="status" id="saveState2">草稿自动保存在本机</div>
+      </footer>
+    </aside>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<div class="gate" id="gate">
+  <div class="gate-card">
+    <h1>EVLAB 编辑后台</h1>
+    <p>该后台用于修改线上前端文字、样式与布局。请输入管理口令（与参数后台一致，仅作入口遮挡）。</p>
+    <input type="password" id="gateKey" placeholder="管理口令" autocomplete="off">
+    <button class="btn primary" id="gateBtn" type="button">进入编辑器</button>
+    <div class="gate-err" id="gateErr"></div>
+    <p style="margin:14px 0 0;font-size:11px">默认口令：evlab-admin</p>
+  </div>
+</div>
+<script>
+(function(){
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var DRAFT_KEY='evlab_editor_draft_v1', GATE_KEY='evlab_editor_key';
+function emptyConfig(){return {version:1,texts:{},styles:{},hidden:[],order:[],theme:{},css:''}}
+function normalize(c){c=c&&typeof c==='object'?c:{};return {version:1,updatedAt:c.updatedAt||'',texts:c.texts&&typeof c.texts==='object'?c.texts:{},styles:c.styles&&typeof c.styles==='object'?c.styles:{},hidden:Array.isArray(c.hidden)?c.hidden.filter(Boolean):[],order:Array.isArray(c.order)?c.order.filter(Boolean):[],theme:c.theme&&typeof c.theme==='object'?c.theme:{},css:typeof c.css==='string'?c.css:''}}
+var cfg=emptyConfig(), selectedSel='', selectedEl=null, selectMode=true, frame=$('#frame'), idoc=null, iwin=null, saveTimer=null, toastTimer=null;
+function toast(msg,ok){var t=$('#toast');t.textContent=msg;t.style.borderColor=ok===false?'rgba(255,93,82,.55)':'rgba(214,255,79,.35)';t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove('show')},2200)}
+function setStatus(msg,cls){['#saveState','#saveState2'].forEach(function(id){var el=$(id);el.textContent=msg;el.className='status'+(cls?' '+cls:'')})}
+function saveDraft(){try{localStorage.setItem(DRAFT_KEY,JSON.stringify(cfg))}catch(e){}}
+function markDirty(){saveDraft();setStatus('有未发布修改（草稿已自动保存）','err');schedulePreview()}
+function schedulePreview(){clearTimeout(saveTimer);saveTimer=setTimeout(postPreview,160)}
+function postPreview(){if(iwin)iwin.postMessage({cms:'preview',config:cfg},location.origin)}
+function download(name,text){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},500)}
+
+/* 口令门 */
+function currentKey(){try{return localStorage.getItem(GATE_KEY)||'evlab-admin'}catch(e){return 'evlab-admin'}}
+function showApp(){$('#gate').classList.add('hidden');init()}
+function tryGate(){if($('#gateKey').value.trim()===currentKey()){try{localStorage.setItem(GATE_KEY,$('#gateKey').value.trim())}catch(e){}showApp()}else $('#gateErr').textContent='口令错误'}
+$('#gateBtn').onclick=tryGate;$('#gateKey').addEventListener('keydown',function(e){if(e.key==='Enter')tryGate()});
+
+/* Tabs */
+$$('.etab').forEach(function(btn){btn.onclick=function(){$$('.etab').forEach(function(b){b.classList.remove('on')});$$('.epanel').forEach(function(p){p.classList.remove('on')});btn.classList.add('on');$('.epanel[data-panel="'+btn.dataset.tab+'"]').classList.add('on');if(btn.dataset.tab==='advanced'){$('#jsonInput').value=JSON.stringify(cfg,null,2)}if(btn.dataset.tab==='sections')renderSections()}});
+
+/* Device */
+$$('#deviceSeg button').forEach(function(b){b.onclick=function(){$$('#deviceSeg button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');var w=b.dataset.w;$('#frameWrap').style.width=w==='100%'?'100%':w+'px';$('#frameWrap').style.maxWidth=w==='100%'?'':'100%';$('#frameWrap').classList.toggle('device',w!=='100%')}});
+$('#refreshBtn').onclick=function(){frame.src=frame.src};
+$('#pickBtn').onclick=function(){selectMode=!selectMode;$('#pickBtn').classList.toggle('active',selectMode);$('#pickBtn').textContent=selectMode?'◉ 选择模式：开':'○ 选择模式：关';if(!selectMode&&selectedEl)selectedEl.classList.remove('cms-selected')};
+
+/* iframe 点选：不等待整页 load（3D/资源可能较慢），DOM 可用后立即绑定 */
+function setupFrame(){
+  var d=frame.contentDocument;
+  if(!d||!d.querySelector('header.hero h1')||d.__cmsEditorBound)return;
+  d.__cmsEditorBound=true;idoc=d;iwin=frame.contentWindow;
+  var st=idoc.getElementById('cms-editor-style');
+  if(!st){st=idoc.createElement('style');st.id='cms-editor-style';st.textContent='.cms-hover{outline:2px solid #7c5cff!important;outline-offset:2px;cursor:crosshair!important}.cms-selected{outline:3px solid #ff6a2b!important;outline-offset:2px!important}';idoc.head.appendChild(st)}
+  idoc.addEventListener('mouseover',function(e){if(selectMode&&e.target&&e.target.nodeType===1){var old=idoc.querySelector('.cms-hover');if(old&&old!==e.target)old.classList.remove('cms-hover');e.target.classList.add('cms-hover')}},true);
+  idoc.addEventListener('mouseout',function(e){if(e.target&&e.target.classList)e.target.classList.remove('cms-hover')},true);
+  idoc.addEventListener('click',function(e){if(!selectMode)return;e.preventDefault();e.stopPropagation();selectElement(e.target)},true);
+  renderSections();renderThemes();postPreview();
+}
+frame.addEventListener('load',function(){setTimeout(setupFrame,30)});
+setInterval(setupFrame,200);
+setupFrame();
+function cssPath(el){if(!el||el.nodeType!==1||!idoc)return '';if(el.id)return '#'+CSS.escape(el.id);var parts=[],cur=el;while(cur&&cur.nodeType===1&&cur!==idoc.body&&cur!==idoc.documentElement){var part=cur.tagName.toLowerCase();if(cur.id){parts.unshift('#'+CSS.escape(cur.id));break}var p=cur.parentElement;if(p){var same=$$(':scope > '+cur.tagName.toLowerCase(),p);if(same.length>1)part+=':nth-of-type('+(same.indexOf(cur)+1)+')'}parts.unshift(part);cur=cur.parentElement}return 'body > '+parts.join(' > ')}
+function rgbToHex(v){var m=String(v).match(/rgba?\(([^)]+)\)/);if(!m)return '#000000';var a=m[1].split(',').map(function(x){return parseFloat(x)});if(a[3]===0)return '#ffffff';return '#'+a.slice(0,3).map(function(x){return Math.max(0,Math.min(255,Math.round(x))).toString(16).padStart(2,'0')}).join('')}
+function selectElement(el){if(!el||el.nodeType!==1)return;if(selectedEl)selectedEl.classList.remove('cms-selected');selectedEl=el;selectedEl.classList.add('cms-selected');selectedSel=cssPath(el);$('#selInfo').textContent=selectedSel;$('#selInfo2').textContent=selectedSel;$('#tagInfoWrap').style.display='';$('#tagInfo').value=el.tagName.toLowerCase()+(el.id?'#'+el.id:'')+(el.className&&typeof el.className==='string'?'.'+el.className.split(/\s+/).slice(0,3).join('.'):'');
+  $('#textInput').value=cfg.texts[selectedSel]!=null?cfg.texts[selectedSel]:el.textContent||'';
+  $('#hiddenToggle').checked=cfg.hidden.indexOf(selectedSel)>=0;
+  $$('#stylePanel [data-style],.epanel[data-panel="style"] [data-style]').forEach(function(input){var prop=input.dataset.style;var custom=cfg.styles[selectedSel]&&cfg.styles[selectedSel][prop];var val=custom;if(val==null||val===''){var cs=iwin.getComputedStyle(el);val=cs[prop]||'';if(input.type==='color')val=rgbToHex(cs[prop])}input.value=val||''});
+}
+$('#textInput').addEventListener('input',function(){if(!selectedSel)return;cfg.texts[selectedSel]=$('#textInput').value;markDirty()});
+$('#textReset').onclick=function(){if(!selectedSel)return;delete cfg.texts[selectedSel];$('#textInput').value=selectedEl?selectedEl.textContent:'';markDirty();toast('已恢复原文预览')};
+$$('.epanel[data-panel="style"] [data-style]').forEach(function(input){input.addEventListener('input',function(){if(!selectedSel)return;cfg.styles[selectedSel]=cfg.styles[selectedSel]||{};cfg.styles[selectedSel][input.dataset.style]=input.value;markDirty()})});
+$('#hiddenToggle').addEventListener('change',function(){if(!selectedSel)return;var i=cfg.hidden.indexOf(selectedSel);if($('#hiddenToggle').checked&&i<0)cfg.hidden.push(selectedSel);if(!$('#hiddenToggle').checked&&i>=0)cfg.hidden.splice(i,1);markDirty();renderSections()});
+$('#clearStyleBtn').onclick=function(){if(!selectedSel)return;delete cfg.texts[selectedSel];delete cfg.styles[selectedSel];var i=cfg.hidden.indexOf(selectedSel);if(i>=0)cfg.hidden.splice(i,1);selectElement(selectedEl);markDirty();toast('已清除该元素编辑')};
+
+/* 主题 */
+var THEME_VARS=[{k:'--acid',l:'强调 / 荧光'},{k:'--ink',l:'主文字'},{k:'--ink2',l:'次级文字'},{k:'--paper',l:'纸面背景'},{k:'--card',l:'卡片背景'},{k:'--orange',l:'橙色强调'},{k:'--blue',l:'蓝色'},{k:'--mint',l:'绿色'}];
+var PRESETS=[
+ {name:'EVLAB 原色',c:{'--acid':'#d6ff4f','--ink':'#0b0e0d','--ink2':'#1b1e1a','--paper':'#f2efe6','--card':'#fbf9f3','--orange':'#ff6a2b','--blue':'#3f7fb5','--mint':'#2f9e77'}},
+ {name:'暖纸墨绿',c:{'--acid':'#8aa832','--ink':'#20241b','--ink2':'#343a2c','--paper':'#f7f2e6','--card':'#fffdf6','--orange':'#c6531f','--blue':'#315f86','--mint':'#287a5d'}},
+ {name:'蓝紫科技',c:{'--acid':'#67e8f9','--ink':'#07111f','--ink2':'#172033','--paper':'#eef4ff','--card':'#fbfdff','--orange':'#7c5cff','--blue':'#3b82f6','--mint':'#14b8a6'}},
+ {name:'玫红活力',c:{'--acid':'#ff4d8d','--ink':'#19070d','--ink2':'#33101d','--paper':'#fff1f5','--card':'#ffffff','--orange':'#ff8a3d','--blue':'#7c5cff','--mint':'#12b886'}}
+];
+function renderThemes(){var pl=$('#presetList');pl.innerHTML=PRESETS.map(function(p,i){return '<button class="preset" data-preset="'+i+'" type="button"><span class="dots">'+['--acid','--orange','--blue','--mint'].map(function(k){return '<i style="background:'+p.c[k]+'"></i>'}).join('')+'</span>'+p.name+'</button>'}).join('');$$('#presetList .preset').forEach(function(btn){btn.onclick=function(){cfg.theme=Object.assign({},PRESETS[+btn.dataset.preset].c);renderThemes();renderThemeValues();markDirty();toast('已应用配色方案')}});var list=$('#themeList');list.innerHTML=THEME_VARS.map(function(v){return '<div class="field color-row"><input type="color" data-theme="'+v.k+'"><input type="text" value="'+v.l+'" readonly><span style="font-size:10px;color:var(--muted)">'+v.k+'</span></div>'}).join('');renderThemeValues();$$('#themeList [data-theme]').forEach(function(input){input.addEventListener('input',function(){cfg.theme[input.dataset.theme]=input.value;var txt=input.parentElement.querySelector('input[type=text]');if(txt)txt.value=input.value;markDirty()})})}
+function renderThemeValues(){if(!iwin)return;var cs=iwin.getComputedStyle(iwin.document.documentElement);$$('#themeList [data-theme]').forEach(function(input){var k=input.dataset.theme;input.value=cfg.theme[k]||rgbToHex(cs.getPropertyValue(k));var txt=input.parentElement.querySelector('input[type=text]');if(txt)txt.value=cfg.theme[k]||cs.getPropertyValue(k).trim()})}
+
+/* 区块 */
+function renderSections(){if(!idoc)return;var secs=$$('main.sheet section.block',idoc);if(!cfg.order.length)cfg.order=secs.map(function(s){return s.id?'#'+s.id:''}).filter(Boolean);$('#sectionList').innerHTML=cfg.order.map(function(sel,i){var el=idoc.querySelector(sel);var title=el?($('h2',el)||{}).textContent||sel:sel;var sub=el?el.className:'';var hidden=cfg.hidden.indexOf(sel)>=0;return '<div class="section-row"><span class="idx">'+(i+1)+'</span><div class="nm"><b>'+title.trim()+'</b><span>'+sel+' · '+sub+'</span></div><div class="mini-actions"><button class="icon-btn" data-sec="up" data-i="'+i+'" title="上移">↑</button><button class="icon-btn" data-sec="down" data-i="'+i+'" title="下移">↓</button><button class="icon-btn '+(hidden?'off':'')+'" data-sec="hide" data-i="'+i+'" title="显示/隐藏">'+(hidden?'显':'隐')+'</button></div></div>'}).join('');$$('#sectionList [data-sec]').forEach(function(b){b.onclick=function(){var i=+b.dataset.i,act=b.dataset.sec,sel=cfg.order[i];if(act==='up'&&i>0){var t=cfg.order[i-1];cfg.order[i-1]=sel;cfg.order[i]=t}if(act==='down'&&i<cfg.order.length-1){var t2=cfg.order[i+1];cfg.order[i+1]=sel;cfg.order[i]=t2}if(act==='hide'){var hi=cfg.hidden.indexOf(sel);if(hi>=0)cfg.hidden.splice(hi,1);else cfg.hidden.push(sel)}renderSections();markDirty()}})}
+$('#refreshSections').onclick=renderSections;
+
+/* 高级 */
+$('#cssInput').addEventListener('input',function(){cfg.css=$('#cssInput').value;markDirty()});
+$('#applyJsonBtn').onclick=function(){try{cfg=normalize(JSON.parse($('#jsonInput').value));$('#cssInput').value=cfg.css;renderThemeValues();renderSections();postPreview();saveDraft();toast('JSON 已应用到预览')}catch(e){toast('JSON 格式错误：'+e.message,false)}};
+$('#exportBtn').onclick=function(){download('evlab-site-edit.json',JSON.stringify(cfg,null,2));toast('已导出配置')};
+$('#importBtn').onclick=function(){$('#importFile').click()};
+$('#importFile').addEventListener('change',function(){var f=this.files&&this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{cfg=normalize(JSON.parse(String(r.result)));$('#cssInput').value=cfg.css;$('#jsonInput').value=JSON.stringify(cfg,null,2);renderThemeValues();renderSections();postPreview();saveDraft();toast('导入成功，预览已更新')}catch(e){toast('导入失败：'+e.message,false)}};r.readAsText(f)});
+$('#resetBtn').onclick=function(){if(!confirm('确定清空全部文字、样式、主题、区块顺序和自定义 CSS？将同时发布空配置。'))return;cfg=emptyConfig();$('#cssInput').value='';$('#jsonInput').value=JSON.stringify(cfg,null,2);renderThemeValues();renderSections();postPreview();saveCloud()};
+$('#draftBtn').onclick=function(){saveDraft();toast('本机草稿已保存')};
+$('#saveBtn').onclick=saveCloud;$('#saveBtn2').onclick=saveCloud;
+function saveCloud(){setStatus('发布中…');cfg.updatedAt=new Date().toISOString();saveDraft();return fetch('/api/site-edit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(cfg)}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text()}).then(function(){setStatus('已发布 · '+new Date().toLocaleTimeString(),'ok');toast('已保存并发布，刷新线上页面生效')}).catch(function(e){setStatus('发布失败：'+e.message,'err');toast('发布失败：'+e.message,false)})}
+
+/* 启动：口令通过后加载云端配置 */
+function init(){
+  $('#cssInput').value=cfg.css;
+  fetch('/api/site-edit',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){var c=j&&j.config?j.config:j;if(c)cfg=normalize(c);else{try{cfg=normalize(JSON.parse(localStorage.getItem(DRAFT_KEY)||'null'))}catch(e){cfg=emptyConfig()}}$('#cssInput').value=cfg.css;$('#jsonInput').value=JSON.stringify(cfg,null,2);renderThemes();postPreview();setStatus('配置已加载','ok')}).catch(function(){try{cfg=normalize(JSON.parse(localStorage.getItem(DRAFT_KEY)||'null'))}catch(e){cfg=emptyConfig()}$('#cssInput').value=cfg.css;$('#jsonInput').value=JSON.stringify(cfg,null,2);renderThemes();postPreview();setStatus('云端不可用，使用本机草稿','err')});
+}
+})();
+</script>
+</body>
+</html>
