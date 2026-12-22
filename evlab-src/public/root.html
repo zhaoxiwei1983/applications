@@ -7114,7 +7114,7 @@ body.modal-open{overflow:hidden}
     if (!tripInit) { const s = seasonComfort(departDate()); tripInit = { cabinMode: 'outdoor', cabinTemp: s.cabin, battMode: 'outdoor', battTemp: s.batt }; }
     return tripInit;
   }
-  const playback = { active: false, hold: false, paused: false, speed: 0, power: 0, cons: 0, range: 0, progress: 0, charging: false, lat: null, lon: null, distKm: 0, seek: null, avgCons: 0, avgRange: 0, avgRemainE: 0, finish: null };
+  const playback = { active: false, hold: false, paused: false, speed: 0, power: 0, cons: 0, range: 0, progress: 0, charging: false, lat: null, lon: null, distKm: 0, seek: null, avgCons: 0, avgRange: 0, avgRemainE: 0, avgMaxE: 0, finish: null };
   if (VL) VL.TripPlayback = playback;
 
   // ---------- utils ----------
@@ -7502,6 +7502,9 @@ body.modal-open{overflow:hidden}
     let bmsState = { heat: false, cool: false }; // v5.48 行驶 BMS 温控滞回状态跨段传递
     let preheatLeft = st.preheat ? VL.HEATER_MAX_SEC : 0; // 单次预热最长 30 分钟
     const usableAt = tb => nominal * VL.tempUsableFactor(btype, tb); // 温度联动最大可用电量
+    // v5.51 全程时间加权平均「电池最大可用电量」（随电池温度与 SOH 变化，而非剩余电量/额定满电量），用于平均续航
+    let usableMaxSum = 0, usableMaxTime = 0;
+    const addUsableMax = (t0, t1, sec) => { if (!(sec > 0)) return; usableMaxSum += (usableAt(t0) + usableAt(t1)) / 2 * sec; usableMaxTime += sec; };
     let socPct = clamp(opts.startSoc, 0, 100), ambientNow = amb0;
     const chargeEff = chargeEffFor(Math.min(opts.power, carPeak));
     let timeSec = 0, driveSec = 0, chargeSec = 0, totalE = 0, baseTotal = 0, gridTotal = 0, lossTotal = 0, distKm = 0;
@@ -7555,6 +7558,7 @@ body.modal-open{overflow:hidden}
       gridTotal += r.gridKWh; lossTotal += r.lossKWh; chargeSec += r.timeSec; timeSec += r.timeSec;
       socPct = opts.chargeTo;
       const tb0 = Tb; Tb = r.tempEnd; bmsState = { heat: false, cool: false }; // 充电后按新温度重新评估行驶温控
+      addUsableMax(tb0, Tb, r.timeSec);
       const pos = pointAtKm(data.points, data.cum, frac * data.cum[data.cum.length - 1]);
       const chargerKW = powerOverride || opts.power;
       const stop = { lat: pos.lat, lon: pos.lon, frac: frac, label: label, socFrom: socNow, socTo: opts.chargeTo, timeSec: r.timeSec, gridKWh: r.gridKWh, lossKWh: r.lossKWh, battKWh: r.battKWh, temp0: tb0, temp1: Tb, ambientC: ambientNow, peakKW: r.peakKW, avgKW: r.avgKW, thermalKWh: r.thermalKWh, heatKWh: r.heatKWh, coolKWh: r.coolKWh, power: usePower, chargerKW: chargerKW, carPeak: carPeak, auto: !isWaypoint, at: at };
@@ -7583,6 +7587,7 @@ body.modal-open{overflow:hidden}
           Tb = full.tbEnd; bmsState = full.bmsState || bmsState; cabinT = full.cabinTEnd != null ? full.cabinTEnd : cabinT; preheatLeft = Math.max(0, preheatLeft - (full.heaterSec || 0)); socPct = Math.max(0, socPct - full.energyKWh * 100 / usableAt(Tb)); totalE += full.energyKWh; baseTotal += evFull.baseE;
           Object.keys(facTotal).forEach(k => { facTotal[k] += evFull.factors[k]; });
           const dtSec = full.hours * 3600; driveSec += dtSec; timeSec += dtSec;
+          addUsableMax(full.tbStart, full.tbEnd, dtSec);
           const segA0 = sg.altStart != null ? sg.altStart : sg.altitude, segA1 = sg.altEnd != null ? sg.altEnd : sg.altitude;
           const fA0 = clamp((sg.distKm - distLeft) / Math.max(0.01, sg.distKm), 0, 1);
           addDriveSeg(sg, distKm, distKm + distLeft, speed, evFull, dtSec, segA0 + (segA1 - segA0) * fA0, segA1);
@@ -7595,6 +7600,7 @@ body.modal-open{overflow:hidden}
           Tb = part.tbEnd; bmsState = part.bmsState || bmsState; cabinT = part.cabinTEnd != null ? part.cabinTEnd : cabinT; preheatLeft = Math.max(0, preheatLeft - (part.heaterSec || 0)); socPct = Math.max(0, socPct - part.energyKWh * 100 / usableAt(Tb)); totalE += part.energyKWh; baseTotal += evPart.baseE;
           Object.keys(facTotal).forEach(k => { facTotal[k] += evPart.factors[k]; });
           const dtSec = part.hours * 3600; driveSec += dtSec; timeSec += dtSec;
+          addUsableMax(part.tbStart, part.tbEnd, dtSec);
           const segB0 = sg.altStart != null ? sg.altStart : sg.altitude, segB1 = sg.altEnd != null ? sg.altEnd : sg.altitude;
           const fB0 = clamp((sg.distKm - distLeft) / Math.max(0.01, sg.distKm), 0, 1), fB1 = clamp((sg.distKm - distLeft + partDist) / Math.max(0.01, sg.distKm), 0, 1);
           addDriveSeg(sg, distKm, distKm + partDist, speed, evPart, dtSec, segB0 + (segB1 - segB0) * fB0, segB0 + (segB1 - segB0) * fB1);
@@ -7632,9 +7638,12 @@ body.modal-open{overflow:hidden}
     closeSub(names[names.length - 1] || '终点', distKm, socPct, Tb);
     if (subTrips.length && curSub) subTrips.push(curSub);
     const avgCons = distKm > 0 ? totalE / distKm * 100 : 0;
+    const avgUsableKWh = usableMaxTime > 0 ? usableMaxSum / usableMaxTime : usableAt(TbStart);
+    const avgUsablePct = nominal > 0 ? avgUsableKWh / nominal * 100 : 100;
     return {
       rows: rows, stops: stops, subTrips: subTrips, baseParts: basePartsTotal, nominal: nominal, soh: soh, btype: btype, reserveSoc: reserveSoc, chargeTo: opts.chargeTo, power: opts.power, carPeak: carPeak, taper: taper, speed: routeAvgSpeed, chargeEff: chargeEff,
       distKm: distKm, driveSec: driveSec, chargeSec: chargeSec, totalSec: driveSec + chargeSec, totalE: totalE, baseTotal: baseTotal, facTotal: facTotal, avgCons: avgCons,
+      avgUsableKWh: avgUsableKWh, avgUsablePct: avgUsablePct,
       gridTotal: gridTotal, lossTotal: lossTotal,
       startSoc: opts.startSoc, arriveSoc: socPct, TbStart: TbStart, TbEnd: Tb, usablePctStart: VL.tempUsableFactor(btype, TbStart) * 100, usablePctEnd: VL.tempUsableFactor(btype, Tb) * 100, departAt: depart, env: data.env, hvacOn: tripHvacOn, hvacSet: tripHvacSet,
       cabinStartT: cabinStartT, cabinEndT: cabinT, cabinInitMode: opts.cabinMode || 'outdoor', cabinInitTemp: opts.cabinTemp != null ? +opts.cabinTemp : null,
@@ -8388,7 +8397,8 @@ body.modal-open{overflow:hidden}
     if (!phases.length) return;
     const totalT = cumT || 1, totalDist = trip.distKm || 1, totalKm = routeData.totalKm || totalDist;
     const startE = trip.nominal * (trip.startSoc / 100);
-    // v5.49：全程时间加权平均电池剩余电量（kWh），用于静止态「平均电耗」下的续航 = 平均剩余电量 / 平均能耗
+    // v5.51：静止态平均续航 = 全程时间加权平均「电池最大可用电量」÷ 全程平均电耗 × 100
+    // （随电池温度与 SOH 变化，不按额定满电量，也不按剩余电量折算）
     let eCur = startE, eSum = 0;
     phases.forEach(ph => {
       const dur = Math.max(0, ph.t1 - ph.t0);
@@ -8396,10 +8406,11 @@ body.modal-open{overflow:hidden}
       ph.e0 = eCur; ph.e1 = eEnd; eSum += (eCur + eEnd) / 2 * dur; eCur = eEnd;
     });
     const avgRemainE = totalT > 0 ? eSum / totalT : startE;
+    const avgMaxE = trip.avgUsableKWh != null ? trip.avgUsableKWh : (trip.nominal * VL.tempUsableFactor(trip.btype || 'lfp', trip.TbStart != null ? trip.TbStart : 20));
     const avgCons = trip.avgCons || lastCons || 15;
-    const avgRange = avgCons > 0 ? avgRemainE / avgCons * 100 : 0;
+    const avgRange = avgCons > 0 ? avgMaxE / avgCons * 100 : 0;
     const baseStatus = '已更新 · ' + (routeData.source || '') + (plannedStops.length ? ' · 自动规划 ' + plannedStops.length + ' 个充电站' : '');
-    const ctx = { trip: trip, phases: phases, totalT: totalT, totalDist: totalDist, totalKm: totalKm, startE: startE, lastCons: lastCons, cancel: false, avgRemainE: avgRemainE, avgCons: avgCons, avgRange: avgRange, baseStatus: baseStatus };
+    const ctx = { trip: trip, phases: phases, totalT: totalT, totalDist: totalDist, totalKm: totalKm, startE: startE, lastCons: lastCons, cancel: false, avgRemainE: avgRemainE, avgMaxE: avgMaxE, avgCons: avgCons, avgRange: avgRange, baseStatus: baseStatus };
     playCtx = ctx;
     let lastMap = 0;
     function renderAt(p) {
@@ -8443,7 +8454,7 @@ body.modal-open{overflow:hidden}
       playback.speed = 0; playback.power = 0; playback.charging = false;
       playback.progress = 0; playback.distKm = 0;
       playback.cons = avgCons; playback.range = avgRange;
-      playback.avgCons = avgCons; playback.avgRange = avgRange; playback.avgRemainE = avgRemainE;
+      playback.avgCons = avgCons; playback.avgRange = avgRange; playback.avgRemainE = avgRemainE; playback.avgMaxE = avgMaxE;
       playback.lat = null; playback.lon = null;
       const scrubEl = $('#dockScrub'); if (scrubEl) { scrubEl.value = '0'; scrubEl.style.setProperty('--p', '0%'); }
       const dcl = $('#dockConsLabel'); if (dcl) dcl.textContent = '平均电耗';
