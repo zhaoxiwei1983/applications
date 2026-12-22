@@ -1137,7 +1137,7 @@ b.neg{color:#c24a22}
 .st-stats b{font-family:var(--cond);font-weight:700;font-size:18px;color:#151815;white-space:nowrap}
 .st-stats b.sm{font-family:var(--mono);font-size:9px;font-weight:600;white-space:normal;line-height:1.45;display:block}
 .st-stats b i{display:block;font-style:normal;font-family:var(--mono);font-size:9px;color:var(--muted);margin:2px 0 0;font-weight:500;line-height:1.25;white-space:normal;letter-spacing:.01em}
-.st-charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px;border-top:1px dashed var(--line);padding-top:9px}
+.st-charts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:10px;border-top:1px dashed var(--line);padding-top:9px}
 .st-chart{min-width:0}
 .st-chart label{display:block;font-family:var(--mono);font-size:8px;color:var(--muted);margin-bottom:3px;white-space:nowrap}
 .st-svg{width:100%;height:92px;display:block;background:var(--card);border:1px solid var(--line);border-radius:8px}
@@ -7382,8 +7382,8 @@ body.modal-open{overflow:hidden}
       // 途经点分界：精确匹配（fine/wps 均按 4 位小数对齐），避免途经点附近多个限速段重复触发 endsLeg 导致 leg 错位
       const endsLeg = wpSet.some(f => Math.abs(f - b.frac) < 1e-5);
       segments.push({
-        distKm: dKm, speedKmh: speed, temp: (a.temp + b.temp) / 2, humidity: (a.humidity + b.humidity) / 2,
-        altitude: (a.altitude + b.altitude) / 2, altStart: a.altitude, altEnd: b.altitude, headwind: (a.headwind + b.headwind) / 2, slopePct: slopePct,
+        distKm: dKm, speedKmh: speed, temp: (a.temp + b.temp) / 2, tempStart: a.temp, tempEnd: b.temp, humidity: (a.humidity + b.humidity) / 2,
+        altitude: (a.altitude + b.altitude) / 2, altStart: a.altitude, altEnd: b.altitude, windStart: a.windMs, windEnd: b.windMs, headwind: (a.headwind + b.headwind) / 2, slopePct: slopePct,
         precip: Math.max(a.precip, b.precip), cloud: a.cloud, startFrac: a.frac, endFrac: b.frac, leg: leg, endsLeg: endsLeg,
         bearing: a.bearing
       });
@@ -7400,8 +7400,12 @@ body.modal-open{overflow:hidden}
           const fT = (dT / sg.distKm) * (sg.endFrac - sg.startFrac);
           const a0 = sg.altStart != null ? sg.altStart : sg.altitude, a1 = sg.altEnd != null ? sg.altEnd : sg.altitude;
           const aMid = a0 + (a1 - a0) * (dT / sg.distKm);
-          segsOut.push(Object.assign({}, sg, { distKm: dT, speedKmh: prevSp, speedEndKmh: sp, startFrac: sg.startFrac, endFrac: sg.startFrac + fT, endsLeg: false, altStart: a0, altEnd: aMid }));
-          sg.startFrac += fT; sg.distKm -= dT; sg.altStart = aMid;
+          const t0 = sg.tempStart != null ? sg.tempStart : sg.temp, t1 = sg.tempEnd != null ? sg.tempEnd : sg.temp;
+          const tMid = t0 + (t1 - t0) * (dT / sg.distKm);
+          const w0 = sg.windStart != null ? sg.windStart : 0, w1 = sg.windEnd != null ? sg.windEnd : 0;
+          const wMid = w0 + (w1 - w0) * (dT / sg.distKm);
+          segsOut.push(Object.assign({}, sg, { distKm: dT, speedKmh: prevSp, speedEndKmh: sp, startFrac: sg.startFrac, endFrac: sg.startFrac + fT, endsLeg: false, altStart: a0, altEnd: aMid, tempStart: t0, tempEnd: tMid, windStart: w0, windEnd: wMid }));
+          sg.startFrac += fT; sg.distKm -= dT; sg.altStart = aMid; sg.tempStart = tMid; sg.windStart = wMid;
         }
       }
       segsOut.push(sg); prevSp = sp;
@@ -7497,18 +7501,23 @@ body.modal-open{overflow:hidden}
     function startSub(name, km, tb) {
       curSub = { startName: name || '起点', endName: '', kmStart: km, kmEnd: km, distKm: 0, driveSec: 0, energy: 0, baseE: 0, baseParts: { aero: 0, roll: 0, drive: 0, ohmic: 0, aux: 0, accel: 0, regen: 0 }, avgSpeed: 0, avgCons: 0, factors: zeroFac(), tempStart: null, tempEnd: null, tempMin: Infinity, tempMax: -Infinity, altStart: null, altEnd: null, altMin: Infinity, altMax: -Infinity, tbStart: tb, tbEnd: tb, cabinStart: null, cabinEnd: null, socStart: socPct, arriveSoc: 0, points: [], charge: null };
     }
-    function addDriveSeg(sg, kmStart, kmEnd, speed, ev, dtSec, alt0, alt1) {
+    function addDriveSeg(sg, kmStart, kmEnd, speed, ev, dtSec, alt0, alt1, temp0, temp1, wind0, wind1) {
       if (!curSub) startSub(names[sg.leg] || '起点', kmStart, Tb);
       const a0 = alt0 != null ? alt0 : (sg.altStart != null ? sg.altStart : sg.altitude);
       const a1 = alt1 != null ? alt1 : (sg.altEnd != null ? sg.altEnd : sg.altitude);
+      const t0 = temp0 != null ? temp0 : (sg.tempStart != null ? sg.tempStart : sg.temp);
+      const t1 = temp1 != null ? temp1 : (sg.tempEnd != null ? sg.tempEnd : sg.temp);
+      const w0 = wind0 != null ? wind0 : (sg.windStart != null ? sg.windStart : 0);
+      const w1 = wind1 != null ? wind1 : (sg.windEnd != null ? sg.windEnd : 0);
+      const spEnd = sg.speedEndKmh != null ? clamp(sg.speedEndKmh, 15, 140) : speed;
       curSub.energy += ev.actual.energyKWh; curSub.baseE += ev.baseE; curSub.driveSec += dtSec;
       if (ev.baseParts) {
         Object.keys(basePartsTotal).forEach(k => { basePartsTotal[k] += ev.baseParts[k]; curSub.baseParts[k] += ev.baseParts[k]; });
       }
       Object.keys(curSub.factors).forEach(k => { curSub.factors[k] += ev.factors[k]; });
-      if (curSub.tempStart == null) { curSub.tempStart = sg.temp; curSub.altStart = a0; }
-      curSub.tempEnd = sg.temp; curSub.altEnd = a1;
-      curSub.tempMin = Math.min(curSub.tempMin, sg.temp); curSub.tempMax = Math.max(curSub.tempMax, sg.temp);
+      if (curSub.tempStart == null) { curSub.tempStart = t0; curSub.altStart = a0; }
+      curSub.tempEnd = t1; curSub.altEnd = a1;
+      curSub.tempMin = Math.min(curSub.tempMin, t0, t1); curSub.tempMax = Math.max(curSub.tempMax, t0, t1);
       curSub.altMin = Math.min(curSub.altMin, a0, a1); curSub.altMax = Math.max(curSub.altMax, a0, a1);
       const tbSegStart = ev.actual && ev.actual.tbStart != null ? ev.actual.tbStart : Tb;
       const tbSegEnd = ev.actual && ev.actual.tbEnd != null ? ev.actual.tbEnd : Tb;
@@ -7516,8 +7525,8 @@ body.modal-open{overflow:hidden}
       const cabinSegEnd = ev.actual && ev.actual.cabinTEnd != null ? ev.actual.cabinTEnd : cabinT;
       if (curSub.cabinStart == null) curSub.cabinStart = cabinSegStart;
       curSub.cabinEnd = cabinSegEnd;
-      curSub.points.push({ km: kmStart, speed: speed, temp: sg.temp, alt: a0, tb: tbSegStart });
-      curSub.points.push({ km: kmEnd, speed: speed, temp: sg.temp, alt: a1, tb: tbSegEnd });
+      curSub.points.push({ km: kmStart, speed: speed, temp: t0, alt: a0, wind: w0, tb: tbSegStart });
+      curSub.points.push({ km: kmEnd, speed: spEnd, temp: t1, alt: a1, wind: w1, tb: tbSegEnd });
     }
     function closeSub(endName, km, soc, tb) {
       if (!curSub) return;
@@ -7569,8 +7578,10 @@ body.modal-open{overflow:hidden}
           const dtSec = full.hours * 3600; driveSec += dtSec; timeSec += dtSec;
           addUsableMax(full.tbStart, full.tbEnd, dtSec);
           const segA0 = sg.altStart != null ? sg.altStart : sg.altitude, segA1 = sg.altEnd != null ? sg.altEnd : sg.altitude;
+          const segT0 = sg.tempStart != null ? sg.tempStart : sg.temp, segT1 = sg.tempEnd != null ? sg.tempEnd : sg.temp;
+          const segW0 = sg.windStart != null ? sg.windStart : 0, segW1 = sg.windEnd != null ? sg.windEnd : 0;
           const fA0 = clamp((sg.distKm - distLeft) / Math.max(0.01, sg.distKm), 0, 1);
-          addDriveSeg(sg, distKm, distKm + distLeft, speed, evFull, dtSec, segA0 + (segA1 - segA0) * fA0, segA1);
+          addDriveSeg(sg, distKm, distKm + distLeft, speed, evFull, dtSec, segA0 + (segA1 - segA0) * fA0, segA1, segT0 + (segT1 - segT0) * fA0, segT1, segW0 + (segW1 - segW0) * fA0, segW1);
           rows.push({ type: 'drive', idx: rows.length + 1, label: '行驶 · ' + legName, sub: spLabel + ' km/h · ' + distLeft.toFixed(1) + ' km', env: { temp: sg.temp, humidity: sg.humidity, altitude: sg.altitude, headwind: sg.headwind, slope: sg.slopePct, precip: sg.precip }, energy: full.energyKWh, baseE: evFull.baseE, factors: evFull.factors, socArrive: socPct, tb: Tb, distKm: distLeft, speed: speed, hours: full.hours });
           distKm += distLeft; distLeft = 0;
         } else {
@@ -7582,8 +7593,10 @@ body.modal-open{overflow:hidden}
           const dtSec = part.hours * 3600; driveSec += dtSec; timeSec += dtSec;
           addUsableMax(part.tbStart, part.tbEnd, dtSec);
           const segB0 = sg.altStart != null ? sg.altStart : sg.altitude, segB1 = sg.altEnd != null ? sg.altEnd : sg.altitude;
+          const segT0 = sg.tempStart != null ? sg.tempStart : sg.temp, segT1 = sg.tempEnd != null ? sg.tempEnd : sg.temp;
+          const segW0 = sg.windStart != null ? sg.windStart : 0, segW1 = sg.windEnd != null ? sg.windEnd : 0;
           const fB0 = clamp((sg.distKm - distLeft) / Math.max(0.01, sg.distKm), 0, 1), fB1 = clamp((sg.distKm - distLeft + partDist) / Math.max(0.01, sg.distKm), 0, 1);
-          addDriveSeg(sg, distKm, distKm + partDist, speed, evPart, dtSec, segB0 + (segB1 - segB0) * fB0, segB0 + (segB1 - segB0) * fB1);
+          addDriveSeg(sg, distKm, distKm + partDist, speed, evPart, dtSec, segB0 + (segB1 - segB0) * fB0, segB0 + (segB1 - segB0) * fB1, segT0 + (segT1 - segT0) * fB0, segT0 + (segT1 - segT0) * fB1, segW0 + (segW1 - segW0) * fB0, segW0 + (segW1 - segW0) * fB1);
           rows.push({ type: 'drive', idx: rows.length + 1, label: '行驶 · ' + legName, sub: spLabel + ' km/h · ' + partDist.toFixed(1) + ' km', env: { temp: sg.temp, humidity: sg.humidity, altitude: sg.altitude, headwind: sg.headwind, slope: sg.slopePct, precip: sg.precip }, energy: part.energyKWh, baseE: evPart.baseE, factors: evPart.factors, socArrive: socPct, tb: Tb, distKm: partDist, speed: speed, hours: part.hours });
           distKm += partDist;
           const stopFrac = fracStart + fracPerKm * partDist;
@@ -7646,17 +7659,17 @@ body.modal-open{overflow:hidden}
     const X = km => padL + clamp((km - x0) / span, 0, 1) * (W - padL - padR);
     const Y = v => padT + (1 - clamp((v - mn) / (mx - mn), 0, 1)) * (H - padT - padB);
     let lineSvg = '';
-    if (key === 'alt') {
-      // v5.49 海拔图平滑：按里程去重（分段边界同里程取平均）→ 轻度三点平滑 → 单调三次样条（PCHIP），消除直上直下折线
+    if (key === 'alt' || key === 'speed' || key === 'temp' || key === 'wind') {
+      // v5.53 平滑曲线（海拔/时速/环境温度/风速）：按里程去重（分段边界同里程取平均）→ 轻度三点平滑 → 单调三次样条（PCHIP），消除直上直下折线
       const raw = [];
       points.forEach(p => {
-        const km = +p.km, v = +p.alt; if (!isFinite(km) || !isFinite(v)) return;
+        const km = +p.km, v = +p[key]; if (!isFinite(km) || !isFinite(v)) return;
         const last = raw[raw.length - 1];
-        if (last && Math.abs(km - last.km) < 1e-6) last.alt = (last.alt + v) / 2; else raw.push({ km: km, alt: v });
+        if (last && Math.abs(km - last.km) < 1e-6) last.v = (last.v + v) / 2; else raw.push({ km: km, v: v });
       });
-      const sm = raw.map(p => ({ km: p.km, alt: p.alt }));
-      for (let i = 1; i < sm.length - 1; i++) sm[i].alt = raw[i - 1].alt * 0.22 + raw[i].alt * 0.56 + raw[i + 1].alt * 0.22;
-      const sp = sm.map(p => ({ x: X(p.km), y: Y(p.alt) }));
+      const sm = raw.map(p => ({ km: p.km, v: p.v }));
+      for (let i = 1; i < sm.length - 1; i++) sm[i].v = raw[i - 1].v * 0.22 + raw[i].v * 0.56 + raw[i + 1].v * 0.22;
+      const sp = sm.map(p => ({ x: X(p.km), y: Y(p.v) }));
       if (sp.length >= 2) {
         const n = sp.length, dx = [], d = [];
         for (let i = 0; i < n - 1; i++) { dx[i] = Math.max(0.0001, sp[i + 1].x - sp[i].x); d[i] = (sp[i + 1].y - sp[i].y) / dx[i]; }
@@ -7800,6 +7813,8 @@ body.modal-open{overflow:hidden}
           '<div class="st-chart"><label title="时速图（' + Math.round(st.kmStart) + '–' + Math.round(st.kmEnd) + ' 公里 · km/h）">时速 km/h</label>' + sparkSvg(st.points, 'speed', '#1b1e1a', '', st.kmStart, st.kmEnd) + '</div>' +
           '<div class="st-chart"><label title="海拔图（' + Math.round(st.kmStart) + '–' + Math.round(st.kmEnd) + ' 公里 · m）">海拔 m</label>' + sparkSvg(st.points, 'alt', '#2f9e77', '', st.kmStart, st.kmEnd) + '</div>' +
           '<div class="st-chart"><label title="电池温度图（' + Math.round(st.kmStart) + '–' + Math.round(st.kmEnd) + ' 公里 · °C）">电池温度 °C</label>' + sparkSvg(st.points, 'tb', '#c24a22', '°', st.kmStart, st.kmEnd) + '</div>' +
+          '<div class="st-chart"><label title="环境温度图（' + Math.round(st.kmStart) + '–' + Math.round(st.kmEnd) + ' 公里 · °C）">环境温度 °C</label>' + sparkSvg(st.points, 'temp', '#d97a2b', '°', st.kmStart, st.kmEnd) + '</div>' +
+          '<div class="st-chart"><label title="风速图（' + Math.round(st.kmStart) + '–' + Math.round(st.kmEnd) + ' 公里 · m/s）">风速 m/s</label>' + sparkSvg(st.points, 'wind', '#3f7fb5', '', st.kmStart, st.kmEnd) + '</div>' +
         '</div></div>';
       const c = st.charge;
       if (c) {
