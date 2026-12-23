@@ -1903,13 +1903,13 @@ body.modal-open{overflow:hidden}
 
 /* v5.70：顶部磁吸气泡显示全部车型，点击车型后再选在售款型 */
 .lib-dock.show{transform:none!important}
-#libPop,#libPop.show{position:fixed;top:calc(var(--dock-h,64px) + 8px);left:50%;transform:translateX(-50%);width:min(1120px,94vw);max-width:none;max-height:92vh;display:none;flex-direction:column;align-items:stretch;gap:10px;padding:14px 16px;border:1px solid rgba(27,30,26,.14);border-radius:16px;background:#fff;box-shadow:0 24px 64px rgba(11,14,13,.28);opacity:0;pointer-events:auto;z-index:95;overflow:hidden}
+#libPop,#libPop.show{position:fixed;top:calc(var(--dock-h,64px) + 8px);left:50%;transform:translateX(-50%);width:min(1120px,94vw);max-width:none;max-height:92vh;display:none;flex-direction:column;align-items:stretch;gap:0;padding:14px 16px;border:1px solid rgba(27,30,26,.14);border-radius:16px;background:#fff;box-shadow:0 24px 64px rgba(11,14,13,.28);opacity:0;pointer-events:auto;z-index:95;overflow:hidden}
 #libPop.show{display:flex;opacity:1;transform:translateX(-50%)}
 #libPop .lib-pop-label{display:block;font-family:var(--mono);font-size:10px;color:#7a786e;letter-spacing:.04em}
 #libPop #libDockTabs{display:flex;flex-wrap:wrap;gap:6px;padding:0;background:transparent;border:0;border-radius:0}
 #libPop #libDockTabs button{height:28px;padding:0 14px;border-radius:14px;font-size:11px;background:#f0ede3;color:#5b6259;font-weight:600}
 #libPop #libDockTabs button.on{background:#141a17;color:var(--acid);font-weight:700}
-#libPop #libDockChips{display:block;flex:1 1 auto;min-width:0;max-height:calc(92vh - 86px);overflow-y:auto;overflow-x:hidden;padding:2px 4px 4px 2px;gap:0;width:100%;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+#libPop #libDockChips{display:block;flex:1 1 auto;min-width:0;max-height:calc(92vh - 86px);overflow-y:auto;overflow-x:hidden;padding:0 4px 4px 2px;gap:0;width:100%;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
 body.lib-pop-open{overflow:hidden}
 #libPop{touch-action:pan-y}
 .dock-sec{margin:0 0 12px}
@@ -1930,6 +1930,7 @@ body.lib-pop-open{overflow:hidden}
 .dock-trim.on{background:#141a17;color:#fff;border-color:#141a17;box-shadow:0 6px 16px rgba(11,14,13,.2)}
 .dock-trim.on i{box-shadow:0 0 0 2px rgba(214,255,79,.85)}
 .dock-trims-inline{margin-top:12px;padding-top:11px;border-top:1px solid rgba(27,30,26,.12)}
+.dock-divider{margin-top:12px;padding-top:11px;border-top:1px solid rgba(27,30,26,.12)}
 .dock-trims-head{display:flex;align-items:center;justify-content:space-between;gap:10px;font-family:var(--mono);font-size:10.5px;color:#6b6a61;margin-bottom:7px}
 .dock-trims-head b{color:#1b1e1a;font-size:12px}
 @media (max-width:820px){
@@ -1957,9 +1958,8 @@ body.lib-pop-open{overflow:hidden}
           <svg class="lcb-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
         <div class="lib-pop" id="libPop">
-          <div class="lib-pop-label">车型分类</div>
           <div class="lib-dock-tabs lib-pop-tabs" id="libDockTabs"></div>
-          <div class="lib-pop-label" id="libPopCarLabel">热门参照</div>
+          <div class="dock-divider"></div>
           <div class="lib-dock-chips lib-pop-chips" id="libDockChips"></div>
         </div>
       </div>
@@ -3302,100 +3302,858 @@ body.lib-pop-open{overflow:hidden}
   const findId = nm => { for (const k in VL.PRESETS) if (VL.PRESETS[k].name === nm || VL.PRESETS[k].baseName === nm) return k; return null; };
   // v5.67：热门/新增车型的在售版本（同车系第三级分类）；参数取自厂商官网/汽车之家/懂车帝/易车公开配置交叉核对
   const VARIANT_TRIMS = {
-    '腾势N8': [
-      { name: '腾势N8 纯电 尊荣型', version: '2026款 纯电 尊荣型', range: 800, battery: 105.79, motor: 320, curb: 2725, price: '26.99万', rim: 20, tireW: 255, aspect: 50, chargePeak: 1000, chargeMinutes: 9, chargeFrom: 10, chargeTo: 97, taper: 0.96 },
-      { name: '腾势N8 纯电 易三方尊荣型', version: '2026款 纯电 易三方尊荣型', range: 840, battery: 130.15, motor: 890, curb: 2995, price: '30.99万', rim: 20, tireW: 255, aspect: 50, chargePeak: 1000, chargeMinutes: 9, chargeFrom: 10, chargeTo: 97, taper: 0.96 },
-      { name: '腾势N8 纯电 易三方旗舰型', version: '2026款 纯电 易三方旗舰型', range: 840, battery: 130.15, motor: 890, curb: 2995, price: '32.99万', rim: 20, tireW: 255, aspect: 50, chargePeak: 1000, chargeMinutes: 9, chargeFrom: 10, chargeTo: 97, taper: 0.96 }
+    '宏光MINIEV': [
+      { name: '宏光MINIEV 第五代 205km 进阶款', version: '2026款 第五代 205km 进阶款', range: 205, battery: 16.2, motor: 30, curb: 790, price: '4.48万', rim: 13, tireW: 155, aspect: 70, chargePeak: 35, chargeMinutes: 35, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '宏光MINIEV 第五代 205km 臻享款', version: '2026款 第五代 205km 臻享款', range: 205, battery: 16.2, motor: 30, curb: 790, price: '4.98万', rim: 13, tireW: 155, aspect: 70, chargePeak: 35, chargeMinutes: 35, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '宏光MINIEV 第五代 301km 臻享款', version: '2026款 第五代 301km 臻享款', range: 301, battery: 25.1, motor: 30, curb: 860, price: '5.48万', rim: 13, tireW: 155, aspect: 70, chargePeak: 55, chargeMinutes: 35, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '宏光MINIEV 第四代 四门版 进阶款', version: '2025款 第四代 四门版 进阶款', range: 205, battery: 16.2, motor: 30, curb: 780, price: '4.48万', rim: 13, tireW: 155, aspect: 70, chargePeak: 20, chargeMinutes: 35, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '宏光MINIEV 第四代 四门版 臻享款', version: '2025款 第四代 四门版 臻享款', range: 205, battery: 16.2, motor: 30, curb: 780, price: '4.98万', rim: 13, tireW: 155, aspect: 70, chargePeak: 20, chargeMinutes: 35, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '宏光MINIEV 第四代 四门版 臻享+款', version: '2025款 第四代 四门版 臻享+款', range: 205, battery: 16.2, motor: 30, curb: 780, price: '5.08万', rim: 13, tireW: 155, aspect: 70, chargePeak: 20, chargeMinutes: 35, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '宏光MINIEV 第四代 四门版 301km 臻享+款', version: '2025款 第四代 四门版 301km 臻享+款', range: 301, battery: 25.1, motor: 30, curb: 845, price: '5.58万', rim: 13, tireW: 155, aspect: 70, chargePeak: 55, chargeMinutes: 35, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '宏光MINIEV 第三代 120km', version: '2024款 第三代 120km', range: 120, battery: 9.3, motor: 20, curb: 685, price: '3.58万', rim: 12, tireW: 145, aspect: 70, chargePeak: 20, chargeMinutes: 35, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '宏光MINIEV 第三代 170km', version: '2024款 第三代 170km', range: 170, battery: 13.4, motor: 20, curb: 715, price: '4.18万', rim: 12, tireW: 145, aspect: 70, chargePeak: 29, chargeMinutes: 35, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '宏光MINIEV 第三代 215km 青春版', version: '2024款 第三代 215km 青春版', range: 215, battery: 17.3, motor: 30, curb: 777, price: '4.08万', rim: 12, tireW: 145, aspect: 70, chargePeak: 38, chargeMinutes: 35, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '宏光MINIEV 第三代 215km 进阶版', version: '2024款 第三代 215km 进阶版', range: 215, battery: 17.3, motor: 30, curb: 777, price: '4.68万', rim: 12, tireW: 145, aspect: 70, chargePeak: 38, chargeMinutes: 35, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' }
+    ],
+    '奔腾小马': [
+      { name: '奔腾小马 222km 快乐马 五门版', version: '2027款 222km 快乐马 五门版', range: 222, battery: 16.97, motor: 30, curb: 805, price: '4.49万', rim: 13, tireW: 155, aspect: 70, chargePeak: 27, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '奔腾小马 222km 平安马 五门版', version: '2027款 222km 平安马 五门版', range: 222, battery: 16.97, motor: 30, curb: 805, price: '4.99万', rim: 14, tireW: 155, aspect: 65, chargePeak: 27, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '奔腾小马 328km 如意马 五门版', version: '2027款 328km 如意马 五门版', range: 328, battery: 27.19, motor: 30, curb: 885, price: '5.49万', rim: 14, tireW: 155, aspect: 65, chargePeak: 27, chargeMinutes: 35, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '奔腾小马 222km 吉祥马', version: '2026款 222km 吉祥马', range: 222, battery: 16.97, motor: 30, curb: 750, price: '3.79万', rim: 12, tireW: 145, aspect: 70, chargePeak: 37, chargeMinutes: 34.8, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '奔腾小马 222km 炫彩马', version: '2026款 222km 炫彩马', range: 222, battery: 18.11, motor: 30, curb: 750, price: '3.89万', rim: 12, tireW: 145, aspect: 70, chargePeak: 40, chargeMinutes: 34.8, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '奔腾小马 222km 闪耀马', version: '2026款 222km 闪耀马', range: 222, battery: 18.11, motor: 30, curb: 750, price: '4.19万', rim: 12, tireW: 145, aspect: 70, chargePeak: 40, chargeMinutes: 65, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '奔腾小马 222km 开心马', version: '2026款 222km 开心马', range: 222, battery: 16.97, motor: 30, curb: 750, price: '4.19万', rim: 12, tireW: 145, aspect: 70, chargePeak: 37, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '奔腾小马 222km 摩登马', version: '2026款 222km 摩登马', range: 222, battery: 18.11, motor: 30, curb: 750, price: '4.59万', rim: 12, tireW: 145, aspect: 70, chargePeak: 40, chargeMinutes: 65, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '奔腾小马 222km 幸运马', version: '2026款 222km 幸运马', range: 222, battery: 16.97, motor: 30, curb: 750, price: '4.59万', rim: 12, tireW: 145, aspect: 70, chargePeak: 37, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' }
+    ],
+    '熊猫': [
+      { name: '熊猫 210km 熊猫勇士', version: '2026款 210km 熊猫勇士', range: 210, battery: 17.2, motor: 30, curb: 815, price: '5.09万', rim: 14, tireW: 155, aspect: 65, chargePeak: 22, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '熊猫 210km 熊猫卡丁', version: '2025款 210km 熊猫卡丁', range: 210, battery: 17.03, motor: 30, curb: 815, price: '4.69万', rim: 14, tireW: 155, aspect: 65, chargePeak: 22, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '熊猫 熊猫mini 210km 元气熊', version: '2025款 熊猫mini 210km 元气熊', range: 210, battery: 17.03, motor: 30, curb: 815, price: '4.99万', rim: 13, tireW: 155, aspect: 70, chargePeak: 22, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '熊猫 熊猫mini 200km 耐力熊', version: '2024款 熊猫mini 200km 耐力熊', range: 200, battery: 17.03, motor: 30, curb: 815, price: '4.99万', rim: 13, tireW: 155, aspect: 70, chargePeak: 22, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' }
+    ],
+    '长安Lumin': [
+      { name: '长安Lumin 宝藏版 205km 纯爱米 国轩', version: '2026款 宝藏版 205km 纯爱米 国轩', range: 205, battery: 17.65, motor: 35, curb: 855, price: '4.69万', rim: 14, tireW: 165, aspect: 70, chargePeak: 39, chargeMinutes: 35, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '长安Lumin 宝藏版 205km 心爱米 国轩', version: '2026款 宝藏版 205km 心爱米 国轩', range: 205, battery: 17.65, motor: 35, curb: 855, price: '4.99万', rim: 14, tireW: 165, aspect: 70, chargePeak: 39, chargeMinutes: 35, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '长安Lumin 宝藏版 205km 酷爱米 宁德', version: '2026款 宝藏版 205km 酷爱米 宁德', range: 205, battery: 17.41, motor: 35, curb: 855, price: '5.19万', rim: 14, tireW: 165, aspect: 70, chargePeak: 38, chargeMinutes: 35, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '长安Lumin 210km 清香款', version: '2025款 210km 清香款', range: 210, battery: 17.65, motor: 30, curb: 840, price: '4.49万', rim: 14, tireW: 165, aspect: 70, chargePeak: 39, chargeMinutes: 35, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '长安Lumin 205km 清香款', version: '2025款 205km 清香款', range: 205, battery: 17.65, motor: 35, curb: 870, price: '4.69万', rim: 14, tireW: 165, aspect: 70, chargePeak: 39, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '长安Lumin 205km 香沁款', version: '2025款 205km 香沁款', range: 205, battery: 17.65, motor: 35, curb: 870, price: '4.99万', rim: 14, tireW: 165, aspect: 70, chargePeak: 39, chargeMinutes: 35, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '长安Lumin 301km 蜜沁款', version: '2025款 301km 蜜沁款', range: 301, battery: 28.08, motor: 35, curb: 930, price: '5.89万', rim: 14, tireW: 165, aspect: 70, chargePeak: 62, chargeMinutes: 35, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '长安Lumin 301km 萌宝版', version: '2025款 301km 萌宝版', range: 301, battery: 28.08, motor: 35, curb: 930, price: '6.19万', rim: 14, tireW: 165, aspect: 70, chargePeak: 62, chargeMinutes: 35, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '长安Lumin 130km 清悦款', version: '2024款 130km 清悦款', range: 130, battery: 13.41, motor: 30, curb: 840, price: '3.79万', rim: 14, tireW: 165, aspect: 70, chargePeak: 30, chargeMinutes: 35, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '长安Lumin 205km 橙风版', version: '2024款 205km 橙风版', range: 205, battery: 17.65, motor: 35, curb: 870, price: '5.89万', rim: 14, tireW: 165, aspect: 70, chargePeak: 39, chargeMinutes: 35, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '长安Lumin 205km 启航版', version: '2024款 205km 启航版', range: 205, battery: 17.65, motor: 35, curb: 870, price: '5.89万', rim: 14, tireW: 165, aspect: 70, chargePeak: 39, chargeMinutes: 35, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '长安Lumin 301km 橙风版', version: '2024款 301km 橙风版', range: 301, battery: 28.08, motor: 35, curb: 930, price: '6.59万', rim: 14, tireW: 165, aspect: 70, chargePeak: 62, chargeMinutes: 35, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '长安Lumin 301km 启航版', version: '2024款 301km 启航版', range: 301, battery: 28.08, motor: 35, curb: 930, price: '6.59万', rim: 14, tireW: 165, aspect: 70, chargePeak: 62, chargeMinutes: 35, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '长安Lumin 205km 香沁款', version: '2023款 205km 香沁款', range: 205, battery: 17.65, motor: 35, curb: 870, price: '5.49万', rim: 14, tireW: 165, aspect: 70, chargePeak: 39, chargeMinutes: 35, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '长安Lumin 301km 蜜沁款', version: '2023款 301km 蜜沁款', range: 301, battery: 28.08, motor: 35, curb: 930, price: '6.19万', rim: 14, tireW: 165, aspect: 70, chargePeak: 62, chargeMinutes: 35, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' }
+    ],
+    '拾月': [
+      { name: '拾月 Mate 201km 周年版', version: '2026款 Mate 201km 周年版', range: 201, battery: 17.69, motor: 40, curb: 1025, price: '5.09万', rim: 15, tireW: 165, aspect: 65, chargePeak: 39, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '拾月 Mate 305km 国轩踏浪版', version: '2026款 Mate 305km 国轩踏浪版', range: 305, battery: 28.5, motor: 40, curb: 1115, price: '5.99万', rim: 15, tireW: 165, aspect: 65, chargePeak: 63, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '拾月 max 310km  心愿版', version: '2026款 max 310km  心愿版', range: 310, battery: 28.08, motor: 55, curb: 1115, price: '4.79万', rim: 15, tireW: 165, aspect: 65, chargePeak: 62, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '拾月 max 310km  如愿版', version: '2026款 max 310km  如愿版', range: 310, battery: 28.08, motor: 55, curb: 1115, price: '5.19万', rim: 15, tireW: 165, aspect: 65, chargePeak: 62, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' }
+    ],
+    '易至EV2': [
+      { name: '易至EV2 豪华型', version: '2027款 豪华型', range: 201, battery: 15.88, motor: 30, curb: 880, price: '4.49万', rim: 14, tireW: 165, aspect: 65, chargePeak: 20, chargeMinutes: 35, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '易至EV2 PLUS+ 舒适型', version: '2026款 PLUS+ 舒适型', range: 201, battery: 15.88, motor: 30, curb: 890, price: '4.19万', rim: 14, tireW: 165, aspect: 65, chargePeak: 20, chargeMinutes: 35, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '易至EV2 PLUS+ 豪华型', version: '2026款 PLUS+ 豪华型', range: 201, battery: 15.88, motor: 30, curb: 890, price: '4.39万', rim: 14, tireW: 165, aspect: 65, chargePeak: 20, chargeMinutes: 35, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' }
+    ],
+    '埃尚': [
+      { name: '埃尚 潮炫版', version: '2026款 潮炫版', range: 220, battery: 17.65, motor: 35, curb: 890, price: '4.68万', rim: 14, tireW: 165, aspect: 70, chargePeak: 50, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '埃尚 潮酷版', version: '2026款 潮酷版', range: 220, battery: 17.65, motor: 35, curb: 890, price: '4.98万', rim: 14, tireW: 165, aspect: 70, chargePeak: 50, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '埃尚 潮悦版', version: '2026款 潮悦版', range: 220, battery: 17.65, motor: 35, curb: 890, price: '5.28万', rim: 14, tireW: 165, aspect: 70, chargePeak: 50, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' }
+    ],
+    '凌宝Uni': [
+      { name: '凌宝Uni 超甜版(手动座椅) 15.97kWh', version: '2024款 超甜版(手动座椅) 15.97kWh', range: 201, battery: 15.97, motor: 20, curb: 730, price: '3.98万', rim: 12, tireW: 145, aspect: 70, chargePeak: 69, chargeMinutes: 11.2, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '凌宝Uni 超甜版(电动座椅) 15.97kWh', version: '2024款 超甜版(电动座椅) 15.97kWh', range: 201, battery: 15.97, motor: 20, curb: 730, price: '4.18万', rim: 12, tireW: 145, aspect: 70, chargePeak: 69, chargeMinutes: 11.2, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '凌宝Uni 超甜版(手动座椅) 15.552kWh', version: '2024款 超甜版(手动座椅) 15.552kWh', range: 201, battery: 15.552, motor: 20, curb: 730, price: '3.98万', rim: 12, tireW: 145, aspect: 70, chargePeak: 68, chargeMinutes: 11.1, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '凌宝Uni 超甜版(电动座椅) 15.552kWh', version: '2024款 超甜版(电动座椅) 15.552kWh', range: 201, battery: 15.552, motor: 20, curb: 730, price: '4.18万', rim: 12, tireW: 145, aspect: 70, chargePeak: 68, chargeMinutes: 11.1, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' }
+    ],
+    '凌宝BOX': [
+      { name: '凌宝BOX 140km 青柠版', version: '2025款 140km 青柠版', range: 140, battery: 14.72, motor: 30, curb: 865, price: '4.19万', rim: 14, tireW: 165, aspect: 65, chargePeak: 33, chargeMinutes: 40, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '凌宝BOX 210km 蜜柚Pro版', version: '2025款 210km 蜜柚Pro版', range: 210, battery: 19.14, motor: 35, curb: 940, price: '4.99万', rim: 14, tireW: 165, aspect: 65, chargePeak: 42, chargeMinutes: 40, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '凌宝BOX 205km 甜橙版', version: '2025款 205km 甜橙版', range: 205, battery: 19.008, motor: 30, curb: 920, price: '4.19万', rim: 14, tireW: 165, aspect: 65, chargePeak: 42, chargeMinutes: 40, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '凌宝BOX 201km 蜜柚版', version: '2025款 201km 蜜柚版', range: 201, battery: 19.2, motor: 35, curb: 955, price: '4.89万', rim: 14, tireW: 165, aspect: 65, chargePeak: 42, chargeMinutes: 48, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' }
+    ],
+    '星愿': [
+      { name: '星愿 310km 向往版', version: '2026款 310km 向往版', range: 310, battery: 30.12, motor: 58, curb: 1215, price: '6.48万', rim: 16, tireW: 205, aspect: 60, chargePeak: 60, chargeMinutes: 21, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '星愿 310km 乘风版', version: '2026款 310km 乘风版', range: 310, battery: 30.12, motor: 58, curb: 1215, price: '7.18万', rim: 16, tireW: 205, aspect: 60, chargePeak: 66, chargeMinutes: 21, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '星愿 410km 向往版', version: '2026款 410km 向往版', range: 410, battery: 40.16, motor: 85, curb: 1285, price: '7.18万', rim: 16, tireW: 205, aspect: 60, chargePeak: 85, chargeMinutes: 21, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '星愿 410km 乘风版', version: '2026款 410km 乘风版', range: 410, battery: 40.16, motor: 85, curb: 1285, price: '7.88万', rim: 16, tireW: 205, aspect: 60, chargePeak: 89, chargeMinutes: 21, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '星愿 460km STAR Ace', version: '2026款 460km STAR Ace', range: 460, battery: 47.14, motor: 85, curb: 1330, price: '9.18万', rim: 16, tireW: 205, aspect: 60, chargePeak: 104, chargeMinutes: 19, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '星愿 480km STAR Chill', version: '2026款 480km STAR Chill', range: 480, battery: 47.14, motor: 85, curb: 1330, price: '9.18万', rim: 16, tireW: 205, aspect: 60, chargePeak: 104, chargeMinutes: 19, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '星愿 480km 探索+版', version: '2026款 480km 探索+版', range: 480, battery: 47.14, motor: 85, curb: 1330, price: '9.48万', rim: 16, tireW: 205, aspect: 60, chargePeak: 104, chargeMinutes: 19, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' }
     ],
     '海豚': [
-      { name: '海豚 420km 活力版', version: '2025款 420km 活力版', range: 420, battery: 44.928, motor: 70, curb: 1435, price: '9.98万', rim: 16, tireW: 195, aspect: 60, chargePeak: 65, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96 },
-      { name: '海豚 420km 智驾自由版', version: '2025款 智驾版 420km 自由版', range: 420, battery: 45.12, motor: 70, curb: 1410, price: '9.98万', rim: 16, tireW: 195, aspect: 60, chargePeak: 65, chargeMinutes: 25, chargeFrom: 30, chargeTo: 80, taper: 0.96 }
+      { name: '海豚 智驾版 420km 自由版', version: '2025款 智驾版 420km 自由版', range: 420, battery: 45.12, motor: 70, curb: 1410, price: '9.98万', rim: 16, tireW: 195, aspect: 60, chargePeak: 80, chargeMinutes: 25, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '海豚 智驾版 410km 时尚版', version: '2025款 智驾版 410km 时尚版', range: 410, battery: 45.12, motor: 130, curb: 1480, price: '10.98万', rim: 16, tireW: 195, aspect: 60, chargePeak: 80, chargeMinutes: 25, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '海豚 420km 活力版', version: '2025款 420km 活力版', range: 420, battery: 44.928, motor: 70, curb: 1435, price: '9.98万', rim: 16, tireW: 195, aspect: 60, chargePeak: 60, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '海豚 420km 自由版', version: '2025款 420km 自由版', range: 420, battery: 44.928, motor: 70, curb: 1460, price: '10.68万', rim: 16, tireW: 195, aspect: 60, chargePeak: 60, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '海豚 420km 时尚版', version: '2025款 420km 时尚版', range: 420, battery: 44.928, motor: 70, curb: 1460, price: '11.38万', rim: 16, tireW: 195, aspect: 60, chargePeak: 60, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '海豚 520km 骑士版', version: '2025款 520km 骑士版', range: 520, battery: 60.48, motor: 150, curb: 1600, price: '12.98万', rim: 17, tireW: 205, aspect: 50, chargePeak: 80, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' }
+    ],
+    '缤果Pro': [
+      { name: '缤果Pro 330km 尊享款', version: '2026款 330km 尊享款', range: 330, battery: 31.9, motor: 65, curb: 1210, price: '5.68万', rim: 16, tireW: 195, aspect: 60, chargePeak: 70, chargeMinutes: 35, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '缤果Pro 330km 尊享宁德版', version: '2026款 330km 尊享宁德版', range: 330, battery: 31.9, motor: 65, curb: 1210, price: '5.98万', rim: 16, tireW: 195, aspect: 60, chargePeak: 70, chargeMinutes: 35, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '缤果Pro 330km 旗舰款', version: '2026款 330km 旗舰款', range: 330, battery: 31.9, motor: 65, curb: 1210, price: '6.38万', rim: 16, tireW: 195, aspect: 60, chargePeak: 70, chargeMinutes: 35, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '缤果Pro 330km 旗舰宁德版', version: '2026款 330km 旗舰宁德版', range: 330, battery: 31.9, motor: 65, curb: 1210, price: '6.68万', rim: 16, tireW: 195, aspect: 60, chargePeak: 70, chargeMinutes: 35, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '缤果Pro 403km 尊享宁德版', version: '2026款 403km 尊享宁德版', range: 403, battery: 37.9, motor: 65, curb: 1270, price: '6.78万', rim: 16, tireW: 195, aspect: 60, chargePeak: 83, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '缤果Pro 403km 旗舰款', version: '2026款 403km 旗舰款', range: 403, battery: 37.9, motor: 65, curb: 1270, price: '7.08万', rim: 16, tireW: 195, aspect: 60, chargePeak: 83, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '缤果Pro 403km 旗舰宁德版', version: '2026款 403km 旗舰宁德版', range: 403, battery: 37.9, motor: 65, curb: 1270, price: '7.38万', rim: 16, tireW: 195, aspect: 60, chargePeak: 83, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' }
+    ],
+    '奇瑞QQ3EV': [
+      { name: '奇瑞QQ3EV 310热爱版', version: '2026款 310热爱版', range: 310, battery: 29.48, motor: 58, curb: 1275, price: '5.89万', rim: 16, tireW: 205, aspect: 60, chargePeak: 65, chargeMinutes: 16.5, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '奇瑞QQ3EV 310分享版', version: '2026款 310分享版', range: 310, battery: 29.48, motor: 58, curb: 1275, price: '6.79万', rim: 16, tireW: 205, aspect: 60, chargePeak: 65, chargeMinutes: 16.5, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '奇瑞QQ3EV 420分享版', version: '2026款 420分享版', range: 420, battery: 41.28, motor: 90, curb: 1360, price: '7.89万', rim: 16, tireW: 205, aspect: 60, chargePeak: 91, chargeMinutes: 16.5, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '奇瑞QQ3EV 420摩登版', version: '2026款 420摩登版', range: 420, battery: 41.41, motor: 90, curb: 1360, price: '8.89万', rim: 16, tireW: 205, aspect: 60, chargePeak: 91, chargeMinutes: 16.5, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '奇瑞QQ3EV 420智行版', version: '2026款 420智行版', range: 420, battery: 41.28, motor: 90, curb: 1360, price: '12.08万', rim: 16, tireW: 205, aspect: 60, chargePeak: 91, chargeMinutes: 16.5, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' }
+    ],
+    '极狐 贝塔T1': [
+      { name: '极狐 贝塔T1 530 PRO换电版（电池租用）', version: '2026款 530 PRO换电版（电池租用）', range: 530, battery: 54, motor: 95, curb: 1555, price: '5.20万', rim: 17, tireW: 215, aspect: 55, chargePeak: 118, chargeMinutes: 28, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '极狐 贝塔T1 530 MAX换电版（电池租用）', version: '2026款 530 MAX换电版（电池租用）', range: 530, battery: 54, motor: 95, curb: 1555, price: '6.00万', rim: 18, tireW: 215, aspect: 55, chargePeak: 118, chargeMinutes: 28, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '极狐 贝塔T1 450 PRO', version: '2026款 450 PRO', range: 450, battery: 42.3, motor: 95, curb: 1435, price: '6.98万', rim: 17, tireW: 215, aspect: 55, chargePeak: 93, chargeMinutes: 21.9, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '极狐 贝塔T1 450 MAX', version: '2026款 450 MAX', range: 450, battery: 42.3, motor: 95, curb: 1435, price: '7.98万', rim: 18, tireW: 215, aspect: 55, chargePeak: 93, chargeMinutes: 21.9, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '极狐 贝塔T1 550 MAX', version: '2026款 550 MAX', range: 550, battery: 55.6, motor: 95, curb: 1540, price: '8.78万', rim: 18, tireW: 215, aspect: 55, chargePeak: 122, chargeMinutes: 21.9, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '极狐 贝塔T1 530 PRO换电版（整车购买）', version: '2026款 530 PRO换电版（整车购买）', range: 530, battery: 54, motor: 95, curb: 1555, price: '9.20万', rim: 17, tireW: 215, aspect: 55, chargePeak: 118, chargeMinutes: 28, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '极狐 贝塔T1 530 MAX换电版（整车购买）', version: '2026款 530 MAX换电版（整车购买）', range: 530, battery: 54, motor: 95, curb: 1555, price: '10.00万', rim: 18, tireW: 215, aspect: 55, chargePeak: 118, chargeMinutes: 28, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '极狐 贝塔T1 450 畅行版', version: '2026款 450 畅行版', range: 450, battery: 42.3, motor: 95, curb: 1435, price: '13.58万', rim: 17, tireW: 215, aspect: 55, chargePeak: 93, chargeMinutes: 21.9, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '极狐 贝塔T1 425 畅行', version: '2025款 425 畅行', range: 425, battery: 42.3, motor: 70, curb: 1420, price: '13.08万', rim: 17, tireW: 215, aspect: 55, chargePeak: 93, chargeMinutes: 17, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' }
+    ],
+    '海鸥': [
+      { name: '海鸥 320KM 活力版', version: '2027款 320KM 活力版', range: 320, battery: 30.1, motor: 85, curb: 1170, price: '6.59万', rim: 16, tireW: 205, aspect: 60, chargePeak: 33, chargeMinutes: 31, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '海鸥 320KM 自由版', version: '2027款 320KM 自由版', range: 320, battery: 30.1, motor: 85, curb: 1170, price: '7.29万', rim: 16, tireW: 205, aspect: 60, chargePeak: 33, chargeMinutes: 31, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '海鸥 420KM 飞翔版', version: '2027款 420KM 飞翔版', range: 420, battery: 39.2, motor: 95, curb: 1255, price: '8.29万', rim: 16, tireW: 205, aspect: 60, chargePeak: 86, chargeMinutes: 9, chargeFrom: 10, chargeTo: 97, taper: 0.96, btype: 'lfp' },
+      { name: '海鸥 420KM 智趣版', version: '2027款 420KM 智趣版', range: 420, battery: 39.2, motor: 95, curb: 1255, price: '9.99万', rim: 16, tireW: 205, aspect: 60, chargePeak: 86, chargeMinutes: 9, chargeFrom: 10, chargeTo: 97, taper: 0.96, btype: 'lfp' },
+      { name: '海鸥 305km 活力版', version: '2026款 305km 活力版', range: 305, battery: 30.08, motor: 55, curb: 1160, price: '6.99万', rim: 15, tireW: 165, aspect: 65, chargePeak: 30, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '海鸥 305km 自由版', version: '2026款 305km 自由版', range: 305, battery: 30.08, motor: 55, curb: 1160, price: '7.89万', rim: 16, tireW: 175, aspect: 55, chargePeak: 30, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '海鸥 405km 自在版', version: '2026款 405km 自在版', range: 405, battery: 38.88, motor: 55, curb: 1240, price: '7.89万', rim: 16, tireW: 175, aspect: 55, chargePeak: 40, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '海鸥 405km 飞翔版', version: '2026款 405km 飞翔版', range: 405, battery: 38.88, motor: 55, curb: 1240, price: '8.59万', rim: 16, tireW: 175, aspect: 55, chargePeak: 40, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' }
+    ],
+    'firefly萤火虫': [
+      { name: 'firefly萤火虫 自在版 42.1kWh', version: '2026款 自在版 42.1kWh', range: 420, battery: 42.1, motor: 120, curb: 1492, price: '11.98万', rim: 18, tireW: 215, aspect: 50, chargePeak: 126, chargeMinutes: 29, chargeFrom: 10, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: 'firefly萤火虫 发光版 42.1kWh', version: '2026款 发光版 42.1kWh', range: 420, battery: 42.1, motor: 120, curb: 1492, price: '12.58万', rim: 18, tireW: 215, aspect: 50, chargePeak: 126, chargeMinutes: 29, chargeFrom: 10, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: 'firefly萤火虫 栖息地 42.1kWh', version: '2026款 栖息地 42.1kWh', range: 420, battery: 42.1, motor: 120, curb: 1492, price: '13.33万', rim: 18, tireW: 215, aspect: 50, chargePeak: 126, chargeMinutes: 29, chargeFrom: 10, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: 'firefly萤火虫 发光版 60kWh', version: '2026款 发光版 60kWh', range: 560, battery: 60, motor: 120, curb: 1492, price: '14.28万', rim: 18, tireW: 215, aspect: 50, chargePeak: 180, chargeMinutes: 33, chargeFrom: 10, chargeTo: 80, taper: 1.04, btype: 'nmc' },
+      { name: 'firefly萤火虫 栖息地 60kWh', version: '2026款 栖息地 60kWh', range: 560, battery: 60, motor: 120, curb: 1492, price: '15.03万', rim: 18, tireW: 215, aspect: 50, chargePeak: 180, chargeMinutes: 33, chargeFrom: 10, chargeTo: 80, taper: 1.04, btype: 'nmc' },
+      { name: 'firefly萤火虫 glow rod 收藏版 42.1kWh', version: '2026款 glow rod 收藏版 42.1kWh', range: 420, battery: 42.1, motor: 120, curb: 1492, price: '18.18万', rim: 18, tireW: 215, aspect: 50, chargePeak: 126, chargeMinutes: 29, chargeFrom: 10, chargeTo: 80, taper: 0.96, btype: 'lfp' }
+    ],
+    '零跑A05': [
+      { name: '零跑A05 405舒享版', version: '2027款 405舒享版', range: 405, battery: 39.8, motor: 70, curb: 1310, price: '6.39万', rim: 16, tireW: 205, aspect: 55, chargePeak: 88, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '零跑A05 405悦享版', version: '2027款 405悦享版', range: 405, battery: 39.8, motor: 70, curb: 1310, price: '6.79万', rim: 16, tireW: 205, aspect: 55, chargePeak: 88, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '零跑A05 510激光雷达版', version: '2027款 510激光雷达版', range: 510, battery: 53, motor: 90, curb: 1420, price: '8.59万', rim: 16, tireW: 205, aspect: 55, chargePeak: 117, chargeMinutes: 16, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '零跑A05 510S', version: '2027款 510S', range: 510, battery: 53, motor: 90, curb: 1440, price: '9.09万', rim: 17, tireW: 205, aspect: 50, chargePeak: 117, chargeMinutes: 16, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' }
+    ],
+    '缤果S': [
+      { name: '缤果S 325km 尊享款', version: '2025款 325km 尊享款', range: 325, battery: 31.9, motor: 75, curb: 1250, price: '6.68万', rim: 16, tireW: 205, aspect: 60, chargePeak: 50, chargeMinutes: 35, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '缤果S 325km 旗舰款', version: '2025款 325km 旗舰款', range: 325, battery: 31.9, motor: 75, curb: 1250, price: '7.28万', rim: 16, tireW: 205, aspect: 60, chargePeak: 70, chargeMinutes: 35, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '缤果S 430km 尊享款', version: '2025款 430km 尊享款', range: 430, battery: 41.9, motor: 75, curb: 1325, price: '7.28万', rim: 16, tireW: 205, aspect: 60, chargePeak: 60, chargeMinutes: 35, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '缤果S 430km 旗舰款', version: '2025款 430km 旗舰款', range: 430, battery: 41.9, motor: 75, curb: 1325, price: '7.98万', rim: 16, tireW: 205, aspect: 60, chargePeak: 92, chargeMinutes: 35, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' }
+    ],
+    '长城欧拉好猫': [
+      { name: '长城欧拉好猫 335km 豪华版', version: '2027款 335km 豪华版', range: 335, battery: 36.4, motor: 98, curb: 1410, price: '6.98万', rim: 18, tireW: 225, aspect: 55, chargePeak: 80, chargeMinutes: 20, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '长城欧拉好猫 335km 尊荣版', version: '2027款 335km 尊荣版', range: 335, battery: 36.4, motor: 98, curb: 1410, price: '7.98万', rim: 18, tireW: 225, aspect: 55, chargePeak: 80, chargeMinutes: 20, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '长城欧拉好猫 430km 豪华版', version: '2027款 430km 豪华版', range: 430, battery: 45.5, motor: 98, curb: 1465, price: '8.58万', rim: 18, tireW: 225, aspect: 55, chargePeak: 100, chargeMinutes: 20, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '长城欧拉好猫 430km 尊荣版', version: '2027款 430km 尊荣版', range: 430, battery: 45.5, motor: 98, curb: 1465, price: '9.38万', rim: 18, tireW: 225, aspect: 55, chargePeak: 100, chargeMinutes: 20, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '长城欧拉好猫 430km GT木兰版', version: '2027款 430km GT木兰版', range: 430, battery: 45.5, motor: 98, curb: 1526, price: '9.98万', rim: 18, tireW: 225, aspect: 55, chargePeak: 100, chargeMinutes: 20, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '长城欧拉好猫 401km 经典型', version: '2025款 401km 经典型', range: 401, battery: 45.9, motor: 105, curb: 1515, price: '8.38万', rim: 18, tireW: 215, aspect: 50, chargePeak: 101, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '长城欧拉好猫 430km 尊荣型', version: '2025款 430km 尊荣型', range: 430, battery: 45.9, motor: 126, curb: 1570, price: '10.38万', rim: 18, tireW: 225, aspect: 55, chargePeak: 101, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' }
     ],
     'MG4': [
-      { name: 'MG4 437km 自由版', version: '2026款 437 自由版', range: 437, battery: 42.8, motor: 120, curb: 1415, price: '8.38万', rim: 16, tireW: 195, aspect: 60, chargePeak: 120, chargeMinutes: 20, chargeFrom: 30, chargeTo: 80, taper: 0.96 }
+      { name: 'MG4 改款 437 随心版', version: '2026款 改款 437 随心版', range: 437, battery: 42.8, motor: 120, curb: 1415, price: '6.88万', rim: 16, tireW: 195, aspect: 60, chargePeak: 94, chargeMinutes: 20, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: 'MG4 改款 437 从容版', version: '2026款 改款 437 从容版', range: 437, battery: 42.8, motor: 120, curb: 1415, price: '7.68万', rim: 16, tireW: 195, aspect: 60, chargePeak: 94, chargeMinutes: 20, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: 'MG4 530 从容版', version: '2026款 530 从容版', range: 530, battery: 53.9, motor: 120, curb: 1485, price: '8.18万', rim: 16, tireW: 195, aspect: 60, chargePeak: 119, chargeMinutes: 21, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: 'MG4 改款 437 自由版', version: '2026款 改款 437 自由版', range: 437, battery: 42.8, motor: 120, curb: 1415, price: '8.38万', rim: 17, tireW: 205, aspect: 50, chargePeak: 120, chargeMinutes: 20, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: 'MG4 530周年限量版', version: '2026款 530周年限量版', range: 530, battery: 53.9, motor: 120, curb: 1485, price: '8.88万', rim: 17, tireW: 205, aspect: 50, chargePeak: 119, chargeMinutes: 21, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: 'MG4 改款 437 智趣版', version: '2026款 改款 437 智趣版', range: 437, battery: 42.8, motor: 120, curb: 1415, price: '8.98万', rim: 17, tireW: 205, aspect: 50, chargePeak: 94, chargeMinutes: 20, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: 'MG4 改款 半固态安芯版', version: '2026款 改款 半固态安芯版', range: 530, battery: 53.9, motor: 120, curb: 1500, price: '10.28万', rim: 17, tireW: 205, aspect: 50, chargePeak: 119, chargeMinutes: 21, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: 'MG4 437 随心版', version: '2026款 437 随心版', range: 437, battery: 42.8, motor: 120, curb: 1415, price: '6.88万', rim: 16, tireW: 195, aspect: 60, chargePeak: 94, chargeMinutes: 19.8, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' }
     ],
-    '长安启源Q05': [
-      { name: '长安启源Q05 405km 畅享版', version: '2027款 405 畅享版', range: 405, battery: 40.3, motor: 120, curb: 1435, price: '8.99万', rim: 17, tireW: 225, aspect: 60, chargePeak: 114, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 0.96 }
+    '小鹏MONA M03': [
+      { name: '小鹏MONA M03 540 长续航 Plus', version: '2026款 540 长续航 Plus', range: 540, battery: 51.8, motor: 160, curb: 1675, price: '11.98万', rim: 18, tireW: 215, aspect: 50, chargePeak: 114, chargeMinutes: 26, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '小鹏MONA M03 510 长续航 Max', version: '2026款 510 长续航 Max', range: 510, battery: 51.8, motor: 160, curb: 1675, price: '12.98万', rim: 18, tireW: 215, aspect: 50, chargePeak: 114, chargeMinutes: 26, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '小鹏MONA M03 610 超长续航 Max', version: '2026款 610 超长续航 Max', range: 610, battery: 61.6, motor: 160, curb: 1730, price: '13.98万', rim: 18, tireW: 215, aspect: 50, chargePeak: 136, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '小鹏MONA M03 510 长续航 Ultra SE', version: '2026款 510 长续航 Ultra SE', range: 510, battery: 51.8, motor: 160, curb: 1675, price: '14.18万', rim: 18, tireW: 215, aspect: 50, chargePeak: 114, chargeMinutes: 26, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '小鹏MONA M03 610 超长续航 Ultra SE', version: '2026款 610 超长续航 Ultra SE', range: 610, battery: 61.6, motor: 160, curb: 1730, price: '15.18万', rim: 18, tireW: 215, aspect: 50, chargePeak: 136, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' }
     ],
-    'MG 07': [
-      { name: 'MG 07 EV 650km 舒享版', version: '2026款 纯电 650 舒享版', range: 650, battery: 67, motor: 176, curb: 1810, price: '11.69万', rim: 18, tireW: 225, aspect: 50, chargePeak: 180, chargeMinutes: 20, chargeFrom: 30, chargeTo: 80, taper: 0.96 },
-      { name: 'MG 07 EV 610km 旗舰版', version: '2026款 纯电 610 旗舰版', range: 610, battery: 67, motor: 176, curb: 1852, price: '13.69万', rim: 19, tireW: 235, aspect: 45, chargePeak: 180, chargeMinutes: 20, chargeFrom: 30, chargeTo: 80, taper: 0.96 }
+    '零跑B01': [
+      { name: '零跑B01 590舒享版', version: '2027款 590舒享版', range: 590, battery: 60.8, motor: 132, curb: 1645, price: '9.58万', rim: 18, tireW: 225, aspect: 45, chargePeak: 133, chargeMinutes: 21, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '零跑B01 590行政版', version: '2027款 590行政版', range: 590, battery: 60.8, motor: 132, curb: 1645, price: '14.97万', rim: 18, tireW: 225, aspect: 45, chargePeak: 133, chargeMinutes: 21, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '零跑B01 590悦享版', version: '2027款 590悦享版', range: 590, battery: 60.8, motor: 180, curb: 1699, price: '10.38万', rim: 18, tireW: 225, aspect: 45, chargePeak: 133, chargeMinutes: 21, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '零跑B01 590激光雷达版', version: '2027款 590激光雷达版', range: 590, battery: 60.8, motor: 180, curb: 1699, price: '11.38万', rim: 18, tireW: 225, aspect: 45, chargePeak: 133, chargeMinutes: 21, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '零跑B01 670激光雷达版', version: '2027款 670激光雷达版', range: 670, battery: 69.7, motor: 185, curb: 1745, price: '11.98万', rim: 18, tireW: 225, aspect: 45, chargePeak: 153, chargeMinutes: 16, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' }
     ],
-    '银河TT': [
-      { name: '银河TT 640km 后驱尊享版', version: '2026款 640 后驱尊享版', range: 640, battery: 63.8, motor: 245, curb: 1790, price: '13.99万', rim: 18, tireW: 235, aspect: 50, chargePeak: 165, chargeMinutes: 12, chargeFrom: 10, chargeTo: 80, taper: 0.96 },
-      { name: '银河TT 650km 四驱旗舰版', version: '2026款 650 四驱旗舰版', range: 650, battery: 75.2, motor: 425, curb: 2090, price: '19.59万', rim: 19, tireW: 245, aspect: 45, chargePeak: 250, chargeMinutes: 11.4, chargeFrom: 10, chargeTo: 80, taper: 0.96 }
+    'AION RT': [
+      { name: 'AION RT 550智享版', version: '2027款 550智享版', range: 550, battery: 56.6, motor: 150, curb: 1600, price: '9.98万', rim: 17, tireW: 215, aspect: 55, chargePeak: 100, chargeMinutes: 24, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: 'AION RT RT super', version: '2027款 RT super', range: 505, battery: 55.979, motor: 150, curb: 1685, price: '12.88万', rim: 17, tireW: 215, aspect: 55, chargePeak: 123, chargeMinutes: 26, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: 'AION RT 605智享版', version: '2027款 605智享版', range: 605, battery: 56.6, motor: 165, curb: 1630, price: '10.18万', rim: 17, tireW: 215, aspect: 55, chargePeak: 100, chargeMinutes: 24, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: 'AION RT 605智豪版', version: '2027款 605智豪版', range: 605, battery: 56.6, motor: 165, curb: 1630, price: '10.98万', rim: 17, tireW: 215, aspect: 55, chargePeak: 100, chargeMinutes: 24, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: 'AION RT 710智尊版', version: '2027款 710智尊版', range: 710, battery: 70.1, motor: 165, curb: 1730, price: '12.38万', rim: 17, tireW: 215, aspect: 55, chargePeak: 110, chargeMinutes: 24, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: 'AION RT 605出行版', version: '2027款 605出行版', range: 605, battery: 56.6, motor: 165, curb: 1630, price: '13.08万', rim: 17, tireW: 215, aspect: 55, chargePeak: 100, chargeMinutes: 24, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: 'AION RT 520智享版', version: '2026款 520智享版', range: 520, battery: 55.1, motor: 150, curb: 1670, price: '9.98万', rim: 17, tireW: 215, aspect: 55, chargePeak: 150, chargeMinutes: 24, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: 'AION RT 520智豪版', version: '2026款 520智豪版', range: 520, battery: 55.1, motor: 150, curb: 1670, price: '10.98万', rim: 17, tireW: 215, aspect: 55, chargePeak: 150, chargeMinutes: 24, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: 'AION RT 650智豪版', version: '2026款 650智豪版', range: 650, battery: 68.1, motor: 165, curb: 1750, price: '11.98万', rim: 18, tireW: 235, aspect: 45, chargePeak: 150, chargeMinutes: 24, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: 'AION RT 650智尊版', version: '2026款 650智尊版', range: 650, battery: 68.1, motor: 165, curb: 1750, price: '12.38万', rim: 18, tireW: 235, aspect: 45, chargePeak: 150, chargeMinutes: 24, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: 'AION RT RT super', version: '2026款 RT super', range: 505, battery: 54.036, motor: 150, curb: 1685, price: '12.88万', rim: 17, tireW: 215, aspect: 55, chargePeak: 119, chargeMinutes: 26, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' }
+    ],
+    '零跑Lafa5': [
+      { name: '零跑Lafa5 560 Pro', version: '2027款 560 Pro', range: 560, battery: 60.8, motor: 180, curb: 1695, price: '10.58万', rim: 19, tireW: 225, aspect: 45, chargePeak: 133, chargeMinutes: 21, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '零跑Lafa5 560 Max', version: '2027款 560 Max', range: 560, battery: 60.8, motor: 180, curb: 1695, price: '11.58万', rim: 19, tireW: 225, aspect: 45, chargePeak: 133, chargeMinutes: 21, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '零跑Lafa5 640 Max', version: '2027款 640 Max', range: 640, battery: 69.7, motor: 185, curb: 1750, price: '12.18万', rim: 19, tireW: 225, aspect: 45, chargePeak: 153, chargeMinutes: 16, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '零跑Lafa5 630 Ultra', version: '2027款 630 Ultra', range: 630, battery: 69.7, motor: 185, curb: 1750, price: '13.18万', rim: 19, tireW: 225, aspect: 45, chargePeak: 153, chargeMinutes: 16, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '零跑Lafa5 515 Plus', version: '2026款 515 Plus', range: 515, battery: 56.2, motor: 132, curb: 1630, price: '9.78万', rim: 19, tireW: 225, aspect: 45, chargePeak: 123, chargeMinutes: 18, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '零跑Lafa5 515 Pro', version: '2026款 515 Pro', range: 515, battery: 56.2, motor: 160, curb: 1665, price: '10.58万', rim: 19, tireW: 225, aspect: 45, chargePeak: 123, chargeMinutes: 18, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '零跑Lafa5 605 Pro', version: '2026款 605 Pro', range: 605, battery: 67.1, motor: 160, curb: 1715, price: '11.18万', rim: 19, tireW: 225, aspect: 45, chargePeak: 147, chargeMinutes: 19, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '零跑Lafa5 515 Max', version: '2026款 515 Max', range: 515, battery: 56.2, motor: 160, curb: 1665, price: '11.58万', rim: 19, tireW: 225, aspect: 45, chargePeak: 123, chargeMinutes: 18, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '零跑Lafa5 605 Max', version: '2026款 605 Max', range: 605, battery: 67.1, motor: 160, curb: 1715, price: '12.18万', rim: 19, tireW: 225, aspect: 45, chargePeak: 147, chargeMinutes: 19, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '零跑Lafa5 500 Ultra', version: '2026款 500 Ultra', range: 500, battery: 56.2, motor: 180, curb: 1665, price: '12.38万', rim: 19, tireW: 225, aspect: 45, chargePeak: 123, chargeMinutes: 18, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '零跑Lafa5 600 Ultra', version: '2026款 600 Ultra', range: 600, battery: 67.1, motor: 180, curb: 1750, price: '12.98万', rim: 19, tireW: 225, aspect: 45, chargePeak: 147, chargeMinutes: 19, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' }
+    ],
+    '秦PLUS': [
+      { name: '秦PLUS EV 505KM超越型', version: '2027款 EV 505KM超越型', range: 505, battery: 47.52, motor: 100, curb: 1545, price: '9.99万', rim: 17, tireW: 215, aspect: 60, chargePeak: 86, chargeMinutes: 24, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '秦PLUS EV 505KM卓越型', version: '2027款 EV 505KM卓越型', range: 505, battery: 47.52, motor: 100, curb: 1545, price: '10.99万', rim: 17, tireW: 215, aspect: 60, chargePeak: 86, chargeMinutes: 24, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '秦PLUS EV 智驾版 510KM领航版', version: '2025款 EV 智驾版 510KM领航版', range: 510, battery: 57.6, motor: 100, curb: 1614, price: '15.28万', rim: 17, tireW: 215, aspect: 55, chargePeak: 70, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '秦PLUS EV 510KM 标准版', version: '2025款 EV 510KM 标准版', range: 510, battery: 57.6, motor: 100, curb: 1614, price: '17.38万', rim: 16, tireW: 225, aspect: 60, chargePeak: 127, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '秦PLUS EV 510KM 畅行版', version: '2025款 EV 510KM 畅行版', range: 510, battery: 57.6, motor: 100, curb: 1614, price: '17.98万', rim: 17, tireW: 215, aspect: 55, chargePeak: 127, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '秦PLUS EV 智驾版 420KM进取型', version: '2025款 EV 智驾版 420KM进取型', range: 420, battery: 48, motor: 100, curb: 1548, price: '8.98万', rim: 17, tireW: 215, aspect: 55, chargePeak: 60, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '秦PLUS EV 智驾版 420KM领先型', version: '2025款 EV 智驾版 420KM领先型', range: 420, battery: 48, motor: 100, curb: 1548, price: '10.98万', rim: 17, tireW: 215, aspect: 55, chargePeak: 60, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '秦PLUS EV 智驾版 510KM领先型', version: '2025款 EV 智驾版 510KM领先型', range: 510, battery: 57.6, motor: 100, curb: 1614, price: '11.98万', rim: 17, tireW: 215, aspect: 55, chargePeak: 70, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '秦PLUS EV 智驾版 510KM超越型', version: '2025款 EV 智驾版 510KM超越型', range: 510, battery: 57.6, motor: 100, curb: 1614, price: '12.98万', rim: 17, tireW: 215, aspect: 55, chargePeak: 70, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '秦PLUS EV 510KM 出行版', version: '2023款 EV 510KM 出行版', range: 510, battery: 57.6, motor: 100, curb: 1657, price: '17.58万', rim: 16, tireW: 225, aspect: 60, chargePeak: 127, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '秦PLUS EV 420KM 出行版', version: '2021款 EV 420KM 出行版', range: 420, battery: 47.5, motor: 100, curb: 1580, price: '17.58万', rim: 16, tireW: 225, aspect: 60, chargePeak: 105, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '秦PLUS EV 510KM 出行版', version: '2021款 EV 510KM 出行版', range: 510, battery: 57.6, motor: 100, curb: 1650, price: '17.98万', rim: 17, tireW: 215, aspect: 55, chargePeak: 127, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' }
+    ],
+    'AION UT': [
+      { name: 'AION UT 320 星辉版', version: '2026款 320 星辉版', range: 320, battery: 32.24, motor: 100, curb: 1436, price: '7.38万', rim: 16, tireW: 215, aspect: 60, chargePeak: 71, chargeMinutes: 26, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: 'AION UT 420永冲锋版', version: '2026款 420永冲锋版', range: 420, battery: 44.12, motor: 100, curb: 1540, price: '8.68万', rim: 16, tireW: 215, aspect: 60, chargePeak: 97, chargeMinutes: 24, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: 'AION UT 330星耀版', version: '2025款 330星耀版', range: 330, battery: 34.868, motor: 100, curb: 1510, price: '6.98万', rim: 16, tireW: 215, aspect: 60, chargePeak: 77, chargeMinutes: 24, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: 'AION UT 330星辉版', version: '2025款 330星辉版', range: 330, battery: 34.868, motor: 100, curb: 1510, price: '7.38万', rim: 16, tireW: 215, aspect: 60, chargePeak: 77, chargeMinutes: 24, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: 'AION UT 420智享版', version: '2025款 420智享版', range: 420, battery: 44.12, motor: 100, curb: 1540, price: '8.38万', rim: 16, tireW: 215, aspect: 60, chargePeak: 97, chargeMinutes: 24, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: 'AION UT 420智豪版', version: '2025款 420智豪版', range: 420, battery: 44.12, motor: 100, curb: 1540, price: '8.98万', rim: 16, tireW: 215, aspect: 60, chargePeak: 97, chargeMinutes: 24, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: 'AION UT 420智尊版', version: '2025款 420智尊版', range: 420, battery: 44.12, motor: 100, curb: 1540, price: '10.18万', rim: 17, tireW: 215, aspect: 55, chargePeak: 97, chargeMinutes: 24, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' }
+    ],
+    '荣威D6': [
+      { name: '荣威D6 450km 优享版', version: '2026款 450km 优享版', range: 450, battery: 42.8, motor: 120, curb: 1380, price: '9.98万', rim: 16, tireW: 195, aspect: 60, chargePeak: 94, chargeMinutes: 19.8, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '荣威D6 450km 尊享版', version: '2026款 450km 尊享版', range: 450, battery: 42.8, motor: 120, curb: 1415, price: '10.98万', rim: 17, tireW: 205, aspect: 50, chargePeak: 94, chargeMinutes: 19.8, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '荣威D6 520km 尊享版', version: '2026款 520km 尊享版', range: 520, battery: 53.95, motor: 120, curb: 1485, price: '11.98万', rim: 17, tireW: 205, aspect: 50, chargePeak: 119, chargeMinutes: 21, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '荣威D6 450km 优享版', version: '2025款 450km 优享版', range: 450, battery: 42.8, motor: 95, curb: 1380, price: '9.98万', rim: 16, tireW: 195, aspect: 60, chargePeak: 94, chargeMinutes: 19.8, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '荣威D6 450km 尊享版', version: '2025款 450km 尊享版', range: 450, battery: 42.8, motor: 95, curb: 1415, price: '10.98万', rim: 17, tireW: 205, aspect: 50, chargePeak: 94, chargeMinutes: 19.8, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '荣威D6 520km 舒享版', version: '2025款 520km 舒享版', range: 520, battery: 53.95, motor: 105, curb: 1485, price: '11.48万', rim: 17, tireW: 205, aspect: 50, chargePeak: 119, chargeMinutes: 21, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '荣威D6 520km 尊享版', version: '2025款 520km 尊享版', range: 520, battery: 53.95, motor: 105, curb: 1485, price: '11.98万', rim: 17, tireW: 205, aspect: 50, chargePeak: 119, chargeMinutes: 21, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '荣威D6 520km 智享版', version: '2025款 520km 智享版', range: 520, battery: 53.95, motor: 105, curb: 1485, price: '12.48万', rim: 17, tireW: 205, aspect: 50, chargePeak: 119, chargeMinutes: 21, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '荣威D6 520km 智慧版', version: '2025款 520km 智慧版', range: 520, battery: 53.95, motor: 105, curb: 1485, price: '13.98万', rim: 17, tireW: 205, aspect: 50, chargePeak: 119, chargeMinutes: 21, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' }
+    ],
+    'AION S': [
+      { name: 'AION S 炫 奥动换电版', version: '2026款 炫 奥动换电版', range: 503, battery: 53.1, motor: 100, curb: 1600, price: '13.68万', rim: 17, tireW: 215, aspect: 55, chargePeak: 160, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: 'AION S 炫530', version: '2026款 炫530', range: 430, battery: 46.764, motor: 100, curb: 1545, price: '13.98万', rim: 17, tireW: 215, aspect: 55, chargePeak: 140, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: 'AION S 炫 580', version: '2026款 炫 580', range: 505, battery: 55.587, motor: 100, curb: 1610, price: '13.98万', rim: 17, tireW: 215, aspect: 55, chargePeak: 167, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: 'AION S 炫 畅行电池订阅版', version: '2026款 炫 畅行电池订阅版', range: 503, battery: 54, motor: 100, curb: 1595, price: '13.98万', rim: 17, tireW: 215, aspect: 55, chargePeak: 162, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' }
     ],
     'Model 3': [
       { name: 'Model 3 后轮驱动版', version: '2027款 后轮驱动版', range: 634, battery: 62.5, motor: 194, curb: 1760, price: '23.55万', rim: 18, tireW: 235, aspect: 45, chargePeak: 170, chargeMinutes: 25, chargeFrom: 20, chargeTo: 80, taper: 1.04, btype: 'lfp' },
-      { name: 'Model 3 长续航全轮驱动版', version: '2027款 长续航全轮驱动版', range: 753, battery: 78.4, motor: 370, curb: 1823, price: '28.55万', rim: 18, tireW: 235, aspect: 45, chargePeak: 250, chargeMinutes: 25, chargeFrom: 20, chargeTo: 80, taper: 1.04 },
-      { name: 'Model 3 高性能全轮驱动版', version: '2027款 高性能全轮驱动版', range: 670, battery: 78.4, motor: 441, curb: 1851, price: '33.95万', rim: 19, tireW: 235, aspect: 40, chargePeak: 250, chargeMinutes: 25, chargeFrom: 20, chargeTo: 80, taper: 1.04 }
+      { name: 'Model 3 长续航全轮驱动版', version: '2027款 长续航全轮驱动版', range: 753, battery: 78.4, motor: 370, curb: 1823, price: '28.55万', rim: 18, tireW: 235, aspect: 45, chargePeak: 250, chargeMinutes: 25, chargeFrom: 20, chargeTo: 80, taper: 1.04, btype: 'nmc' },
+      { name: 'Model 3 高性能全轮驱动版', version: '2027款 高性能全轮驱动版', range: 670, battery: 78.4, motor: 441, curb: 1851, price: '33.95万', rim: 19, tireW: 235, aspect: 40, chargePeak: 250, chargeMinutes: 25, chargeFrom: 20, chargeTo: 80, taper: 1.04, btype: 'nmc' }
     ],
-    '小米SU7': [
-      { name: '小米SU7 标准版', version: '2026款 标准版', range: 720, battery: 73, motor: 235, curb: 2055, price: '21.99万', rim: 19, tireW: 245, aspect: 45, chargePeak: 220, chargeMinutes: 20, chargeFrom: 10, chargeTo: 80, taper: 0.96, btype: 'lfp' },
-      { name: '小米SU7 Max', version: '2026款 Max', range: 835, battery: 101.7, motor: 508, curb: 2280, price: '30.39万', rim: 19, tireW: 245, aspect: 45, chargePeak: 330, chargeMinutes: 12, chargeFrom: 10, chargeTo: 80, taper: 1.04, btype: 'nmc' }
+    'MG 07': [
+      { name: 'MG 07 纯电 650 舒享版', version: '2026款 纯电 650 舒享版', range: 650, battery: 67, motor: 176, curb: 1810, price: '11.69万', rim: 18, tireW: 225, aspect: 50, chargePeak: 180, chargeMinutes: 20, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'nmc' },
+      { name: 'MG 07 纯电 610 激光雷达版', version: '2026款 纯电 610 激光雷达版', range: 610, battery: 67, motor: 176, curb: 1852, price: '12.69万', rim: 19, tireW: 235, aspect: 45, chargePeak: 201, chargeMinutes: 20, chargeFrom: 30, chargeTo: 80, taper: 1.04, btype: 'nmc' },
+      { name: 'MG 07 纯电 610 旗舰版', version: '2026款 纯电 610 旗舰版', range: 610, battery: 67, motor: 176, curb: 1852, price: '13.69万', rim: 19, tireW: 235, aspect: 45, chargePeak: 180, chargeMinutes: 20, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'nmc' },
+      { name: 'MG 07 纯电 845 旗舰版', version: '2026款 纯电 845 旗舰版', range: 845, battery: 91, motor: 235, curb: 1863, price: '15.99万', rim: 19, tireW: 235, aspect: 45, chargePeak: 273, chargeMinutes: 12, chargeFrom: 30, chargeTo: 80, taper: 1.04, btype: 'nmc' }
     ],
-    '小米YU7': [
-      { name: '小米YU7 标准版', version: '2026款 标准版', range: 643, battery: 73, motor: 235, curb: 2405, price: '23.35万', rim: 19, tireW: 245, aspect: 55, chargePeak: 220, chargeMinutes: 20, chargeFrom: 10, chargeTo: 80, taper: 0.96, btype: 'lfp' },
-      { name: '小米YU7 Max', version: '2026款 Max', range: 760, battery: 101.7, motor: 508, curb: 2465, price: '32.99万', rim: 19, tireW: 245, aspect: 55, chargePeak: 330, chargeMinutes: 12, chargeFrom: 10, chargeTo: 80, taper: 1.04, btype: 'nmc' }
+    '极狐 贝塔S3': [
+      { name: '极狐 贝塔S3 535 PLUS换电版（电池租用）', version: '2026款 535 PLUS换电版（电池租用）', range: 535, battery: 54, motor: 159, curb: 1620, price: '6.48万', rim: 17, tireW: 215, aspect: 55, chargePeak: 119, chargeMinutes: 28, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '极狐 贝塔S3 535 MAX换电版（电池租用）', version: '2026款 535 MAX换电版（电池租用）', range: 535, battery: 54, motor: 159, curb: 1620, price: '6.98万', rim: 18, tireW: 215, aspect: 50, chargePeak: 119, chargeMinutes: 28, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '极狐 贝塔S3 535 MAX+换电版（电池租用）', version: '2026款 535 MAX+换电版（电池租用）', range: 535, battery: 54, motor: 159, curb: 1620, price: '7.68万', rim: 18, tireW: 215, aspect: 50, chargePeak: 119, chargeMinutes: 28, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '极狐 贝塔S3 460PLUS', version: '2026款 460PLUS', range: 460, battery: 44.1, motor: 159, curb: 1505, price: '8.48万', rim: 17, tireW: 215, aspect: 55, chargePeak: 97, chargeMinutes: 21, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '极狐 贝塔S3 535 ULTRA激光换电版（电池租用）', version: '2026款 535 ULTRA激光换电版（电池租用）', range: 535, battery: 54, motor: 159, curb: 1620, price: '8.53万', rim: 18, tireW: 215, aspect: 50, chargePeak: 119, chargeMinutes: 28, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '极狐 贝塔S3 560MAX', version: '2026款 560MAX', range: 560, battery: 55.6, motor: 159, curb: 1640, price: '9.28万', rim: 18, tireW: 215, aspect: 50, chargePeak: 123, chargeMinutes: 21, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '极狐 贝塔S3 560MAX+', version: '2026款 560MAX+', range: 560, battery: 55.6, motor: 159, curb: 1640, price: '9.98万', rim: 18, tireW: 215, aspect: 50, chargePeak: 123, chargeMinutes: 21, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '极狐 贝塔S3 535 PLUS换电版（整车购买）', version: '2026款 535 PLUS换电版（整车购买）', range: 535, battery: 54, motor: 159, curb: 1620, price: '10.48万', rim: 17, tireW: 215, aspect: 55, chargePeak: 119, chargeMinutes: 28, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '极狐 贝塔S3 535 MAX换电版（整车购买）', version: '2026款 535 MAX换电版（整车购买）', range: 535, battery: 54, motor: 159, curb: 1620, price: '10.98万', rim: 18, tireW: 215, aspect: 50, chargePeak: 119, chargeMinutes: 28, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '极狐 贝塔S3 535 MAX+换电版（整车购买）', version: '2026款 535 MAX+换电版（整车购买）', range: 535, battery: 54, motor: 159, curb: 1620, price: '11.68万', rim: 18, tireW: 215, aspect: 50, chargePeak: 119, chargeMinutes: 28, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '极狐 贝塔S3 535 ULTRA激光换电版（整车购买）', version: '2026款 535 ULTRA激光换电版（整车购买）', range: 535, battery: 54, motor: 159, curb: 1620, price: '12.53万', rim: 18, tireW: 215, aspect: 50, chargePeak: 119, chargeMinutes: 28, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '极狐 贝塔S3 660荣耀版', version: '2026款  660荣耀版', range: 660, battery: 65.8, motor: 159, curb: 1700, price: '16.28万', rim: 19, tireW: 235, aspect: 45, chargePeak: 145, chargeMinutes: 21, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' }
     ],
-    '钛7': [
-      { name: '钛7 EV 675KM 后驱闪充版', version: '2026款 EV 675KM 后驱闪充版', range: 675, battery: 92, motor: 300, curb: 2420, price: '19.98万', rim: 19, tireW: 255, aspect: 55, chargePeak: 233, chargeMinutes: 5, chargeFrom: 10, chargeTo: 70, taper: 0.96 }
+    '海豹06': [
+      { name: '海豹06 EV 530KM舒享型', version: '2027款 EV 530KM舒享型', range: 530, battery: 52.868, motor: 120, curb: 1670, price: '10.99万', rim: 17, tireW: 225, aspect: 55, chargePeak: 116, chargeMinutes: 9, chargeFrom: 10, chargeTo: 97, taper: 0.96, btype: 'lfp' },
+      { name: '海豹06 EV 530KM智享型', version: '2027款 EV 530KM智享型', range: 530, battery: 52.868, motor: 120, curb: 1670, price: '11.99万', rim: 17, tireW: 225, aspect: 55, chargePeak: 116, chargeMinutes: 9, chargeFrom: 10, chargeTo: 97, taper: 0.96, btype: 'lfp' },
+      { name: '海豹06 EV 530KM尊享型', version: '2027款 EV 530KM尊享型', range: 530, battery: 52.868, motor: 120, curb: 1670, price: '12.99万', rim: 18, tireW: 225, aspect: 50, chargePeak: 116, chargeMinutes: 9, chargeFrom: 10, chargeTo: 97, taper: 0.96, btype: 'lfp' },
+      { name: '海豹06 EV 630KM尊享型', version: '2027款 EV 630KM尊享型', range: 630, battery: 64.315, motor: 240, curb: 1795, price: '14.29万', rim: 18, tireW: 225, aspect: 50, chargePeak: 141, chargeMinutes: 9, chargeFrom: 10, chargeTo: 97, taper: 0.96, btype: 'lfp' },
+      { name: '海豹06 EV 630KM旗舰型', version: '2027款 EV 630KM旗舰型', range: 630, battery: 64.315, motor: 240, curb: 1795, price: '15.59万', rim: 18, tireW: 225, aspect: 50, chargePeak: 141, chargeMinutes: 9, chargeFrom: 10, chargeTo: 97, taper: 0.96, btype: 'lfp' },
+      { name: '海豹06 EV 470KM尊荣型', version: '2025款 EV 470KM尊荣型', range: 470, battery: 46.08, motor: 110, curb: 1670, price: '10.98万', rim: 17, tireW: 225, aspect: 55, chargePeak: 84, chargeMinutes: 24, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '海豹06 EV 545KM尊享型', version: '2025款 EV 545KM尊享型', range: 545, battery: 56.64, motor: 160, curb: 1800, price: '11.98万', rim: 17, tireW: 225, aspect: 55, chargePeak: 103, chargeMinutes: 24, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '海豹06 EV 545KM旗舰型', version: '2025款 EV 545KM旗舰型', range: 545, battery: 56.64, motor: 160, curb: 1800, price: '12.98万', rim: 18, tireW: 225, aspect: 50, chargePeak: 103, chargeMinutes: 24, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' }
     ],
-    'Model Y': [
-      { name: 'Model Y 后轮驱动版', version: '2027款 后轮驱动版', range: 593, battery: 62.5, motor: 220, curb: 1845, price: '26.35万', rim: 19, tireW: 255, aspect: 45, chargePeak: 170, chargeMinutes: 25, chargeFrom: 20, chargeTo: 80, taper: 0.96, btype: 'lfp' },
-      { name: 'Model Y 长续航全轮驱动版', version: '2027款 长续航全轮驱动版', range: 750, battery: 78.4, motor: 378, curb: 1990, price: '31.35万', rim: 19, tireW: 255, aspect: 45, chargePeak: 250, chargeMinutes: 25, chargeFrom: 20, chargeTo: 80, taper: 1.04 }
+    '深蓝L06': [
+      { name: '深蓝L06 560Max', version: '2027款 560Max', range: 560, battery: 56.12, motor: 200, curb: 1710, price: '11.79万', rim: 18, tireW: 225, aspect: 50, chargePeak: 123, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '深蓝L06 560Ultra激光版', version: '2027款 560Ultra激光版', range: 560, battery: 56.12, motor: 200, curb: 1750, price: '12.99万', rim: 18, tireW: 225, aspect: 50, chargePeak: 123, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '深蓝L06 560Ultra+激光版', version: '2027款 560Ultra+激光版', range: 560, battery: 56.12, motor: 200, curb: 1750, price: '13.99万', rim: 19, tireW: 235, aspect: 45, chargePeak: 123, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '深蓝L06 670Ultra激光版', version: '2027款 670Ultra激光版', range: 670, battery: 68.82, motor: 200, curb: 1830, price: '13.99万', rim: 18, tireW: 225, aspect: 50, chargePeak: 151, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '深蓝L06 670Ultra+激光版', version: '2027款 670Ultra+激光版', range: 670, battery: 68.82, motor: 200, curb: 1830, price: '14.99万', rim: 19, tireW: 235, aspect: 45, chargePeak: 151, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '深蓝L06 530追风版', version: '2027款 530追风版', range: 530, battery: 56.12, motor: 200, curb: 1750, price: '15.49万', rim: 19, tireW: 235, aspect: 45, chargePeak: 123, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '深蓝L06 635追风版', version: '2027款 635追风版', range: 635, battery: 68.82, motor: 200, curb: 1830, price: '16.49万', rim: 19, tireW: 235, aspect: 45, chargePeak: 151, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '深蓝L06 560Max', version: '2026款 560Max', range: 560, battery: 56.12, motor: 200, curb: 1710, price: '12.59万', rim: 18, tireW: 225, aspect: 50, chargePeak: 123, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '深蓝L06 560Ultra激光版', version: '2026款 560Ultra激光版', range: 560, battery: 56.12, motor: 200, curb: 1750, price: '13.49万', rim: 18, tireW: 225, aspect: 50, chargePeak: 123, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '深蓝L06 670Max', version: '2026款 670Max', range: 670, battery: 68.82, motor: 200, curb: 1785, price: '13.59万', rim: 18, tireW: 225, aspect: 50, chargePeak: 151, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '深蓝L06 670Ultra激光版', version: '2026款 670Ultra激光版', range: 670, battery: 68.82, motor: 200, curb: 1830, price: '14.49万', rim: 18, tireW: 225, aspect: 50, chargePeak: 151, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '深蓝L06 560Ultra+激光版', version: '2026款 560Ultra+激光版', range: 560, battery: 56.12, motor: 200, curb: 1750, price: '14.69万', rim: 19, tireW: 235, aspect: 45, chargePeak: 123, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '深蓝L06 670Ultra+激光版', version: '2026款 670Ultra+激光版', range: 670, battery: 68.82, motor: 200, curb: 1830, price: '15.69万', rim: 19, tireW: 235, aspect: 45, chargePeak: 151, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' }
     ],
-    '星愿': [
-      { name: '星愿 310km 向往版', version: '2026款 310km 向往版', range: 310, battery: 30.12, motor: 58, curb: 1215, price: '6.48万', rim: 15, tireW: 185, aspect: 60, chargePeak: 60, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96 },
-      { name: '星愿 410km 向往版', version: '2026款 410km 向往版', range: 410, battery: 40.16, motor: 85, curb: 1285, price: '7.18万', rim: 16, tireW: 205, aspect: 60, chargePeak: 85, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96 }
-    ],
-    '元UP': [
-      { name: '元UP 301km 领先型', version: '2027款 301KM 领先型', range: 301, battery: 32.0, motor: 70, curb: 1500, price: '7.48万', rim: 16, tireW: 215, aspect: 60, chargePeak: 60, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96 },
-      { name: '元UP 401km 超越型', version: '2027款 401KM 超越型', range: 401, battery: 45.12, motor: 70, curb: 1540, price: '8.48万', rim: 16, tireW: 215, aspect: 60, chargePeak: 90, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96 }
-    ],
-    '元PLUS': [
-      { name: '元PLUS 540km 领先型', version: '2026款 540KM 领先型', range: 540, battery: 57.5, motor: 240, curb: 1770, price: '11.99万', rim: 18, tireW: 225, aspect: 55, chargePeak: 180, chargeMinutes: 10, chargeFrom: 10, chargeTo: 70, taper: 0.96 }
-    ],
-    '海狮06': [
-      { name: '海狮06 605km 领航版', version: '2026款 605 领航版', range: 605, battery: 69.07, motor: 240, curb: 1980, price: '14.98万', rim: 19, tireW: 235, aspect: 55, chargePeak: 180, chargeMinutes: 5, chargeFrom: 10, chargeTo: 70, taper: 0.96 }
-    ],
-    '宋Ultra': [
-      { name: '宋Ultra 605km 超越型', version: '2026款 605KM 超越型', range: 605, battery: 75.6, motor: 240, curb: 1950, price: '15.19万', rim: 19, tireW: 235, aspect: 50, chargePeak: 180, chargeMinutes: 5, chargeFrom: 10, chargeTo: 70, taper: 0.96 }
-    ],
-    '唐L EV': [
-      { name: '唐L EV 600km 四驱旗舰型', version: '2025款 EV 600KM 四驱激光雷达旗舰型', range: 600, battery: 100.53, motor: 810, curb: 2875, price: '28.98万', rim: 20, tireW: 255, aspect: 50, chargePeak: 1000, chargeMinutes: 6, chargeFrom: 10, chargeTo: 70, taper: 0.96 }
-    ],
-    '极氪009': [
-      { name: '极氪009 720km 四驱版', version: '2026款 四驱 720km', range: 720, battery: 115, motor: 680, curb: 2950, price: '44.38万', rim: 19, tireW: 255, aspect: 50, chargePeak: 400, chargeMinutes: 10.2, chargeFrom: 10, chargeTo: 80, taper: 1.04 }
-    ],
-    '零跑A10': [
-      { name: '零跑A10 403km 舒享版', version: '2026款 403 舒享版', range: 403, battery: 39.8, motor: 70, curb: 1350, price: '6.58万', rim: 16, tireW: 205, aspect: 55, chargePeak: 60, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96 }
-    ],
-    '小鹏MONA L03': [
-      { name: '小鹏MONA L03 550 Plus', version: '2026款 纯电 550 Plus', range: 550, battery: 56, motor: 183, curb: 1850, price: '12.38万', rim: 18, tireW: 225, aspect: 60, chargePeak: 152, chargeMinutes: 15.8, chargeFrom: 30, chargeTo: 80, taper: 0.96 }
-    ],
-    '秦PLUS': [
-      { name: '秦PLUS EV 420KM 进取型', version: '2025款 EV 智驾版 420KM 进取型', range: 420, battery: 48, motor: 100, curb: 1580, price: '8.98万', rim: 16, tireW: 215, aspect: 55, chargePeak: 60, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96 }
-    ],
-    '缤果S': [
-      { name: '缤果S 325km 尊享款', version: '2025款 325km 尊享款', range: 325, battery: 31.9, motor: 75, curb: 1250, price: '6.68万', rim: 15, tireW: 185, aspect: 60, chargePeak: 50, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96 },
-      { name: '缤果S 430km 尊享款', version: '2025款 430km 尊享款', range: 430, battery: 41.9, motor: 75, curb: 1320, price: '7.28万', rim: 16, tireW: 195, aspect: 60, chargePeak: 60, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96 }
-    ],
-    '理想i6': [
-      { name: '理想i6 710km 四驱版', version: '2026款 四驱 710km', range: 710, battery: 96, motor: 400, curb: 2465, price: '27.98万', rim: 20, tireW: 255, aspect: 50, chargePeak: 250, chargeMinutes: 10, chargeFrom: 10, chargeTo: 80, taper: 0.96 }
-    ],
-    '深蓝S05': [
-      { name: '深蓝S05 520智行版', version: '2027款 520智行版', range: 520, battery: 56.12, motor: 200, curb: 1770, price: '11.99万', rim: 18, tireW: 225, aspect: 60, chargePeak: 151, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 0.96 },
-      { name: '深蓝S05 520智臻版', version: '2027款 520智臻版', range: 520, battery: 56.12, motor: 200, curb: 1770, price: '12.99万', rim: 18, tireW: 225, aspect: 60, chargePeak: 151, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 0.96 },
-      { name: '深蓝S05 520智臻激光版', version: '2027款 520智臻激光版', range: 520, battery: 56.12, motor: 200, curb: 1770, price: '14.19万', rim: 18, tireW: 225, aspect: 60, chargePeak: 151, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 0.96 },
-      { name: '深蓝S05 620智臻激光版', version: '2027款 620智臻激光版', range: 620, battery: 68.82, motor: 200, curb: 1856, price: '15.19万', rim: 18, tireW: 225, aspect: 60, chargePeak: 151, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 0.96 }
-    ],
-    '海狮05': [
-      { name: '海狮05 540领航版', version: '2026款 540 领航版', range: 540, battery: 57.545, motor: 200, curb: 1760, price: '11.99万', rim: 18, tireW: 235, aspect: 50, chargePeak: 151, chargeMinutes: 5, chargeFrom: 10, chargeTo: 70, taper: 0.96 },
-      { name: '海狮05 540智航版', version: '2026款 540 智航版', range: 540, battery: 57.545, motor: 200, curb: 1760, price: '12.99万', rim: 18, tireW: 235, aspect: 50, chargePeak: 151, chargeMinutes: 5, chargeFrom: 10, chargeTo: 70, taper: 0.96 }
+    '极狐 阿尔法S5': [
+      { name: '极狐 阿尔法S5 650PLUS激光版', version: '2027款 650PLUS激光版', range: 650, battery: 64.8, motor: 200, curb: 1885, price: '12.18万', rim: 18, tireW: 235, aspect: 50, chargePeak: 100, chargeMinutes: 22.2, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '极狐 阿尔法S5 650MAX激光版', version: '2027款 650MAX激光版', range: 650, battery: 64.8, motor: 200, curb: 1885, price: '13.18万', rim: 19, tireW: 245, aspect: 45, chargePeak: 100, chargeMinutes: 22.2, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '极狐 阿尔法S5 630 元境睿行版 185kW', version: '2026款 630 元境睿行版 185kW', range: 630, battery: 64.8, motor: 185, curb: 1885, price: '11.68万', rim: 18, tireW: 235, aspect: 50, chargePeak: 215, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '极狐 阿尔法S5 630 元境智行版 185kW', version: '2026款 630 元境智行版 185kW', range: 630, battery: 64.8, motor: 185, curb: 1885, price: '12.88万', rim: 19, tireW: 245, aspect: 45, chargePeak: 215, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '极狐 阿尔法S5 720 元境神行版 200kW', version: '2026款 720 元境神行版 200kW', range: 720, battery: 74.4, motor: 200, curb: 1995, price: '14.18万', rim: 19, tireW: 245, aspect: 45, chargePeak: 404, chargeMinutes: 9, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '极狐 阿尔法S5 650 元境四驱版 390kW', version: '2026款 650 元境四驱版 390kW', range: 650, battery: 74.4, motor: 390, curb: 2120, price: '17.38万', rim: 19, tireW: 245, aspect: 45, chargePeak: 404, chargeMinutes: 9, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' }
     ],
     '秦MAX': [
-      { name: '秦MAX 530KM 超越型', version: '2026款 530KM 超越型', range: 530, battery: 56.64, motor: 120, curb: 1750, price: '10.99万', rim: 17, tireW: 225, aspect: 55, chargePeak: 120, chargeMinutes: 5, chargeFrom: 10, chargeTo: 70, taper: 0.96 }
+      { name: '秦MAX EV 530KM领先型', version: '2026款 EV 530KM领先型', range: 530, battery: 52.868, motor: 120, curb: 1670, price: '10.99万', rim: 17, tireW: 225, aspect: 55, chargePeak: 116, chargeMinutes: 9, chargeFrom: 10, chargeTo: 97, taper: 0.96, btype: 'lfp' },
+      { name: '秦MAX EV 530KM超越型', version: '2026款 EV 530KM超越型', range: 530, battery: 52.868, motor: 120, curb: 1670, price: '11.99万', rim: 17, tireW: 225, aspect: 55, chargePeak: 120, chargeMinutes: 9, chargeFrom: 10, chargeTo: 97, taper: 0.96, btype: 'lfp' },
+      { name: '秦MAX EV 530KM卓越型', version: '2026款 EV 530KM卓越型', range: 530, battery: 52.868, motor: 120, curb: 1670, price: '12.99万', rim: 18, tireW: 225, aspect: 50, chargePeak: 116, chargeMinutes: 9, chargeFrom: 10, chargeTo: 97, taper: 0.96, btype: 'lfp' },
+      { name: '秦MAX EV 530KM领航版', version: '2026款 EV 530KM领航版', range: 530, battery: 52.868, motor: 120, curb: 1670, price: '14.68万', rim: 17, tireW: 225, aspect: 55, chargePeak: 116, chargeMinutes: 9, chargeFrom: 10, chargeTo: 97, taper: 0.96, btype: 'lfp' },
+      { name: '秦MAX EV 630KM卓越型', version: '2026款 EV 630KM卓越型', range: 630, battery: 64.315, motor: 240, curb: 1795, price: '14.39万', rim: 18, tireW: 225, aspect: 50, chargePeak: 141, chargeMinutes: 9, chargeFrom: 10, chargeTo: 97, taper: 0.96, btype: 'lfp' }
+    ],
+    '捷达M6': [
+      { name: '捷达M6 465 Pro', version: '2027款 465 Pro', range: 465, battery: 42.9, motor: 113, curb: 1557, price: '7.98万', rim: 17, tireW: 215, aspect: 55, chargePeak: 94, chargeMinutes: 25, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '捷达M6 555 Ultra', version: '2027款 555 Ultra', range: 555, battery: 51.9, motor: 145, curb: 1628, price: '9.98万', rim: 18, tireW: 215, aspect: 50, chargePeak: 114, chargeMinutes: 25, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' }
+    ],
+    '极氪007GT': [
+      { name: '极氪007GT 后驱Max版 75kWh', version: '2026款 后驱Max版 75kWh', range: 702, battery: 75, motor: 370, curb: 2195, price: '20.39万', rim: 19, tireW: 245, aspect: 45, chargePeak: 225, chargeMinutes: 10.5, chargeFrom: 10, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '极氪007GT 四驱Max版 75kWh', version: '2026款 四驱Max版 75kWh', range: 615, battery: 75, motor: 585, curb: 2300, price: '23.39万', rim: 19, tireW: 245, aspect: 45, chargePeak: 225, chargeMinutes: 10.5, chargeFrom: 10, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '极氪007GT 四驱Ultra版 103kWh', version: '2026款 四驱Ultra版 103kWh', range: 760, battery: 103, motor: 585, curb: 2320, price: '24.39万', rim: 19, tireW: 245, aspect: 45, chargePeak: 309, chargeMinutes: 10, chargeFrom: 10, chargeTo: 80, taper: 1.04, btype: 'nmc' }
+    ],
+    '银河A7 EV': [
+      { name: '银河A7 EV EV 550km 臻享版', version: '2026款 EV 550km 臻享版', range: 550, battery: 58.05, motor: 160, curb: 1633, price: '11.98万', rim: 18, tireW: 225, aspect: 55, chargePeak: 105, chargeMinutes: 20, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '银河A7 EV EV 470km 悦享版', version: '2026款 EV 470km 悦享版', range: 470, battery: 49.52, motor: 160, curb: 1575, price: '13.28万', rim: 17, tireW: 215, aspect: 60, chargePeak: 90, chargeMinutes: 20, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '银河A7 EV EV 550km 专享版', version: '2026款 EV 550km 专享版', range: 550, battery: 58.05, motor: 160, curb: 1605, price: '13.98万', rim: 17, tireW: 215, aspect: 60, chargePeak: 60, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '银河A7 EV EV 550km 专享出行版', version: '2026款 EV 550km 专享出行版', range: 550, battery: 58.05, motor: 160, curb: 1605, price: '15.08万', rim: 17, tireW: 215, aspect: 60, chargePeak: 60, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' }
+    ],
+    '小米SU7': [
+      { name: '小米SU7 后驱标准版', version: '2026款 后驱标准版', range: 720, battery: 73, motor: 235, curb: 2055, price: '21.99万', rim: 19, tireW: 245, aspect: 45, chargePeak: 220, chargeMinutes: 19.8, chargeFrom: 10, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '小米SU7 四驱Max版', version: '2026款 四驱Max版', range: 835, battery: 101.7, motor: 508, curb: 2280, price: '30.39万', rim: 19, tireW: 245, aspect: 45, chargePeak: 330, chargeMinutes: 12, chargeFrom: 10, chargeTo: 80, taper: 1.04, btype: 'nmc' }
+    ],
+    '银河TT': [
+      { name: '银河TT 640 后驱尊享', version: '2026款 640 后驱尊享', range: 640, battery: 63.8, motor: 245, curb: 1895, price: '13.99万', rim: 18, tireW: 235, aspect: 50, chargePeak: 165, chargeMinutes: 11.8, chargeFrom: 10, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '银河TT 640 后驱尊贵', version: '2026款 640 后驱尊贵', range: 640, battery: 63.8, motor: 245, curb: 1895, price: '14.99万', rim: 19, tireW: 245, aspect: 45, chargePeak: 140, chargeMinutes: 11.8, chargeFrom: 10, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '银河TT 640 后驱旗舰', version: '2026款 640 后驱旗舰', range: 640, battery: 63.8, motor: 245, curb: 1895, price: '15.99万', rim: 19, tireW: 245, aspect: 45, chargePeak: 140, chargeMinutes: 11.8, chargeFrom: 10, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '银河TT Ultra', version: '2026款 Ultra', range: 650, battery: 75.2, motor: 425, curb: 2090, price: '19.59万', rim: 19, tireW: 245, aspect: 45, chargePeak: 250, chargeMinutes: 11.6, chargeFrom: 10, chargeTo: 80, taper: 0.96, btype: 'lfp' }
+    ],
+    '方程S': [
+      { name: '方程S 730KM云辇C后驱版', version: '2026款 730KM云辇C后驱版', range: 730, battery: 76.744, motor: 245, curb: 2037, price: '18.99万', rim: 19, tireW: 245, aspect: 45, chargePeak: 169, chargeMinutes: 9, chargeFrom: 10, chargeTo: 97, taper: 0.96, btype: 'lfp' },
+      { name: '方程S 900KM云辇M后驱版', version: '2026款 900KM云辇M后驱版', range: 900, battery: 92.093, motor: 300, curb: 2140, price: '20.99万', rim: 19, tireW: 245, aspect: 45, chargePeak: 203, chargeMinutes: 9, chargeFrom: 10, chargeTo: 97, taper: 0.96, btype: 'lfp' },
+      { name: '方程S GT 850KM云辇A后驱版', version: '2026款 GT 850KM云辇A后驱版', range: 850, battery: 92.093, motor: 300, curb: 2170, price: '21.99万', rim: 19, tireW: 245, aspect: 45, chargePeak: 203, chargeMinutes: 9, chargeFrom: 10, chargeTo: 97, taper: 0.96, btype: 'lfp' },
+      { name: '方程S GT 850KM云辇M后驱版', version: '2026款 GT 850KM云辇M后驱版', range: 850, battery: 92.093, motor: 300, curb: 2170, price: '21.99万', rim: 19, tireW: 245, aspect: 45, chargePeak: 203, chargeMinutes: 9, chargeFrom: 10, chargeTo: 97, taper: 0.96, btype: 'lfp' },
+      { name: '方程S 750KM云辇A四驱版', version: '2026款 750KM云辇A四驱版', range: 750, battery: 92.093, motor: 490, curb: 2250, price: '22.99万', rim: 20, tireW: 245, aspect: 40, chargePeak: 203, chargeMinutes: 9, chargeFrom: 10, chargeTo: 97, taper: 0.96, btype: 'lfp' },
+      { name: '方程S 750KM云辇M四驱版', version: '2026款 750KM云辇M四驱版', range: 750, battery: 92.093, motor: 490, curb: 2250, price: '22.99万', rim: 20, tireW: 245, aspect: 40, chargePeak: 203, chargeMinutes: 9, chargeFrom: 10, chargeTo: 97, taper: 0.96, btype: 'lfp' },
+      { name: '方程S GT 730KM云辇A四驱版', version: '2026款 GT 730KM云辇A四驱版', range: 730, battery: 92.093, motor: 490, curb: 2280, price: '23.99万', rim: 20, tireW: 245, aspect: 40, chargePeak: 203, chargeMinutes: 9, chargeFrom: 10, chargeTo: 97, taper: 0.96, btype: 'lfp' },
+      { name: '方程S GT 730KM云辇M四驱版', version: '2026款 GT 730KM云辇M四驱版', range: 730, battery: 92.093, motor: 490, curb: 2280, price: '23.99万', rim: 20, tireW: 245, aspect: 40, chargePeak: 203, chargeMinutes: 9, chargeFrom: 10, chargeTo: 97, taper: 0.96, btype: 'lfp' }
+    ],
+    '海豹08': [
+      { name: '海豹08 EV 775KM尊贵型', version: '2026款 EV 775KM尊贵型', range: 775, battery: 76.744, motor: 255, curb: 2040, price: '19.69万', rim: 19, tireW: 245, aspect: 45, chargePeak: 169, chargeMinutes: 5, chargeFrom: 10, chargeTo: 70, taper: 0.96, btype: 'lfp' },
+      { name: '海豹08 EV 785KM四驱旗舰型', version: '2026款 EV 785KM四驱旗舰型', range: 785, battery: 92.093, motor: 510, curb: 2280, price: '23.99万', rim: 19, tireW: 245, aspect: 45, chargePeak: 203, chargeMinutes: 5, chargeFrom: 10, chargeTo: 70, taper: 0.96, btype: 'lfp' }
+    ],
+    '海豹07': [
+      { name: '海豹07 EV 775KM尊贵型', version: '2027款 EV 775KM尊贵型', range: 775, battery: 76.744, motor: 245, curb: 1975, price: '15.99万', rim: 19, tireW: 245, aspect: 45, chargePeak: 169, chargeMinutes: 9, chargeFrom: 10, chargeTo: 97, taper: 0.96, btype: 'lfp' },
+      { name: '海豹07 EV 775KM旗舰型', version: '2027款 EV 775KM旗舰型', range: 775, battery: 76.744, motor: 245, curb: 1975, price: '17.29万', rim: 19, tireW: 245, aspect: 45, chargePeak: 169, chargeMinutes: 9, chargeFrom: 10, chargeTo: 97, taper: 0.96, btype: 'lfp' },
+      { name: '海豹07 EV 705尊荣型', version: '2026款 EV 705尊荣型', range: 705, battery: 69.07, motor: 240, curb: 1940, price: '16.99万', rim: 18, tireW: 225, aspect: 50, chargePeak: 152, chargeMinutes: 9, chargeFrom: 10, chargeTo: 97, taper: 0.96, btype: 'lfp' },
+      { name: '海豹07 EV 705旗舰型', version: '2026款 EV 705旗舰型', range: 705, battery: 69.07, motor: 240, curb: 1940, price: '18.99万', rim: 18, tireW: 225, aspect: 50, chargePeak: 152, chargeMinutes: 9, chargeFrom: 10, chargeTo: 97, taper: 0.96, btype: 'lfp' },
+      { name: '海豹07 EV 705领航闪充版', version: '2026款 EV 705领航闪充版', range: 705, battery: 69.07, motor: 240, curb: 1940, price: '20.18万', rim: 18, tireW: 225, aspect: 50, chargePeak: 152, chargeMinutes: 9, chargeFrom: 10, chargeTo: 97, taper: 0.96, btype: 'lfp' }
+    ],
+    '尚界Z7': [
+      { name: '尚界Z7 Max', version: '2026款 Max', range: 732, battery: 81, motor: 264, curb: 2260, price: '21.98万', rim: 19, tireW: 245, aspect: 50, chargePeak: 243, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '尚界Z7 Ultra', version: '2026款 Ultra', range: 791, battery: 100, motor: 434, curb: 2300, price: '29.98万', rim: 20, tireW: 245, aspect: 45, chargePeak: 300, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 1.04, btype: 'nmc' }
+    ],
+    '领克10': [
+      { name: '领克10 701 智充 Max', version: '2026款 701 智充 Max', range: 701, battery: 77.17, motor: 300, curb: 2148, price: '18.39万', rim: 19, tireW: 245, aspect: 50, chargePeak: 170, chargeMinutes: 10.5, chargeFrom: 10, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '领克10 701 智充 Ultra', version: '2026款 701 智充 Ultra', range: 701, battery: 77.17, motor: 300, curb: 2148, price: '18.99万', rim: 19, tireW: 245, aspect: 50, chargePeak: 170, chargeMinutes: 10.5, chargeFrom: 10, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '领克10 10+ 四驱智充运动版', version: '2026款 10+ 四驱智充运动版', range: 536, battery: 77.17, motor: 680, curb: 2287, price: '23.39万', rim: 21, tireW: 255, aspect: 40, chargePeak: 170, chargeMinutes: 10.5, chargeFrom: 10, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '领克10 10+ 四驱智充竞速版', version: '2026款 10+ 四驱智充竞速版', range: 536, battery: 77.17, motor: 680, curb: 2287, price: '24.99万', rim: 21, tireW: 255, aspect: 40, chargePeak: 170, chargeMinutes: 10.5, chargeFrom: 10, chargeTo: 80, taper: 0.96, btype: 'lfp' }
+    ],
+    '日产N7': [
+      { name: '日产N7 510 Air', version: '2027款 510 Air', range: 540, battery: 56, motor: 160, curb: 1807, price: '11.99万', rim: 17, tireW: 225, aspect: 55, chargePeak: 124, chargeMinutes: 14, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '日产N7 510 Pro', version: '2027款 510 Pro', range: 525, battery: 56, motor: 160, curb: 1852, price: '12.99万', rim: 18, tireW: 235, aspect: 50, chargePeak: 124, chargeMinutes: 14, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '日产N7 510 Max 激光雷达版', version: '2027款 510 Max 激光雷达版', range: 510, battery: 56, motor: 160, curb: 1867, price: '13.99万', rim: 18, tireW: 235, aspect: 50, chargePeak: 124, chargeMinutes: 14, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '日产N7 625 Pro', version: '2027款 625 Pro', range: 635, battery: 71, motor: 210, curb: 1932, price: '13.99万', rim: 18, tireW: 235, aspect: 50, chargePeak: 157, chargeMinutes: 14, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '日产N7 625 Max 激光雷达版', version: '2027款 625 Max 激光雷达版', range: 625, battery: 71, motor: 210, curb: 1950, price: '14.99万', rim: 18, tireW: 235, aspect: 50, chargePeak: 157, chargeMinutes: 14, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '日产N7 615 Max 黑骑士 激光雷达版', version: '2027款 615 Max 黑骑士 激光雷达版', range: 615, battery: 71, motor: 210, curb: 1977, price: '15.69万', rim: 18, tireW: 235, aspect: 50, chargePeak: 157, chargeMinutes: 14, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '日产N7 625 Pro 莱茵骑士', version: '2026款 625 Pro 莱茵骑士', range: 635, battery: 73, motor: 200, curb: 1949, price: '14.89万', rim: 19, tireW: 235, aspect: 45, chargePeak: 161, chargeMinutes: 14, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '日产N7 625 Max 黑骑士', version: '2026款 625 Max 黑骑士', range: 625, battery: 73, motor: 200, curb: 1962, price: '15.89万', rim: 19, tireW: 235, aspect: 45, chargePeak: 161, chargeMinutes: 14, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '日产N7 625 Max 莱茵骑士', version: '2026款 625 Max 莱茵骑士', range: 625, battery: 73, motor: 200, curb: 1962, price: '15.89万', rim: 19, tireW: 235, aspect: 45, chargePeak: 161, chargeMinutes: 14, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '日产N7 510 Air', version: '2025款 510 Air', range: 540, battery: 58, motor: 160, curb: 1837, price: '11.99万', rim: 17, tireW: 225, aspect: 55, chargePeak: 128, chargeMinutes: 13.8, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '日产N7 510 Pro', version: '2025款 510 Pro', range: 525, battery: 58, motor: 160, curb: 1863, price: '12.99万', rim: 19, tireW: 225, aspect: 45, chargePeak: 128, chargeMinutes: 13.8, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '日产N7 510 Max', version: '2025款 510 Max', range: 510, battery: 58, motor: 160, curb: 1875, price: '13.99万', rim: 19, tireW: 225, aspect: 45, chargePeak: 128, chargeMinutes: 13.8, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '日产N7 625 Pro', version: '2025款 625 Pro', range: 635, battery: 73, motor: 200, curb: 1949, price: '13.99万', rim: 19, tireW: 225, aspect: 45, chargePeak: 161, chargeMinutes: 13.8, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '日产N7 625 Max', version: '2025款 625 Max', range: 625, battery: 73, motor: 200, curb: 1962, price: '14.99万', rim: 19, tireW: 225, aspect: 45, chargePeak: 161, chargeMinutes: 13.8, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' }
+    ],
+    '铂智7': [
+      { name: '铂智7 600 Pro', version: '2026款 600 Pro', range: 600, battery: 71.35, motor: 207, curb: 2105, price: '16.98万', rim: 20, tireW: 245, aspect: 45, chargePeak: 157, chargeMinutes: 24, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '铂智7 600 Pro激光雷达版', version: '2026款 600 Pro激光雷达版', range: 600, battery: 71.35, motor: 207, curb: 2105, price: '18.98万', rim: 20, tireW: 245, aspect: 45, chargePeak: 157, chargeMinutes: 24, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '铂智7 700 Max', version: '2026款 700 Max', range: 700, battery: 88.13, motor: 207, curb: 2235, price: '18.98万', rim: 20, tireW: 245, aspect: 45, chargePeak: 194, chargeMinutes: 24, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '铂智7 700 Max激光雷达版', version: '2026款 700 Max激光雷达版', range: 700, battery: 88.13, motor: 207, curb: 2235, price: '20.98万', rim: 20, tireW: 245, aspect: 45, chargePeak: 194, chargeMinutes: 24, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' }
+    ],
+    '腾势Z9GT': [
+      { name: '腾势Z9GT 闪充尊荣型', version: '2026款 闪充尊荣型', range: 880, battery: 102.3, motor: 370, curb: 2540, price: '26.98万', rim: 20, tireW: 255, aspect: 45, chargePeak: 225, chargeMinutes: 9, chargeFrom: 10, chargeTo: 97, taper: 0.96, btype: 'lfp' },
+      { name: '腾势Z9GT 易三方闪充尊越型', version: '2026款 易三方闪充尊越型', range: 860, battery: 122.5, motor: 850, curb: 2895, price: '32.98万', rim: 20, tireW: 255, aspect: 45, chargePeak: 270, chargeMinutes: 9, chargeFrom: 10, chargeTo: 97, taper: 0.96, btype: 'lfp' },
+      { name: '腾势Z9GT 易三方闪充性能型', version: '2026款 易三方闪充性能型', range: 820, battery: 122.5, motor: 850, curb: 2895, price: '36.98万', rim: 21, tireW: 255, aspect: 40, chargePeak: 270, chargeMinutes: 9, chargeFrom: 10, chargeTo: 97, taper: 0.96, btype: 'lfp' }
+    ],
+    '大汉': [
+      { name: '大汉 纯电 1008KM 后驱激光雷达旗舰型', version: '2026款 纯电 1008KM 后驱激光雷达旗舰型', range: 1008, battery: 102.3, motor: 370, curb: 2260, price: '24.99万', rim: 20, tireW: 255, aspect: 45, chargePeak: 225, chargeMinutes: 9, chargeFrom: 10, chargeTo: 97, taper: 0.96, btype: 'lfp' },
+      { name: '大汉 纯电 880KM 四驱激光雷达旗舰型', version: '2026款 纯电 880KM 四驱激光雷达旗舰型', range: 880, battery: 102.3, motor: 570, curb: 2505, price: '27.59万', rim: 21, tireW: 255, aspect: 40, chargePeak: 225, chargeMinutes: 9, chargeFrom: 10, chargeTo: 97, taper: 0.96, btype: 'lfp' }
+    ],
+    '仰望U7': [
+      { name: '仰望U7 EV 四座旗舰版', version: '2026款 EV 四座旗舰版', range: 1006, battery: 150.01, motor: 960, curb: 3195, price: '73.80万', rim: 21, tireW: 275, aspect: 40, chargePeak: 330, chargeMinutes: 24, chargeFrom: 10, chargeTo: 97, taper: 0.96, btype: 'lfp' },
+      { name: '仰望U7 EV 超级四电版', version: '2026款 EV 超级四电版', range: 860, battery: 150.01, motor: 960, curb: 3120, price: '88.80万', rim: 21, tireW: 275, aspect: 40, chargePeak: 330, chargeMinutes: 24, chargeFrom: 10, chargeTo: 97, taper: 0.96, btype: 'lfp' }
+    ],
+    '蔚来ET9': [
+      { name: '蔚来ET9 102kWh 签名版', version: '2025款 102kWh 签名版', range: 620, battery: 102, motor: 520, curb: 2700, price: '78.80万', rim: 22, tireW: 255, aspect: 45, chargePeak: 600, chargeMinutes: 11.5, chargeFrom: 10, chargeTo: 80, taper: 1.04, btype: 'nmc' },
+      { name: '蔚来ET9 102kWh 地平线特别版', version: '2025款 102kWh 地平线特别版', range: 620, battery: 102, motor: 520, curb: 2700, price: '81.80万', rim: 22, tireW: 255, aspect: 45, chargePeak: 600, chargeMinutes: 11.5, chargeFrom: 10, chargeTo: 80, taper: 1.04, btype: 'nmc' }
+    ],
+    '尊界S800': [
+      { name: '尊界S800 纯电 星辉尊享 5座 (896线激光雷达）', version: '2025款 纯电 星辉尊享 5座 (896线激光雷达）', range: 670, battery: 97, motor: 390, curb: 2604, price: '72.80万', rim: 20, tireW: 265, aspect: 45, chargePeak: 291, chargeMinutes: 12, chargeFrom: 10, chargeTo: 80, taper: 1.04, btype: 'nmc' },
+      { name: '尊界S800 纯电 星辉行政 4座 (896线激光雷达）', version: '2025款 纯电 星辉行政 4座 (896线激光雷达）', range: 650, battery: 97, motor: 390, curb: 2685, price: '83.80万', rim: 20, tireW: 265, aspect: 45, chargePeak: 291, chargeMinutes: 12, chargeFrom: 10, chargeTo: 80, taper: 1.04, btype: 'nmc' }
+    ],
+    '元UP': [
+      { name: '元UP 飞驰版 301KM 领航型', version: '2027款 飞驰版 301KM 领航型', range: 301, battery: 32, motor: 70, curb: 1430, price: '7.48万', rim: 16, tireW: 215, aspect: 65, chargePeak: 60, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '元UP 飞驰版 401KM 领航型', version: '2027款 飞驰版 401KM 领航型', range: 401, battery: 45.12, motor: 70, curb: 1520, price: '8.18万', rim: 16, tireW: 215, aspect: 65, chargePeak: 90, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '元UP 飞驰版 401KM 活力型', version: '2027款 飞驰版 401KM 活力型', range: 401, battery: 45.12, motor: 70, curb: 1520, price: '8.98万', rim: 16, tireW: 215, aspect: 65, chargePeak: 99, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '元UP 飞驰版 501KM 卓越型', version: '2027款 飞驰版 501KM 卓越型', range: 501, battery: 51.13, motor: 70, curb: 1560, price: '10.48万', rim: 17, tireW: 215, aspect: 60, chargePeak: 112, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '元UP 301KM 领航型', version: '2025款 301KM 领航型', range: 301, battery: 32, motor: 70, curb: 1430, price: '7.48万', rim: 16, tireW: 215, aspect: 65, chargePeak: 45, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '元UP 智驾版 401KM 活力版', version: '2025款 智驾版 401KM 活力版', range: 401, battery: 45.12, motor: 70, curb: 1520, price: '9.98万', rim: 16, tireW: 215, aspect: 65, chargePeak: 65, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '元UP 智驾版 401KM 领先型', version: '2025款 智驾版 401KM 领先型', range: 401, battery: 45.12, motor: 130, curb: 1540, price: '10.98万', rim: 16, tireW: 215, aspect: 65, chargePeak: 65, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '元UP 智驾版 401KM 超越型', version: '2025款 智驾版 401KM 超越型', range: 401, battery: 45.12, motor: 130, curb: 1540, price: '11.98万', rim: 16, tireW: 215, aspect: 65, chargePeak: 65, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' }
+    ],
+    '零跑A10': [
+      { name: '零跑A10 403舒享版', version: '2026款 403舒享版', range: 403, battery: 39.8, motor: 70, curb: 1360, price: '6.58万', rim: 18, tireW: 215, aspect: 50, chargePeak: 60, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '零跑A10 403悦享版', version: '2026款 403悦享版', range: 403, battery: 39.8, motor: 70, curb: 1360, price: '6.98万', rim: 18, tireW: 215, aspect: 50, chargePeak: 88, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '零跑A10 505激光雷达版', version: '2026款 505激光雷达版', range: 505, battery: 53, motor: 90, curb: 1460, price: '8.68万', rim: 18, tireW: 215, aspect: 50, chargePeak: 117, chargeMinutes: 15.6, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '零跑A10 505S ', version: '2026款 505S ', range: 505, battery: 53, motor: 90, curb: 1460, price: '9.28万', rim: 18, tireW: 215, aspect: 50, chargePeak: 117, chargeMinutes: 15.6, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' }
+    ],
+    'smart精灵#1': [
+      { name: 'smart精灵#1 535 Max', version: '2027款 535 Max', range: 535, battery: 61.52, motor: 245, curb: 1800, price: '15.29万', rim: 18, tireW: 235, aspect: 50, chargePeak: 185, chargeMinutes: 12, chargeFrom: 10, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: 'smart精灵#1 535 Ultra', version: '2027款 535 Ultra', range: 535, battery: 61.52, motor: 245, curb: 1800, price: '17.29万', rim: 19, tireW: 235, aspect: 45, chargePeak: 185, chargeMinutes: 12, chargeFrom: 10, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: 'smart精灵#1 BRABUS 性能版', version: '2026款 BRABUS 性能版', range: 470, battery: 66, motor: 365, curb: 1900, price: '24.99万', rim: 19, tireW: 235, aspect: 45, chargePeak: 150, chargeMinutes: 30, chargeFrom: 10, chargeTo: 80, taper: 1.04, btype: 'nmc' },
+      { name: 'smart精灵#1 灵动升级版', version: '2026款 灵动升级版', range: 410, battery: 49, motor: 175, curb: 1770, price: '15.49万', rim: 18, tireW: 235, aspect: 50, chargePeak: 147, chargeMinutes: 30, chargeFrom: 10, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: 'smart精灵#1 灵动长续航版', version: '2026款 灵动长续航版', range: 545, battery: 66, motor: 175, curb: 1800, price: '17.49万', rim: 18, tireW: 235, aspect: 50, chargePeak: 150, chargeMinutes: 30, chargeFrom: 10, chargeTo: 80, taper: 1.04, btype: 'nmc' }
+    ],
+    '宝骏悦也Plus': [
+      { name: '宝骏悦也Plus 301km旗舰版', version: '2026款 301km旗舰版', range: 301, battery: 31.9, motor: 75, curb: 1255, price: '7.68万', rim: 16, tireW: 205, aspect: 60, chargePeak: 70, chargeMinutes: 35, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '宝骏悦也Plus 401km旗舰版', version: '2026款 401km旗舰版', range: 401, battery: 41.9, motor: 75, curb: 1325, price: '8.78万', rim: 16, tireW: 205, aspect: 60, chargePeak: 92, chargeMinutes: 35, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '宝骏悦也Plus 501km智尊版', version: '2026款 501km智尊版', range: 501, battery: 54, motor: 75, curb: 1410, price: '10.58万', rim: 16, tireW: 205, aspect: 60, chargePeak: 119, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '宝骏悦也Plus 301km咖啡创业版', version: '2026款 301km咖啡创业版', range: 301, battery: 31.9, motor: 75, curb: 1255, price: '11.68万', rim: 16, tireW: 205, aspect: 60, chargePeak: 70, chargeMinutes: 35, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' }
+    ],
+    '沃尔沃EX30': [
+      { name: '沃尔沃EX30 后驱Plus', version: '2026款 后驱Plus', range: 410, battery: 49, motor: 200, curb: 1757, price: '20.38万', rim: 18, tireW: 225, aspect: 55, chargePeak: 147, chargeMinutes: 28, chargeFrom: 10, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '沃尔沃EX30 双电机四驱高性能版Ultra', version: '2026款 双电机四驱高性能版Ultra', range: 540, battery: 66, motor: 315, curb: 1885, price: '25.58万', rim: 19, tireW: 245, aspect: 45, chargePeak: 198, chargeMinutes: 28, chargeFrom: 10, chargeTo: 80, taper: 1.04, btype: 'nmc' },
+      { name: '沃尔沃EX30 CrossCountry 双电机四驱高性能版Ultra', version: '2026款 CrossCountry 双电机四驱高性能版Ultra', range: 530, battery: 66, motor: 315, curb: 1885, price: '26.38万', rim: 19, tireW: 235, aspect: 50, chargePeak: 198, chargeMinutes: 28, chargeFrom: 10, chargeTo: 80, taper: 1.04, btype: 'nmc' },
+      { name: '沃尔沃EX30 后驱Core', version: '2025款 后驱Core', range: 410, battery: 49, motor: 200, curb: 1757, price: '20.08万', rim: 18, tireW: 225, aspect: 55, chargePeak: 147, chargeMinutes: 26, chargeFrom: 10, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '沃尔沃EX30 后驱长续航版 Plus', version: '2025款 后驱长续航版 Plus', range: 590, battery: 66, motor: 200, curb: 1770, price: '21.98万', rim: 19, tireW: 245, aspect: 45, chargePeak: 198, chargeMinutes: 28, chargeFrom: 10, chargeTo: 80, taper: 1.04, btype: 'nmc' },
+      { name: '沃尔沃EX30 后驱长续航版 Ultra', version: '2025款 后驱长续航版 Ultra', range: 590, battery: 66, motor: 200, curb: 1770, price: '23.28万', rim: 19, tireW: 245, aspect: 45, chargePeak: 198, chargeMinutes: 28, chargeFrom: 10, chargeTo: 80, taper: 1.04, btype: 'nmc' },
+      { name: '沃尔沃EX30 双电机四驱高性能版 Ultra', version: '2025款 双电机四驱高性能版 Ultra', range: 540, battery: 66, motor: 315, curb: 1885, price: '25.58万', rim: 19, tireW: 245, aspect: 45, chargePeak: 198, chargeMinutes: 28, chargeFrom: 10, chargeTo: 80, taper: 1.04, btype: 'nmc' }
+    ],
+    '纳米06': [
+      { name: '纳米06 智趣版 471 Max', version: '2026款 智趣版 471 Max', range: 471, battery: 51.87, motor: 135, curb: 1570, price: '10.99万', rim: 17, tireW: 215, aspect: 60, chargePeak: 114, chargeMinutes: 18, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '纳米06 401 Air', version: '2025款 401 Air', range: 401, battery: 44.94, motor: 135, curb: 1526, price: '8.99万', rim: 17, tireW: 215, aspect: 60, chargePeak: 99, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '纳米06 401 Pro', version: '2025款 401 Pro', range: 401, battery: 44.94, motor: 135, curb: 1526, price: '9.99万', rim: 17, tireW: 215, aspect: 60, chargePeak: 99, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '纳米06 401 Ultra', version: '2025款 401 Ultra', range: 401, battery: 44.94, motor: 135, curb: 1526, price: '10.99万', rim: 17, tireW: 215, aspect: 60, chargePeak: 99, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '纳米06 471 Pro', version: '2025款 471 Pro', range: 471, battery: 51.87, motor: 135, curb: 1550, price: '10.99万', rim: 17, tireW: 215, aspect: 60, chargePeak: 114, chargeMinutes: 18, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '纳米06 471 Ultra', version: '2025款 471 Ultra', range: 471, battery: 51.87, motor: 135, curb: 1570, price: '11.99万', rim: 17, tireW: 215, aspect: 60, chargePeak: 114, chargeMinutes: 18, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '纳米06 401 出行版', version: '2025款 401 出行版', range: 401, battery: 44.94, motor: 135, curb: 1526, price: '12.98万', rim: 17, tireW: 215, aspect: 60, chargePeak: 99, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '纳米06 471 出行版', version: '2025款 471 出行版', range: 471, battery: 51.87, motor: 135, curb: 1550, price: '14.98万', rim: 17, tireW: 215, aspect: 60, chargePeak: 114, chargeMinutes: 18, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' }
+    ],
+    '长安启源Q05': [
+      { name: '长安启源Q05 405畅享版', version: '2027款 405畅享版', range: 405, battery: 40.3, motor: 120, curb: 1435, price: '8.99万', rim: 17, tireW: 225, aspect: 60, chargePeak: 114, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '长安启源Q05 506舒享版', version: '2027款 506舒享版', range: 506, battery: 51.9, motor: 120, curb: 1515, price: '9.59万', rim: 17, tireW: 225, aspect: 60, chargePeak: 114, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '长安启源Q05 506畅享版', version: '2027款 506畅享版', range: 506, battery: 51.9, motor: 120, curb: 1550, price: '10.19万', rim: 18, tireW: 225, aspect: 55, chargePeak: 114, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '长安启源Q05 405Air', version: '2026款 405Air', range: 405, battery: 40.3, motor: 120, curb: 1435, price: '7.99万', rim: 17, tireW: 225, aspect: 60, chargePeak: 89, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '长安启源Q05 405激光极智版', version: '2026款 405激光极智版', range: 405, battery: 40.3, motor: 120, curb: 1470, price: '10.49万', rim: 18, tireW: 225, aspect: 55, chargePeak: 89, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '长安启源Q05 506激光极智版', version: '2026款 506激光极智版', range: 506, battery: 51.9, motor: 120, curb: 1550, price: '11.49万', rim: 18, tireW: 225, aspect: 55, chargePeak: 114, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' }
+    ],
+    '元PLUS': [
+      { name: '元PLUS 540KM 领先型', version: '2026款 540KM 领先型', range: 540, battery: 57.545, motor: 200, curb: 1690, price: '11.99万', rim: 18, tireW: 225, aspect: 60, chargePeak: 180, chargeMinutes: 9, chargeFrom: 10, chargeTo: 97, taper: 0.96, btype: 'lfp' },
+      { name: '元PLUS 540KM 超越型', version: '2026款 540KM 超越型', range: 540, battery: 57.545, motor: 200, curb: 1690, price: '12.99万', rim: 18, tireW: 225, aspect: 60, chargePeak: 127, chargeMinutes: 9, chargeFrom: 10, chargeTo: 97, taper: 0.96, btype: 'lfp' },
+      { name: '元PLUS 630KM 卓越型', version: '2026款 630KM 卓越型', range: 630, battery: 68.547, motor: 240, curb: 1840, price: '14.99万', rim: 19, tireW: 235, aspect: 50, chargePeak: 151, chargeMinutes: 9, chargeFrom: 10, chargeTo: 97, taper: 0.96, btype: 'lfp' },
+      { name: '元PLUS 智驾版 430KM 领先型', version: '2025款 智驾版 430KM 领先型', range: 430, battery: 49.92, motor: 150, curb: 1625, price: '11.58万', rim: 17, tireW: 215, aspect: 60, chargePeak: 70, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '元PLUS 智驾版 430KM 超越型', version: '2025款 智驾版 430KM 超越型', range: 430, battery: 49.92, motor: 150, curb: 1625, price: '12.28万', rim: 17, tireW: 215, aspect: 60, chargePeak: 70, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '元PLUS 智驾版 510KM 领先型', version: '2025款 智驾版 510KM 领先型', range: 510, battery: 60.48, motor: 150, curb: 1690, price: '12.58万', rim: 17, tireW: 215, aspect: 60, chargePeak: 80, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '元PLUS 智驾版 510KM 超越型', version: '2025款 智驾版 510KM 超越型', range: 510, battery: 60.48, motor: 150, curb: 1690, price: '13.58万', rim: 18, tireW: 215, aspect: 55, chargePeak: 80, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '元PLUS 智驾版 510KM 卓越型', version: '2025款 智驾版 510KM 卓越型', range: 510, battery: 60.48, motor: 150, curb: 1690, price: '14.58万', rim: 18, tireW: 215, aspect: 55, chargePeak: 80, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' }
+    ],
+    '零跑B10': [
+      { name: '零跑B10 540舒享版', version: '2027款 540舒享版', range: 540, battery: 60.8, motor: 132, curb: 1690, price: '9.98万', rim: 18, tireW: 225, aspect: 50, chargePeak: 133, chargeMinutes: 21, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '零跑B10 540行政版', version: '2027款 540行政版', range: 540, battery: 60.8, motor: 132, curb: 1690, price: '14.98万', rim: 18, tireW: 225, aspect: 50, chargePeak: 133, chargeMinutes: 21, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '零跑B10 540悦享版', version: '2027款 540悦享版', range: 540, battery: 60.8, motor: 180, curb: 1745, price: '10.98万', rim: 18, tireW: 225, aspect: 50, chargePeak: 133, chargeMinutes: 21, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '零跑B10 540激光雷达版', version: '2027款 540激光雷达版', range: 540, battery: 60.8, motor: 180, curb: 1745, price: '11.98万', rim: 19, tireW: 225, aspect: 45, chargePeak: 133, chargeMinutes: 21, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '零跑B10 610激光雷达版', version: '2027款 610激光雷达版', range: 610, battery: 69.7, motor: 185, curb: 1795, price: '12.58万', rim: 19, tireW: 225, aspect: 45, chargePeak: 153, chargeMinutes: 16, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' }
+    ],
+    'AION i60': [
+      { name: 'AION i60 520 宁德版', version: '2027款 520 宁德版', range: 520, battery: 56.68, motor: 165, curb: 1745, price: '11.48万', rim: 18, tireW: 215, aspect: 55, chargePeak: 125, chargeMinutes: 22, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: 'AION i60 520 宁德激光版', version: '2027款 520 宁德激光版', range: 520, battery: 56.68, motor: 165, curb: 1800, price: '12.68万', rim: 18, tireW: 215, aspect: 55, chargePeak: 125, chargeMinutes: 22, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: 'AION i60 700 激光雷达版', version: '2027款 700 激光雷达版', range: 700, battery: 77.65, motor: 165, curb: 1900, price: '13.98万', rim: 18, tireW: 215, aspect: 55, chargePeak: 171, chargeMinutes: 22, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: 'AION i60 530 标准版', version: '2026款 530 标准版', range: 530, battery: 62.268, motor: 150, curb: 1800, price: '10.98万', rim: 18, tireW: 215, aspect: 55, chargePeak: 137, chargeMinutes: 22.2, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: 'AION i60 530 宁德标准版', version: '2026款 530 宁德标准版', range: 530, battery: 64.619, motor: 150, curb: 1745, price: '11.16万', rim: 18, tireW: 215, aspect: 55, chargePeak: 142, chargeMinutes: 22.2, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: 'AION i60 530 进阶版', version: '2026款 530 进阶版', range: 530, battery: 62.268, motor: 150, curb: 1840, price: '11.98万', rim: 19, tireW: 225, aspect: 45, chargePeak: 137, chargeMinutes: 22.2, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: 'AION i60 530 宁德进阶版', version: '2026款 530 宁德进阶版', range: 530, battery: 64.619, motor: 150, curb: 1745, price: '12.16万', rim: 18, tireW: 215, aspect: 55, chargePeak: 142, chargeMinutes: 22.2, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: 'AION i60 650 标准版', version: '2026款 650 标准版', range: 650, battery: 74.96, motor: 165, curb: 1910, price: '12.58万', rim: 18, tireW: 215, aspect: 55, chargePeak: 165, chargeMinutes: 22.2, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: 'AION i60 650 进阶版', version: '2026款 650 进阶版', range: 650, battery: 74.96, motor: 165, curb: 1910, price: '13.58万', rim: 19, tireW: 225, aspect: 45, chargePeak: 165, chargeMinutes: 22.2, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' }
+    ],
+    '小鹏MONA L03': [
+      { name: '小鹏MONA L03 纯电 550 Plus', version: '2026款 纯电 550 Plus', range: 550, battery: 56, motor: 183, curb: 1855, price: '12.38万', rim: 18, tireW: 225, aspect: 60, chargePeak: 152, chargeMinutes: 15.8, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '小鹏MONA L03 纯电 525 Max', version: '2026款 纯电 525 Max', range: 525, battery: 56, motor: 183, curb: 1855, price: '13.48万', rim: 18, tireW: 225, aspect: 60, chargePeak: 123, chargeMinutes: 15.8, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '小鹏MONA L03 纯电 625 Max', version: '2026款 纯电 625 Max', range: 625, battery: 69, motor: 183, curb: 1920, price: '14.48万', rim: 18, tireW: 225, aspect: 60, chargePeak: 152, chargeMinutes: 15.8, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '小鹏MONA L03 纯电 525 Ultra SE ', version: '2026款 纯电 525 Ultra SE ', range: 525, battery: 56, motor: 183, curb: 1855, price: '14.68万', rim: 18, tireW: 225, aspect: 60, chargePeak: 123, chargeMinutes: 15.8, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '小鹏MONA L03 纯电 625 Ultra SE ', version: '2026款 纯电 625 Ultra SE ', range: 625, battery: 69, motor: 183, curb: 1920, price: '15.68万', rim: 18, tireW: 225, aspect: 60, chargePeak: 152, chargeMinutes: 15.8, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' }
+    ],
+    '海狮05': [
+      { name: '海狮05 EV 540领航版', version: '2026款 EV 540领航版', range: 540, battery: 57.545, motor: 200, curb: 1710, price: '11.99万', rim: 18, tireW: 235, aspect: 50, chargePeak: 151, chargeMinutes: 9, chargeFrom: 10, chargeTo: 97, taper: 0.96, btype: 'lfp' },
+      { name: '海狮05 EV 540智航版', version: '2026款 EV 540智航版', range: 540, battery: 57.545, motor: 200, curb: 1710, price: '12.99万', rim: 18, tireW: 235, aspect: 50, chargePeak: 151, chargeMinutes: 9, chargeFrom: 10, chargeTo: 97, taper: 0.96, btype: 'lfp' },
+      { name: '海狮05 EV  540KM闪充领航版', version: '2026款EV  540KM闪充领航版', range: 540, battery: 57.545, motor: 200, curb: 1710, price: '16.38万', rim: 18, tireW: 235, aspect: 50, chargePeak: 127, chargeMinutes: 9, chargeFrom: 10, chargeTo: 97, taper: 0.96, btype: 'lfp' }
+    ],
+    '深蓝S05': [
+      { name: '深蓝S05 520智行版', version: '2027款 520智行版', range: 520, battery: 56.12, motor: 200, curb: 1770, price: '11.99万', rim: 18, tireW: 225, aspect: 60, chargePeak: 151, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '深蓝S05 520智臻版', version: '2027款 520智臻版', range: 520, battery: 56.12, motor: 200, curb: 1770, price: '12.99万', rim: 18, tireW: 225, aspect: 60, chargePeak: 151, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '深蓝S05 520智臻激光版', version: '2027款 520智臻激光版', range: 520, battery: 56.12, motor: 200, curb: 1770, price: '14.19万', rim: 18, tireW: 225, aspect: 60, chargePeak: 151, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '深蓝S05 620智臻激光版', version: '2027款 620智臻激光版', range: 620, battery: 68.82, motor: 200, curb: 1856, price: '15.19万', rim: 18, tireW: 225, aspect: 60, chargePeak: 151, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' }
+    ],
+    '铂智3X': [
+      { name: '铂智3X 430 Air', version: '2026款 430 Air', range: 430, battery: 50.03, motor: 150, curb: 1690, price: '10.98万', rim: 18, tireW: 215, aspect: 55, chargePeak: 110, chargeMinutes: 24, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '铂智3X 430 Air+', version: '2026款 430 Air+', range: 430, battery: 50.03, motor: 150, curb: 1690, price: '11.98万', rim: 18, tireW: 215, aspect: 55, chargePeak: 110, chargeMinutes: 24, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '铂智3X 520 Pro', version: '2026款 520 Pro', range: 520, battery: 58.37, motor: 150, curb: 1760, price: '12.98万', rim: 18, tireW: 215, aspect: 55, chargePeak: 128, chargeMinutes: 24, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '铂智3X 520 Pro 骑士版', version: '2026款 520 Pro 骑士版', range: 520, battery: 58.37, motor: 150, curb: 1760, price: '12.98万', rim: 18, tireW: 215, aspect: 55, chargePeak: 128, chargeMinutes: 24, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '铂智3X 星云限量版', version: '2026款 星云限量版', range: 520, battery: 58.37, motor: 150, curb: 1760, price: '13.28万', rim: 19, tireW: 225, aspect: 45, chargePeak: 128, chargeMinutes: 24, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '铂智3X 520 Pro+', version: '2026款 520 Pro+', range: 520, battery: 58.37, motor: 150, curb: 1760, price: '13.98万', rim: 18, tireW: 215, aspect: 55, chargePeak: 128, chargeMinutes: 24, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '铂智3X 520 Pro 激光雷达版', version: '2026款 520 Pro 激光雷达版', range: 520, battery: 58.37, motor: 150, curb: 1760, price: '14.98万', rim: 18, tireW: 215, aspect: 55, chargePeak: 128, chargeMinutes: 24, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '铂智3X 520 Pro 激光雷达骑士版', version: '2026款 520 Pro 激光雷达骑士版', range: 520, battery: 58.37, motor: 150, curb: 1760, price: '14.98万', rim: 18, tireW: 215, aspect: 55, chargePeak: 128, chargeMinutes: 24, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '铂智3X 520 Pro+ 激光雷达版', version: '2026款 520 Pro+ 激光雷达版', range: 520, battery: 58.37, motor: 150, curb: 1760, price: '15.98万', rim: 18, tireW: 215, aspect: 55, chargePeak: 128, chargeMinutes: 24, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '铂智3X 430 Air', version: '2025款 430 Air', range: 430, battery: 50.03, motor: 150, curb: 1690, price: '10.98万', rim: 18, tireW: 215, aspect: 55, chargePeak: 110, chargeMinutes: 24, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '铂智3X 430 Air+', version: '2025款 430 Air+', range: 430, battery: 50.03, motor: 150, curb: 1690, price: '11.98万', rim: 18, tireW: 215, aspect: 55, chargePeak: 110, chargeMinutes: 24, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '铂智3X 520 Pro', version: '2025款 520 Pro', range: 520, battery: 58.37, motor: 150, curb: 1745, price: '12.98万', rim: 18, tireW: 215, aspect: 55, chargePeak: 128, chargeMinutes: 24, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '铂智3X 520 Pro+', version: '2025款 520 Pro+', range: 520, battery: 58.37, motor: 150, curb: 1760, price: '13.98万', rim: 18, tireW: 215, aspect: 55, chargePeak: 128, chargeMinutes: 24, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '铂智3X 520 Pro 激光雷达版', version: '2025款 520 Pro 激光雷达版', range: 520, battery: 58.37, motor: 150, curb: 1745, price: '14.98万', rim: 18, tireW: 215, aspect: 55, chargePeak: 128, chargeMinutes: 24, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '铂智3X 520 Pro+ 激光雷达版', version: '2025款 520 Pro+ 激光雷达版', range: 520, battery: 58.37, motor: 150, curb: 1760, price: '15.98万', rim: 18, tireW: 215, aspect: 55, chargePeak: 128, chargeMinutes: 24, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '铂智3X 610 Max', version: '2025款 610 Max', range: 610, battery: 67.92, motor: 165, curb: 1835, price: '15.98万', rim: 19, tireW: 225, aspect: 45, chargePeak: 149, chargeMinutes: 24, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' }
+    ],
+    '银河E5': [
+      { name: '银河E5 530 全球经典版', version: '2027款 530 全球经典版', range: 530, battery: 60.22, motor: 160, curb: 1655, price: '10.78万', rim: 18, tireW: 225, aspect: 55, chargePeak: 132, chargeMinutes: 19.8, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '银河E5 550 智充启航版', version: '2027款 550 智充启航版', range: 550, battery: 61.52, motor: 245, curb: 1750, price: '11.78万', rim: 18, tireW: 225, aspect: 55, chargePeak: 135, chargeMinutes: 22.1, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '银河E5 550 智充探索版', version: '2027款 550 智充探索版', range: 550, battery: 61.52, motor: 245, curb: 1750, price: '12.58万', rim: 18, tireW: 225, aspect: 55, chargePeak: 135, chargeMinutes: 22.1, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '银河E5 550 智充激光版', version: '2027款 550 智充激光版', range: 550, battery: 61.52, motor: 245, curb: 1750, price: '13.78万', rim: 18, tireW: 225, aspect: 55, chargePeak: 135, chargeMinutes: 22.1, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '银河E5 635 智充激光版', version: '2027款 635 智充激光版', range: 635, battery: 70.01, motor: 245, curb: 1830, price: '14.78万', rim: 19, tireW: 235, aspect: 50, chargePeak: 154, chargeMinutes: 22, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '银河E5 530km 启航版', version: '2026款 530km 启航版', range: 530, battery: 60.22, motor: 160, curb: 1655, price: '10.98万', rim: 18, tireW: 225, aspect: 55, chargePeak: 132, chargeMinutes: 19.8, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '银河E5 530km 探索版', version: '2026款 530km 探索版', range: 530, battery: 60.22, motor: 160, curb: 1699, price: '11.98万', rim: 18, tireW: 225, aspect: 55, chargePeak: 132, chargeMinutes: 19.8, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '银河E5 610km 远航版', version: '2026款 610km 远航版', range: 610, battery: 68.39, motor: 160, curb: 1730, price: '12.58万', rim: 18, tireW: 225, aspect: 55, chargePeak: 150, chargeMinutes: 19.8, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '银河E5 610km 探索+版', version: '2026款 610km 探索+版', range: 610, battery: 68.39, motor: 160, curb: 1778, price: '13.58万', rim: 18, tireW: 225, aspect: 55, chargePeak: 150, chargeMinutes: 19.8, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '银河E5 610km 星舰版', version: '2026款 610km 星舰版', range: 610, battery: 68.39, motor: 160, curb: 1778, price: '14.58万', rim: 19, tireW: 235, aspect: 50, chargePeak: 150, chargeMinutes: 19.8, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '银河E5 530km 公务版', version: '2024款 530km 公务版', range: 530, battery: 60.22, motor: 160, curb: 1655, price: '17.98万', rim: 18, tireW: 225, aspect: 55, chargePeak: 132, chargeMinutes: 40, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' }
+    ],
+    '钛3': [
+      { name: '钛3 510KM 后驱闪充版', version: '2026款 510KM 后驱闪充版', range: 510, battery: 64.3, motor: 240, curb: 1920, price: '14.38万', rim: 18, tireW: 235, aspect: 60, chargePeak: 141, chargeMinutes: 9, chargeFrom: 10, chargeTo: 97, taper: 0.96, btype: 'lfp' },
+      { name: '钛3 565KM 四驱闪充版', version: '2026款 565KM 四驱闪充版', range: 565, battery: 75.6, motor: 375, curb: 2170, price: '16.98万', rim: 19, tireW: 245, aspect: 50, chargePeak: 166, chargeMinutes: 9, chargeFrom: 10, chargeTo: 97, taper: 0.96, btype: 'lfp' }
+    ],
+    'Model Y': [
+      { name: 'Model Y 后轮驱动版', version: '2027款 后轮驱动版', range: 593, battery: 62.5, motor: 220, curb: 1921, price: '26.35万', rim: 19, tireW: 255, aspect: 45, chargePeak: 170, chargeMinutes: 25, chargeFrom: 20, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: 'Model Y 长续航全轮驱动版', version: '2027款 长续航全轮驱动版', range: 750, battery: 78.4, motor: 370, curb: 1992, price: '31.35万', rim: 19, tireW: 255, aspect: 45, chargePeak: 250, chargeMinutes: 25, chargeFrom: 20, chargeTo: 80, taper: 1.04, btype: 'nmc' },
+      { name: 'Model Y 高性能全轮驱动版', version: '2026款 高性能全轮驱动版', range: 659, battery: 78.4, motor: 467, curb: 2027, price: '36.90万', rim: 21, tireW: 255, aspect: 35, chargePeak: 250, chargeMinutes: 18.2, chargeFrom: 20, chargeTo: 80, taper: 1.04, btype: 'nmc' }
+    ],
+    '海狮06': [
+      { name: '海狮06 EV 605领航版', version: '2026款 EV 605领航版', range: 605, battery: 69.07, motor: 240, curb: 1970, price: '15.99万', rim: 19, tireW: 235, aspect: 55, chargePeak: 180, chargeMinutes: 9, chargeFrom: 10, chargeTo: 97, taper: 0.96, btype: 'lfp' },
+      { name: '海狮06 EV 605旗舰版', version: '2026款 EV 605旗舰版', range: 605, battery: 69.07, motor: 240, curb: 1970, price: '16.89万', rim: 19, tireW: 235, aspect: 55, chargePeak: 152, chargeMinutes: 9, chargeFrom: 10, chargeTo: 97, taper: 0.96, btype: 'lfp' },
+      { name: '海狮06 EV 710远航旗舰版', version: '2026款 EV 710远航旗舰版', range: 710, battery: 82.73, motor: 270, curb: 2080, price: '17.99万', rim: 19, tireW: 235, aspect: 55, chargePeak: 182, chargeMinutes: 9, chargeFrom: 10, chargeTo: 97, taper: 0.96, btype: 'lfp' },
+      { name: '海狮06 EV 710领航闪充版', version: '2026款 EV 710领航闪充版', range: 710, battery: 82.73, motor: 270, curb: 2080, price: '19.98万', rim: 19, tireW: 235, aspect: 55, chargePeak: 182, chargeMinutes: 9, chargeFrom: 10, chargeTo: 97, taper: 0.96, btype: 'lfp' },
+      { name: '海狮06 EV 520领航版', version: '2025款 EV 520领航版', range: 520, battery: 65.28, motor: 170, curb: 1920, price: '14.38万', rim: 19, tireW: 235, aspect: 50, chargePeak: 195, chargeMinutes: 18, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '海狮06 EV 605领航Pro版', version: '2025款 EV 605领航Pro版', range: 605, battery: 78.72, motor: 180, curb: 2090, price: '15.38万', rim: 19, tireW: 235, aspect: 50, chargePeak: 237, chargeMinutes: 18, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '海狮06 EV 605领航Plus版', version: '2025款 EV 605领航Plus版', range: 605, battery: 78.72, motor: 180, curb: 2090, price: '16.38万', rim: 19, tireW: 235, aspect: 50, chargePeak: 237, chargeMinutes: 18, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' }
+    ],
+    '小鹏MONA L05': [
+      { name: '小鹏MONA L05 纯电 560 Plus', version: '2027款 纯电 560 Plus', range: 560, battery: 58.2, motor: 183, curb: 1930, price: '14.48万', rim: 18, tireW: 225, aspect: 60, chargePeak: 128, chargeMinutes: 19.1, chargeFrom: 10, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '小鹏MONA L05 纯电 535 Max', version: '2027款 纯电 535 Max', range: 535, battery: 58.2, motor: 183, curb: 1930, price: '15.48万', rim: 18, tireW: 225, aspect: 60, chargePeak: 128, chargeMinutes: 19.1, chargeFrom: 10, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '小鹏MONA L05 纯电 635 Ultra SE', version: '2027款 纯电 635 Ultra SE', range: 635, battery: 71.1, motor: 183, curb: 1995, price: '17.68万', rim: 18, tireW: 225, aspect: 60, chargePeak: 156, chargeMinutes: 19.1, chargeFrom: 10, chargeTo: 80, taper: 0.96, btype: 'lfp' }
+    ],
+    '零跑C10': [
+      { name: '零跑C10 660激光雷达版', version: '2027款 660激光雷达版', range: 660, battery: 81.9, motor: 230, curb: 2040, price: '14.28万', rim: 18, tireW: 235, aspect: 55, chargePeak: 180, chargeMinutes: 16, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' }
+    ],
+    'ID.AURA T6': [
+      { name: 'ID.AURA T6 540 Pro', version: '2026款 540 Pro', range: 540, battery: 59.9, motor: 170, curb: 2026, price: '12.99万', rim: 19, tireW: 255, aspect: 50, chargePeak: 131, chargeMinutes: 24, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: 'ID.AURA T6 660 Max 激光雷达版', version: '2026款 660 Max 激光雷达版', range: 660, battery: 77.5, motor: 170, curb: 2126, price: '14.99万', rim: 19, tireW: 255, aspect: 50, chargePeak: 170, chargeMinutes: 22, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: 'ID.AURA T6 660 Ultra 激光雷达版', version: '2026款 660 Ultra 激光雷达版', range: 660, battery: 77.5, motor: 170, curb: 2126, price: '16.69万', rim: 20, tireW: 255, aspect: 45, chargePeak: 170, chargeMinutes: 22, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' }
+    ],
+    '长安启源Q06': [
+      { name: '长安启源Q06 602 越享型', version: '2027款 602 越享型', range: 602, battery: 66.02, motor: 225, curb: 1925, price: '13.99万', rim: 19, tireW: 245, aspect: 55, chargePeak: 145, chargeMinutes: 9, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '长安启源Q06 602 越享+型', version: '2027款 602 越享+型', range: 602, battery: 66.02, motor: 225, curb: 1925, price: '13.99万', rim: 19, tireW: 245, aspect: 55, chargePeak: 145, chargeMinutes: 9, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '长安启源Q06 602 智享型', version: '2027款 602 智享型', range: 602, battery: 66.02, motor: 225, curb: 1925, price: '14.99万', rim: 19, tireW: 245, aspect: 55, chargePeak: 145, chargeMinutes: 9, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '长安启源Q06 700 智尊型', version: '2027款 700 智尊型', range: 700, battery: 80.02, motor: 245, curb: 2020, price: '16.99万', rim: 20, tireW: 245, aspect: 50, chargePeak: 176, chargeMinutes: 9, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '长安启源Q06 670 双电机智享型', version: '2027款 670 双电机智享型', range: 670, battery: 80.02, motor: 330, curb: 2060, price: '16.99万', rim: 20, tireW: 245, aspect: 50, chargePeak: 176, chargeMinutes: 9, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' }
+    ],
+    '宋Ultra': [
+      { name: '宋Ultra EV 605KM 领先型', version: '2026款 EV 605KM 领先型', range: 605, battery: 69.07, motor: 240, curb: 1930, price: '15.19万', rim: 19, tireW: 235, aspect: 50, chargePeak: 152, chargeMinutes: 9, chargeFrom: 10, chargeTo: 97, taper: 0.96, btype: 'lfp' },
+      { name: '宋Ultra EV 605KM 超越型', version: '2026款 EV 605KM 超越型', range: 605, battery: 69.07, motor: 240, curb: 1930, price: '15.99万', rim: 19, tireW: 235, aspect: 50, chargePeak: 180, chargeMinutes: 9, chargeFrom: 10, chargeTo: 97, taper: 0.96, btype: 'lfp' },
+      { name: '宋Ultra EV 710KM 卓越型', version: '2026款 EV 710KM 卓越型', range: 710, battery: 82.7, motor: 270, curb: 2050, price: '17.99万', rim: 19, tireW: 235, aspect: 50, chargePeak: 182, chargeMinutes: 9, chargeFrom: 10, chargeTo: 97, taper: 0.96, btype: 'lfp' }
+    ],
+    '极氪7X': [
+      { name: '极氪7X 75kWh 后驱Max版', version: '2027款 75kWh 后驱Max版', range: 620, battery: 75, motor: 370, curb: 2280, price: '22.98万', rim: 19, tireW: 255, aspect: 50, chargePeak: 225, chargeMinutes: 10.5, chargeFrom: 10, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '极氪7X 85kWh 后驱Max+版', version: '2027款 85kWh 后驱Max+版', range: 680, battery: 85, motor: 370, curb: 2300, price: '23.98万', rim: 19, tireW: 255, aspect: 50, chargePeak: 255, chargeMinutes: 10.5, chargeFrom: 10, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '极氪7X 103kWh 后驱Max+版', version: '2027款 103kWh 后驱Max+版', range: 802, battery: 103, motor: 370, curb: 2280, price: '25.98万', rim: 19, tireW: 255, aspect: 50, chargePeak: 309, chargeMinutes: 10, chargeFrom: 10, chargeTo: 80, taper: 1.04, btype: 'nmc' },
+      { name: '极氪7X 103kWh 四驱Ultra版', version: '2027款 103kWh 四驱Ultra版', range: 715, battery: 103, motor: 585, curb: 2460, price: '26.98万', rim: 19, tireW: 255, aspect: 50, chargePeak: 309, chargeMinutes: 10, chargeFrom: 10, chargeTo: 80, taper: 1.04, btype: 'nmc' },
+      { name: '极氪7X 75kWh 后驱Max版', version: '2026款 75kWh 后驱Max版', range: 620, battery: 75, motor: 370, curb: 2280, price: '22.98万', rim: 19, tireW: 255, aspect: 50, chargePeak: 225, chargeMinutes: 10.8, chargeFrom: 10, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '极氪7X 103kWh 四驱Ultra版', version: '2026款 103kWh 四驱Ultra版', range: 715, battery: 103, motor: 585, curb: 2460, price: '26.98万', rim: 19, tireW: 255, aspect: 50, chargePeak: 309, chargeMinutes: 10.2, chargeFrom: 10, chargeTo: 80, taper: 1.04, btype: 'nmc' }
+    ],
+    '零跑C11': [
+      { name: '零跑C11 纯电 640激光雷达版', version: '2027款 纯电 640激光雷达版', range: 640, battery: 81.9, motor: 220, curb: 2110, price: '14.98万', rim: 20, tireW: 255, aspect: 45, chargePeak: 180, chargeMinutes: 16, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '零跑C11 纯电 640激光雷达智尊版', version: '2027款 纯电 640激光雷达智尊版', range: 640, battery: 81.9, motor: 220, curb: 2110, price: '15.98万', rim: 20, tireW: 255, aspect: 45, chargePeak: 180, chargeMinutes: 16, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' }
+    ],
+    '深蓝S07': [
+      { name: '深蓝S07 630Ultra 华为乾崑激光版', version: '2026款 630Ultra 华为乾崑激光版', range: 630, battery: 77.94, motor: 190, curb: 2055, price: '17.49万', rim: 19, tireW: 235, aspect: 55, chargePeak: 172, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '深蓝S07 600 智行AI激光版', version: '2026款 600 智行AI激光版', range: 600, battery: 66.02, motor: 210, curb: 1965, price: '15.59万', rim: 19, tireW: 235, aspect: 55, chargePeak: 145, chargeMinutes: 9, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '深蓝S07 600 智臻AI激光版', version: '2026款 600 智臻AI激光版', range: 600, battery: 66.02, motor: 210, curb: 2000, price: '16.59万', rim: 19, tireW: 235, aspect: 55, chargePeak: 145, chargeMinutes: 9, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '深蓝S07 725 智臻AI激光版', version: '2026款 725 智臻AI激光版', range: 725, battery: 86.7, motor: 210, curb: 2150, price: '17.59万', rim: 19, tireW: 235, aspect: 55, chargePeak: 191, chargeMinutes: 9, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' }
+    ],
+    '理想i6': [
+      { name: '理想i6 四驱标准版', version: '2026款 四驱标准版', range: 710, battery: 96, motor: 400, curb: 2585, price: '26.98万', rim: 20, tireW: 255, aspect: 50, chargePeak: 250, chargeMinutes: 10, chargeFrom: 10, chargeTo: 80, taper: 0.96, btype: 'lfp' }
+    ],
+    '钛7': [
+      { name: '钛7 EV 675KM 后驱闪充版', version: '2026款 EV 675KM 后驱闪充版', range: 675, battery: 92, motor: 300, curb: 2366, price: '19.98万', rim: 19, tireW: 255, aspect: 55, chargePeak: 233, chargeMinutes: 9, chargeFrom: 10, chargeTo: 97, taper: 0.96, btype: 'lfp' },
+      { name: '钛7 EV 675KM 四驱闪充版', version: '2026款 EV 675KM 四驱闪充版', range: 675, battery: 105.7, motor: 515, curb: 2610, price: '23.98万', rim: 20, tireW: 255, aspect: 50, chargePeak: 233, chargeMinutes: 9, chargeFrom: 10, chargeTo: 97, taper: 0.96, btype: 'lfp' }
+    ],
+    '极狐 阿尔法T7': [
+      { name: '极狐 阿尔法T7 纯电 650 PLUS', version: '2026款 纯电 650 PLUS', range: 650, battery: 75.4, motor: 227, curb: 1980, price: '13.98万', rim: 19, tireW: 245, aspect: 55, chargePeak: 166, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '极狐 阿尔法T7 纯电 715 MAX乾崑版', version: '2026款 纯电 715 MAX乾崑版', range: 715, battery: 84.8, motor: 227, curb: 2050, price: '16.28万', rim: 19, tireW: 245, aspect: 55, chargePeak: 187, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '极狐 阿尔法T7 纯电 715 ULTRA', version: '2026款 纯电 715 ULTRA', range: 715, battery: 84.8, motor: 227, curb: 2050, price: '16.38万', rim: 21, tireW: 255, aspect: 45, chargePeak: 187, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '极狐 阿尔法T7 纯电 715 ULTRA乾崑版', version: '2026款 纯电 715 ULTRA乾崑版', range: 715, battery: 84.8, motor: 227, curb: 2050, price: '17.28万', rim: 21, tireW: 255, aspect: 45, chargePeak: 187, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' }
+    ],
+    '小米YU7': [
+      { name: '小米YU7 后驱标准版', version: '2026款 后驱标准版', range: 643, battery: 73, motor: 235, curb: 2200, price: '23.35万', rim: 19, tireW: 245, aspect: 55, chargePeak: 220, chargeMinutes: 20, chargeFrom: 10, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '小米YU7 四驱GT', version: '2026款 四驱GT', range: 705, battery: 101.7, motor: 738, curb: 2460, price: '38.99万', rim: 21, tireW: 265, aspect: 40, chargePeak: 224, chargeMinutes: 12, chargeFrom: 10, chargeTo: 80, taper: 1.04, btype: 'nmc' },
+      { name: '小米YU7 四驱Pro版', version: '2025款 四驱Pro版', range: 770, battery: 96.3, motor: 365, curb: 2425, price: '27.99万', rim: 19, tireW: 245, aspect: 55, chargePeak: 212, chargeMinutes: 21, chargeFrom: 10, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '小米YU7 四驱Max版', version: '2025款 四驱Max版', range: 760, battery: 101.7, motor: 508, curb: 2405, price: '32.99万', rim: 19, tireW: 245, aspect: 55, chargePeak: 330, chargeMinutes: 12, chargeFrom: 10, chargeTo: 80, taper: 1.04, btype: 'nmc' }
+    ],
+    '北汽星钽5X': [
+      { name: '北汽星钽5X 纯电 625km 乾崑智驾版', version: '2027款 纯电 625km 乾崑智驾版', range: 625, battery: 81.9, motor: 227, curb: 2135, price: '14.99万', rim: 20, tireW: 255, aspect: 55, chargePeak: 180, chargeMinutes: 14.5, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '北汽星钽5X 纯电 625km 乾崑智驾舒享版', version: '2027款 纯电 625km 乾崑智驾舒享版', range: 625, battery: 81.9, motor: 227, curb: 2135, price: '15.99万', rim: 20, tireW: 255, aspect: 55, chargePeak: 180, chargeMinutes: 14.5, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' }
+    ],
+    '问界M6': [
+      { name: '问界M6 纯电 Max ', version: '2026款 纯电 Max ', range: 602, battery: 81, motor: 227, curb: 2445, price: '22.98万', rim: 20, tireW: 255, aspect: 50, chargePeak: 243, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '问界M6 纯电 Max+', version: '2026款 纯电 Max+', range: 630, battery: 81, motor: 227, curb: 2445, price: '24.98万', rim: 20, tireW: 255, aspect: 50, chargePeak: 243, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '问界M6 纯电 Ultra', version: '2026款 纯电 Ultra', range: 705, battery: 100, motor: 340, curb: 2515, price: '29.98万', rim: 20, tireW: 255, aspect: 50, chargePeak: 300, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 1.04, btype: 'nmc' }
+    ],
+    '海狮08': [
+      { name: '海狮08 EV 900KM 6座 尊荣型', version: '2026款 EV 900KM 6座 尊荣型', range: 900, battery: 115.072, motor: 370, curb: 2645, price: '25.99万', rim: 20, tireW: 255, aspect: 50, chargePeak: 253, chargeMinutes: 9, chargeFrom: 10, chargeTo: 97, taper: 0.96, btype: 'lfp' },
+      { name: '海狮08 EV 800KM 5座 四驱旗舰型', version: '2026款 EV 800KM 5座 四驱旗舰型', range: 800, battery: 115.072, motor: 585, curb: 2710, price: '25.99万', rim: 21, tireW: 265, aspect: 45, chargePeak: 253, chargeMinutes: 9, chargeFrom: 10, chargeTo: 97, taper: 0.96, btype: 'lfp' },
+      { name: '海狮08 EV 800KM 6座 四驱旗舰型', version: '2026款 EV 800KM 6座 四驱旗舰型', range: 800, battery: 115.072, motor: 585, curb: 2765, price: '27.99万', rim: 21, tireW: 265, aspect: 45, chargePeak: 253, chargeMinutes: 9, chargeFrom: 10, chargeTo: 97, taper: 0.96, btype: 'lfp' }
+    ],
+    '零跑C16': [
+      { name: '零跑C16 纯电 630尊享版 6座', version: '2027款 纯电 630尊享版 6座', range: 630, battery: 81.9, motor: 230, curb: 2160, price: '15.58万', rim: 20, tireW: 235, aspect: 55, chargePeak: 180, chargeMinutes: 16, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '零跑C16 纯电 630激光雷达智尊版 5座', version: '2027款 纯电 630激光雷达智尊版 5座', range: 630, battery: 81.9, motor: 230, curb: 2160, price: '16.68万', rim: 21, tireW: 245, aspect: 45, chargePeak: 180, chargeMinutes: 16, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '零跑C16 纯电 630激光雷达智尊版 6座', version: '2027款 纯电 630激光雷达智尊版 6座', range: 630, battery: 81.9, motor: 230, curb: 2160, price: '16.98万', rim: 21, tireW: 245, aspect: 45, chargePeak: 180, chargeMinutes: 16, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' }
+    ],
+    '小鹏G9L': [
+      { name: '小鹏G9L 纯电 702 Max', version: '2026款 纯电 702 Max', range: 702, battery: 91.9, motor: 270, curb: 2600, price: '24.18万', rim: 20, tireW: 255, aspect: 50, chargePeak: 276, chargeMinutes: 10.7, chargeFrom: 10, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '小鹏G9L 纯电 660 四驱Ultra SE', version: '2026款 纯电 660 四驱Ultra SE', range: 660, battery: 91.9, motor: 430, curb: 2740, price: '25.98万', rim: 20, tireW: 255, aspect: 50, chargePeak: 276, chargeMinutes: 10.7, chargeFrom: 10, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '小鹏G9L 纯电 660 四驱Ultra', version: '2026款 纯电 660 四驱Ultra', range: 660, battery: 91.9, motor: 430, curb: 2740, price: '28.98万', rim: 20, tireW: 255, aspect: 50, chargePeak: 276, chargeMinutes: 10.7, chargeFrom: 10, chargeTo: 80, taper: 0.96, btype: 'lfp' }
+    ],
+    '岚图追光S': [
+      { name: '岚图追光S 四激光后驱Max', version: '2026款 四激光后驱Max', range: 630, battery: 81, motor: 300, curb: 2347, price: '22.99万', rim: 21, tireW: 255, aspect: 50, chargePeak: 179, chargeMinutes: 10, chargeFrom: 20, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '岚图追光S 四激光四驱Ultra+', version: '2026款 四激光四驱Ultra+', range: 700, battery: 98, motor: 475, curb: 2580, price: '27.99万', rim: 21, tireW: 255, aspect: 50, chargePeak: 216, chargeMinutes: 10, chargeFrom: 20, chargeTo: 80, taper: 0.96, btype: 'lfp' }
+    ],
+    '大唐': [
+      { name: '大唐 纯电 800KM 后驱激光雷达尊荣型', version: '2026款 纯电 800KM 后驱激光雷达尊荣型', range: 800, battery: 105.79, motor: 300, curb: 2640, price: '23.99万', rim: 20, tireW: 255, aspect: 50, chargePeak: 233, chargeMinutes: 9, chargeFrom: 10, chargeTo: 97, taper: 0.96, btype: 'lfp' },
+      { name: '大唐 纯电 850KM 四驱激光雷达旗舰型', version: '2026款 纯电 850KM 四驱激光雷达旗舰型', range: 850, battery: 130.15, motor: 585, curb: 2970, price: '28.99万', rim: 21, tireW: 265, aspect: 45, chargePeak: 286, chargeMinutes: 9, chargeFrom: 10, chargeTo: 97, taper: 0.96, btype: 'lfp' },
+      { name: '大唐 纯电 850KM 四驱大唐盛世版', version: '2026款 纯电 850KM 四驱大唐盛世版', range: 850, battery: 130.15, motor: 585, curb: 2970, price: '30.99万', rim: 21, tireW: 265, aspect: 45, chargePeak: 286, chargeMinutes: 9, chargeFrom: 10, chargeTo: 97, taper: 0.96, btype: 'lfp' }
+    ],
+    '蔚来ES8': [
+      { name: '蔚来ES8 七座行政豪华版', version: '2026款 七座行政豪华版', range: 635, battery: 102, motor: 520, curb: 2630, price: '40.68万', rim: 21, tireW: 265, aspect: 45, chargePeak: 420, chargeMinutes: 11.8, chargeFrom: 30, chargeTo: 80, taper: 1.04, btype: 'nmc' },
+      { name: '蔚来ES8 六座行政豪华版', version: '2026款 六座行政豪华版', range: 635, battery: 102, motor: 520, curb: 2630, price: '40.68万', rim: 21, tireW: 265, aspect: 45, chargePeak: 420, chargeMinutes: 11.8, chargeFrom: 30, chargeTo: 80, taper: 1.04, btype: 'nmc' },
+      { name: '蔚来ES8 五座行政签名版', version: '2026款 五座行政签名版', range: 655, battery: 102, motor: 520, curb: 2590, price: '42.28万', rim: 22, tireW: 265, aspect: 40, chargePeak: 420, chargeMinutes: 11.8, chargeFrom: 30, chargeTo: 80, taper: 1.04, btype: 'nmc' },
+      { name: '蔚来ES8 五座玄金揽月特别版', version: '2026款 五座玄金揽月特别版', range: 655, battery: 102, motor: 520, curb: 2590, price: '43.48万', rim: 22, tireW: 265, aspect: 40, chargePeak: 420, chargeMinutes: 11.8, chargeFrom: 30, chargeTo: 80, taper: 1.04, btype: 'nmc' },
+      { name: '蔚来ES8 六座行政签名版', version: '2026款 六座行政签名版', range: 635, battery: 102, motor: 520, curb: 2630, price: '44.68万', rim: 22, tireW: 265, aspect: 40, chargePeak: 420, chargeMinutes: 11.8, chargeFrom: 30, chargeTo: 80, taper: 1.04, btype: 'nmc' },
+      { name: '蔚来ES8 六座玄金揽月特别版', version: '2026款 六座玄金揽月特别版', range: 635, battery: 102, motor: 520, curb: 2630, price: '45.88万', rim: 22, tireW: 265, aspect: 40, chargePeak: 420, chargeMinutes: 11.8, chargeFrom: 30, chargeTo: 80, taper: 1.04, btype: 'nmc' }
+    ],
+    '蔚来ES9': [
+      { name: '蔚来ES9 102kWh 行政中岛豪华版', version: '2026款 102kWh 行政中岛豪华版', range: 620, battery: 102, motor: 520, curb: 2845, price: '49.80万', rim: 21, tireW: 265, aspect: 50, chargePeak: 306, chargeMinutes: 16.1, chargeFrom: 30, chargeTo: 80, taper: 1.04, btype: 'nmc' },
+      { name: '蔚来ES9 102kWh 行政通道签名版', version: '2026款 102kWh 行政通道签名版', range: 600, battery: 102, motor: 520, curb: 2845, price: '55.80万', rim: 22, tireW: 275, aspect: 45, chargePeak: 306, chargeMinutes: 16.1, chargeFrom: 30, chargeTo: 80, taper: 1.04, btype: 'nmc' },
+      { name: '蔚来ES9 102kWh 行政中岛签名版', version: '2026款 102kWh 行政中岛签名版', range: 600, battery: 102, motor: 520, curb: 2845, price: '55.80万', rim: 22, tireW: 275, aspect: 45, chargePeak: 306, chargeMinutes: 16.1, chargeFrom: 30, chargeTo: 80, taper: 1.04, btype: 'nmc' },
+      { name: '蔚来ES9 102kWh 地平线通道特别版', version: '2026款 102kWh 地平线通道特别版', range: 600, battery: 102, motor: 520, curb: 2845, price: '62.80万', rim: 22, tireW: 275, aspect: 45, chargePeak: 306, chargeMinutes: 16.1, chargeFrom: 30, chargeTo: 80, taper: 1.04, btype: 'nmc' },
+      { name: '蔚来ES9 102kWh 地平线中岛特别版', version: '2026款 102kWh 地平线中岛特别版', range: 600, battery: 102, motor: 520, curb: 2845, price: '62.80万', rim: 22, tireW: 275, aspect: 45, chargePeak: 306, chargeMinutes: 16.1, chargeFrom: 30, chargeTo: 80, taper: 1.04, btype: 'nmc' }
+    ],
+    '乐道L80': [
+      { name: '乐道L80 Max+', version: '2026款 Max+', range: 615, battery: 85, motor: 340, curb: 2250, price: '25.98万', rim: 20, tireW: 255, aspect: 55, chargePeak: 255, chargeMinutes: 25, chargeFrom: 10, chargeTo: 80, taper: 1.04, btype: 'nmc' },
+      { name: '乐道L80 Ultra+', version: '2026款 Ultra+', range: 570, battery: 85, motor: 440, curb: 2335, price: '27.98万', rim: 20, tireW: 255, aspect: 55, chargePeak: 255, chargeMinutes: 25, chargeFrom: 10, chargeTo: 80, taper: 1.04, btype: 'nmc' }
+    ],
+    '问界M8': [
+      { name: '问界M8 纯电 后驱经典版 6座', version: '2027款 纯电 后驱经典版 6座', range: 675, battery: 100, motor: 227, curb: 2685, price: '38.98万', rim: 21, tireW: 265, aspect: 45, chargePeak: 300, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 1.04, btype: 'nmc' },
+      { name: '问界M8 纯电 后驱Max+ 5座', version: '2027款 纯电 后驱Max+ 5座', range: 708, battery: 100, motor: 227, curb: 2585, price: '39.98万', rim: 20, tireW: 255, aspect: 50, chargePeak: 300, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 1.04, btype: 'nmc' },
+      { name: '问界M8 纯电 后驱Max+ 6座', version: '2027款 纯电 后驱Max+ 6座', range: 675, battery: 100, motor: 227, curb: 2685, price: '41.98万', rim: 20, tireW: 255, aspect: 50, chargePeak: 300, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 1.04, btype: 'nmc' },
+      { name: '问界M8 纯电 后驱Ultra 6座', version: '2027款 纯电 后驱Ultra 6座', range: 800, battery: 120, motor: 227, curb: 2780, price: '46.98万', rim: 20, tireW: 255, aspect: 50, chargePeak: 360, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 1.04, btype: 'nmc' },
+      { name: '问界M8 纯电 四驱Max+ 5座', version: '2027款 纯电 四驱Max+ 5座', range: 652, battery: 100, motor: 387, curb: 2745, price: '41.98万', rim: 20, tireW: 255, aspect: 50, chargePeak: 300, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 1.04, btype: 'nmc' },
+      { name: '问界M8 纯电 四驱Max+ 6座', version: '2027款 纯电 四驱Max+ 6座', range: 652, battery: 100, motor: 387, curb: 2820, price: '43.98万', rim: 20, tireW: 255, aspect: 50, chargePeak: 300, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 1.04, btype: 'nmc' },
+      { name: '问界M8 纯电 四驱Ultra 5座', version: '2027款 纯电 四驱Ultra 5座', range: 735, battery: 120, motor: 387, curb: 2840, price: '46.98万', rim: 20, tireW: 255, aspect: 50, chargePeak: 360, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 1.04, btype: 'nmc' },
+      { name: '问界M8 纯电 四驱Ultra 6座', version: '2027款 纯电 四驱Ultra 6座', range: 735, battery: 120, motor: 387, curb: 2915, price: '48.98万', rim: 20, tireW: 255, aspect: 50, chargePeak: 360, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 1.04, btype: 'nmc' }
+    ],
+    '乐道L90': [
+      { name: '乐道L90 Max+ 六座版', version: '2026款 Max+ 六座版', range: 600, battery: 85, motor: 340, curb: 2300, price: '27.98万', rim: 20, tireW: 255, aspect: 55, chargePeak: 255, chargeMinutes: 25, chargeFrom: 10, chargeTo: 80, taper: 1.04, btype: 'nmc' },
+      { name: '乐道L90 Max+ 七座版', version: '2026款 Max+ 七座版', range: 600, battery: 85, motor: 340, curb: 2320, price: '28.58万', rim: 20, tireW: 255, aspect: 55, chargePeak: 255, chargeMinutes: 25, chargeFrom: 10, chargeTo: 80, taper: 1.04, btype: 'nmc' },
+      { name: '乐道L90 Ultra+ 六座版', version: '2026款 Ultra+ 六座版', range: 570, battery: 85, motor: 440, curb: 2360, price: '29.98万', rim: 20, tireW: 255, aspect: 55, chargePeak: 255, chargeMinutes: 25, chargeFrom: 10, chargeTo: 80, taper: 1.04, btype: 'nmc' },
+      { name: '乐道L90 Ultra+ 七座版', version: '2026款 Ultra+ 七座版', range: 570, battery: 85, motor: 440, curb: 2400, price: '29.98万', rim: 20, tireW: 255, aspect: 55, chargePeak: 255, chargeMinutes: 25, chargeFrom: 10, chargeTo: 80, taper: 1.04, btype: 'nmc' }
+    ],
+    '问界M9': [
+      { name: '问界M9 纯电 Max+版 6座', version: '2026款 纯电 Max+版 6座', range: 750, battery: 120, motor: 497, curb: 2945, price: '50.98万', rim: 21, tireW: 265, aspect: 50, chargePeak: 360, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 1.04, btype: 'nmc' },
+      { name: '问界M9 纯电 Ultra版 5座', version: '2026款 纯电 Ultra版 5座', range: 715, battery: 120, motor: 497, curb: 3030, price: '53.98万', rim: 21, tireW: 265, aspect: 50, chargePeak: 360, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 1.04, btype: 'nmc' },
+      { name: '问界M9 纯电 Ultra版 6座', version: '2026款 纯电 Ultra版 6座', range: 715, battery: 120, motor: 497, curb: 3030, price: '54.98万', rim: 21, tireW: 265, aspect: 50, chargePeak: 360, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 1.04, btype: 'nmc' },
+      { name: '问界M9 纯电 Ultimate 领世加长版 5座', version: '2026款 纯电 Ultimate 领世加长版 5座', range: 700, battery: 120, motor: 497, curb: 3105, price: '64.98万', rim: 22, tireW: 275, aspect: 45, chargePeak: 360, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 1.04, btype: 'nmc' },
+      { name: '问界M9 纯电 Ultimate 领世加长版 6座', version: '2026款 纯电 Ultimate 领世加长版 6座', range: 700, battery: 120, motor: 497, curb: 3105, price: '65.98万', rim: 22, tireW: 275, aspect: 45, chargePeak: 360, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 1.04, btype: 'nmc' }
+    ],
+    '小鹏GX': [
+      { name: '小鹏GX 纯电 665Max', version: '2026款 纯电 665Max', range: 665, battery: 91.9, motor: 270, curb: 2690, price: '27.98万', rim: 21, tireW: 265, aspect: 45, chargePeak: 276, chargeMinutes: 11.7, chargeFrom: 10, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '小鹏GX 纯电 665UltraSE', version: '2026款 纯电 665UltraSE', range: 665, battery: 91.9, motor: 270, curb: 2690, price: '29.98万', rim: 21, tireW: 265, aspect: 45, chargePeak: 276, chargeMinutes: 11.7, chargeFrom: 10, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '小鹏GX 纯电 665Ultra', version: '2026款 纯电 665Ultra', range: 665, battery: 91.9, motor: 270, curb: 2690, price: '31.98万', rim: 21, tireW: 265, aspect: 45, chargePeak: 276, chargeMinutes: 11.7, chargeFrom: 10, chargeTo: 80, taper: 0.96, btype: 'lfp' }
+    ],
+    '享界G9': [
+      { name: '享界G9 纯电 Ultra 6座', version: '2026款 纯电 Ultra 6座', range: 701, battery: 120, motor: 437, curb: 3030, price: '49.98万', rim: 20, tireW: 275, aspect: 55, chargePeak: 360, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 1.04, btype: 'nmc' },
+      { name: '享界G9 纯电 Ultra+ 5座', version: '2026款 纯电 Ultra+ 5座', range: 701, battery: 120, motor: 437, curb: 2944, price: '52.98万', rim: 20, tireW: 275, aspect: 55, chargePeak: 360, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 1.04, btype: 'nmc' },
+      { name: '享界G9 纯电 Ultra+ 6座', version: '2026款 纯电 Ultra+ 6座', range: 701, battery: 120, motor: 437, curb: 3030, price: '54.98万', rim: 20, tireW: 275, aspect: 55, chargePeak: 360, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 1.04, btype: 'nmc' }
+    ],
+    '星光730新能源': [
+      { name: '星光730新能源 纯电 500km 豪华型', version: '2025款 纯电 500km 豪华型', range: 500, battery: 60, motor: 100, curb: 1810, price: '10.98万', rim: 17, tireW: 215, aspect: 55, chargePeak: 132, chargeMinutes: 19.8, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '星光730新能源 纯电 500km 畅行版', version: '2025款 纯电 500km 畅行版', range: 500, battery: 60, motor: 100, curb: 1810, price: '14.98万', rim: 17, tireW: 215, aspect: 55, chargePeak: 132, chargeMinutes: 19.8, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '星光730新能源 纯电 500km 智行版', version: '2025款 纯电 500km 智行版', range: 500, battery: 60, motor: 100, curb: 1810, price: '15.58万', rim: 17, tireW: 215, aspect: 55, chargePeak: 132, chargeMinutes: 19.8, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' }
+    ],
+    '岚图梦想家': [
+      { name: '岚图梦想家 EV 鲲鹏Max', version: '2026款 EV 鲲鹏Max', range: 700, battery: 108.7, motor: 405, curb: 2735, price: '36.99万', rim: 20, tireW: 255, aspect: 50, chargePeak: 326, chargeMinutes: 32, chargeFrom: 20, chargeTo: 80, taper: 1.04, btype: 'nmc' },
+      { name: '岚图梦想家 梦想家9 EV Ultra+', version: '2026款 梦想家9 EV Ultra+', range: 701, battery: 120, motor: 475, curb: 3020, price: '46.99万', rim: 20, tireW: 255, aspect: 50, chargePeak: 360, chargeMinutes: 20, chargeFrom: 20, chargeTo: 80, taper: 1.04, btype: 'nmc' },
+      { name: '岚图梦想家 梦想家9 EV 礼尊版', version: '2026款 梦想家9 EV 礼尊版', range: 701, battery: 120, motor: 475, curb: 3020, price: '52.99万', rim: 20, tireW: 255, aspect: 50, chargePeak: 360, chargeMinutes: 20, chargeFrom: 20, chargeTo: 80, taper: 1.04, btype: 'nmc' },
+      { name: '岚图梦想家 EV 长续航世纪版', version: '2025款 EV 长续航世纪版', range: 530, battery: 76.9, motor: 215, curb: 2480, price: '30.99万', rim: 20, tireW: 255, aspect: 50, chargePeak: 231, chargeMinutes: 25, chargeFrom: 20, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '岚图梦想家 EV 四驱卓越鲲鹏版', version: '2025款 EV 四驱卓越鲲鹏版', range: 650, battery: 108.7, motor: 320, curb: 2682, price: '34.99万', rim: 20, tireW: 255, aspect: 50, chargePeak: 125, chargeMinutes: 35, chargeFrom: 20, chargeTo: 80, taper: 1.04, btype: 'nmc' },
+      { name: '岚图梦想家 领航系列 EV 超长续航 舒享版', version: '2025款 领航系列 EV 超长续航 舒享版', range: 650, battery: 108.73, motor: 320, curb: 2645, price: '38.99万', rim: 20, tireW: 255, aspect: 50, chargePeak: 125, chargeMinutes: 35, chargeFrom: 20, chargeTo: 80, taper: 1.04, btype: 'nmc' },
+      { name: '岚图梦想家 EV 超长续航卓越版', version: '2024款 EV 超长续航卓越版', range: 650, battery: 108.73, motor: 320, curb: 2645, price: '38.99万', rim: 20, tireW: 255, aspect: 50, chargePeak: 125, chargeMinutes: 35, chargeFrom: 20, chargeTo: 80, taper: 1.04, btype: 'nmc' }
+    ],
+    '极氪009': [
+      { name: '极氪009 光辉', version: '2027款 光辉', range: 720, battery: 115, motor: 680, curb: 2970, price: '79.90万', rim: 20, tireW: 265, aspect: 45, chargePeak: 345, chargeMinutes: 10, chargeFrom: 10, chargeTo: 80, taper: 1.04, btype: 'nmc' },
+      { name: '极氪009 光辉典藏版', version: '2027款 光辉典藏版', range: 720, battery: 115, motor: 680, curb: 2970, price: '89.90万', rim: 20, tireW: 265, aspect: 45, chargePeak: 345, chargeMinutes: 10, chargeFrom: 10, chargeTo: 80, taper: 1.04, btype: 'nmc' },
+      { name: '极氪009 光辉敦煌限定版', version: '2027款 光辉敦煌限定版', range: 720, battery: 115, motor: 680, curb: 2970, price: '139.90万', rim: 20, tireW: 265, aspect: 45, chargePeak: 345, chargeMinutes: 10, chargeFrom: 10, chargeTo: 80, taper: 1.04, btype: 'nmc' },
+      { name: '极氪009 七座Ultra+齐家版', version: '2026款 七座Ultra+齐家版', range: 720, battery: 115, motor: 680, curb: 2910, price: '45.98万', rim: 19, tireW: 255, aspect: 50, chargePeak: 400, chargeMinutes: 10, chargeFrom: 10, chargeTo: 80, taper: 1.04, btype: 'nmc' },
+      { name: '极氪009 六座Ultra+行政版', version: '2026款 六座Ultra+行政版', range: 720, battery: 115, motor: 680, curb: 2910, price: '46.98万', rim: 19, tireW: 255, aspect: 50, chargePeak: 345, chargeMinutes: 10, chargeFrom: 10, chargeTo: 80, taper: 1.04, btype: 'nmc' },
+      { name: '极氪009 光辉', version: '2024款 光辉', range: 702, battery: 108, motor: 580, curb: 2970, price: '78.90万', rim: 20, tireW: 265, aspect: 45, chargePeak: 560, chargeMinutes: 11.4, chargeFrom: 10, chargeTo: 80, taper: 1.04, btype: 'nmc' },
+      { name: '极氪009 光辉典藏版', version: '2024款 光辉典藏版', range: 702, battery: 108, motor: 580, curb: 2970, price: '89.90万', rim: 20, tireW: 265, aspect: 45, chargePeak: 560, chargeMinutes: 11.4, chargeFrom: 10, chargeTo: 80, taper: 1.04, btype: 'nmc' }
+    ],
+    '腾势D9': [
+      { name: '腾势D9 第二代 EV 四驱闪充尊荣型', version: '2026款 第二代 EV 四驱闪充尊荣型', range: 750, battery: 115, motor: 410, curb: 3015, price: '40.98万', rim: 18, tireW: 235, aspect: 60, chargePeak: 253, chargeMinutes: 9, chargeFrom: 10, chargeTo: 97, taper: 0.96, btype: 'lfp' },
+      { name: '腾势D9 第二代 EV 四驱闪充旗舰型', version: '2026款 第二代 EV 四驱闪充旗舰型', range: 750, battery: 115, motor: 410, curb: 3015, price: '46.98万', rim: 18, tireW: 235, aspect: 60, chargePeak: 253, chargeMinutes: 9, chargeFrom: 10, chargeTo: 97, taper: 0.96, btype: 'lfp' },
+      { name: '腾势D9 EV 两驱尊航型', version: '2025款 EV 两驱尊航型', range: 620, battery: 103, motor: 230, curb: 2775, price: '31.98万', rim: 18, tireW: 235, aspect: 60, chargePeak: 200, chargeMinutes: 5, chargeFrom: 10, chargeTo: 70, taper: 0.96, btype: 'lfp' },
+      { name: '腾势D9 EV 智驾版 600 四驱尊贵型', version: '2025款 EV 智驾版 600 四驱尊贵型', range: 600, battery: 103, motor: 275, curb: 2870, price: '40.98万', rim: 18, tireW: 235, aspect: 60, chargePeak: 200, chargeMinutes: 5, chargeFrom: 10, chargeTo: 70, taper: 0.96, btype: 'lfp' },
+      { name: '腾势D9 EV 智驾版 600 四驱旗舰型', version: '2025款 EV 智驾版 600 四驱旗舰型', range: 600, battery: 103, motor: 275, curb: 2870, price: '46.98万', rim: 18, tireW: 235, aspect: 60, chargePeak: 200, chargeMinutes: 5, chargeFrom: 10, chargeTo: 70, taper: 0.96, btype: 'lfp' },
+      { name: '腾势D9 EV 智驾版 620 豪华型', version: '2025款 EV 智驾版 620 豪华型', range: 620, battery: 103, motor: 230, curb: 2775, price: '34.98万', rim: 18, tireW: 235, aspect: 60, chargePeak: 200, chargeMinutes: 5, chargeFrom: 10, chargeTo: 70, taper: 0.96, btype: 'lfp' },
+      { name: '腾势D9 EV 620 尊享型', version: '2024款 EV 620 尊享型', range: 620, battery: 103.36, motor: 230, curb: 2690, price: '37.98万', rim: 18, tireW: 235, aspect: 60, chargePeak: 166, chargeMinutes: 5, chargeFrom: 10, chargeTo: 70, taper: 0.96, btype: 'lfp' }
+    ],
+    '零跑D99': [
+      { name: '零跑D99 纯电 700智尊版', version: '2026款 纯电 700智尊版', range: 700, battery: 115, motor: 410, curb: 2925, price: '28.98万', rim: 19, tireW: 235, aspect: 55, chargePeak: 253, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '零跑D99 纯电 700旗舰版', version: '2026款 纯电 700旗舰版', range: 700, battery: 115, motor: 410, curb: 2925, price: '31.98万', rim: 19, tireW: 235, aspect: 55, chargePeak: 253, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '零跑D99 纯电 700领航版', version: '2026款 纯电 700领航版', range: 700, battery: 115, motor: 410, curb: 2825, price: '33.98万', rim: 19, tireW: 235, aspect: 55, chargePeak: 253, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' }
+    ],
+    '瑞风E3': [
+      { name: '瑞风E3 商贸版 8座', version: '2026款 商贸版 8座', range: 520, battery: 76.5, motor: 85, curb: 2035, price: '13.49万', rim: 15, tireW: 195, aspect: 70, chargePeak: 76, chargeMinutes: 42, chargeFrom: 15, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '瑞风E3 商贸版 9座', version: '2026款 商贸版 9座', range: 520, battery: 76.5, motor: 85, curb: 2035, price: '13.49万', rim: 15, tireW: 195, aspect: 70, chargePeak: 76, chargeMinutes: 42, chargeFrom: 15, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '瑞风E3 经典版', version: '2026款 经典版', range: 520, battery: 76.5, motor: 85, curb: 2035, price: '14.49万', rim: 15, tireW: 195, aspect: 70, chargePeak: 76, chargeMinutes: 42, chargeFrom: 15, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '瑞风E3 精英版', version: '2026款 精英版', range: 510, battery: 76.5, motor: 110, curb: 2035, price: '15.49万', rim: 15, tireW: 195, aspect: 70, chargePeak: 76, chargeMinutes: 42, chargeFrom: 15, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '瑞风E3 尊享版 5座', version: '2026款 尊享版 5座', range: 510, battery: 76.5, motor: 110, curb: 2035, price: '15.99万', rim: 15, tireW: 195, aspect: 70, chargePeak: 76, chargeMinutes: 42, chargeFrom: 15, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '瑞风E3 尊享版 7座', version: '2026款 尊享版 7座', range: 510, battery: 76.5, motor: 110, curb: 2035, price: '15.99万', rim: 15, tireW: 195, aspect: 70, chargePeak: 76, chargeMinutes: 42, chargeFrom: 15, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '瑞风E3 尊享版 8座', version: '2026款 尊享版 8座', range: 510, battery: 76.5, motor: 110, curb: 2035, price: '15.99万', rim: 15, tireW: 195, aspect: 70, chargePeak: 76, chargeMinutes: 42, chargeFrom: 15, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '瑞风E3 行政版 5座', version: '2026款 行政版 5座', range: 510, battery: 76.5, motor: 110, curb: 2035, price: '18.99万', rim: 15, tireW: 195, aspect: 70, chargePeak: 76, chargeMinutes: 42, chargeFrom: 15, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '瑞风E3 行政版 7座', version: '2026款  行政版 7座', range: 510, battery: 76.5, motor: 110, curb: 2035, price: '18.99万', rim: 15, tireW: 195, aspect: 70, chargePeak: 76, chargeMinutes: 42, chargeFrom: 15, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '瑞风E3 行政版 8座', version: '2026款 行政版 8座', range: 510, battery: 76.5, motor: 110, curb: 2035, price: '18.99万', rim: 15, tireW: 195, aspect: 70, chargePeak: 76, chargeMinutes: 42, chargeFrom: 15, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '瑞风E3 液冷精英版', version: '2025款 液冷精英版', range: 450, battery: 76.5, motor: 130, curb: 2035, price: '16.49万', rim: 15, tireW: 195, aspect: 70, chargePeak: 168, chargeMinutes: 36, chargeFrom: 15, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '瑞风E3 液冷尊享版', version: '2025款 液冷尊享版', range: 450, battery: 76.5, motor: 130, curb: 2035, price: '16.99万', rim: 15, tireW: 195, aspect: 70, chargePeak: 168, chargeMinutes: 36, chargeFrom: 15, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '瑞风E3 液冷行政版', version: '2025款 液冷行政版', range: 450, battery: 76.5, motor: 130, curb: 2035, price: '19.99万', rim: 15, tireW: 195, aspect: 70, chargePeak: 168, chargeMinutes: 36, chargeFrom: 15, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '瑞风E3 商贸精英版', version: '2024款  商贸精英版', range: 252, battery: 41.86, motor: 130, curb: 1860, price: '13.99万', rim: 15, tireW: 195, aspect: 70, chargePeak: 92, chargeMinutes: 42, chargeFrom: 15, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '瑞风E3 商贸尊享版', version: '2024款  商贸尊享版', range: 252, battery: 41.86, motor: 130, curb: 1860, price: '14.79万', rim: 15, tireW: 195, aspect: 70, chargePeak: 92, chargeMinutes: 42, chargeFrom: 15, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '瑞风E3 精英版', version: '2024款 精英版', range: 415, battery: 70.56, motor: 130, curb: 2080, price: '17.48万', rim: 15, tireW: 195, aspect: 70, chargePeak: 155, chargeMinutes: 60, chargeFrom: 15, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '瑞风E3 换电精英版', version: '2023款 换电精英版', range: 332, battery: 59.08, motor: 130, curb: 1970, price: '17.48万', rim: 15, tireW: 195, aspect: 70, chargePeak: 130, chargeMinutes: 78, chargeFrom: 15, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '瑞风E3 尊享版', version: '2023款 尊享版', range: 415, battery: 70.56, motor: 130, curb: 2080, price: '17.98万', rim: 15, tireW: 195, aspect: 70, chargePeak: 155, chargeMinutes: 60, chargeFrom: 15, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '瑞风E3 换电尊享版', version: '2023款 换电尊享版', range: 332, battery: 59.08, motor: 130, curb: 1970, price: '17.98万', rim: 15, tireW: 195, aspect: 70, chargePeak: 130, chargeMinutes: 78, chargeFrom: 15, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '瑞风E3 公务版', version: '2022款 公务版', range: 415, battery: 75.2, motor: 150, curb: 2160, price: '18.98万', rim: 15, tireW: 195, aspect: 70, chargePeak: 165, chargeMinutes: 60, chargeFrom: 15, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '瑞风E3 行政版', version: '2022款 行政版', range: 415, battery: 75.2, motor: 150, curb: 2160, price: '20.88万', rim: 15, tireW: 195, aspect: 70, chargePeak: 165, chargeMinutes: 60, chargeFrom: 15, chargeTo: 80, taper: 0.96, btype: 'lfp' }
+    ],
+    '享界V8': [
+      { name: '享界V8 纯电 Ultra 后驱 120kWh', version: '2026款 纯电 Ultra 后驱 120kWh', range: 830, battery: 120, motor: 227, curb: 2760, price: '38.98万', rim: 19, tireW: 255, aspect: 55, chargePeak: 360, chargeMinutes: 15, chargeFrom: 20, chargeTo: 80, taper: 1.04, btype: 'nmc' },
+      { name: '享界V8 纯电 Ultra+ 四驱 120kWh', version: '2026款 纯电 Ultra+ 四驱 120kWh', range: 775, battery: 120, motor: 387, curb: 2895, price: '42.98万', rim: 19, tireW: 255, aspect: 55, chargePeak: 360, chargeMinutes: 15, chargeFrom: 20, chargeTo: 80, taper: 1.04, btype: 'nmc' }
+    ],
+    '锐胜王牌M7新能源': [
+      { name: '锐胜王牌M7新能源 340KM 舒适型 7座', version: '2026款 340KM 舒适型 7座', range: 340, battery: 50, motor: 100, curb: 1870, price: '9.98万', rim: 17, tireW: 215, aspect: 60, chargePeak: 110, chargeMinutes: 18, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '锐胜王牌M7新能源 340KM中级营运7座', version: '2026款 340KM中级营运7座', range: 340, battery: 50, motor: 100, curb: 1870, price: '12.68万', rim: 17, tireW: 215, aspect: 60, chargePeak: 110, chargeMinutes: 18, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '锐胜王牌M7新能源 340KM中级营运8座', version: '2026款 340KM中级营运8座', range: 340, battery: 50, motor: 100, curb: 1870, price: '12.98万', rim: 17, tireW: 215, aspect: 60, chargePeak: 110, chargeMinutes: 18, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '锐胜王牌M7新能源 340KM中级营运9座', version: '2026款 340KM中级营运9座', range: 340, battery: 50, motor: 100, curb: 1870, price: '12.98万', rim: 17, tireW: 215, aspect: 60, chargePeak: 110, chargeMinutes: 18, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '锐胜王牌M7新能源 420KM 尊贵型 7座 120kW', version: '2026款 420KM 尊贵型 7座 120kW', range: 420, battery: 66, motor: 120, curb: 2060, price: '14.68万', rim: 17, tireW: 215, aspect: 60, chargePeak: 145, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '锐胜王牌M7新能源 420KM 尊贵型 9座 120kW', version: '2026款 420KM 尊贵型 9座 120kW', range: 420, battery: 66, motor: 120, curb: 2060, price: '14.98万', rim: 17, tireW: 215, aspect: 60, chargePeak: 145, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '锐胜王牌M7新能源 420KM 中级营运 7座', version: '2026款 420KM 中级营运 7座', range: 420, battery: 66, motor: 120, curb: 2060, price: '15.68万', rim: 17, tireW: 215, aspect: 60, chargePeak: 145, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '锐胜王牌M7新能源 420KM 中级营运 8座', version: '2026款 420KM 中级营运 8座', range: 420, battery: 66, motor: 120, curb: 2060, price: '15.98万', rim: 17, tireW: 215, aspect: 60, chargePeak: 145, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '锐胜王牌M7新能源 420KM 中级营运 9座', version: '2026款 420KM 中级营运 9座', range: 420, battery: 66, motor: 120, curb: 2060, price: '15.98万', rim: 17, tireW: 215, aspect: 60, chargePeak: 145, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '锐胜王牌M7新能源 505KM 旗舰型 9座', version: '2026款 505KM 旗舰型 9座', range: 505, battery: 81, motor: 170, curb: 2210, price: '16.98万', rim: 17, tireW: 215, aspect: 60, chargePeak: 178, chargeMinutes: 50, chargeFrom: 20, chargeTo: 90, taper: 0.96, btype: 'lfp' },
+      { name: '锐胜王牌M7新能源 505KM 中级营运 7座', version: '2026款 505KM 中级营运 7座', range: 505, battery: 81, motor: 170, curb: 2210, price: '17.68万', rim: 17, tireW: 215, aspect: 60, chargePeak: 178, chargeMinutes: 50, chargeFrom: 20, chargeTo: 90, taper: 0.96, btype: 'lfp' },
+      { name: '锐胜王牌M7新能源 505KM 中级营运 9座', version: '2026款 505KM 中级营运 9座', range: 505, battery: 81, motor: 170, curb: 2210, price: '17.98万', rim: 17, tireW: 215, aspect: 60, chargePeak: 178, chargeMinutes: 50, chargeFrom: 20, chargeTo: 90, taper: 0.96, btype: 'lfp' },
+      { name: '锐胜王牌M7新能源 505KM 高级营运 7座', version: '2026款 505KM 高级营运 7座', range: 505, battery: 81, motor: 170, curb: 2210, price: '18.18万', rim: 17, tireW: 215, aspect: 60, chargePeak: 178, chargeMinutes: 50, chargeFrom: 20, chargeTo: 90, taper: 0.96, btype: 'lfp' },
+      { name: '锐胜王牌M7新能源 505KM 高级营运 9座', version: '2026款 505KM 高级营运 9座', range: 505, battery: 81, motor: 170, curb: 2210, price: '18.48万', rim: 17, tireW: 215, aspect: 60, chargePeak: 178, chargeMinutes: 50, chargeFrom: 20, chargeTo: 90, taper: 0.96, btype: 'lfp' },
+      { name: '锐胜王牌M7新能源 505KM 中级营运 客运版 7座', version: '2026款 505KM 中级营运 客运版 7座', range: 505, battery: 81, motor: 170, curb: 2210, price: '18.68万', rim: 17, tireW: 215, aspect: 60, chargePeak: 178, chargeMinutes: 48, chargeFrom: 20, chargeTo: 90, taper: 0.96, btype: 'lfp' },
+      { name: '锐胜王牌M7新能源 505KM 中级营运 客运版 9座', version: '2026款 505KM 中级营运 客运版 9座', range: 505, battery: 81, motor: 170, curb: 2210, price: '18.98万', rim: 17, tireW: 215, aspect: 60, chargePeak: 178, chargeMinutes: 48, chargeFrom: 20, chargeTo: 90, taper: 0.96, btype: 'lfp' },
+      { name: '锐胜王牌M7新能源 换电版 350KM 尊贵型 7座（车电分离）', version: '2026款 换电版 350KM 尊贵型 7座（车电分离）', range: 350, battery: 56, motor: 202, curb: 2093, price: '9.58万', rim: 17, tireW: 215, aspect: 60, chargePeak: 123, chargeMinutes: 25, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '锐胜王牌M7新能源 换电版 350KM 尊贵型 7座', version: '2026款 换电版 350KM 尊贵型 7座', range: 350, battery: 56, motor: 202, curb: 2093, price: '13.58万', rim: 17, tireW: 215, aspect: 60, chargePeak: 123, chargeMinutes: 25, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '锐胜王牌M7新能源 换电版 350KM 尊贵型 9座', version: '2026款 换电版 350KM 尊贵型 9座', range: 350, battery: 56, motor: 202, curb: 2093, price: '13.88万', rim: 17, tireW: 215, aspect: 60, chargePeak: 123, chargeMinutes: 25, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '锐胜王牌M7新能源 420KM 尊贵型 7座 202kW', version: '2026款 420KM 尊贵型 7座 202kW', range: 420, battery: 66, motor: 202, curb: 2060, price: '14.68万', rim: 17, tireW: 215, aspect: 60, chargePeak: 145, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '锐胜王牌M7新能源 420KM 尊贵型 9座 202kW', version: '2026款 420KM 尊贵型 9座 202kW', range: 420, battery: 66, motor: 202, curb: 2060, price: '14.98万', rim: 17, tireW: 215, aspect: 60, chargePeak: 145, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '锐胜王牌M7新能源 换电版 350KM 中级营运 7座', version: '2026款 换电版 350KM 中级营运 7座', range: 350, battery: 56, motor: 202, curb: 2093, price: '15.08万', rim: 17, tireW: 215, aspect: 60, chargePeak: 123, chargeMinutes: 25, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '锐胜王牌M7新能源 换电版 350KM 中级营运 8座', version: '2026款 换电版 350KM 中级营运 8座', range: 350, battery: 56, motor: 202, curb: 2093, price: '15.38万', rim: 17, tireW: 215, aspect: 60, chargePeak: 123, chargeMinutes: 25, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '锐胜王牌M7新能源 换电版 350KM 中级营运 9座', version: '2026款 换电版 350KM 中级营运 9座', range: 350, battery: 56, motor: 202, curb: 2093, price: '15.38万', rim: 17, tireW: 215, aspect: 60, chargePeak: 123, chargeMinutes: 25, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '锐胜王牌M7新能源 420KM 高级营运 7座', version: '2026款 420KM 高级营运 7座', range: 420, battery: 66, motor: 202, curb: 2060, price: '16.18万', rim: 17, tireW: 215, aspect: 60, chargePeak: 145, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '锐胜王牌M7新能源 420KM 高级营运 8座', version: '2026款 420KM 高级营运 8座', range: 420, battery: 66, motor: 202, curb: 2060, price: '16.48万', rim: 17, tireW: 215, aspect: 60, chargePeak: 145, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '锐胜王牌M7新能源 420KM 高级营运 9座', version: '2026款 420KM 高级营运 9座', range: 420, battery: 66, motor: 202, curb: 2060, price: '16.48万', rim: 17, tireW: 215, aspect: 60, chargePeak: 145, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '锐胜王牌M7新能源 420KM 商务型 7座', version: '2026款 420KM 商务型 7座', range: 420, battery: 66, motor: 202, curb: 2060, price: '18.68万', rim: 17, tireW: 215, aspect: 60, chargePeak: 145, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '锐胜王牌M7新能源 420KM 商务型 9座', version: '2026款 420KM 商务型 9座', range: 420, battery: 66, motor: 202, curb: 2060, price: '18.98万', rim: 17, tireW: 215, aspect: 60, chargePeak: 145, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '锐胜王牌M7新能源 270KM 创业版 7座', version: '2025款 270KM 创业版 7座', range: 270, battery: 41.47, motor: 60, curb: 1745, price: '8.58万', rim: 16, tireW: 205, aspect: 65, chargePeak: 91, chargeMinutes: 54, chargeFrom: 20, chargeTo: 90, taper: 0.96, btype: 'lfp' },
+      { name: '锐胜王牌M7新能源 270KM 创业版 6座', version: '2025款 270KM 创业版 6座', range: 270, battery: 41.47, motor: 60, curb: 1745, price: '8.58万', rim: 16, tireW: 205, aspect: 65, chargePeak: 91, chargeMinutes: 54, chargeFrom: 20, chargeTo: 90, taper: 0.96, btype: 'lfp' },
+      { name: '锐胜王牌M7新能源 365KM 创业版 7座', version: '2025款 365KM 创业版 7座', range: 365, battery: 56, motor: 60, curb: 1895, price: '9.98万', rim: 16, tireW: 205, aspect: 65, chargePeak: 123, chargeMinutes: 54, chargeFrom: 20, chargeTo: 90, taper: 0.96, btype: 'lfp' },
+      { name: '锐胜王牌M7新能源 365KM 创富版 7座', version: '2025款 365KM 创富版 7座', range: 365, battery: 56, motor: 60, curb: 1895, price: '10.98万', rim: 16, tireW: 205, aspect: 65, chargePeak: 123, chargeMinutes: 54, chargeFrom: 20, chargeTo: 90, taper: 0.96, btype: 'lfp' },
+      { name: '锐胜王牌M7新能源 505KM 至尊版 7座', version: '2025款 505KM 至尊版 7座', range: 505, battery: 81, motor: 170, curb: 2210, price: '24.98万', rim: 17, tireW: 215, aspect: 60, chargePeak: 178, chargeMinutes: 50, chargeFrom: 20, chargeTo: 90, taper: 0.96, btype: 'lfp' },
+      { name: '锐胜王牌M7新能源 242KM 创富版 2座', version: '2025款 242KM 创富版 2座', range: 242, battery: 41.47, motor: 60, curb: 1700, price: '8.28万', rim: 16, tireW: 215, aspect: 65, chargePeak: 91, chargeMinutes: 54, chargeFrom: 20, chargeTo: 90, taper: 0.96, btype: 'lfp' },
+      { name: '锐胜王牌M7新能源 365KM 创业版 6座', version: '2025款 365KM 创业版 6座', range: 365, battery: 56, motor: 60, curb: 1895, price: '9.98万', rim: 16, tireW: 205, aspect: 65, chargePeak: 123, chargeMinutes: 54, chargeFrom: 20, chargeTo: 90, taper: 0.96, btype: 'lfp' },
+      { name: '锐胜王牌M7新能源 320KM 豪华型 7座', version: '2025款 320KM 豪华型 7座', range: 320, battery: 50, motor: 60, curb: 1880, price: '12.98万', rim: 16, tireW: 205, aspect: 65, chargePeak: 110, chargeMinutes: 45, chargeFrom: 20, chargeTo: 90, taper: 0.96, btype: 'lfp' },
+      { name: '锐胜王牌M7新能源 320KM 豪华型 9座', version: '2025款 320KM 豪华型 9座', range: 320, battery: 50, motor: 60, curb: 1880, price: '13.28万', rim: 16, tireW: 205, aspect: 65, chargePeak: 110, chargeMinutes: 45, chargeFrom: 20, chargeTo: 90, taper: 0.96, btype: 'lfp' },
+      { name: '锐胜王牌M7新能源 320KM 豪华型中级营运 7座', version: '2025款 320KM 豪华型中级营运 7座', range: 320, battery: 50, motor: 60, curb: 1880, price: '13.98万', rim: 16, tireW: 205, aspect: 65, chargePeak: 110, chargeMinutes: 45, chargeFrom: 20, chargeTo: 90, taper: 0.96, btype: 'lfp' },
+      { name: '锐胜王牌M7新能源 长轴·行业版鹏辉7座 41.47kWh', version: '2025款 长轴·行业版鹏辉7座 41.47kWh', range: 270, battery: 41.47, motor: 60, curb: 1745, price: '13.98万', rim: 16, tireW: 205, aspect: 65, chargePeak: 91, chargeMinutes: 54, chargeFrom: 20, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '锐胜王牌M7新能源 320KM 豪华型中级营运 8座', version: '2025款 320KM 豪华型中级营运 8座', range: 320, battery: 50, motor: 60, curb: 1880, price: '14.28万', rim: 16, tireW: 205, aspect: 65, chargePeak: 110, chargeMinutes: 45, chargeFrom: 20, chargeTo: 90, taper: 0.96, btype: 'lfp' },
+      { name: '锐胜王牌M7新能源 320KM 豪华型中级营运 9座', version: '2025款 320KM 豪华型中级营运 9座', range: 320, battery: 50, motor: 60, curb: 1880, price: '14.28万', rim: 16, tireW: 205, aspect: 65, chargePeak: 110, chargeMinutes: 45, chargeFrom: 20, chargeTo: 90, taper: 0.96, btype: 'lfp' },
+      { name: '锐胜王牌M7新能源 401KM 豪华型 7座', version: '2025款 401KM 豪华型 7座', range: 401, battery: 65, motor: 90, curb: 2060, price: '14.98万', rim: 16, tireW: 215, aspect: 65, chargePeak: 143, chargeMinutes: 60, chargeFrom: 0, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '锐胜王牌M7新能源 401KM 尊贵型 7座', version: '2025款 401KM 尊贵型 7座', range: 401, battery: 65, motor: 90, curb: 2060, price: '15.98万', rim: 17, tireW: 215, aspect: 60, chargePeak: 143, chargeMinutes: 60, chargeFrom: 0, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '锐胜王牌M7新能源 401KM 尊贵型 9座', version: '2025款 401KM 尊贵型 9座', range: 401, battery: 65, motor: 90, curb: 2060, price: '16.28万', rim: 17, tireW: 215, aspect: 60, chargePeak: 143, chargeMinutes: 60, chargeFrom: 0, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '锐胜王牌M7新能源 401KM 尊贵型中级营运 7座', version: '2025款 401KM 尊贵型中级营运 7座', range: 401, battery: 65, motor: 90, curb: 2060, price: '16.98万', rim: 17, tireW: 215, aspect: 60, chargePeak: 143, chargeMinutes: 60, chargeFrom: 0, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '锐胜王牌M7新能源 401KM 尊贵型中级营运 8座', version: '2025款 401KM 尊贵型中级营运 8座', range: 401, battery: 65, motor: 90, curb: 2060, price: '17.28万', rim: 17, tireW: 215, aspect: 60, chargePeak: 143, chargeMinutes: 60, chargeFrom: 0, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '锐胜王牌M7新能源 401KM 尊贵型中级营运 9座', version: '2025款 401KM 尊贵型中级营运 9座', range: 401, battery: 65, motor: 90, curb: 2060, price: '17.28万', rim: 17, tireW: 215, aspect: 60, chargePeak: 143, chargeMinutes: 60, chargeFrom: 0, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '锐胜王牌M7新能源 505KM 尊贵型 7座', version: '2025款 505KM 尊贵型 7座', range: 505, battery: 81, motor: 170, curb: 2210, price: '17.98万', rim: 17, tireW: 215, aspect: 60, chargePeak: 178, chargeMinutes: 50, chargeFrom: 20, chargeTo: 90, taper: 0.96, btype: 'lfp' },
+      { name: '锐胜王牌M7新能源 505KM 尊贵型 9座', version: '2025款 505KM 尊贵型 9座', range: 505, battery: 81, motor: 170, curb: 2210, price: '18.28万', rim: 17, tireW: 215, aspect: 60, chargePeak: 178, chargeMinutes: 50, chargeFrom: 20, chargeTo: 90, taper: 0.96, btype: 'lfp' },
+      { name: '锐胜王牌M7新能源 401KM 商务版 7座', version: '2025款 401KM 商务版 7座', range: 401, battery: 65, motor: 90, curb: 2060, price: '18.38万', rim: 17, tireW: 215, aspect: 60, chargePeak: 143, chargeMinutes: 60, chargeFrom: 0, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '锐胜王牌M7新能源 401KM 商务版 9座', version: '2025款 401KM 商务版 9座', range: 401, battery: 65, motor: 90, curb: 2060, price: '18.68万', rim: 17, tireW: 215, aspect: 60, chargePeak: 143, chargeMinutes: 60, chargeFrom: 0, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '锐胜王牌M7新能源 505KM 尊贵型中级营运 7座', version: '2025款 505KM 尊贵型中级营运 7座', range: 505, battery: 81, motor: 170, curb: 2210, price: '18.98万', rim: 17, tireW: 215, aspect: 60, chargePeak: 178, chargeMinutes: 50, chargeFrom: 20, chargeTo: 90, taper: 0.96, btype: 'lfp' },
+      { name: '锐胜王牌M7新能源 505KM 尊贵型中级营运 9座', version: '2025款 505KM 尊贵型中级营运 9座', range: 505, battery: 81, motor: 170, curb: 2210, price: '19.28万', rim: 17, tireW: 215, aspect: 60, chargePeak: 178, chargeMinutes: 50, chargeFrom: 20, chargeTo: 90, taper: 0.96, btype: 'lfp' },
+      { name: '锐胜王牌M7新能源 505KM 尊贵型高级营运 7座', version: '2025款 505KM 尊贵型高级营运 7座', range: 505, battery: 81, motor: 170, curb: 2210, price: '19.98万', rim: 17, tireW: 215, aspect: 60, chargePeak: 178, chargeMinutes: 50, chargeFrom: 20, chargeTo: 90, taper: 0.96, btype: 'lfp' },
+      { name: '锐胜王牌M7新能源 505KM 尊贵型高级营运 9座', version: '2025款 505KM 尊贵型高级营运 9座', range: 505, battery: 81, motor: 170, curb: 2210, price: '20.28万', rim: 17, tireW: 215, aspect: 60, chargePeak: 178, chargeMinutes: 50, chargeFrom: 20, chargeTo: 90, taper: 0.96, btype: 'lfp' },
+      { name: '锐胜王牌M7新能源 长轴·创享版国轩7座 65kWh', version: '2023款 长轴·创享版国轩7座 65kWh', range: 401, battery: 65, motor: 90, curb: 2060, price: '15.98万', rim: 16, tireW: 205, aspect: 65, chargePeak: 143, chargeMinutes: 51, chargeFrom: 0, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '锐胜王牌M7新能源 长轴·豪华营运版国轩7座 65kWh', version: '2023款 长轴·豪华营运版国轩7座 65kWh', range: 401, battery: 65, motor: 90, curb: 2060, price: '16.98万', rim: 16, tireW: 215, aspect: 65, chargePeak: 143, chargeMinutes: 51, chargeFrom: 0, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '锐胜王牌M7新能源 长轴·豪华营运版国轩9座 65kWh', version: '2023款 长轴·豪华营运版国轩9座 65kWh', range: 401, battery: 65, motor: 90, curb: 2060, price: '17.28万', rim: 16, tireW: 205, aspect: 65, chargePeak: 143, chargeMinutes: 51, chargeFrom: 0, chargeTo: 80, taper: 0.96, btype: 'lfp' }
+    ],
+    '大家7': [
+      { name: '大家7 舒享版', version: '2027款 舒享版', range: 570, battery: 85, motor: 180, curb: 2300, price: '19.48万', rim: 18, tireW: 225, aspect: 55, chargePeak: 255, chargeMinutes: 36, chargeFrom: 0, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '大家7 尊享版', version: '2027款 尊享版', range: 570, battery: 85, motor: 180, curb: 2300, price: '19.98万', rim: 18, tireW: 225, aspect: 55, chargePeak: 255, chargeMinutes: 36, chargeFrom: 0, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '大家7 政企版', version: '2027款 政企版', range: 570, battery: 85, motor: 180, curb: 2335, price: '21.18万', rim: 18, tireW: 225, aspect: 55, chargePeak: 255, chargeMinutes: 36, chargeFrom: 0, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '大家7 527km 草原长续航版', version: '2025款 527km 草原长续航版', range: 527, battery: 77, motor: 180, curb: 2220, price: '21.98万', rim: 18, tireW: 225, aspect: 55, chargePeak: 231, chargeMinutes: 16.1, chargeFrom: 30, chargeTo: 80, taper: 1.04, btype: 'nmc' },
+      { name: '大家7 改款 527km 草原长续航版', version: '2025款 改款 527km 草原长续航版', range: 527, battery: 77, motor: 180, curb: 2220, price: '21.98万', rim: 18, tireW: 225, aspect: 55, chargePeak: 231, chargeMinutes: 16.1, chargeFrom: 30, chargeTo: 80, taper: 1.04, btype: 'nmc' },
+      { name: '大家7 527km 森林长续航版', version: '2025款 527km 森林长续航版', range: 527, battery: 77, motor: 180, curb: 2220, price: '23.98万', rim: 18, tireW: 225, aspect: 55, chargePeak: 231, chargeMinutes: 16.1, chargeFrom: 30, chargeTo: 80, taper: 1.04, btype: 'nmc' },
+      { name: '大家7 改款 527km 森林长续航版', version: '2025款 改款 527km 森林长续航版', range: 527, battery: 77, motor: 180, curb: 2220, price: '23.98万', rim: 18, tireW: 225, aspect: 55, chargePeak: 231, chargeMinutes: 16.1, chargeFrom: 30, chargeTo: 80, taper: 1.04, btype: 'nmc' }
+    ],
+    '唐L EV': [
+      { name: '唐L EV EV 670KM激光雷达旗舰型', version: '2025款 EV 670KM激光雷达旗舰型', range: 670, battery: 100.5, motor: 500, curb: 2675, price: '25.98万', rim: 20, tireW: 255, aspect: 50, chargePeak: 1000, chargeMinutes: 6, chargeFrom: 10, chargeTo: 70, taper: 0.96, btype: 'lfp' },
+      { name: '唐L EV EV 600KM四驱激光雷达旗舰型', version: '2025款 EV 600KM四驱激光雷达旗舰型', range: 600, battery: 100.5, motor: 810, curb: 2882, price: '28.98万', rim: 21, tireW: 265, aspect: 45, chargePeak: 1000, chargeMinutes: 6, chargeFrom: 10, chargeTo: 70, taper: 0.96, btype: 'lfp' }
+    ],
+    '腾势N8': [
+      { name: '腾势N8 纯电 尊荣型', version: '2026款 纯电 尊荣型', range: 800, battery: 105.79, motor: 320, curb: 2725, price: '26.99万', rim: 20, tireW: 255, aspect: 50, chargePeak: 1000, chargeMinutes: 9, chargeFrom: 10, chargeTo: 97, taper: 0.96, btype: 'lfp' },
+      { name: '腾势N8 纯电 易三方尊荣型', version: '2026款 纯电 易三方尊荣型', range: 840, battery: 130.15, motor: 890, curb: 2995, price: '30.99万', rim: 21, tireW: 265, aspect: 45, chargePeak: 1000, chargeMinutes: 9, chargeFrom: 10, chargeTo: 97, taper: 0.96, btype: 'lfp' },
+      { name: '腾势N8 纯电 易三方旗舰型', version: '2026款 纯电 易三方旗舰型', range: 840, battery: 130.15, motor: 890, curb: 2995, price: '32.99万', rim: 21, tireW: 265, aspect: 45, chargePeak: 1000, chargeMinutes: 9, chargeFrom: 10, chargeTo: 97, taper: 0.96, btype: 'lfp' }
     ]
   };
   Object.keys(VARIANT_TRIMS).forEach(baseName => {
@@ -5945,10 +6703,7 @@ body.lib-pop-open{overflow:hidden}
       b.onclick = () => { selectDockCategory(k); };
       tabs.appendChild(b);
     });
-    const label = $('#libPopCarLabel');
     const curP = VL.PRESETS[state.preset], curBase = curP ? (curP.baseId || state.preset) : null;
-    const grp = tree[libGroup];
-    if (label) label.textContent = grp.name + ' · 全部车型';
     const ids = sortedModelIds(libGroup);
     let html = '<div class="dock-sec-chips">';
     ids.forEach(id => {
@@ -6034,19 +6789,12 @@ body.lib-pop-open{overflow:hidden}
     renderLibrary();
   }
   function syncLibCatLabel() {
-    const cn = $('#libCatName'), car = $('#libCarName'), lab = $('#libPopCarLabel');
+    const cn = $('#libCatName'), car = $('#libCarName');
     const g = VL.LIB_TREE[libGroup]; if (!g) return;
     if (cn) cn.textContent = g.name;
     let p = null;
     try { p = VL.PRESETS[state.preset] || (VL.DEFAULT_ID ? VL.PRESETS[VL.DEFAULT_ID] : null); } catch (e) { p = null; }
     if (car) car.textContent = fullTrimName(p);
-    if (lab) {
-      if (document.querySelector('#libPop.show')) lab.textContent = g.name + ' · 全部车型';
-      else {
-        const seg = g.segments.find(s => s.id === libSeg[libGroup]) || g.segments[0];
-        if (seg) lab.textContent = seg.name;
-      }
-    }
   }
   // 鼠标按住拖拽平移车型列表（触屏保留原生滑动），并把纵向滚轮在不可纵滚时转为横向
   function enableDragScroll(el) {
