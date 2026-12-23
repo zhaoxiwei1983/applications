@@ -2110,6 +2110,57 @@ body.lib-pop-open{overflow:hidden}
       </div>
     </div>
 
+    <!-- ============ F 行程规划 ============ -->
+    <section class="block" id="secTrip">
+      <div class="block-head"><h2>行程规划</h2></div>
+      <div class="card trip-card">
+        <div class="trip-grid">
+          <div class="trip-form">
+            <div class="sub-label">路线</div>
+            <div class="trip-loc-row"><span class="tl-dot start"></span><input id="tripStart" value="我的位置" placeholder="起点（城市 / 地址）" autocomplete="off"></div>
+            <div id="tripWaypoints"></div>
+            <div class="trip-loc-row"><span class="tl-dot end"></span><input id="tripEnd" value="" placeholder="终点（城市 / 地址）" autocomplete="off"></div>
+            <div class="trip-add-row">
+              <button class="btn-line" id="tripAddWaypoint">＋ 添加途经点</button>
+              <button class="btn-line" id="tripAddCharger">＋ 添加充电站</button>
+            </div>
+            <div class="trip-btn-row">
+              <button class="btn-dark" id="tripPlanBtn">开始规划</button>
+              <button class="btn-line" id="tripPlanChargers" type="button" aria-pressed="false">规划沿途充电站</button>
+              <span class="trip-status" id="tripStatus">正在准备路线数据…</span>
+            </div>
+            <div class="fold trip-charge-fold" data-fold="trip-charge">
+              <button class="fold-head" type="button" aria-expanded="false">
+                <span class="fold-title">电量与充电</span>
+                <span class="fold-sum" data-fold-sum="trip-charge"></span>
+                <span class="fold-chev"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.2 4.2 6 8l3.8-3.8"/></svg></span>
+              </button>
+              <div class="fold-body">
+                <div class="trip-fields">
+                  <label class="trip-field"><span>出发时间</span><b><input id="tripDepart" type="datetime-local" class="dt"></b></label>
+                  <label class="trip-field"><span>出发电量</span><b><input id="tripSocStart" type="number" value="100" min="5" max="100" step="1">%</b></label>
+                  <label class="trip-field"><span>预留电量（低于即找桩）</span><b><input id="tripSocReserve" type="number" value="10" min="5" max="50" step="1">%</b></label>
+                  <label class="trip-field"><span>充电到</span><b><input id="tripSocCharge" type="number" value="100" min="40" max="100" step="1">%</b></label>
+                  <label class="trip-field trip-field-pref" id="tripChargePrefField"><span>充电站偏好</span><b class="trip-seg" id="tripChargePref"><button type="button" data-value="time" class="on">时间优先</button><button type="button" data-value="cost">费用优先</button></b></label>
+                </div>
+                <div class="trip-hint" id="tripChargeHint">默认只规划行驶路线，不自动添加充电站；需要时点击「规划沿途充电站」。<b>时间优先</b>比较进站往返路程时间 + 充电时间；<b>费用优先</b>按充电电价 × 电网取电度数比较。搜索范围为沿途 30 km，含需要下高速的站点，进站 / 出站绕行里程与时间会重新进入高德路线并计入总行程。</div>
+              </div>
+            </div>
+          </div>
+          <div class="trip-map-col">
+            <div class="trip-map-wrap">
+              <canvas id="tripMap"></canvas>
+              <div class="trip-map-zoom"><button id="mapZoomIn" title="放大" aria-label="放大">+</button><button id="mapZoomOut" title="缩小" aria-label="缩小">−</button><button id="mapZoomReset" title="复位" aria-label="复位">⟲</button></div>
+              <div class="trip-map-badge" id="tripMapBadge">地图 © OpenStreetMap</div>
+              <div class="trip-map-legend"><span><i class="lg-route"></i>路线</span><span><i class="lg-charge"></i>充电站</span><span><i class="lg-end"></i>起终点</span></div>
+            </div>
+            <div class="trip-map-places" id="tripMapPlaces"></div>
+          </div>
+        </div>
+        <div class="trip-results" id="tripResults"></div>
+      </div>
+    </section>
+
     <!-- ============ A 车型与外观 ============ -->
     <section class="block" id="secModel">
       <div class="block-head">
@@ -2438,57 +2489,6 @@ body.lib-pop-open{overflow:hidden}
             <div class="pcard derived-box" id="aeroDerived"></div>
           </div>
         </div>
-      </div>
-    </section>
-
-    <!-- ============ F 行程规划 ============ -->
-    <section class="block" id="secTrip">
-      <div class="block-head"><h2>行程规划</h2></div>
-      <div class="card trip-card">
-        <div class="trip-grid">
-          <div class="trip-form">
-            <div class="sub-label">路线</div>
-            <div class="trip-loc-row"><span class="tl-dot start"></span><input id="tripStart" value="我的位置" placeholder="起点（城市 / 地址）" autocomplete="off"></div>
-            <div id="tripWaypoints"></div>
-            <div class="trip-loc-row"><span class="tl-dot end"></span><input id="tripEnd" value="" placeholder="终点（城市 / 地址）" autocomplete="off"></div>
-            <div class="trip-add-row">
-              <button class="btn-line" id="tripAddWaypoint">＋ 添加途经点</button>
-              <button class="btn-line" id="tripAddCharger">＋ 添加充电站</button>
-            </div>
-            <div class="trip-btn-row">
-              <button class="btn-dark" id="tripPlanBtn">开始规划</button>
-              <button class="btn-line" id="tripPlanChargers" type="button" aria-pressed="false">规划沿途充电站</button>
-              <span class="trip-status" id="tripStatus">正在准备路线数据…</span>
-            </div>
-            <div class="fold trip-charge-fold" data-fold="trip-charge">
-              <button class="fold-head" type="button" aria-expanded="false">
-                <span class="fold-title">电量与充电</span>
-                <span class="fold-sum" data-fold-sum="trip-charge"></span>
-                <span class="fold-chev"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.2 4.2 6 8l3.8-3.8"/></svg></span>
-              </button>
-              <div class="fold-body">
-                <div class="trip-fields">
-                  <label class="trip-field"><span>出发时间</span><b><input id="tripDepart" type="datetime-local" class="dt"></b></label>
-                  <label class="trip-field"><span>出发电量</span><b><input id="tripSocStart" type="number" value="100" min="5" max="100" step="1">%</b></label>
-                  <label class="trip-field"><span>预留电量（低于即找桩）</span><b><input id="tripSocReserve" type="number" value="10" min="5" max="50" step="1">%</b></label>
-                  <label class="trip-field"><span>充电到</span><b><input id="tripSocCharge" type="number" value="100" min="40" max="100" step="1">%</b></label>
-                  <label class="trip-field trip-field-pref" id="tripChargePrefField"><span>充电站偏好</span><b class="trip-seg" id="tripChargePref"><button type="button" data-value="time" class="on">时间优先</button><button type="button" data-value="cost">费用优先</button></b></label>
-                </div>
-                <div class="trip-hint" id="tripChargeHint">默认只规划行驶路线，不自动添加充电站；需要时点击「规划沿途充电站」。<b>时间优先</b>比较进站往返路程时间 + 充电时间；<b>费用优先</b>按充电电价 × 电网取电度数比较。搜索范围为沿途 30 km，含需要下高速的站点，进站 / 出站绕行里程与时间会重新进入高德路线并计入总行程。</div>
-              </div>
-            </div>
-          </div>
-          <div class="trip-map-col">
-            <div class="trip-map-wrap">
-              <canvas id="tripMap"></canvas>
-              <div class="trip-map-zoom"><button id="mapZoomIn" title="放大" aria-label="放大">+</button><button id="mapZoomOut" title="缩小" aria-label="缩小">−</button><button id="mapZoomReset" title="复位" aria-label="复位">⟲</button></div>
-              <div class="trip-map-badge" id="tripMapBadge">地图 © OpenStreetMap</div>
-              <div class="trip-map-legend"><span><i class="lg-route"></i>路线</span><span><i class="lg-charge"></i>充电站</span><span><i class="lg-end"></i>起终点</span></div>
-            </div>
-            <div class="trip-map-places" id="tripMapPlaces"></div>
-          </div>
-        </div>
-        <div class="trip-results" id="tripResults"></div>
       </div>
     </section>
 
