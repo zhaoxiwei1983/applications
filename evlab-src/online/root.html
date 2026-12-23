@@ -1897,6 +1897,33 @@ body.modal-open{overflow:hidden}
 .lib-trim{font-size:11px;line-height:1.35;padding:5px 10px;border-radius:10px;border:1px solid rgba(27,30,26,.14);background:#fff;color:#3d3f39;cursor:pointer;text-align:left}
 .lib-trim:hover{border-color:rgba(27,30,26,.4)}
 .lib-trim.on{background:#141a17;color:var(--acid);border-color:#141a17;font-weight:700}
+
+/* v5.70：顶部磁吸气泡显示全部车型，点击车型后再选在售款型 */
+.lib-dock.show{transform:none!important}
+#libPop,#libPop.show{position:fixed;top:calc(var(--dock-h,64px) + 8px);left:50%;transform:translateX(-50%);width:min(1120px,94vw);max-width:none;max-height:78vh;display:none;flex-direction:column;align-items:stretch;gap:10px;padding:14px 16px;border:1px solid rgba(27,30,26,.14);border-radius:16px;background:#fff;box-shadow:0 24px 64px rgba(11,14,13,.28);opacity:0;pointer-events:auto;z-index:95;overflow:hidden}
+#libPop.show{display:flex;opacity:1;transform:translateX(-50%)}
+#libPop .lib-pop-label{display:block;font-family:var(--mono);font-size:10px;color:#7a786e;letter-spacing:.04em}
+#libPop #libDockTabs{display:none!important}
+#libPop #libDockChips{display:block;flex:1 1 auto;min-width:0;max-height:calc(78vh - 78px);overflow-y:auto;overflow-x:hidden;padding:2px 4px 4px 2px;gap:0;width:100%}
+.dock-sec{margin:0 0 12px}
+.dock-sec-head{font-family:var(--mono);font-size:10px;color:#6b6a61;margin:0 0 6px;display:flex;justify-content:space-between;gap:8px}
+.dock-sec-head span{color:#9a988d}
+.dock-sec-chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:6px}
+.dock-sec-chips .m-chip{height:28px;padding:0 10px 0 8px;border-radius:14px;font-size:11px;justify-content:flex-start;min-width:0}
+.dock-sec-chips .m-chip b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dock-back{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:11px;color:#3d3f39;margin-bottom:8px;flex-wrap:wrap}
+.dock-back button{height:28px;padding:0 12px;border-radius:14px;border:1px solid rgba(27,30,26,.14);background:#f0ede3;color:#1b1e1a;font-size:11px;cursor:pointer}
+.dock-back b{color:#1b1e1a;font-size:12px}
+.dock-back span{color:#8a887e;margin-left:auto}
+.dock-trim-list{display:flex;flex-wrap:wrap;gap:7px}
+.dock-trim{font-size:12px;line-height:1.35;padding:7px 12px;border-radius:11px;border:1px solid rgba(27,30,26,.14);background:#fff;color:#3d3f39;cursor:pointer;text-align:left}
+.dock-trim:hover{border-color:rgba(27,30,26,.4)}
+.dock-trim.on{background:#141a17;color:var(--acid);border-color:#141a17;font-weight:700}
+@media (max-width:820px){
+  #libPop,#libPop.show{top:calc(var(--dock-h,64px) + 6px);width:calc(100vw - 12px);max-height:82vh;padding:11px 10px;border-radius:14px}
+  #libPop #libDockChips{max-height:calc(82vh - 72px)}
+  .dock-sec-chips{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:5px}
+}
 </style>
 <script src="/assets/cms-runtime.js" defer></script>
 
@@ -3184,6 +3211,7 @@ body.modal-open{overflow:hidden}
     return '';
   };
   const seriesOf = nm => SERIES_OVERRIDE[nm] || ((brandOf(nm) ? brandOf(nm) + '·' : '') + nm);
+  const SIDE_STEP_DATA = { '腾势N8': 'electric', '问界M9': 'electric' };
   VL.PRESETS = {}; VL.SEGMENTS = []; VL.LIB_TREE = { hot: { id: 'hot', name: '热门', segments: [{ id: 'hot', name: '热门参照', ids: ['su7', 'tai7', 'modely', 'mega', 'zeekr009'] }] }, sedan: { id: 'sedan', name: '轿车', segments: [] }, suv: { id: 'suv', name: 'SUV', segments: [] }, mpv: { id: 'mpv', name: 'MPV', segments: [] } };
   let seq = 0;
   YD.forEach(seg => {
@@ -3232,7 +3260,7 @@ body.modal-open{overflow:hidden}
       const displayName = name === 'MG 07' ? 'MG 07 EV' : name;
       const preset = {
         id, name: displayName, baseName: name, series: seriesOf(name), cat: seg.g, segment: seg.s, segId: def.id, rank, sales: sales || 0, price: trd.price || price, note: opts.note || '', paint, tire, batteryType: btype, wheelStyle,
-        cdKnown: cdKnown != null, curbKnown: trd.curb != null || !!known, shape, extras, vehicle, recPressure: pressureBar, tireWidthMM: tireW,
+        cdKnown: cdKnown != null, curbKnown: trd.curb != null || !!known, shape, extras, vehicle, sideStep: SIDE_STEP_DATA[name] || 'none', recPressure: pressureBar, tireWidthMM: tireW,
         version: version, rangeCLTC: rangeCLTC, chargePeakKW: chargePeakKW, chargeTaper: chargeTaper, flash: flash,
         chargeMinutes: trd.chargeMinutes != null ? trd.chargeMinutes : null, chargeFrom: trd.chargeFrom != null ? trd.chargeFrom : null, chargeTo: trd.chargeTo != null ? trd.chargeTo : null,
         cltcCons: trd.cltcCons != null ? trd.cltcCons : null,
@@ -3287,6 +3315,50 @@ body.modal-open{overflow:hidden}
       { name: 'Model 3 后轮驱动版', version: '2027款 后轮驱动版', range: 634, battery: 62.5, motor: 194, curb: 1760, price: '23.55万', rim: 18, tireW: 235, aspect: 45, chargePeak: 170, chargeMinutes: 25, chargeFrom: 20, chargeTo: 80, taper: 1.04, btype: 'lfp' },
       { name: 'Model 3 长续航全轮驱动版', version: '2027款 长续航全轮驱动版', range: 753, battery: 78.4, motor: 370, curb: 1823, price: '28.55万', rim: 18, tireW: 235, aspect: 45, chargePeak: 250, chargeMinutes: 25, chargeFrom: 20, chargeTo: 80, taper: 1.04 },
       { name: 'Model 3 高性能全轮驱动版', version: '2027款 高性能全轮驱动版', range: 670, battery: 78.4, motor: 441, curb: 1851, price: '33.95万', rim: 19, tireW: 235, aspect: 40, chargePeak: 250, chargeMinutes: 25, chargeFrom: 20, chargeTo: 80, taper: 1.04 }
+    ],
+    '小米SU7': [
+      { name: '小米SU7 标准版', version: '2026款 标准版', range: 720, battery: 73, motor: 235, curb: 2055, price: '21.99万', rim: 19, tireW: 245, aspect: 45, chargePeak: 220, chargeMinutes: 20, chargeFrom: 10, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '小米SU7 Max', version: '2026款 Max', range: 835, battery: 101.7, motor: 508, curb: 2280, price: '30.39万', rim: 19, tireW: 245, aspect: 45, chargePeak: 330, chargeMinutes: 12, chargeFrom: 10, chargeTo: 80, taper: 1.04, btype: 'nmc' }
+    ],
+    '小米YU7': [
+      { name: '小米YU7 标准版', version: '2026款 标准版', range: 643, battery: 73, motor: 235, curb: 2405, price: '23.35万', rim: 19, tireW: 245, aspect: 55, chargePeak: 220, chargeMinutes: 20, chargeFrom: 10, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: '小米YU7 Max', version: '2026款 Max', range: 760, battery: 101.7, motor: 508, curb: 2465, price: '32.99万', rim: 19, tireW: 245, aspect: 55, chargePeak: 330, chargeMinutes: 12, chargeFrom: 10, chargeTo: 80, taper: 1.04, btype: 'nmc' }
+    ],
+    '钛7': [
+      { name: '钛7 EV 675KM 后驱闪充版', version: '2026款 EV 675KM 后驱闪充版', range: 675, battery: 92, motor: 300, curb: 2420, price: '19.98万', rim: 19, tireW: 255, aspect: 55, chargePeak: 233, chargeMinutes: 5, chargeFrom: 10, chargeTo: 70, taper: 0.96 }
+    ],
+    'Model Y': [
+      { name: 'Model Y 后轮驱动版', version: '2027款 后轮驱动版', range: 593, battery: 62.5, motor: 220, curb: 1845, price: '26.35万', rim: 19, tireW: 255, aspect: 45, chargePeak: 170, chargeMinutes: 25, chargeFrom: 20, chargeTo: 80, taper: 0.96, btype: 'lfp' },
+      { name: 'Model Y 长续航全轮驱动版', version: '2027款 长续航全轮驱动版', range: 750, battery: 78.4, motor: 378, curb: 1990, price: '31.35万', rim: 19, tireW: 255, aspect: 45, chargePeak: 250, chargeMinutes: 25, chargeFrom: 20, chargeTo: 80, taper: 1.04 }
+    ],
+    '星愿': [
+      { name: '星愿 310km 向往版', version: '2026款 310km 向往版', range: 310, battery: 30.12, motor: 58, curb: 1215, price: '6.48万', rim: 15, tireW: 185, aspect: 60, chargePeak: 60, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96 },
+      { name: '星愿 410km 向往版', version: '2026款 410km 向往版', range: 410, battery: 40.16, motor: 85, curb: 1285, price: '7.18万', rim: 16, tireW: 205, aspect: 60, chargePeak: 85, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96 }
+    ],
+    '元UP': [
+      { name: '元UP 301km 领先型', version: '2027款 301KM 领先型', range: 301, battery: 32.0, motor: 70, curb: 1500, price: '7.48万', rim: 16, tireW: 215, aspect: 60, chargePeak: 60, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96 },
+      { name: '元UP 401km 超越型', version: '2027款 401KM 超越型', range: 401, battery: 45.12, motor: 70, curb: 1540, price: '8.48万', rim: 16, tireW: 215, aspect: 60, chargePeak: 90, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96 }
+    ],
+    '元PLUS': [
+      { name: '元PLUS 540km 领先型', version: '2026款 540KM 领先型', range: 540, battery: 57.5, motor: 240, curb: 1770, price: '11.99万', rim: 18, tireW: 225, aspect: 55, chargePeak: 180, chargeMinutes: 10, chargeFrom: 10, chargeTo: 70, taper: 0.96 }
+    ],
+    '海狮06': [
+      { name: '海狮06 605km 领航版', version: '2026款 605 领航版', range: 605, battery: 69.07, motor: 240, curb: 1980, price: '14.98万', rim: 19, tireW: 235, aspect: 55, chargePeak: 180, chargeMinutes: 5, chargeFrom: 10, chargeTo: 70, taper: 0.96 }
+    ],
+    '宋Ultra': [
+      { name: '宋Ultra 605km 超越型', version: '2026款 605KM 超越型', range: 605, battery: 75.6, motor: 240, curb: 1950, price: '15.19万', rim: 19, tireW: 235, aspect: 50, chargePeak: 180, chargeMinutes: 5, chargeFrom: 10, chargeTo: 70, taper: 0.96 }
+    ],
+    '唐L EV': [
+      { name: '唐L EV 600km 四驱旗舰型', version: '2025款 EV 600KM 四驱激光雷达旗舰型', range: 600, battery: 100.53, motor: 810, curb: 2875, price: '28.98万', rim: 20, tireW: 255, aspect: 50, chargePeak: 1000, chargeMinutes: 6, chargeFrom: 10, chargeTo: 70, taper: 0.96 }
+    ],
+    '极氪009': [
+      { name: '极氪009 720km 四驱版', version: '2026款 四驱 720km', range: 720, battery: 115, motor: 680, curb: 2950, price: '44.38万', rim: 19, tireW: 255, aspect: 50, chargePeak: 400, chargeMinutes: 10.2, chargeFrom: 10, chargeTo: 80, taper: 1.04 }
+    ],
+    '零跑A10': [
+      { name: '零跑A10 403km 舒享版', version: '2026款 403 舒享版', range: 403, battery: 39.8, motor: 70, curb: 1350, price: '6.58万', rim: 16, tireW: 205, aspect: 55, chargePeak: 60, chargeMinutes: 30, chargeFrom: 30, chargeTo: 80, taper: 0.96 }
+    ],
+    '小鹏MONA L03': [
+      { name: '小鹏MONA L03 550 Plus', version: '2026款 纯电 550 Plus', range: 550, battery: 56, motor: 183, curb: 1850, price: '12.38万', rim: 18, tireW: 225, aspect: 60, chargePeak: 152, chargeMinutes: 15.8, chargeFrom: 30, chargeTo: 80, taper: 0.96 }
     ]
   };
   Object.keys(VARIANT_TRIMS).forEach(baseName => {
@@ -3327,7 +3399,7 @@ body.modal-open{overflow:hidden}
     const id = VL.PRESETS[presetId] ? presetId : VL.DEFAULT_ID;
     const p = VL.PRESETS[id];
     return {
-      version: 7, defaultsV530: true, preset: id, paint: p.paint, tire: p.tire, batteryType: p.batteryType || 'lfp', wheelStyle: p.wheelStyle || 'aero', sideStep: 'none', driveType: '2wd',
+      version: 7, defaultsV530: true, preset: id, paint: p.paint, tire: p.tire, batteryType: p.batteryType || 'lfp', wheelStyle: p.wheelStyle || 'aero', sideStep: p.sideStep || 'none', driveType: '2wd',
       vehicle: Object.assign({}, p.vehicle), overrides: Object.assign({}, p.overrides), shape: Object.assign({}, p.shape), extras: Object.assign({}, p.extras),
       preheat: false, batteryTempMode: 'auto', batteryTemp: 20, usableMode: 'auto', usableManual: 0,
       odometer: 0, vehicleAge: 0, sohMode: 'auto', sohManual: 100, chargeMethod: 'flash',
@@ -5175,7 +5247,7 @@ body.modal-open{overflow:hidden}
   let state = null, specs = null, current = null;
   let garage = [];
   let rows = {};
-  let libGroup = 'hot', libSeg = {}, activeModelId = null;
+  let libGroup = 'hot', libSeg = {}, activeModelId = null, dockModelId = null;
   let scenarioEls = [];
   let playT = 0, lastTs = 0, liveSpeed = 0, livePower = 0, liveIdx = 0;
   let traceData = null, sweepPts = [];
@@ -5285,6 +5357,8 @@ body.modal-open{overflow:hidden}
     if (!VL.BATTERY_NAMES[out.batteryType]) out.batteryType = base.batteryType;
     if (!VL.WHEEL_STYLES[out.wheelStyle]) out.wheelStyle = base.wheelStyle;
     if (!VL.SIDE_STEPS[out.sideStep]) out.sideStep = 'none';
+    // v5.70：旧存档首次载入时按车型默认配置补齐踏板（如腾势N8/问界M9为电动踏板）
+    if (!out.defaultsV570) { const pp = VL.PRESETS[out.preset]; if (pp && pp.sideStep && out.sideStep === 'none') out.sideStep = pp.sideStep; out.defaultsV570 = true; }
     out.style = 'normal';
     if (!VL.CYCLES[out.cycle]) out.cycle = 'cltc';
     if (!VL.CHARGE_METHODS[out.chargeMethod]) out.chargeMethod = 'flash';
@@ -5795,30 +5869,42 @@ body.modal-open{overflow:hidden}
   function renderLibDock() {
     const tabs = $('#libDockTabs'), chips = $('#libDockChips');
     if (!tabs || !chips) return;
-    const tree = VL.LIB_TREE, keys = ['hot', 'sedan', 'suv', 'mpv'];
-    tabs.innerHTML = '';
-    keys.forEach(k => {
-      const b = document.createElement('button'); b.textContent = tree[k].name; b.className = (k === libGroup ? 'on' : '');
-      // v5.28：气泡内切换分类只刷新气泡车型，不强制换车
-      b.onclick = () => dockSwitchCat(k);
-      tabs.appendChild(b);
-    });
-    const grp = tree[libGroup], segs = grp.segments;
-    const seg = segs.find(s => s.id === libSeg[libGroup]) || segs[0];
-    let dockIds = baseModelsOf(seg);
-    if (libGroup !== 'hot') { const seen = {}; dockIds = []; segs.forEach(sg => baseModelsOf(sg).forEach(id => { if (!seen[id]) { seen[id] = 1; dockIds.push(id); } })); }
+    const esc = x => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    tabs.innerHTML = ''; tabs.style.display = 'none';
+    const label = $('#libPopCarLabel');
     const curP = VL.PRESETS[state.preset], curBase = curP ? (curP.baseId || state.preset) : null;
-    chips.innerHTML = '';
-    dockIds.forEach(id => {
-      const p = VL.PRESETS[id]; if (!p) return;
-      const b = document.createElement('button');
-      b.className = 'm-chip' + (id === curBase ? ' on' : '');
-      b.setAttribute('data-id', id);
-      const hex = (VL.PAINT_MAP[p.paint] || VL.PAINTS[0]).hex;
-      b.innerHTML = '<i style="background:' + hex + '"></i><b>' + p.name + '</b>';
-      b.onclick = () => { pickModel(id); libPopClose(); };
-      chips.appendChild(b);
-    });
+    if (dockModelId && VL.PRESETS[dockModelId]) {
+      const base = VL.PRESETS[dockModelId], trims = trimsOf(dockModelId);
+      if (label) label.textContent = '选择在售款型';
+      let html = '<div class="dock-back"><button type="button" id="dockBack">← 返回全部车型</button><b>' + esc(base.name) + '</b><span>' + trims.length + ' 款</span></div><div class="dock-trim-list">';
+      trims.forEach(t => {
+        html += '<button type="button" class="dock-trim' + (t.id === state.preset ? ' on' : '') + '" data-id="' + t.id + '">' + esc(t.version || t.name) + ' · CLTC ' + Math.round(t.rangeCLTC || 0) + ' km</button>';
+      });
+      html += '</div>';
+      chips.innerHTML = html;
+      const back = $('#dockBack'); if (back) back.onclick = () => { dockModelId = null; renderLibDock(); };
+      chips.querySelectorAll('.dock-trim').forEach(b => { b.onclick = () => { selectPreset(b.dataset.id); libPopClose(); }; });
+    } else {
+      if (label) label.textContent = '全部车型';
+      const seen = {};
+      let html = '';
+      ['hot', 'sedan', 'suv', 'mpv'].forEach(gk => {
+        const grp = VL.LIB_TREE[gk]; if (!grp) return;
+        grp.segments.forEach(seg => {
+          const ids = baseModelsOf(seg).filter(id => !seen[id]);
+          if (!ids.length) return;
+          ids.forEach(id => { seen[id] = 1; });
+          html += '<div class="dock-sec"><div class="dock-sec-head"><span>' + esc(grp.name + ' · ' + seg.name) + '</span><span>' + ids.length + ' 款</span></div><div class="dock-sec-chips">';
+          ids.forEach(id => {
+            const p = VL.PRESETS[id], hex = (VL.PAINT_MAP[p.paint] || VL.PAINTS[0]).hex;
+            html += '<button type="button" class="m-chip' + (id === curBase ? ' on' : '') + '" data-id="' + id + '"><i style="background:' + hex + '"></i><b>' + esc(p.name) + '</b></button>';
+          });
+          html += '</div></div>';
+        });
+      });
+      chips.innerHTML = html;
+      chips.querySelectorAll('.m-chip').forEach(b => { b.onclick = () => { dockModelId = b.dataset.id; renderLibDock(); }; });
+    }
     if (!$('#dkTemp')) buildDockParams();
     const dkMd0 = $('#dkMode'); if (dkMd0 && !dkMd0.children.length) buildDockMode();
     buildLibPop();
@@ -5847,7 +5933,9 @@ body.modal-open{overflow:hidden}
     const p = $('#libPop'); if (!p) return;
     dkPopClose();
     dkTempPopClose();
+    dockModelId = null;
     p.classList.add('show');
+    renderLibDock();
     const b = $('#libCatBtn'); if (b) b.setAttribute('aria-expanded', 'true');
   }
   function libPopToggle() {
@@ -5886,8 +5974,12 @@ body.modal-open{overflow:hidden}
     try { p = VL.PRESETS[state.preset] || (VL.DEFAULT_ID ? VL.PRESETS[VL.DEFAULT_ID] : null); } catch (e) { p = null; }
     if (car) car.textContent = p ? p.name : '';
     if (lab) {
-      const seg = g.segments.find(s => s.id === libSeg[libGroup]) || g.segments[0];
-      if (seg) lab.textContent = seg.name;
+      if (dockModelId && VL.PRESETS[dockModelId]) lab.textContent = '选择在售款型 · ' + VL.PRESETS[dockModelId].name;
+      else if (document.querySelector('#libPop.show')) lab.textContent = '全部车型';
+      else {
+        const seg = g.segments.find(s => s.id === libSeg[libGroup]) || g.segments[0];
+        if (seg) lab.textContent = seg.name;
+      }
     }
   }
   // 鼠标按住拖拽平移车型列表（触屏保留原生滑动），并把纵向滚轮在不可纵滚时转为横向
@@ -5935,7 +6027,6 @@ body.modal-open{overflow:hidden}
       libPopToggle();
     });
     pop.addEventListener('pointerdown', e => e.stopPropagation());
-    enableDragScroll($('#libDockChips'));
     document.addEventListener('pointerdown', e => {
       if (!pop.classList.contains('show')) return;
       if (e.target.closest('#libCatWrap')) return;
@@ -9067,8 +9158,26 @@ body.modal-open{overflow:hidden}
     });
   }
 
-  // ---------- 地址自动补全 ----------
+  // ---------- 地址自动补全 + 搜索历史 ----------
   let acTimer = 0, acItems = [], acSuppressUntil = 0;
+  const TRIP_HISTORY_KEY = 'evlab_trip_history_v1';
+  let tripHistory = [];
+  try { tripHistory = JSON.parse(localStorage.getItem(TRIP_HISTORY_KEY) || '[]'); if (!Array.isArray(tripHistory)) tripHistory = []; } catch (e) { tripHistory = []; }
+  function saveTripHistory() { try { localStorage.setItem(TRIP_HISTORY_KEY, JSON.stringify(tripHistory)); } catch (e) { /* ignore */ } }
+  function rememberTripPlace(name, lat, lon) {
+    name = String(name || '').trim();
+    if (!name || /^(我的位置|当前位置|定位)$/.test(name)) return;
+    if (!isFinite(+lat) || !isFinite(+lon)) return;
+    tripHistory = tripHistory.filter(x => x && x.name !== name);
+    tripHistory.unshift({ name: name, lat: +lat, lon: +lon, at: Date.now() });
+    if (tripHistory.length > 15) tripHistory.length = 15;
+    saveTripHistory();
+  }
+  function historyItems(q) {
+    const key = String(q || '').trim().toLowerCase();
+    return tripHistory.filter(x => x && (!key || String(x.name).toLowerCase().indexOf(key) >= 0)).slice(0, 8)
+      .map(x => ({ name: x.name, sub: '历史搜索', lat: +x.lat, lon: +x.lon, history: true }));
+  }
   function hideAc() { const el = $('#tripAc'); if (el) el.classList.remove('show'); acItems = []; }
   function showAc(input, items) {
     const el = $('#tripAc'); if (!el) return;
@@ -9086,7 +9195,7 @@ body.modal-open{overflow:hidden}
         acSuppressUntil = Date.now() + 1600;
         clearTimeout(acTimer);
         input.dataset.skipAc = '1';
-        input.value = it.name; geoCache.set(it.name, { name: it.name, lat: it.lat, lon: it.lon, online: true });
+        input.value = it.name; geoCache.set(it.name, { name: it.name, lat: it.lat, lon: it.lon, online: true }); rememberTripPlace(it.name, it.lat, it.lon);
         input.dispatchEvent(new Event('input', { bubbles: true })); hideAc();
       };
     });
@@ -9097,12 +9206,14 @@ body.modal-open{overflow:hidden}
       if (input.dataset.skipAc) { delete input.dataset.skipAc; clearTimeout(acTimer); return; }
       acSuppressUntil = 0;
       const q = (input.value || '').trim(); clearTimeout(acTimer);
-      if (q.length < 1) { hideAc(); return; }
+      if (q.length < 1) { const hist = historyItems(''); if (hist.length) showAc(input, hist); else hideAc(); return; }
       acTimer = setTimeout(async () => {
         if (Date.now() < acSuppressUntil) return;
         const local = [];
         Object.keys(CITY).forEach(c => { if (c.indexOf(q) >= 0 || q.indexOf(c) >= 0) local.push({ name: c, sub: '城市 · 内置坐标', lat: CITY[c][0], lon: CITY[c][1] }); });
-        let items = local.slice(0, 4);
+        let items = historyItems(q);
+        local.forEach(it => { if (!items.some(x => x.name === it.name)) items.push(it); });
+        items = items.slice(0, 6);
         const mergeItem = it => {
           if (!it || !it.name || !isFinite(+it.lat) || !isFinite(+it.lon)) return;
           const nm = String(it.name);
@@ -9139,6 +9250,11 @@ body.modal-open{overflow:hidden}
         }
         if (document.activeElement === input && Date.now() >= acSuppressUntil) showAc(input, items.slice(0, 10));
       }, 260);
+    });
+    input.addEventListener('focus', () => {
+      if (input.dataset.skipAc) return;
+      const q = (input.value || '').trim();
+      if (!q) { const hist = historyItems(''); if (hist.length) showAc(input, hist); }
     });
     input.addEventListener('blur', () => setTimeout(hideAc, 160));
   }
@@ -9628,6 +9744,7 @@ body.modal-open{overflow:hidden}
     setStatus('正在解析地点…');
     const resolved = await Promise.all(names.map(geocode));
     if (seq !== planSeq) return;
+    names.forEach((nm, i) => { const r = resolved[i]; if (r) rememberTripPlace(nm, r.lat, r.lon); });
     const badIdx = resolved.findIndex(r => !r);
     if (badIdx >= 0) { setStatus('无法解析「' + names[badIdx] + '」，请改用城市名或联网后重试'); return; }
     const depart = departDate();
