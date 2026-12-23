@@ -14,33 +14,9 @@ const PARAMS_KV = 'https://mantledb.sh/v2/evlab-params-7k3m9x/params';
 const GUESTBOOK_KV = 'https://mantledb.sh/v2/evlab-guestbook-9k4m2x/msgs';
 
 // ---------- tiny TTL cache ----------
-const cache = new Map();
-function cacheGet(key) {
-  const hit = cache.get(key);
-  if (!hit) return null;
-  if (hit.exp && hit.exp < Date.now()) { cache.delete(key); return null; }
-  return hit.val;
-}
-function cacheSet(key, val, ttlMs) {
-  if (cache.size > 600) {
-    const now = Date.now();
-    for (const [k, v] of cache) if (v.exp && v.exp < now) cache.delete(k);
-    if (cache.size > 900) cache.clear();
-  }
-  cache.set(key, { val, exp: ttlMs ? Date.now() + ttlMs : 0 });
-}
-const inflight = new Map();
+// v5.77：取消行程规划提速相关的服务端响应缓存，每次请求实时转发
 async function cached(key, ttlMs, fn) {
-  const hit = cacheGet(key);
-  if (hit) return hit;
-  if (inflight.has(key)) return inflight.get(key);
-  const p = (async () => {
-    const val = await fn();
-    if (val != null) cacheSet(key, val, ttlMs);
-    return val;
-  })().finally(() => inflight.delete(key));
-  inflight.set(key, p);
-  return p;
+  return fn();
 }
 
 // ---------- AMap request queue (protect QPS, keep concurrency sane) ----------

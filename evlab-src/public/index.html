@@ -1236,10 +1236,6 @@ b.neg{color:#c24a22}
 
 /* ================= v4.6 行程回放拖动 / 地图缩放 / 状态字号 ================= */
 .trip-btn-row .btn-dark{font-size:14px}
-/* v5.76：开始规划右侧「规划沿途充电站」按钮 + 出发状态弹窗精简 */
-#tripPlanChargers{height:38px;padding:0 15px;border-radius:19px;font-size:12px;font-weight:700;white-space:nowrap}
-#tripPlanChargers[aria-pressed="true"]{background:#2f9e77;border-color:#2f9e77;color:#fff}
-.trip-init-card .modal-head{justify-content:flex-end}
 .trip-status{font-size:11.2px;line-height:1.5;color:#5a5b53}
 #tripMap{touch-action:none;cursor:grab}
 #tripMap:active{cursor:grabbing}
@@ -1943,6 +1939,16 @@ body.lib-pop-open{overflow:hidden}
   .dock-sec-chips{grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:5px}
   .dock-sec-chips .m-chip{height:26px;font-size:10.5px;padding:0 7px 0 6px}
 }
+/* v5.77：开始规划右侧「规划沿途充电站」按钮 + 出发状态弹窗精简 + 充电明细点击查看 */
+#tripPlanChargers{height:38px;padding:0 15px;border-radius:19px;font-size:12px;font-weight:700;white-space:nowrap}
+#tripPlanChargers[aria-pressed="true"]{background:#2f9e77;border-color:#2f9e77;color:#fff}
+.trip-init-card .modal-head{justify-content:flex-end}
+.sub-charge .sc-head{cursor:pointer}
+.sub-charge .sc-body{display:none}
+.sub-charge.open .sc-body{display:flex}
+.sub-charge .sc-head::after{content:'明细 ▾';margin-left:6px;font-family:var(--mono);font-size:8.5px;color:#98a094;border:1px solid rgba(255,255,255,.18);border-radius:6px;padding:1px 5px;flex:0 0 auto;white-space:nowrap}
+.sub-charge.open .sc-head::after{content:'收起 ▴'}
+
 /* v5.76：手机版磁吸条与气泡严格限制在屏幕内，不横向溢出 */
 @media (max-width:820px){
   .lib-dock{max-width:100vw;overflow:hidden}
@@ -1964,6 +1970,41 @@ body.lib-pop-open{overflow:hidden}
   #dkMode button{padding:0 5px;font-size:9px}
   .dk-temp-btn{padding:0 6px;gap:4px}
   .lib-dock-row1{gap:4px}
+}
+
+/* v5.77：手机版行程规划结果严格限制在屏幕内，不横向溢出 */
+@media (max-width:820px){
+  #secTrip, #secTrip .card, #tripResults, .trip-overview, .trip-overview .fold-body,
+  .sub-trips, .sub-trip-wrap, .sub-trip, .sub-charge { max-width:100%; min-width:0; box-sizing:border-box; }
+  .trip-results, .trip-results * { box-sizing:border-box; }
+  .trip-overview .fold-head { flex-wrap:wrap; }
+  .fold-sum { max-width:60%; white-space:normal; overflow:visible; text-overflow:clip; line-height:1.25; }
+  .trip-cond span { white-space:normal; overflow-wrap:anywhere; max-width:100%; }
+  .tft-grid span { white-space:normal; overflow-wrap:anywhere; max-width:100%; }
+  .trip-summary { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .ts-cell { min-width:0; overflow:hidden; }
+  .ts-cell label { white-space:normal; overflow-wrap:anywhere; }
+  .ts-cell b { white-space:normal; overflow-wrap:anywhere; }
+  .st-stats { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .st-stats label, .st-stats b { white-space:normal; overflow-wrap:anywhere; }
+  .st-head { flex-wrap:wrap; }
+  .sub-charge .sc-head { flex-wrap:wrap; row-gap:4px; }
+  .sub-charge .sc-head .sc-name { flex:1 1 100%; white-space:normal; overflow-wrap:anywhere; }
+  .sc-body span { max-width:100%; overflow-wrap:anywhere; }
+  .sc-alt { max-width:100%; }
+  .sc-alt-name { white-space:normal; overflow-wrap:anywhere; }
+  .sc-alt-meta { white-space:normal; overflow-wrap:anywhere; }
+  .trip-map-places { max-width:100%; }
+  .tmp-chip { max-width:100%; }
+  .trip-notes { overflow-wrap:anywhere; }
+  .trip-hint { overflow-wrap:anywhere; }
+}
+@media (max-width:560px){
+  .st-stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .sub-charge { padding:10px 10px 8px; }
+  .sub-charge .sc-head .sc-name { flex-basis:100%; }
+  .trip-btn-row { flex-wrap:wrap; }
+  #tripPlanChargers { height:34px; padding:0 13px; font-size:11.5px; }
 }
 </style>
 <script src="/assets/cms-runtime.js" defer></script>
@@ -2652,26 +2693,17 @@ body.lib-pop-open{overflow:hidden}
   VL.TUNE_JSON_IDS = ["chargeTaperFlash", "chargeTaperLfp", "chargeTaperNmc"];
   VL.TUNE = { values: Object.assign({}, VL.TUNE_DEFAULTS), byCar: {} };
   VL._car = '';
-  VL._tuneCache = new Map();
   VL.tuneVal = function (id, carName) {
-    const car = carName || VL._car || '';
-    let cm = VL._tuneCache.get(car);
-    if (!cm) { cm = Object.create(null); VL._tuneCache.set(car, cm); }
-    if (id in cm) return cm[id];
     const def = VL.TUNE_DEFAULTS[id];
+    const isJson = VL.TUNE_JSON_IDS.indexOf(id) >= 0;
+    const car = carName || VL._car || '';
+    const pick = function (obj) { if (obj && Object.prototype.hasOwnProperty.call(obj, id) && obj[id] !== undefined && obj[id] !== null && obj[id] !== '') return obj[id]; return undefined; };
     const bc = VL.TUNE.byCar[car];
-    let v;
-    if (bc && Object.prototype.hasOwnProperty.call(bc, id) && bc[id] !== undefined && bc[id] !== null && bc[id] !== '') v = bc[id];
-    else if (Object.prototype.hasOwnProperty.call(VL.TUNE.values, id) && VL.TUNE.values[id] !== undefined && VL.TUNE.values[id] !== null && VL.TUNE.values[id] !== '') v = VL.TUNE.values[id];
-    else v = def;
-    if (VL.TUNE_JSON_IDS.indexOf(id) >= 0) {
-      if (!Array.isArray(v)) { try { v = JSON.parse(v); } catch (e) { v = def; } }
-      if (!Array.isArray(v)) v = def;
-    } else {
-      const n = +v; v = isFinite(n) ? n : +def;
-    }
-    cm[id] = v;
-    return v;
+    let v = pick(bc);
+    if (v === undefined) v = pick(VL.TUNE.values);
+    if (v === undefined) v = def;
+    if (isJson) { if (Array.isArray(v)) return v; try { return JSON.parse(v); } catch (e) { return def; } }
+    const n = +v; return isFinite(n) ? n : +def;
   };
   VL.applyTune = function (obj) {
     const g = (obj && (obj.global || obj.values)) || {};
@@ -2693,7 +2725,7 @@ body.lib-pop-open{overflow:hidden}
     Object.keys(g).forEach(function (id) { if (id in VL.TUNE_DEFAULTS) { const v = norm(id, g[id]); if (v !== undefined) values[id] = v; } });
     const byCar = {};
     Object.keys(bc).forEach(function (car) { const src = bc[car] || {}, out = {}; Object.keys(src).forEach(function (id) { if (id in VL.TUNE_DEFAULTS) { const v = norm(id, src[id]); if (v !== undefined) out[id] = v; } }); if (Object.keys(out).length) byCar[car] = out; });
-    VL.TUNE.values = values; VL.TUNE.byCar = byCar; VL._tuneCache = new Map();
+    VL.TUNE.values = values; VL.TUNE.byCar = byCar;
     VL.ETA_DRIVE = values.etaDrive; VL.REGEN_BASE = values.regenBase; VL.AUX_BASE = values.auxBase;
     VL.HEATER_POWER = values.heaterPower; VL.HEATER_TARGET = values.heaterTarget; VL.HEATER_MAX_SEC = values.heaterMaxSec; VL.DEFAULT_PRICE = values.priceDefault;
     if (VL.TIRES) { VL.TIRES.low.crr = values.crrLow; VL.TIRES.comfort.crr = values.crrComfort; VL.TIRES.sport.crr = values.crrSport; VL.TIRES.winter.crr = values.crrWinter; }
@@ -4525,16 +4557,10 @@ body.lib-pop-open{overflow:hidden}
 
   // ---------- 行程规划：分段能耗 / 电池热模型 / 充电曲线 ----------
   // v5.60：真实道路小幅跟车扰动。高速（>=108 km/h）允许定速巡航；普通道路即使“畅通”也存在频繁小幅加减速。
-  const _seedMemo = new Map();
   function microSeed(text) {
-    const s = String(text == null ? '' : text);
-    const hit = _seedMemo.get(s); if (hit !== undefined) return hit;
-    let h = 2166136261 >>> 0;
+    const s = String(text == null ? '' : text); let h = 2166136261 >>> 0;
     for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
-    const v = (h >>> 0) / 4294967295;
-    if (_seedMemo.size > 30000) _seedMemo.clear();
-    _seedMemo.set(s, v);
-    return v;
+    return (h >>> 0) / 4294967295;
   }
   function tripMicroMotion(baseKmh, tSec, seg) {
     const speed = Math.max(0, +baseKmh || 0);
@@ -4548,8 +4574,7 @@ body.lib-pop-open{overflow:hidden}
     else if (status === '拥堵') amp *= 1.48;
     else if (status === '严重拥堵') amp *= 1.78;
     amp = Math.min(amp, Math.max(1.0, speed * 0.22));
-    let seed = seg.__seed;
-    if (seed === undefined) { seed = microSeed(seg.seedKey != null ? seg.seedKey : (seg.distKm + '-' + speed + '-' + status)); seg.__seed = seed; }
+    const seed = microSeed(seg.seedKey != null ? seg.seedKey : (seg.distKm + '-' + speed + '-' + status));
     const ph1 = seed * Math.PI * 2, ph2 = ((seed * 7.13) % 1) * Math.PI * 2;
     const T1 = clamp(17 - speed * 0.105, 6.5, 15.5), T2 = clamp(T1 * 0.43, 2.6, 6.8);
     const w1 = Math.PI * 2 / T1, w2 = Math.PI * 2 / T2;
@@ -4559,8 +4584,7 @@ body.lib-pop-open{overflow:hidden}
     // v5.63：高德灯数估算出的停车事件。用确定性轨迹插入“减速到 0—短驻车—再起步”，完整等待能耗在 tripSegment 中另计。
     const stopExpected = +seg.stopCount || 0;
     if (stopExpected > 0.001 && speed >= 18) {
-      let stopSeed = seg.__stopSeed;
-      if (stopSeed === undefined) { stopSeed = microSeed(String(seg.seedKey != null ? seg.seedKey : '') + '#light'); seg.__stopSeed = stopSeed; }
+      const stopSeed = microSeed(String(seg.seedKey != null ? seg.seedKey : '') + '#light');
       let events = Math.floor(stopExpected); if (stopSeed < stopExpected - events) events++;
       if (events > 0) {
         const moveSec = +seg.moveSec || Math.max(4, (+seg.distKm || 0) / Math.max(1, speed) * 3600);
@@ -8195,31 +8219,10 @@ body.lib-pop-open{overflow:hidden}
     finally { clearTimeout(t); }
   }
   const geoCache = new Map();
-  const elevGridCache = new Map(), weatherGridCache = new Map();
   // v5.28：优先走同源 FunctionWeb 地理代理（服务端聚合高德/Photon/OSM，国内网络更稳），不可用时回退浏览器直连
   async function geoRemote(action, q, ms) {
     try { return await fetchJSON('/api/' + action + '?q=' + encodeURIComponent(q), ms || 4200); }
     catch (e) { return null; }
-  }
-  // v5.76：行程规划并发池与接口缓存，避免长路线逐站串行等待（高德 QPS 由服务端队列兜底）
-  function makeLimiter(max) {
-    let active = 0; const q = [];
-    const next = () => {
-      while (active < max && q.length) {
-        const job = q.shift(); active++;
-        Promise.resolve().then(job.fn).then(job.resolve, job.reject).finally(() => { active--; next(); });
-      }
-    };
-    return fn => new Promise((resolve, reject) => { q.push({ fn, resolve, reject }); next(); });
-  }
-  const routeLimit = makeLimiter(6), chargerLimit = makeLimiter(6);
-  const routeJsonCache = new Map();
-  function fetchRouteJson(url, ms) {
-    if (routeJsonCache.has(url)) return routeJsonCache.get(url);
-    const p = routeLimit(() => fetchJSON(url, ms)).catch(e => { routeJsonCache.delete(url); throw e; });
-    if (routeJsonCache.size > 500) routeJsonCache.clear();
-    routeJsonCache.set(url, p);
-    return p;
   }
   function locateMe() {
     return new Promise(resolve => {
@@ -8499,7 +8502,7 @@ body.lib-pop-open{overflow:hidden}
     const coordStr = places.map(p => p.lon.toFixed(5) + ',' + p.lat.toFixed(5)).join(';');
     // v5.30：优先同源高德驾车路线代理（GCJ-02 坐标与高德底图对齐，国内路径/时长/途经点更稳）
     try {
-      const aj = await fetchRouteJson('/api/route?coords=' + encodeURIComponent(coordStr), 12000);
+      const aj = await fetchJSON('/api/route?coords=' + encodeURIComponent(coordStr), 12000);
       const parsedAmap = parseOsrmRoute(aj, '高德路线');
       if (parsedAmap) return parsedAmap;
     } catch (e) { /* 代理不可用时回退 OSRM */ }
@@ -8551,13 +8554,7 @@ body.lib-pop-open{overflow:hidden}
   // 把充电站投影到当前路线，返回站点自身对应的起点里程（而不是共用触发点里程）。
   function projectPointOnRoute(points, cum, lat, lon) {
     let best = 0, bd = Infinity;
-    const n = points.length, step = Math.max(1, Math.floor(n / 600));
-    for (let i = 0; i < n; i += step) {
-      const d = haversine({ lat: lat, lon: lon }, points[i]);
-      if (d < bd) { bd = d; best = i; }
-    }
-    const lo = Math.max(0, best - step), hi = Math.min(n - 1, best + step);
-    for (let i = lo; i <= hi; i++) {
+    for (let i = 0; i < points.length; i++) {
       const d = haversine({ lat: lat, lon: lon }, points[i]);
       if (d < bd) { bd = d; best = i; }
     }
@@ -8575,7 +8572,7 @@ body.lib-pop-open{overflow:hidden}
     if (directLegCache.has(key)) return directLegCache.get(key);
     const promise = (async () => {
       const q = coords.map(p => (+p.lon).toFixed(6) + ',' + (+p.lat).toFixed(6)).join(';');
-      const j = await fetchRouteJson('/api/route?coords=' + encodeURIComponent(q), 12000);
+      const j = await fetchJSON('/api/route?coords=' + encodeURIComponent(q), 12000);
       const r = j && j.routes && j.routes[0];
       if (!r || !(+r.duration > 0)) throw new Error('route duration empty');
       return { sec: +r.duration || 0, m: +r.distance || 0 };
@@ -8612,22 +8609,16 @@ body.lib-pop-open{overflow:hidden}
   }
   async function enrichStationDetour(route, chosen, legPlaces) {
     if (!route || !chosen) return chosen;
-    const baseCoords = Array.isArray(legPlaces) && legPlaces.length >= 2 ? legPlaces : route.baseCoords;
+    if (Array.isArray(legPlaces) && legPlaces.length >= 2) route.baseCoords = legPlaces;
     const cum = route.cum || buildCum(route.points);
     let candidates = Array.isArray(chosen.allCandidates) ? chosen.allCandidates.slice() : [chosen].concat(Array.isArray(chosen.alternatives) ? chosen.alternatives : []);
-    if (Array.isArray(chosen.allCandidates) && chosen.allCandidates.length > 8) {
-      const keep = new Set([String(chosen.id)]);
-      (chosen.alternatives || []).forEach(a => keep.add(String(a.id)));
-      const picked = chosen.allCandidates.filter(a => keep.has(String(a.id)));
-      if (picked.length) candidates = picked;
-    }
     const seen = new Set();
     candidates = candidates.filter(a => a && isFinite(+a.lat) && isFinite(+a.lon) && !seen.has(String(a.id || (a.lat + ',' + a.lon))) && seen.add(String(a.id || (a.lat + ',' + a.lon))));
-    await Promise.all(candidates.map(async a => {
+    for (const a of candidates) {
       const proj = projectPointOnRoute(route.points, cum, +a.lat, +a.lon);
       a.kmFromStart = proj.km;
       a.offRouteKm = proj.distanceKm;
-      const info = await fetchDetourInfo(route, a, proj, baseCoords);
+      const info = await fetchDetourInfo(route, a, proj, route.baseCoords);
       a.viaRouteSec = info.detourSec; a.viaRouteMin = info.detourSec / 60; a.viaRouteKm = info.detourKm;
       // 卡片中的“充电路程”只展示相对原行程新增的往返接驳时间/里程，不包含原本 A→B 的行驶时间。
       a.detourRouteSec = info.extraMin * 60; a.detourRouteMin = info.extraMin;
@@ -8638,7 +8629,7 @@ body.lib-pop-open{overflow:hidden}
       a.totalExtraMin = a.routeExtraMin + a.chargeMin;
       a.detourSource = info.source;
       a.detourEnriched = true;
-    }));
+    }
     const strategy = route.chargeStrategy || chosen.strategy || 'time';
     candidates.sort((a, b) => strategy === 'cost'
       ? ((+a.totalCost || 0) - (+b.totalCost || 0) || a.totalExtraMin - b.totalExtraMin)
@@ -8696,62 +8687,21 @@ body.lib-pop-open{overflow:hidden}
       return { frac: f, lat: p.lat, lon: p.lon, bearing: bearing(prev, next), etaSec: route.speedProfile && route.speedProfile.length ? durationFromProfile(route.speedProfile, f * km) : f * dur };
     });
     const depart = departDate || new Date();
-    let online = false;
-    // v5.76：天气/海拔按网格缓存，多轮充电路线迭代只补抓新增网格点，避免每轮重复整批请求
-    const eKeyOf = s => (Math.round(s.lat / 0.05) * 0.05).toFixed(2) + ',' + (Math.round(s.lon / 0.05) * 0.05).toFixed(2);
-    const wKeyOf = s => (Math.round(s.lat / 0.1) * 0.1).toFixed(1) + ',' + (Math.round(s.lon / 0.1) * 0.1).toFixed(1);
-    const fillNearby = (cacheMap, miss, maxKm) => {
-      if (!cacheMap.size || !miss.size) return;
-      const existing = Array.from(cacheMap.keys()).map(k => { const [la, lo] = k.split(',').map(Number); return { lat: la, lon: lo, key: k }; });
-      for (const [k, pt] of Array.from(miss.entries())) {
-        let best = null, bd = maxKm;
-        for (const ex of existing) { const d = haversine({ lat: pt[0], lon: pt[1] }, { lat: ex.lat, lon: ex.lon }); if (d < bd) { bd = d; best = ex; } }
-        if (best) { cacheMap.set(k, cacheMap.get(best.key)); miss.delete(k); }
-      }
-    };
-    const eMiss = new Map();
-    samples.forEach(s => { const ek = eKeyOf(s); if (!elevGridCache.has(ek) && !eMiss.has(ek)) eMiss.set(ek, ek.split(',').map(Number)); });
-    fillNearby(elevGridCache, eMiss, 6);
-    const wMiss = new Map();
-    const wTarget = Math.min(20, Math.max(4, Math.round(km / 40)));
-    const wStep = Math.max(1, Math.ceil(samples.length / wTarget));
-    for (let i = 0; i < samples.length; i += wStep) { const s = samples[i]; const wk = wKeyOf(s); if (!weatherGridCache.has(wk) && !wMiss.has(wk)) wMiss.set(wk, wk.split(',').map(Number)); }
-    fillNearby(weatherGridCache, wMiss, 35);
-    const pElev = eMiss.size ? (async () => {
-      const keys = Array.from(eMiss.keys()), pts = keys.map(k => eMiss.get(k));
-      try {
-        const ej = await fetchJSON('https://api.open-meteo.com/v1/elevation?latitude=' + pts.map(p => p[0].toFixed(4)).join(',') + '&longitude=' + pts.map(p => p[1].toFixed(4)).join(','), 9000);
-        if (ej && Array.isArray(ej.elevation)) { keys.forEach((k, i) => { if (isFinite(ej.elevation[i])) elevGridCache.set(k, ej.elevation[i]); }); online = true; }
-      } catch (e) { /* offline */ }
-    })() : Promise.resolve();
-    const pWeather = wMiss.size ? (async () => {
-      const keys = Array.from(wMiss.keys()), pts = keys.map(k => wMiss.get(k));
-      try {
-        const wj = await fetchJSON('https://api.open-meteo.com/v1/forecast?latitude=' + pts.map(p => p[0].toFixed(4)).join(',') + '&longitude=' + pts.map(p => p[1].toFixed(4)).join(',') +
-          '&hourly=temperature_2m,relative_humidity_2m,surface_pressure,wind_speed_10m,wind_direction_10m,cloud_cover,precipitation&wind_speed_unit=ms&forecast_days=2&timezone=auto', 12000);
+    let elev = null, weather = null, online = false;
+    const latStr = samples.map(s => s.lat.toFixed(4)).join(','), lonStr = samples.map(s => s.lon.toFixed(4)).join(',');
+    const pElev = fetchJSON('https://api.open-meteo.com/v1/elevation?latitude=' + latStr + '&longitude=' + lonStr, 9000).then(ej => { if (ej && Array.isArray(ej.elevation)) { elev = ej.elevation; online = true; } }).catch(() => {});
+    const pWeather = fetchJSON('https://api.open-meteo.com/v1/forecast?latitude=' + latStr + '&longitude=' + lonStr +
+      '&hourly=temperature_2m,relative_humidity_2m,surface_pressure,wind_speed_10m,wind_direction_10m,cloud_cover,precipitation&wind_speed_unit=ms&forecast_days=2&timezone=auto', 12000).then(wj => {
         const arr = Array.isArray(wj) ? wj : [wj];
-        keys.forEach((k, i) => { if (arr[i] && arr[i].hourly) weatherGridCache.set(k, arr[i].hourly); });
-        if (arr.some(x => x && x.hourly)) online = true;
-      } catch (e) { /* offline */ }
-    })() : Promise.resolve();
+        if (arr[0] && arr[0].hourly) { weather = arr; online = true; }
+      }).catch(() => {});
     await Promise.all([pElev, pWeather]);
-    if (weatherGridCache.size) {
-      const wkList = Array.from(weatherGridCache.keys()).map(k => { const [la, lo] = k.split(',').map(Number); return { lat: la, lon: lo, key: k }; });
-      samples.forEach(s => {
-        const wk = wKeyOf(s); if (weatherGridCache.has(wk)) return;
-        let best = null, bd = Infinity;
-        for (const ex of wkList) { const d = haversine({ lat: s.lat, lon: s.lon }, { lat: ex.lat, lon: ex.lon }); if (d < bd) { bd = d; best = ex; } }
-        if (best) weatherGridCache.set(wk, weatherGridCache.get(best.key));
-      });
-    }
     const fb = { temp: st ? st.temp : 20, humidity: st ? st.humidity : 55, altitude: st ? st.altitude : 50, wind: st ? st.wind : 0 };
     const enriched = samples.map((s, i) => {
       let temp = fb.temp, hum = fb.humidity, windMs = Math.abs(fb.wind), windDir = 0, cloud = 30, precip = 0;
-      const eVal = elevGridCache.get(eKeyOf(s));
-      const alt = isFinite(eVal) ? eVal : fb.altitude;
-      const h = weatherGridCache.get(wKeyOf(s));
-      if (h) {
-        const target = new Date(depart.getTime() + s.etaSec * 1000), idx = nearestHourIndex(h.time || [], target);
+      const alt = elev && isFinite(elev[i]) ? elev[i] : fb.altitude;
+      if (weather && weather[i] && weather[i].hourly) {
+        const h = weather[i].hourly, target = new Date(depart.getTime() + s.etaSec * 1000), idx = nearestHourIndex(h.time || [], target);
         if (h.temperature_2m && isFinite(h.temperature_2m[idx])) temp = h.temperature_2m[idx];
         if (h.relative_humidity_2m && isFinite(h.relative_humidity_2m[idx])) hum = h.relative_humidity_2m[idx];
         if (h.wind_speed_10m && isFinite(h.wind_speed_10m[idx])) windMs = h.wind_speed_10m[idx];
@@ -8833,28 +8783,21 @@ body.lib-pop-open{overflow:hidden}
     });
     segments.length = 0; segsOut.forEach(x => segments.push(x));
     const temps = enriched.map(s => s.temp), hums = enriched.map(s => s.humidity), alts = enriched.map(s => s.altitude), winds = enriched.map(s => s.headwind);
-    const elevOk = samples.every(s => isFinite(elevGridCache.get(eKeyOf(s)))), weatherOk = samples.every(s => !!weatherGridCache.get(wKeyOf(s)));
     return {
-      segments: segments, samples: enriched, source: (online || elevOk || weatherOk) ? 'online' : 'offline', departAt: depart,
+      segments: segments, samples: enriched, source: online ? 'online' : 'offline', departAt: depart,
       tempMin: Math.min.apply(null, temps), tempMax: Math.max.apply(null, temps),
       humAvg: hums.reduce((x, y) => x + y, 0) / hums.length,
       altMin: Math.min.apply(null, alts), altMax: Math.max.apply(null, alts),
       headwindAvg: winds.reduce((x, y) => x + y, 0) / winds.length,
-      elevOnline: elevOk, weatherOnline: weatherOk, wpFracs: wpFracs, legCount: places.length - 1
+      elevOnline: !!elev, weatherOnline: !!weather, wpFracs: wpFracs, legCount: places.length - 1
     };
   }
 
   // ---------- trip computation ----------
   function chargeEffFor(power) { return power <= VL.tuneVal('chargeAcLimit') ? VL.tuneVal('chargeAcEff') : (power <= VL.tuneVal('chargeDcLimit') ? VL.tuneVal('chargeEffDc') : VL.tuneVal('chargeEffSuper')); }
-  function segEval(sg, car, distKm, speed, startTb, preheatLeft, cabinT, bmsState, light) {
+  function segEval(sg, car, distKm, speed, startTb, preheatLeft, cabinT, bmsState) {
     const cabinStart = cabinT != null ? cabinT : sg.temp;
     const carP = preheatLeft != null ? Object.assign({}, car, { preheatLeft: preheatLeft }) : car;
-    if (light) {
-      // v5.76：选址轮只需 SOC/充电位置，跳过基准与能耗分解的多次重复仿真
-      const lpFrac = clamp(distKm / Math.max(0.01, sg.distKm || distKm), 0, 1);
-      const actual = VL.tripSegment({ distKm: distKm, speedKmh: speed, speedEndKmh: sg.speedEndKmh, trafficStatus: sg.trafficStatus, micro: sg.micro, seedKey: sg.seedKey, temp: sg.temp, humidity: sg.humidity, altitude: sg.altitude, headwind: sg.headwind, slopePct: sg.slopePct, startTb: startTb, startCabinT: cabinStart, waitSec: (sg.waitSec || 0) * lpFrac, stopCount: (sg.stopCount || 0) * lpFrac, lightCount: (sg.lightCount || 0) * lpFrac, bmsState: bmsState }, carP);
-      return { actual: actual, baseE: actual.energyKWh, baseParts: { aero: 0, roll: 0, drive: 0, ohmic: 0, aux: 0, accel: 0, regen: 0 }, factors: { temp: 0, tempHvac: 0, tempOther: 0, tempWind: 0, tempDrive: 0, tempRegen: 0, tempOhmic: 0, hum: 0, air: 0, alt: 0, altUp: 0, altDown: 0, climbM: 0, descM: 0, wind: 0, grade: 0, batt: 0, heater: actual.heaterKWh || 0, battOther: 0, battTherm: actual.battThermKWh || 0, battHeat: actual.battHeatKWh || 0, battCool: actual.battCoolKWh || 0, headKm: (sg.headwind || 0) * distKm } };
-    }
     // 基准 E0~E5 不启用预热（仅 actual 启用），避免基准里的预热耗电被算进“低温效率”
     const carBase = Object.assign({}, carP, { preheat: false, preheatLeft: 0 });
     const lightPartFrac = clamp(distKm / Math.max(0.01, sg.distKm || distKm), 0, 1);
@@ -8894,7 +8837,6 @@ body.lib-pop-open{overflow:hidden}
   }
   function computeTrip(st, specs, opts) {
     const data = routeData; if (!data || !st || !specs) return null;
-    const light = !!opts.light;
     VL._car = (VL.PRESETS[st.preset] && VL.PRESETS[st.preset].name) || VL._car || '';
     const soh = VL.currentSoh(st), nominal = st.vehicle.battery * soh / 100, btype = st.batteryType || 'lfp';
     const segs = data.env.segments, names = data.names, wpTypes = data.waypointTypes;
@@ -8944,12 +8886,10 @@ body.lib-pop-open{overflow:hidden}
       curSub.energy += ev.actual.energyKWh; curSub.baseE += ev.baseE; curSub.driveSec += dtSec;
       const drivePartFrac = clamp((kmEnd - kmStart) / Math.max(0.01, sg.distKm || (kmEnd - kmStart)), 0, 1);
       curSub.waitSec += (+sg.waitSec || 0) * drivePartFrac; curSub.stopCount += (+sg.stopCount || 0) * drivePartFrac; curSub.lightCount += (+sg.lightCount || 0) * drivePartFrac; curSub.idleKWh += +(ev.actual && ev.actual.idleKWh) || 0;
-      if (!light) {
-        if (ev.baseParts) {
-          Object.keys(basePartsTotal).forEach(k => { basePartsTotal[k] += ev.baseParts[k]; curSub.baseParts[k] += ev.baseParts[k]; });
-        }
-        Object.keys(curSub.factors).forEach(k => { curSub.factors[k] += ev.factors[k]; });
+      if (ev.baseParts) {
+        Object.keys(basePartsTotal).forEach(k => { basePartsTotal[k] += ev.baseParts[k]; curSub.baseParts[k] += ev.baseParts[k]; });
       }
+      Object.keys(curSub.factors).forEach(k => { curSub.factors[k] += ev.factors[k]; });
       if (curSub.tempStart == null) { curSub.tempStart = t0; curSub.altStart = a0; }
       curSub.tempEnd = t1; curSub.altEnd = a1;
       curSub.tempMin = Math.min(curSub.tempMin, t0, t1); curSub.tempMax = Math.max(curSub.tempMax, t0, t1);
@@ -8961,7 +8901,7 @@ body.lib-pop-open{overflow:hidden}
       if (curSub.cabinStart == null) curSub.cabinStart = cabinSegStart;
       curSub.cabinEnd = cabinSegEnd;
       // v5.54：保存原始分段数据，关闭子行程时按高密度真实采样重建 5 张图（不再做模拟平滑）
-      if (!light) curSub.pieces.push({ km0: kmStart, km1: kmEnd, sp0: speed, sp1: spEnd, alt0: a0, alt1: a1, temp0: t0, temp1: t1, wind0: w0, wind1: w1, tb0: tbSegStart, tb1: tbSegEnd, trafficStatus: sg.trafficStatus || null, trafficRatio: sg.trafficRatio == null ? 1 : sg.trafficRatio, seedKey: sg.seedKey || null, stopCount: sg.stopCount || 0, waitSec: sg.waitSec || 0 });
+      curSub.pieces.push({ km0: kmStart, km1: kmEnd, sp0: speed, sp1: spEnd, alt0: a0, alt1: a1, temp0: t0, temp1: t1, wind0: w0, wind1: w1, tb0: tbSegStart, tb1: tbSegEnd, trafficStatus: sg.trafficStatus || null, trafficRatio: sg.trafficRatio == null ? 1 : sg.trafficRatio, seedKey: sg.seedKey || null, stopCount: sg.stopCount || 0, waitSec: sg.waitSec || 0 });
     }
     // v5.54：按约 1 km 级高密度采样真实分段数据；保留分段边界点以呈现时速阶跃（120 km/h 为长横线）
     function buildSubPoints(pieces, x0, x1) {
@@ -9002,7 +8942,7 @@ body.lib-pop-open{overflow:hidden}
       curSub.avgCons = curSub.distKm > 0.01 ? curSub.energy / curSub.distKm * 100 : 0;
       curSub.arriveSoc = soc; curSub.tbEnd = tb;
       if (curSub.tempStart == null) { curSub.tempStart = sg0Temp; curSub.tempEnd = sg0Temp; curSub.tempMin = sg0Temp; curSub.tempMax = sg0Temp; curSub.altStart = 0; curSub.altEnd = 0; curSub.altMin = 0; curSub.altMax = 0; }
-      curSub.points = light ? [] : buildSubPoints(curSub.pieces, curSub.kmStart, curSub.kmEnd);
+      curSub.points = buildSubPoints(curSub.pieces, curSub.kmStart, curSub.kmEnd);
       subTrips.push(curSub); curSub = null;
     }
     let sg0Temp = segs[0].temp;
@@ -9047,7 +8987,7 @@ body.lib-pop-open{overflow:hidden}
       while (distLeft > 0.05 && guard++ < 24) {
         const fracPerKm = (fracEnd - fracStart) / Math.max(0.01, sg.distKm);
         const segCar = Object.assign({}, car, { crr: car.crr * (sg.precip > 0.2 ? 1.04 : 1) });
-        const evFull = segEval(sg, segCar, distLeft, speed, Tb, preheatLeft, cabinT, bmsState, light);
+        const evFull = segEval(sg, segCar, distLeft, speed, Tb, preheatLeft, cabinT, bmsState);
         const full = evFull.actual;
         const availE = Math.max(0, (socPct / 100) * usableAt(Tb) - segReserve);
         // v5.59：内部充电触发点只允许出现在“选址模拟”中；最终结果仅在真实充电站途经点充电，
@@ -9068,7 +9008,7 @@ body.lib-pop-open{overflow:hidden}
         } else {
           const fracUse = clamp(availE / Math.max(full.energyKWh, 0.01), 0, 1);
           const partDist = Math.max(0.1, distLeft * fracUse);
-          const evPart = segEval(sg, segCar, partDist, speed, Tb, preheatLeft, cabinT, bmsState, light), part = evPart.actual;
+          const evPart = segEval(sg, segCar, partDist, speed, Tb, preheatLeft, cabinT, bmsState), part = evPart.actual;
           Tb = part.tbEnd; bmsState = part.bmsState || bmsState; cabinT = part.cabinTEnd != null ? part.cabinTEnd : cabinT; preheatLeft = Math.max(0, preheatLeft - (part.heaterSec || 0)); socPct = Math.max(0, socPct - part.energyKWh * 100 / usableAt(Tb)); totalE += part.energyKWh; baseTotal += evPart.baseE;
           Object.keys(facTotal).forEach(k => { facTotal[k] += evPart.factors[k]; });
           const dtSec = part.hours * 3600; driveSec += dtSec; timeSec += dtSec;
@@ -9424,7 +9364,23 @@ body.lib-pop-open{overflow:hidden}
       '<div class="ts-cell"><label>总用时（含充电）</label><b>' + fmtHMS(trip.totalSec) + '<i>h:min</i></b></div>' +
       '<div class="ts-cell"><label>全程能耗</label><b>' + trip.totalE.toFixed(1) + '<i>kWh</i></b></div>' +
       '</div>';
-    html += (((trip.trafficLights || 0) > 0 ? '<div class="trip-cond"><span title="高德驾车接口提供全程红绿灯数量，但不提供每个灯的实时相位/等待秒数；停车次数与等待时长为模型估算。等待期电器能耗已计入全程能耗，减速/起步由逐段动力学计算。">红绿灯 <b>' + Math.round(trip.trafficLights) + ' 个</b>（高德灯数）· 预计停车 <b>' + (trip.lightStopCount || 0).toFixed(1) + ' 次</b> · 等待 <b>' + Math.round((trip.lightWaitSec || 0) / 60) + ' 分钟</b>（停车概率 ' + Math.round(VL.tuneVal('lightStopProb') * 100) + '% × 均次 ' + VL.tuneVal('lightWaitSec') + ' 秒；等待电器约 ' + (trip.idleKWh || 0).toFixed(2) + ' kWh）</span></div>' : '')) +
+    html += '<div class="trip-cond">' +
+      '<span>出发时间 <b>' + depTxt + '</b></span>' +
+      '<span>座舱空调 <b>' + (trip.hvacOn ? '开 ' + trip.hvacSet.toFixed(0) + '°C' : '关（随页面设定）') + '</b></span>' +
+      '<span>座舱 <b>' + (trip.cabinStartT != null ? trip.cabinStartT.toFixed(1) + '°C → ' + trip.cabinEndT.toFixed(1) + '°C' : '—') + '</b>（起始 ' + (trip.cabinInitMode === 'custom' ? '自定义 ' + (+trip.cabinInitTemp).toFixed(0) + '°C' : '室外温度') + '）</span>' +
+      '<span>沿途气温（最低~最高） <b>' + env.tempMin.toFixed(0) + '~' + env.tempMax.toFixed(0) + '°C</b></span>' +
+      '<span>平均湿度 <b>' + env.humAvg.toFixed(0) + '%</b></span>' +
+      '<span>海拔 <b>' + env.altMin.toFixed(0) + '~' + env.altMax.toFixed(0) + ' m</b></span>' +
+      '<span>平均逆风 <b>' + (env.headwindAvg >= 0 ? '+' : '') + env.headwindAvg.toFixed(1) + ' m/s</b></span>' +
+      '<span>出发电量 <b>' + trip.startSoc.toFixed(0) + '%</b> → 到达 <b>' + trip.arriveSoc.toFixed(1) + '%</b></span>' +
+      '<span>充电 <b>' + trip.stops.length + ' 次</b>（沿途规划 <b>' + plannedStops.length + '</b>）· 首站效率 ' + Math.round(trip.chargeEff * 100) + '% · 车型峰值 <b>' + trip.carPeak + ' kW</b> · ' + (trip.planChargers ? ('充电站偏好 <b>' + (trip.chargeStrategy === 'cost' ? '费用优先' : '时间优先') + '</b>') : '<b>未开启沿途充电站规划</b>') + (trip.stops.length ? ' · 充电费用约 <b>¥' + (trip.chargeCostTotal || 0).toFixed(0) + '</b>' : '') + '</span>' +
+      '<span>电池 <b>' + trip.TbStart.toFixed(0) + '°C → ' + trip.TbEnd.toFixed(0) + '°C</b>（起始 ' + (trip.battInitMode === 'custom' ? '自定义 ' + (+trip.battInitTemp).toFixed(0) + '°C' : '室外温度') + '）· 可用 <b>' + (trip.usablePctStart != null ? trip.usablePctStart.toFixed(0) : 100) + '% → ' + (trip.usablePctEnd != null ? trip.usablePctEnd.toFixed(0) : 100) + '%</b></span>' +
+      '<span>数据源 <b>' + srcTxt + '</b></span>' +
+      (traffic ? '<span>实时路况 <b>畅通 ×1.00 · 缓行 ×0.70 · 拥堵 ×0.40 · 严重拥堵 ×0.20</b>；高德 tmcs ' + traffic.rawCount + ' 段，有效里程覆盖 ' + traffic.coveragePct.toFixed(2) + '%（未知/无数据保持原限速；比例为估算系数，非实测车速）</span><span>路况里程 <b>' + trafficTxt + '</b></span>' : '') +
+      ((trip.trafficLights || 0) > 0 ? '<span title="高德驾车接口提供全程红绿灯数量，但不提供每个灯的实时相位/等待秒数；停车次数与等待时长为模型估算。等待期电器能耗已计入全程能耗，减速/起步由逐段动力学计算。">红绿灯 <b>' + Math.round(trip.trafficLights) + ' 个</b>（高德灯数）· 预计停车 <b>' + (trip.lightStopCount || 0).toFixed(1) + ' 次</b> · 等待 <b>' + Math.round((trip.lightWaitSec || 0) / 60) + ' 分钟</b>（停车概率 ' + Math.round(VL.tuneVal('lightStopProb') * 100) + '% × 均次 ' + VL.tuneVal('lightWaitSec') + ' 秒；等待电器约 ' + (trip.idleKWh || 0).toFixed(2) + ' kWh）</span>' : '') +
+      (trip.maxSpeedKmh >= 80 ? '<span title="80 km/h 以下不修正；80→116 km/h 线性增至 +10%，≥116 km/h 风阻与滚阻统一乘 1.10。该系数是真实道路综合余量，覆盖路面/轮胎高速迟滞、偏航气流与轻微速度波动；标准 CLTC/WLTP/EPA 工况不应用。">高速真实道路修正 <b>80→116 渐增至 +10%</b>（风阻 + 滚阻）</span>' : '') +
+      '</div>' +
+      (trip.needCharging ? '<div class="trip-charge-note">当前未规划沿途充电站：以上为全程行驶电耗与时间（到达电量按 0% 示意）。点击「电量与充电 → 规划沿途充电站」可生成含进站往返路程、充电时长和备选站点的方案。</div>' : '') +
       ((trip.chargerWarnings || []).length ? '<div class="trip-charge-note" style="color:#9a4b22;background:rgba(255,138,61,.09);border-color:rgba(255,138,61,.28)">' + trip.chargerWarnings.map(w => '⚠️ ' + escHtml(w)).join('<br>') + '</div>' : '');
     const ft = trip.facTotal, sumDelta = trip.totalE - trip.baseTotal;
     const facTip = {
@@ -9441,6 +9397,16 @@ body.lib-pop-open{overflow:hidden}
       const term = v => (v < -0.05 ? '−' + Math.abs(v).toFixed(1) : v.toFixed(1));
       return '（空气阻力 ' + term(bp.aero || 0) + ' + 滚动阻力 ' + term(bp.roll || 0) + ' + 驱动损耗 ' + term(bp.drive || 0) + ' + 电池内阻损耗 ' + term(bp.ohmic || 0) + ' + 加速惯性 ' + term(bp.accel || 0) + ' + 制动回收 ' + term(bp.regen || 0) + ' + 车载电器与基础空调 ' + term(bp.aux || 0) + ' = ' + total.toFixed(1) + ' kWh）';
     };
+    html += '<div class="trip-factor-total"><div class="tft-head">全程能耗分解（逐段累加 · 基准能耗环境标准：23°C / 海平面 0 m / 无风 / 电池 23°C）</div><div class="tft-grid">' +
+      '<span class="tft-sum">实际全程 <b>' + trip.totalE.toFixed(1) + ' kWh</b>（外界合计 <b class="' + facClass(sumDelta) + '">' + sgn(sumDelta) + ' kWh</b>）</span>' +
+      '<span title="基准能耗：按 23°C、湿度 50%、海平面 0 m、无风、平路、电池 23°C、不预热，并保持当前空调开关状态，按实际路段车速与里程逐段计算的能耗（含空气阻力、滚动阻力、加速惯性/制动回收、驱动损耗、常温电池内阻损耗、车载电器与 23°C 基准座舱空调负荷）">基准能耗 <b>' + trip.baseTotal.toFixed(1) + ' kWh</b><em class="base-detail">' + baseBreak(trip.baseParts, trip.baseTotal) + '</em></span>' +
+      '<span title="' + facTip.temp + '">温度影响 <b class="' + facClass(ft.temp) + '">' + sgn(ft.temp) + ' kWh</b><em>（座舱空调温控 ' + sgn(ft.tempHvac || 0) + ' · 驱动效率损失 ' + sgn(ft.tempDrive || 0) + ' · 动能回收效率损失 ' + sgn(ft.tempRegen || 0) + ' · 温度风阻变化 ' + sgn(ft.tempWind || 0) + ' · 低温内阻增量 ' + sgn(ft.tempOhmic || 0) + '）</em></span>' +
+      (Math.abs(ft.air || 0) >= 0.05 ? '<span title="' + facTip.air + '">空气密度变化 <b class="' + facClass(ft.air) + '">' + sgn(ft.air) + ' kWh</b><em>（空气密度降低，风阻减小）</em></span>' : '') +
+      '<span title="' + facTip.alt + '">海拔势能 <b class="' + facClass(ft.alt) + '">' + sgn(ft.alt) + ' kWh</b><em>（爬升 ' + Math.round(ft.climbM || 0) + ' m / 下降 ' + Math.round(ft.descM || 0) + ' m）</em></span>' +
+      '<span title="' + facTip.wind + '">风阻（逆/顺风）<b class="' + facClass(ft.wind) + '">' + sgn(ft.wind) + ' kWh</b><em>（风速 ' + (avgHead >= 0 ? '+' : '') + avgHead.toFixed(1) + ' m/s）</em></span>' +
+      (Math.abs(ft.heater || 0) >= 0.05 ? '<span title="' + facTip.batt + '">电池预热 <b class="' + facClass(ft.heater) + '">' + sgn(ft.heater) + ' kWh</b><em>（' + VL.tuneVal('heaterPower').toFixed(1) + ' kW 加热，' + Math.round(VL.tuneVal('heaterMaxSec') / 60) + ' 分钟上限/至 ' + VL.tuneVal('heaterTarget') + '°C）</em></span>' : '') +
+      (Math.abs(ft.battTherm || 0) >= 0.05 ? '<span title="' + facTip.battTherm + '">电池温控 <b class="' + facClass(ft.battTherm) + '">' + sgn(ft.battTherm) + ' kWh</b><em>（加热 ' + sgn(ft.battHeat || 0) + ' · 制冷 ' + sgn(ft.battCool || 0) + '）</em></span>' : '') +
+      '</div></div>';
     html += '</div></div>'; // trip-overview（fold-body + fold）
     // 子行程卡片
     html += '<div class="sub-fold-bar"><span class="sub-fold-title">子行程</span><span class="sub-fold-btns"><button type="button" data-subfold="open">全部展开 ＋</button><button type="button" data-subfold="close">全部收起 －</button></span></div>';
@@ -9458,7 +9424,15 @@ body.lib-pop-open{overflow:hidden}
       const maxSpeedTip = '本子行程逐秒/高密度采样中的最高车速；模型最高速度不超过道路限速的 110%（120 km/h 限速上限 132 km/h）' + speedLocTxt(st.maxSpeedPoint);
       const minSpeedTip = '本子行程行驶采样中的最低非静止车速；红灯/驻车 0 km/h 不计。低值通常来自小区/服务区出入口、匝道、拥堵跟车' + speedLocTxt(st.minSpeedPoint);
       html += '<div class="sub-trip-wrap fold sub-fold" data-fold="sub-' + i + '"><button class="st-head fold-head" type="button" aria-expanded="false"><span class="st-idx">子行程 ' + (i + 1) + (st.chargerNo ? ' · 充电 ' + st.chargerNo : '') + '</span><span class="st-km">' + Math.round(st.distKm) + ' km</span><span class="st-dur">' + fmtHM2(st.driveSec) + '</span><span class="st-max" title="' + escHtml(maxSpeedTip) + '">最高 ' + Math.round(st.maxSpeedKmh || 0) + ' km/h</span><span class="st-min" title="' + escHtml(minSpeedTip) + '">最低 ' + Math.round(st.minSpeedKmh || 0) + ' km/h</span><span class="st-used" title="本子行程耗电量（电池侧，不含充电损耗）">' + stE.toFixed(1) + ' kWh</span><span class="st-soc">' + socTxt + '</span><b>' + escHtml(st.startName) + ' → ' + escHtml(st.endName) + '</b>' + chev + '</button>' +
-        '<div class="fold-body sub-fold-body"><div class="sub-trip"><div class="st-stats">' +
+        '<div class="fold-body sub-fold-body"><div class="sub-trip"><div class="st-energy">耗电总量 <b>' + stE.toFixed(1) + 'kWh</b> ＝ 基准能耗 ' + st.baseE.toFixed(1) + '<em class="base-detail">' + baseBreak(st.baseParts, st.baseE) + '</em>' +
+          ' · 温度影响 <b class="' + facClass(f.temp) + '" title="' + facTip.temp + '">' + sgn(f.temp) + '</b><em>（座舱空调温控 ' + sgn(f.tempHvac || 0) + ' · 驱动效率损失 ' + sgn(f.tempDrive || 0) + ' · 动能回收效率损失 ' + sgn(f.tempRegen || 0) + ' · 温度风阻变化 ' + sgn(f.tempWind || 0) + ' · 低温内阻增量 ' + sgn(f.tempOhmic || 0) + '）</em>' +
+          (Math.abs(f.air || 0) >= 0.05 ? ' · 空气密度变化 <b class="' + facClass(f.air) + '" title="' + facTip.air + '">' + sgn(f.air) + '</b><em>（空气密度降低，风阻减小）</em>' : '') +
+          ' · 海拔势能 <b class="' + facClass(f.alt) + '" title="' + facTip.alt + '">' + sgn(f.alt) + '</b><em>（爬升 ' + Math.round(f.climbM || 0) + ' m / 下降 ' + Math.round(f.descM || 0) + ' m）</em>' +
+          ' · 风阻（逆/顺风）<b class="' + facClass(f.wind) + '" title="' + facTip.wind + '">' + sgn(f.wind) + '</b><em>（风速 ' + (sHead >= 0 ? '+' : '') + sHead.toFixed(1) + ' m/s）</em>' +
+          (Math.abs(f.heater || 0) >= 0.05 ? ' · 电池预热 <b class="' + facClass(f.heater) + '" title="' + facTip.batt + '">' + sgn(f.heater) + '</b><em>（' + VL.tuneVal('heaterPower').toFixed(1) + ' kW 加热，' + Math.round(VL.tuneVal('heaterMaxSec') / 60) + ' 分钟上限/至 ' + VL.tuneVal('heaterTarget') + '°C）</em>' : '') +
+          (Math.abs(f.battTherm || 0) >= 0.05 ? ' · 电池温控 <b class="' + facClass(f.battTherm) + '" title="' + facTip.battTherm + '">' + sgn(f.battTherm) + '</b><em>（加热 ' + sgn(f.battHeat || 0) + ' · 制冷 ' + sgn(f.battCool || 0) + '）</em>' : '') +
+          ' kWh</div>' +
+        '<div class="st-stats">' +
           '<div><label>平均电耗</label><b>' + st.avgCons.toFixed(1) + '<i>kWh/100km</i></b></div>' +
           '<div><label>行驶里程</label><b>' + st.distKm.toFixed(0) + '<i>km</i></b></div>' +
           '<div><label>平均时速</label><b>' + st.avgSpeed.toFixed(0) + '<i>km/h</i></b></div>' +
@@ -9511,7 +9485,14 @@ body.lib-pop-open{overflow:hidden}
             return '<button type="button" class="sc-alt' + (selected ? ' selected' : '') + '" data-node="' + escHtml(c.nodeKey || '') + '" data-id="' + escHtml(a.id || '') + '" data-alt="' + escHtml(JSON.stringify(a)) + '"><span class="sc-alt-name">' + escHtml(a.name || '备选充电站') + (selected ? '（当前）' : '') + '</span><span class="sc-alt-meta">' + meta + '</span></button>';
           }).join('') + '</div>';
         }
-        html += '<div class="sub-charge"><div class="sc-head"><span class="sc-ico">⚡</span><b>总充电用时 ' + totalStopMin + ' 分钟</b><span class="sc-kwh" title="本次充入电池电量（不含充电损耗）">' + chargeKwh.toFixed(1) + ' kWh</span><span class="sc-name">' + escHtml(cname) + '</span><span class="sc-time">到达 ' + atTxt + '</span></div>' + altHtml + '</div>';
+        html += '<div class="sub-charge"><div class="sc-head"><span class="sc-ico">⚡</span><b>总充电用时 ' + totalStopMin + ' 分钟</b><span class="sc-kwh" title="本次充入电池电量（不含充电损耗）">' + chargeKwh.toFixed(1) + ' kWh</span><span class="sc-name">' + escHtml(cname) + '</span><span class="sc-time">到达 ' + atTxt + '</span></div>' +
+          '<div class="sc-body"><span>总充电用时 <b>' + totalStopMin + ' 分钟</b>（充电 ' + chargeMin + ' 分钟 + 充电路程 ' + roadMin + ' 分钟）</span><span>电量 <b>' + c.socFrom.toFixed(0) + '% → ' + c.socTo.toFixed(0) + '%</b></span><span title="该充电站真实最高充电功率">本充电站最高 <b>' + (c.chargerKW || c.power) + ' kW</b> → 实际 <b>' + c.power + ' kW</b> / 车型峰值 ' + c.carPeak + ' kW</span><span>充电时长 <b>' + chargeMin + ' 分钟</b></span><span>电网 <b>' + c.gridKWh.toFixed(1) + ' kWh</b>（含损耗 ' + c.lossKWh.toFixed(1) + '）</span>' +
+          (c.detourRouteKm != null || c.detourKmEst != null ? '<span title="从原路线到充电站，再从充电站返回原路线的路程时间；选择该站后高德路线会重新规划，这段路程已计入行驶时长，不重复加入充电时长">充电路程 <b>约 ' + (c.detourRouteKm != null ? c.detourRouteKm.toFixed(1) : c.detourKmEst.toFixed(1)) + ' km / ' + roadMin + ' 分钟</b>（往返已计入路线）</span>' : '') +
+          (c.chargeCost != null ? (c.pricePriced
+            ? '<span title="按充电开始时间与各时段单价分段积分；跨峰/平/谷时段自动拆分电量">分时电费 <b>¥' + c.chargeCost.toFixed(1) + '</b>（均价 ¥' + (c.elecPrice || 0).toFixed(2) + '/度' + ((c.priceRows || []).length > 1 ? '，跨 ' + c.priceRows.length + ' 个计价段' : '') + '）</span>'
+            : '<span title="该运营商/高德 POI 未返回可靠分时价格；当前金额按估算均价与服务费计算，不冒充实时电价">费用估算 <b>¥' + c.chargeCost.toFixed(1) + '</b>（估算 ¥' + (c.elecPrice != null ? c.elecPrice : trip.elecPrice).toFixed(2) + '/度 + 服务费 ¥' + (c.serviceFee || 0).toFixed(2) + '/kWh；实际以运营商 App 为准）</span>') : '') +
+          ((c.thermalKWh || 0) > 0.005 ? '<span>温控 <b>+' + c.thermalKWh.toFixed(1) + ' kWh</b>（加热 ' + (c.heatKWh || 0).toFixed(1) + ' / 制冷 ' + (c.coolKWh || 0).toFixed(1) + '）</span>' : '') +
+          '<span>电池 <b>' + (Math.abs(c.temp0) < 0.05 ? 0 : c.temp0).toFixed(1) + '→' + (Math.abs(c.temp1) < 0.05 ? 0 : c.temp1).toFixed(1) + '°C</b>（' + (c.temp1 >= c.temp0 ? '温升 +' + (c.temp1 - c.temp0).toFixed(1) : '温降 ' + Math.abs(c.temp1 - c.temp0).toFixed(1)) + '°C）</span></div>' + altHtml + '</div>';
       } else if (st.chargerSkipped) {
         html += '<div class="sub-charge"><div class="sc-head"><span class="sc-ico">⚡</span><b>途经充电站 ' + (st.chargerNo || '') + '：到达电量已高于充电目标</b></div><div class="sc-body"><span>该站仍作为子行程分界与地图编号保留；模型判断无需重复补能，实际长途规划若要强制进站，可降低目标到达电量或手动删除过密站点。</span></div></div>';
       }
@@ -9533,6 +9514,13 @@ body.lib-pop-open{overflow:hidden}
         '<div class="trip-notes">说明：充电时长按当前车型的电池容量、化学体系（' + (trip.btype === 'lfp' ? 'LFP' : 'NMC') + '）、车型峰值充电功率（由官方快充时间校准）与锥度曲线、站点最高充电功率、电池温度衰减积分得到（实际功率取「站点最高充电功率」与「车型峰值」的较小值；比亚迪闪充车型采用闪充曲线，1000 kW 兆瓦闪充下 10→97% 约 9 分钟）；v5.59 默认只规划行驶路线、不自动添加充电站；点击「规划沿途充电站」后，会同时评估预留电量点与 20% / 30% 提前充电点，在沿途 30 km 真实充电站中按总停靠耗时或费用选择，并为每个充电节点保留最多 6 个备选站；搜不到真实站点时提示手动添加，不再虚构充电站。时间优先比较进站往返路程（优先用高德路线实测，失败时按 45 km/h 估算）+ 充电时间；费用优先 = 充电电价 × 电网取电度数 + 绕行电费；选中的充电站作为真实途经点重新请求高德路线，进站 / 出站里程与时间计入行驶时长，充电卡另显示“充电时间 + 充电路程时间”的总停靠用时；备选站的“多 N 分钟”是相较原路线直接通过该路段的额外时间，距起点里程按各站自身投影位置计算；枪数和实时电价仅在数据源提供时展示，不虚构“6/6”或固定 0.66 元/度。站点最高充电功率按站名/地址显式 kW、品牌站型（比亚迪闪充 1000、华为液冷 600、理想 5C 520、小鹏 S4 360、特斯拉 250、蔚来 200 等）与超充/快充等级识别；行驶时长以高德 / OSRM 每个 step 的官方 duration 校准（例如北京—乌鲁木齐约 31 小时、2782 km），道路名称推断限速只作为路况比例的相对基准，避免把不含“高速”字样的长隧道 / 互通 / 服务区路段机械压到 80 km/h；高德实时路况可用时按 tmcs 真实里程边界应用畅通 ×1.00 / 缓行 ×0.70 / 拥堵 ×0.40 / 严重拥堵 ×0.20，未知或无数据保持校准速度，并逐段重算行驶时间、座舱空调与电池温控，逐段计算能耗后求和得到总能耗、平均电耗与平均时速；温度影响 / 空气密度变化 / 海拔势能 / 风阻（逆/顺风） / 电池温度按逐段顺序分解，正值为额外能耗损失、负值为收益（温度影响：座舱空调温控、驱动效率损失、动能回收效率损失、温度风阻变化与低温内阻增量；空气密度变化：海拔升高、空气密度降低，风阻减小；海拔势能：车重×高差势能，上坡耗电、下坡回收；风阻（逆/顺风）：逆风增阻、顺风减阻；电池温度：低温效率/回收受限与主动预热）；充电中 BMS 主动温控按电池温度逐 SOC 动态加热/制冷，温控耗电计入电网取电与损耗；电池温度按「行驶产热 + 车速相关风冷 + 行驶 BMS 智能温控（低于 ' + VL.tuneVal('bmsHeatFullT') + '°C 启动满功率加热，升至 ' + VL.tuneVal('bmsHeatTargetT') + '°C 停止主动加热；高于 ' + VL.tuneVal('bmsCoolFullT') + '°C 启动满功率制冷，降至 ' + VL.tuneVal('bmsCoolTargetT') + '°C 停止主动制冷；带滞回，电耗计入电池温控项）+ 充电内阻/环境换热 + 充电 BMS 智能温控（低于 ' + VL.tuneVal('chargeHeatFullT') + '°C 启动满功率加热至 ' + VL.tuneVal('chargeHeatTargetT') + '°C 停止、高于 ' + VL.tuneVal('chargeCoolFullT') + '°C 启动满功率制冷至 ' + VL.tuneVal('chargeCoolTargetT') + '°C 停止，温控耗电计入电网与充电损耗）+ 主动预热」逐时动态演化，并联动低温驱动效率、回收功率与最大可用电量；座舱温度按一阶热容模型随行驶时间连续演化（dTc/dt = clamp((Tset−Tc)/τ, 0, rmax)，制热 rmax=2.5°C/min、制冷 2.0°C/min、τ=360s；C_cabin 与 UA 随车型座舱容积/空间缩放），短途只计算实际行驶时间内发生的升温/降温能耗；计算式：温度影响 = E(实际气温) − E(23°C)（座舱空调温控项取 HVAC 功率差；驱动效率损失、动能回收效率损失、温度风阻变化三项按低温 η、低温回收系数与气温→空气密度分别对比基准）；电池预热 = ' + VL.tuneVal('heaterPower').toFixed(1) + ' kW × 加热时长（≤' + Math.round(VL.tuneVal('heaterMaxSec') / 60) + ' 分钟或至 ' + VL.tuneVal('heaterTarget') + '°C），基准能耗 = 按 23°C / 湿度 50% / 海平面 0 m / 无风 / 平路 / 电池 23°C / 不预热（保持当前空调开关状态）逐段计算的能耗，包含空气阻力、滚动阻力、加速惯性/制动回收、驱动损耗、电池内阻损耗、车载电器与 23°C 基准座舱空调负荷；实际全程 = 基准 + 温度影响（座舱空调温控/驱动效率损失/动能回收效率损失/温度风阻变化/低温内阻增量）+ 空气密度变化 + 海拔势能 + 风阻（逆/顺风）+ 电池预热 + 电池温控（行驶 BMS 主动加热/制冷）；沿途天气、海拔、风向风速来自 Open-Meteo，路线优先高德驾车路线、不可用时回退 OSRM 或离线估算（内置城市坐标与当前环境设定）。</div>' +
       '</div></div>';
     box.innerHTML = html;
+    // v5.77：点击充电卡片头部展开/收起充电明细
+    box.querySelectorAll('.sub-charge .sc-head').forEach(h => {
+      h.addEventListener('click', e => {
+        if (e.target.closest('.sc-alt')) return;
+        const p = h.closest('.sub-charge'); if (p) p.classList.toggle('open');
+      });
+    });
     try { initSegmentMaps(box, trip); } catch (e) { /* 分段地图初始化不阻塞主流程 */ }
     try { enhanceTripCards(box); } catch (e) { /* v5.27 卡片详情增强不阻塞主流程 */ }
     try { renderVisibleSegmentMaps(box); } catch (e) { /* ignore */ }
@@ -9692,15 +9680,7 @@ body.lib-pop-open{overflow:hidden}
     for (let y = 0; y < h; y += 32) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
     const hasRoute = !!(routeData && routeData.points && routeData.points.length);
     const pts = hasRoute ? routeData.points : [{ lat: 39.9042, lon: 116.4074 }, { lat: 31.2304, lon: 121.4737 }];
-    const cumAll = hasRoute ? ((routeData.cum && routeData.cum.length === pts.length) ? routeData.cum : buildCum(pts)) : null;
-    // v5.76：长路线按约 4000 点抽稀绘制，避免回放时每帧重绘数万点造成卡顿
-    let drawPts = pts, drawKm = null;
-    if (pts.length > 4000) {
-      const step = Math.ceil(pts.length / 4000); drawPts = []; drawKm = [];
-      for (let i = 0; i < pts.length; i += step) { drawPts.push(pts[i]); drawKm.push(cumAll[i] || 0); }
-      if (drawPts[drawPts.length - 1] !== pts[pts.length - 1]) { drawPts.push(pts[pts.length - 1]); drawKm.push(cumAll[cumAll.length - 1] || 0); }
-    }
-    const m = drawPts.map(p => merc(p.lat, p.lon));
+    const m = pts.map(p => merc(p.lat, p.lon));
     let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
     m.forEach(p => { if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; });
     const pad = w < 520 ? 14 : 34; let fitZ = 12;
@@ -9738,12 +9718,12 @@ body.lib-pop-open{overflow:hidden}
     if (hasRoute) {
     // v5.58：路线底色 + 按高德 tmcs 状态 / 校准速度分段着色；拥堵段中点绘制警示标记。
     ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-    ctx.beginPath(); drawPts.forEach((p, i) => { const s = S(p.lat, p.lon); if (i === 0) ctx.moveTo(s[0], s[1]); else ctx.lineTo(s[0], s[1]); });
+    ctx.beginPath(); pts.forEach((p, i) => { const s = S(p.lat, p.lon); if (i === 0) ctx.moveTo(s[0], s[1]); else ctx.lineTo(s[0], s[1]); });
     ctx.strokeStyle = 'rgba(8,12,10,.75)'; ctx.lineWidth = 6; ctx.stroke();
     const trafficColor = status => status === '畅通' ? '#2fd07c' : status === '缓行' ? '#f2d54b' : status === '拥堵' ? '#ff8a3d' : status === '严重拥堵' ? '#ff4d4d' : status === '事故' ? '#e5484d' : '#d6ff4f';
     const speedColor = sp => sp >= 100 ? '#2fd07c' : sp >= 70 ? '#f2d54b' : sp >= 40 ? '#ff8a3d' : '#ff4d4d';
     const profile = Array.isArray(routeData.speedProfile) ? routeData.speedProfile : null;
-    const cum = cumAll || ((routeData.cum && routeData.cum.length === pts.length) ? routeData.cum : buildCum(pts));
+    const cum = (routeData.cum && routeData.cum.length === pts.length) ? routeData.cum : buildCum(pts);
     const cumTotal = cum[cum.length - 1] || 1, routeKm = routeData.distanceKm || (profile && profile.length ? profile[profile.length - 1].d1 : cumTotal) || cumTotal;
     const idxAtKm = km => {
       const target = clamp(km / Math.max(0.01, routeKm) * cumTotal, 0, cumTotal);
@@ -9752,25 +9732,13 @@ body.lib-pop-open{overflow:hidden}
       return lo;
     };
     if (profile && profile.length) {
-      // v5.76：按抽稀后的路线点逐段取中点评定路况颜色，避免为数千 tmcs 段重复描边数万点
-      let lastColor = null, started = false;
-      ctx.lineWidth = 3.4;
-      for (let i = 1; i < drawPts.length; i++) {
-        const k0 = drawKm ? drawKm[i - 1] : cum[i - 1], k1 = drawKm ? drawKm[i] : cum[i];
-        const kmMid = (k0 + k1) / 2 / Math.max(0.01, cumTotal) * routeKm;
-        const pr = profileAtKm(profile, kmMid);
-        const color = pr ? (pr.status ? trafficColor(pr.status) : speedColor(pr.speed)) : '#d6ff4f';
-        if (color !== lastColor) {
-          if (started) ctx.stroke();
-          ctx.beginPath();
-          const s0 = S(drawPts[i - 1].lat, drawPts[i - 1].lon);
-          ctx.moveTo(s0[0], s0[1]);
-          ctx.strokeStyle = color; lastColor = color; started = true;
-        }
-        const s1 = S(drawPts[i].lat, drawPts[i].lon);
-        ctx.lineTo(s1[0], s1[1]);
-      }
-      if (started) ctx.stroke();
+      profile.forEach(seg => {
+        const i0 = idxAtKm(seg.d0), i1 = Math.max(i0 + 1, Math.min(pts.length - 1, idxAtKm(seg.d1)));
+        ctx.beginPath();
+        for (let i = i0; i <= i1; i++) { const s = S(pts[i].lat, pts[i].lon); if (i === i0) ctx.moveTo(s[0], s[1]); else ctx.lineTo(s[0], s[1]); }
+        ctx.strokeStyle = seg.status ? trafficColor(seg.status) : speedColor(seg.speed);
+        ctx.lineWidth = 3.4; ctx.stroke();
+      });
       // v5.60：删除拥堵叹号；只有数据源明确给出交通事故时，才绘制交通事故图标。普通拥堵只用路线颜色表达，不虚构事故。
       let accidentMarks = 0;
       profile.forEach(seg => {
@@ -10210,7 +10178,7 @@ body.lib-pop-open{overflow:hidden}
   }
   async function findStationsAmap(lat, lon, radiusKm) {
     try {
-      const j = await chargerLimit(() => fetchJSON('/api/chargers?lat=' + (+lat).toFixed(6) + '&lon=' + (+lon).toFixed(6) + '&radius=' + Math.round(radiusKm * 1000), 6500));
+      const j = await fetchJSON('/api/chargers?lat=' + (+lat).toFixed(6) + '&lon=' + (+lon).toFixed(6) + '&radius=' + Math.round(radiusKm * 1000), 6500);
       if (j && Array.isArray(j.items) && j.items.length) {
         return j.items.slice(0, 20).map(s => {
           const name = s.name || '高德充电站', address = s.address || '';
@@ -10223,37 +10191,29 @@ body.lib-pop-open{overflow:hidden}
     } catch (e) { /* 回退 Overpass */ }
     return null;
   }
-  const stationListCache = new Map();
   async function findStations(lat, lon, radiusKm) {
-    const key = (+lat).toFixed(3) + ',' + (+lon).toFixed(3) + ',' + Math.round(radiusKm);
-    if (stationListCache.has(key)) return stationListCache.get(key);
-    const p = (async () => {
-      const amapList = await findStationsAmap(lat, lon, radiusKm);
-      if (amapList && amapList.length) return amapList;
-      const q = '[out:json][timeout:10];(node(around:' + Math.round(radiusKm * 1000) + ',' + lat + ',' + lon + ')["amenity"="charging_station"];way(around:' + Math.round(radiusKm * 1000) + ',' + lat + ',' + lon + ')["amenity"="charging_station"];);out center 30;';
-      if (overpassDown) return [];
-      const hosts = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
-      let j = null;
-      for (const h of hosts) {
-        try { const r = await fetchJSON(h + '?data=' + encodeURIComponent(q), 4500); if (r && Array.isArray(r.elements)) { j = r; break; } } catch (e) { /* try next */ }
-      }
-      if (!j) { overpassDown = true; return []; }
-      const els = (j && j.elements) || [];
-      const out = [];
-      els.forEach(el => {
-        const tags = el.tags || {}, la = el.lat != null ? el.lat : (el.center && el.center.lat), lo = el.lon != null ? el.lon : (el.center && el.center.lon);
-        if (la == null || lo == null) return;
-        const name = tags.name || tags.operator || ('充电站（' + (tags.brand || '公共快充') + '）');
-        const address = tags['addr:street'] ? (tags['addr:street'] + (tags['addr:housenumber'] || '')) : '';
-        const inf = stationPowerInfo(name, address, tags, tags.operator || '');
-        out.push({ name: name, lat: +la, lon: +lo, power: inf.power, powerBasis: inf.powerBasis, brand: stationBrandOf(name, address, tags), address: address, tags: tags, dist: haversine({ lat: lat, lon: lon }, { lat: +la, lon: +lo }), src: 'osm' });
-      });
-      out.sort((a, b) => a.dist - b.dist);
-      return out.slice(0, 20);
-    })();
-    if (stationListCache.size > 300) stationListCache.clear();
-    stationListCache.set(key, p);
-    return p;
+    const amapList = await findStationsAmap(lat, lon, radiusKm);
+    if (amapList && amapList.length) return amapList;
+    const q = '[out:json][timeout:10];(node(around:' + Math.round(radiusKm * 1000) + ',' + lat + ',' + lon + ')["amenity"="charging_station"];way(around:' + Math.round(radiusKm * 1000) + ',' + lat + ',' + lon + ')["amenity"="charging_station"];);out center 30;';
+    if (overpassDown) return [];
+    const hosts = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
+    let j = null;
+    for (const h of hosts) {
+      try { const r = await fetchJSON(h + '?data=' + encodeURIComponent(q), 4500); if (r && Array.isArray(r.elements)) { j = r; break; } } catch (e) { /* try next */ }
+    }
+    if (!j) { overpassDown = true; return []; }
+    const els = (j && j.elements) || [];
+    const out = [];
+    els.forEach(el => {
+      const tags = el.tags || {}, la = el.lat != null ? el.lat : (el.center && el.center.lat), lo = el.lon != null ? el.lon : (el.center && el.center.lon);
+      if (la == null || lo == null) return;
+      const name = tags.name || tags.operator || ('充电站（' + (tags.brand || '公共快充') + '）');
+      const address = tags['addr:street'] ? (tags['addr:street'] + (tags['addr:housenumber'] || '')) : '';
+      const inf = stationPowerInfo(name, address, tags, tags.operator || '');
+      out.push({ name: name, lat: +la, lon: +lo, power: inf.power, powerBasis: inf.powerBasis, brand: stationBrandOf(name, address, tags), address: address, tags: tags, dist: haversine({ lat: lat, lon: lon }, { lat: +la, lon: +lo }), src: 'osm' });
+    });
+    out.sort((a, b) => a.dist - b.dist);
+    return out.slice(0, 20);
   }
   function pickStation(cands, soc, opts, specs, st, Tb, avgCons, preferId) {
     const nominal = st.vehicle.battery * VL.currentSoh(st) / 100, btype = st.batteryType || 'lfp';
@@ -10568,7 +10528,6 @@ body.lib-pop-open{overflow:hidden}
     // 长路线（如北京→喀什 12 站）也能全部显示在路线与地图上。
     // v5.44：自动站按所属路段插入，含用户途经点时不再全部堆到最后一个途经点之后造成路线折返
     const MAX_AUTO_STOPS = 16;
-    let lastLoopTrip = null;
     for (let iter = 0; iter < 10; iter++) {
       const ordered = orderedPlaces();
       const places = ordered.places, types = ordered.types, powers = ordered.powers;
@@ -10591,9 +10550,8 @@ body.lib-pop-open{overflow:hidden}
       };
       finalRouteData = routeData;
       const sp = VL.getSpecs(), st = VL.getState();
-      const sitingOpts = Object.assign({}, opts, { sitingPass: true, light: true });
+      const sitingOpts = Object.assign({}, opts, { sitingPass: true });
       const trip = computeTrip(st, sp, sitingOpts);
-      lastLoopTrip = trip;
       if (!opts.planChargers) break; // v5.58：默认仅规划路线与行驶能耗，不搜索 / 插入自动充电站
       const autoAll = trip.stops.filter(s => s.auto && s.frac > 0.01 && s.frac < 0.995);
       const legOfFrac = f => {
@@ -10606,9 +10564,8 @@ body.lib-pop-open{overflow:hidden}
       const room = MAX_AUTO_STOPS - autoStops.length;
       setStatus('正在搜索沿途 30 km 内备选充电站（' + Math.min(fresh.length, room) + ' 处，按' + (opts.chargeStrategy === 'cost' ? '费用优先：电价 × 电网度数' : '时间优先：往返路程 + 充电时间') + '比较）…');
       let added = 0;
-      route.chargeStrategy = opts.chargeStrategy;
-      const freshBatch = fresh.slice(0, room);
-      const batchRes = await Promise.all(freshBatch.map(async autoStop => {
+      for (const autoStop of fresh.slice(0, room)) {
+        if (seq !== planSeq) return;
         const city = nearestCity(autoStop.lat, autoStop.lon), road = nearestRoad(route, autoStop.lat, autoStop.lon);
         const hint = (road ? road + ' · ' : '') + (city ? city.replace(/市$/, '') + '服务区' : ('K' + Math.round(autoStop.frac * route.distanceKm) + ' 服务区')) + '超充站';
         const nodeLeg = legOfFrac(autoStop.frac);
@@ -10622,38 +10579,37 @@ body.lib-pop-open{overflow:hidden}
         } else {
           // v5.59：不要只等到 10% 才找桩。同时评估预留电量点与 20% / 30% 提前充电点，
           // 用“进站往返 + 充电时长”选择总耗时更短的真实充电站；候选可行性由 SOC 转移判断，不做起点一次剪枝。
-          const tasks = [{ pt: { lat: autoStop.lat, lon: autoStop.lon }, soc: autoStop.socFrom, timing: 'reserve' }];
+          const decisions = [];
+          const tryDecision = async (pt, soc, timing) => {
+            const c = await chooseStation(pt, soc, opts, sp, autoStop.temp0, trip.avgCons, hint, timing === 'reserve' ? (chargerAltChoice[nodeKey] || null) : null);
+            if (c) { c.triggerSoc = soc; c.chargeTiming = timing; decisions.push(c); }
+          };
+          await tryDecision({ lat: autoStop.lat, lon: autoStop.lon }, autoStop.socFrom, 'reserve');
           const usableKWh = trip.nominal * VL.tempUsableFactor(trip.btype, autoStop.temp0 || 15);
           for (const targetSoc of [20, 30]) {
             if (autoStop.socFrom >= targetSoc - 2) continue;
             const backKm = Math.max(0, (targetSoc - autoStop.socFrom) / 100 * usableKWh / Math.max(10, trip.avgCons) * 100);
             const earlyFrac = clamp(autoStop.frac - backKm / Math.max(1, route.distanceKm), 0.002, 0.995);
             const pos = pointAtKm(route.points, cum, earlyFrac * cum[cum.length - 1]);
-            tasks.push({ pt: pos, soc: targetSoc, timing: 'early-' + targetSoc });
+            // 串行评估提前充电点，避免高德 QPS 瞬时超限
+            await tryDecision(pos, targetSoc, 'early-' + targetSoc);
           }
-          const decisions = (await Promise.all(tasks.map(async t => {
-            const c = await chooseStation(t.pt, t.soc, opts, sp, autoStop.temp0, trip.avgCons, hint, t.timing === 'reserve' ? (chargerAltChoice[nodeKey] || null) : null);
-            if (c) { c.triggerSoc = t.soc; c.chargeTiming = t.timing; }
-            return c;
-          }))).filter(Boolean);
           if (decisions.length) {
             decisions.sort((a, b) => opts.chargeStrategy === 'cost' ? (a.totalCost - b.totalCost || a.timeScore - b.timeScore) : (a.timeScore - b.timeScore || a.totalCost - b.totalCost));
             chosen = decisions[0];
             chosen.evaluatedTimings = decisions.length;
           }
         }
-        if (seq !== planSeq) return null;
-        if (!chosen) return { warn: 'K' + Math.round(autoStop.frac * route.distanceKm) + ' 附近未找到可用真实充电站，请手动添加充电站或调整预留电量。' };
+        if (seq !== planSeq) return;
+        if (!chosen) {
+          chargerWarnings.push('K' + Math.round(autoStop.frac * route.distanceKm) + ' 附近未找到可用真实充电站，请手动添加充电站或调整预留电量。');
+          continue;
+        }
+        route.chargeStrategy = opts.chargeStrategy;
         const legEnd = Math.min(nodeLeg + 1, resolved.length - 1);
         chosen = await enrichStationDetour(route, chosen, [resolved[nodeLeg], resolved[legEnd]]);
-        if (seq !== planSeq || !chosen) return null;
-        return { chosen, autoStop, nodeLeg, nodeKey };
-      }));
-      if (seq !== planSeq) return;
-      for (const r of batchRes) {
-        if (!r) continue;
-        if (r.warn) { chargerWarnings.push(r.warn); continue; }
-        const chosen = r.chosen, nodeLeg = r.nodeLeg, nodeKey = r.nodeKey, autoStop = r.autoStop;
+        if (seq !== planSeq) return;
+        if (!chosen) continue;
         if (autoStops.some(a => a.nodeKey === nodeKey || haversine({ lat: a.lat, lon: a.lon }, { lat: chosen.lat, lon: chosen.lon }) < 0.35)) continue;
         chosen.leg = nodeLeg; chosen.frac = autoStop.frac; chosen.nodeKey = nodeKey;
         autoStops.push(chosen); added++;
