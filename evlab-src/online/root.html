@@ -198,7 +198,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acid);outline-o
 .linked-pill{font-family:var(--mono);font-size:10px;color:#2c6b52;background:rgba(47,158,119,.14);border:1px solid rgba(47,158,119,.28);border-radius:14px;padding:4px 11px;display:flex;align-items:center;gap:6px;white-space:nowrap}
 .linked-pill i{width:6px;height:6px;border-radius:50%;background:#2f9e77}
 
-.res-grid{display:grid;grid-template-columns:1.15fr 1fr 1fr;padding:18px 0 16px;border-bottom:1px solid rgba(27,30,26,.15)}
+.res-grid{display:grid;grid-template-columns:1.15fr 1fr;padding:18px 0 16px;border-bottom:1px solid rgba(27,30,26,.15)}
 .res-cell{padding:0 28px;border-left:1px solid rgba(27,30,26,.12);min-width:0}
 .res-cell:first-child{border-left:0;padding-left:0}
 .rc-label{font-size:11px;font-weight:700;display:flex;align-items:center;gap:7px;color:var(--ink2)}
@@ -623,7 +623,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acid);outline-o
 .quick-nav button{white-space:nowrap;flex:0 0 auto}
 
 /* 结果三栏：任何宽度保持一行 */
-.res-grid{grid-template-columns:1.15fr 1fr 1fr}
+.res-grid{grid-template-columns:1.15fr 1fr}
 .res-cell{min-width:0}
 
 /* A 车身形态 9 宫格（图一） */
@@ -1284,11 +1284,12 @@ b.neg{color:#c24a22}
 .sub-trip-wrap{display:flex;flex-direction:column;gap:6px}
 .st-head{width:100%;margin:0;padding:8px 12px;border-radius:10px;background:#141a17;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .st-head .st-meta{margin-left:0;font-family:var(--mono);font-size:10px;color:#aab2a7;white-space:nowrap}
-.st-head .st-soc,.st-head .st-km,.st-head .st-dur,.st-head .st-max{font-family:var(--cjk);font-size:13px;font-weight:700;color:#fff;white-space:nowrap}
+.st-head .st-soc,.st-head .st-km,.st-head .st-dur,.st-head .st-max,.st-head .st-min{font-family:var(--cjk);font-size:13px;font-weight:700;color:#fff;white-space:nowrap}
 .st-head .st-max{color:var(--acid)}
+.st-head .st-min{color:#9fd8ff}
 .st-head .st-used{font-family:var(--mono);font-size:11.5px;font-weight:700;color:var(--acid);white-space:nowrap;background:rgba(214,255,79,.12);border:1px solid rgba(214,255,79,.28);border-radius:999px;padding:2px 9px}
 .sc-head .sc-kwh{font-family:var(--mono);font-size:10.5px;font-weight:700;color:#8fe0b4;background:rgba(47,158,119,.16);border:1px solid rgba(127,224,184,.3);border-radius:999px;padding:2px 9px;white-space:nowrap}
-@media (max-width:820px){.st-head .st-soc,.st-head .st-km,.st-head .st-dur,.st-head .st-max{font-size:12px}.st-head .st-used{font-size:10.5px;padding:2px 7px}.sc-head .sc-kwh{font-size:10px;padding:2px 7px}}
+@media (max-width:820px){.st-head .st-soc,.st-head .st-km,.st-head .st-dur,.st-head .st-max,.st-head .st-min{font-size:12px}.st-head .st-used{font-size:10.5px;padding:2px 7px}.sc-head .sc-kwh{font-size:10px;padding:2px 7px}}
 .sub-trip{padding:12px 14px 10px}
 .sc-name{color:#eef1ea;font-weight:600;font-size:12px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
 .sc-head .sc-time{margin-left:auto}
@@ -1989,10 +1990,6 @@ body.modal-open{overflow:hidden}
         <div class="rc-label">预估续航</div>
         <div class="rc-val"><b id="resRange">521</b><i>km</i></div>
       </div>
-      <div class="res-cell">
-        <div class="rc-label">百公里电费</div>
-        <div class="rc-val"><b>¥ <span id="resCost">9.1</span></b><i>元</i></div>
-      </div>
     </div>
 
     <!-- ============ A 车型与外观 ============ -->
@@ -2108,7 +2105,7 @@ body.modal-open{overflow:hidden}
           </button>
           <div class="fold-body">
             <div class="grid4 aging-row" id="agingFields"></div>
-            <div class="note-line">行驶里程与行驶年月联动电池健康度 SOH（LFP：0.26%/年 + 0.32%/万 km；NMC：0.30%/年 + 0.45%/万 km，下限 60%）；可用电量默认按 100% 基准 × SOH × 温度可用率计算，用于极限续航；电价用于折算百公里电费与每公里电费。</div>
+            <div class="note-line">行驶里程与行驶年月联动电池健康度 SOH（LFP：0.26%/年 + 0.32%/万 km；NMC：0.30%/年 + 0.45%/万 km，下限 60%）；可用电量默认按 100% 基准 × SOH × 温度可用率计算，用于极限续航。</div>
           </div>
         </div>
         <div class="fold" data-fold="batt-charge">
@@ -2123,7 +2120,7 @@ body.modal-open{overflow:hidden}
               <span class="seg dark-seg" id="chargeMethodSeg"></span>
               <span class="tt-now" id="chargeMethodNow"></span>
             </div>
-            <div class="note-line">充电方式损耗用于折算百公里电费与每公里电费；当前方式的充电效率与折合电费显示在上方。</div>
+            <div class="note-line">充电方式损耗用于换算电网取电度数与充电时长；当前方式的充电效率显示在上方。</div>
           </div>
         </div>
       </div>
@@ -2574,7 +2571,7 @@ body.modal-open{overflow:hidden}
   VL.pchip = pchip;
 
   // ===== v5.24 参数后台：可调系数引擎（全局 / 单车覆盖；默认值见 assets/tune_defs.js） =====
-  VL.TUNE_DEFAULTS = {"etaDrive":0.865,"regenBase":0.6,"auxBase":0.42,"coldEtaK":0.0035,"coldEtaT":12,"etaMin":0.68,"regenColdT":12,"regenColdK_lfp":0.026,"regenColdK_nmc":0.018,"regenMin":0.35,"slopeRegenFloor":0.25,"slopeMin":-0.2,"gravity":9.81,"usableColdT":12,"usableHotT":35,"usableColdLfp":0.0075,"usableColdNmc":0.0045,"usableHotLfp":0.002,"usableHotNmc":0.003,"usableMin":0.45,"sohAgeLfp":0.26,"sohAgeNmc":0.3,"sohOdoLfp":0.32,"sohOdoNmc":0.45,"sohMin":60,"thermalKgLfp":7.0,"thermalKgNmc":5.6,"thermalCpLfp":1.05,"thermalCpNmc":1.0,"thermalPackFactor":1.1,"thermalMinKWhPerK":0.03,"selfHeatBase":385,"selfHeatLowK":10,"selfHeatMidK":11,"selfHeatMin":330,"selfHeatMax":700,"selfHeatMidT":5,"uaDrive":28,"uaDriveCold":10,"uaDriveColdSpeedW":10,"uaWarmT":25,"uaColdT":15,"uaDriveSpeedW":36,"uaDriveSpeedHalf":24,"battElectronicsW":20,"uaPark":25,"bmsHeatFullT":-5,"bmsHeatTargetT":5,"bmsHeatMaxKw":2.5,"bmsHeatCop":1.0,"bmsCoolFullT":40,"bmsCoolTargetT":30,"bmsCoolMaxKw":2.0,"bmsCoolCop":2.5,"tbMin":-35,"tbMax":55,"heaterPower":2.0,"heaterTarget":25,"heaterMaxSec":1800,"rArrhenius":2800,"rTref":298.15,"rFactorMin":0.55,"rFactorMax":8,"r25Base":0.02,"r25RefKWh":100,"r25MinKWh":20,"r25Flash":0.45,"vpackLfp":350,"vpackNmc":380,"hvacHeatGain":0.095,"hvacHeatBase":0.2,"hvacHeatConst":0.06,"hvacDefrostRH":65,"hvacDefrostT":8,"hvacDefrostK":0.55,"hvacHeatCopA":3.5,"hvacHeatCopK":0.058,"hvacHeatCopMin":1.55,"hvacCoolGain":0.17,"hvacCoolBase":0.16,"hvacCoolConst":0.08,"hvacLatRH":45,"hvacLatK":0.85,"hvacCoolCopA":3.7,"hvacCoolCopK":0.028,"hvacCoolCopMin":2.1,"hvacVentRH":72,"hvacVentHigh":0.12,"hvacVentLow":0.03,"hvacDeadband":1,"airRda":287.058,"airRdv":461.495,"airEs0":611.2,"airEsA":17.62,"airEsB":243.12,"airP0":101325,"airAltK":2.25577e-05,"airAltP":5.25588,"cdHLK":1.15,"cdWLK":0.45,"cdFastback":0.45,"cdTumble":0.35,"cdHood":0.12,"cdMin":0.16,"cdMax":0.55,"areaAdd":0.016,"areaMin":1.0,"areaMax":5.0,"rimCdPerInch":0.0015,"extrasRoofCd":0.01,"extrasBoxCd":0.016,"extrasRuggedCd":0.012,"extrasRoofKg":12,"extrasBoxKg":25,"extrasRuggedKg":80,"crrLow":0.0095,"crrComfort":0.0108,"crrSport":0.0128,"crrWinter":0.0145,"pressureRef":250,"pressureExp":0.6,"pressureMin":0.72,"pressureMax":1.45,"pressureKPaMin":150,"pressureKPaMax":400,"rimCrrK":0.012,"wheelAeroCd":-0.005,"wheelAeroCrr":0.985,"wheelMultiCd":0.004,"wheelMultiCrr":1.008,"stepFixedMass":18,"stepFixedCd":0.01,"stepElecMass":28,"stepElecCd":0.003,"massBase":540,"massLW":76,"massH":52,"massBatt":6.0,"awdMass":80,"awdEtaFactor":0.98,"awdDragKW":0.12,"chargeEffHome":0.9,"chargeEffAc":0.88,"chargeEffDc":0.93,"chargeEffSuper":0.94,"chargeEffFlash":0.94,"chargeEffPortable":0.85,"chargeAcLimit":22,"chargeDcLimit":200,"chargeAcEff":0.9,"chargeDefaultEff":0.93,"chargeTempT":15,"chargeTempHotT":40,"chargeTempLfpA":0.58,"chargeTempLfpB":0.42,"chargeTempLfpMin":0.52,"chargeTempNmcA":0.72,"chargeTempNmcB":0.28,"chargeTempNmcMin":0.68,"chargeTempHotK":0.03,"chargeTempHotMin":0.7,"chargeRHeatK":0.008,"chargeRHotK":0.002,"chargeCoolUA":25,"chargeHeatFullT":10,"chargeHeatTargetT":20,"chargeHeatMaxKw":7.0,"chargeHeatCop":1.0,"chargeCoolFullT":40,"chargeCoolTargetT":30,"chargeCoolMaxKw":3.0,"chargeCoolCop":2.5,"chargeTbMax":48,"chargeMinKw":0.5,"chargeTaperExp":1,"chargeTaperMin":0.005,"chargeTaperFlash":[[0,1],[50,1],[65,0.96],[70,0.88],[78,0.76],[84,0.63],[90,0.49],[95,0.36],[97,0.26],[100,0.05]],"chargeTaperLfp":[[0,1],[55,1],[70,0.9],[82,0.64],[90,0.42],[95,0.28],[100,0.1]],"chargeTaperNmc":[[0,1],[40,1],[60,0.85],[80,0.5],[90,0.28],[95,0.16],[100,0.06]],"styleEcoAccel":0.78,"styleEcoSpeed":0.95,"styleEcoDecel":0.9,"styleNormalAccel":1.0,"styleNormalSpeed":1.0,"styleNormalDecel":1.0,"styleSportAccel":1.32,"styleSportSpeed":1.055,"styleSportDecel":1.08,"lightStopProb":0.62,"lightWaitSec":24,"priceDefault":1.0,"payloadDefault":150,"autoStopRadiusKm":18,"autoStopMergeKm":35,"reserveSocMin":5,"reserveSocGap":10,"cabinHeatKJm3K":25,"hvacHeatMaxKw":4.0,"hvacCoolMaxKw":4.0,"hvacHeatRateMax":2.5,"hvacCoolRateMax":2.0,"hvacComfortTau":360};
+  VL.TUNE_DEFAULTS = {"etaDrive":0.865,"regenBase":0.6,"auxBase":0.42,"coldEtaK":0.0035,"coldEtaT":12,"etaMin":0.68,"regenColdT":12,"regenColdK_lfp":0.026,"regenColdK_nmc":0.018,"regenMin":0.35,"slopeRegenFloor":0.25,"slopeMin":-0.2,"gravity":9.81,"usableColdT":12,"usableHotT":35,"usableColdLfp":0.0075,"usableColdNmc":0.0045,"usableHotLfp":0.002,"usableHotNmc":0.003,"usableMin":0.45,"sohAgeLfp":0.26,"sohAgeNmc":0.3,"sohOdoLfp":0.32,"sohOdoNmc":0.45,"sohMin":60,"thermalKgLfp":7.0,"thermalKgNmc":5.6,"thermalCpLfp":1.05,"thermalCpNmc":1.0,"thermalPackFactor":1.1,"thermalMinKWhPerK":0.03,"selfHeatBase":385,"selfHeatLowK":10,"selfHeatMidK":11,"selfHeatMin":330,"selfHeatMax":700,"selfHeatMidT":5,"uaDrive":28,"uaDriveCold":10,"uaDriveColdSpeedW":10,"uaWarmT":25,"uaColdT":15,"uaDriveSpeedW":36,"uaDriveSpeedHalf":24,"battElectronicsW":20,"uaPark":25,"bmsHeatFullT":-5,"bmsHeatTargetT":5,"bmsHeatMaxKw":2.5,"bmsHeatCop":1.0,"bmsCoolFullT":40,"bmsCoolTargetT":30,"bmsCoolMaxKw":2.0,"bmsCoolCop":2.5,"tbMin":-35,"tbMax":55,"heaterPower":2.0,"heaterTarget":25,"heaterMaxSec":1800,"rArrhenius":2800,"rTref":298.15,"rFactorMin":0.55,"rFactorMax":8,"r25Base":0.02,"r25RefKWh":100,"r25MinKWh":20,"r25Flash":0.45,"vpackLfp":350,"vpackNmc":380,"hvacHeatGain":0.095,"hvacHeatBase":0.2,"hvacHeatConst":0.06,"hvacDefrostRH":65,"hvacDefrostT":8,"hvacDefrostK":0.55,"hvacHeatCopA":4.0,"hvacHeatCopK":0.052,"hvacHeatCopMin":1.55,"hvacCoolGain":0.17,"hvacCoolBase":0.16,"hvacCoolConst":0.08,"hvacLatRH":45,"hvacLatK":0.85,"hvacCoolCopA":3.7,"hvacCoolCopK":0.028,"hvacCoolCopMin":2.1,"hvacVentRH":72,"hvacVentHigh":0.12,"hvacVentLow":0.03,"hvacDeadband":1,"airRda":287.058,"airRdv":461.495,"airEs0":611.2,"airEsA":17.62,"airEsB":243.12,"airP0":101325,"airAltK":2.25577e-05,"airAltP":5.25588,"cdHLK":1.15,"cdWLK":0.45,"cdFastback":0.45,"cdTumble":0.35,"cdHood":0.12,"cdMin":0.16,"cdMax":0.55,"areaAdd":0.016,"areaMin":1.0,"areaMax":5.0,"rimCdPerInch":0.0015,"extrasRoofCd":0.01,"extrasBoxCd":0.016,"extrasRuggedCd":0.012,"extrasRoofKg":12,"extrasBoxKg":25,"extrasRuggedKg":80,"crrLow":0.0095,"crrComfort":0.0108,"crrSport":0.0128,"crrWinter":0.0145,"pressureRef":250,"pressureExp":0.6,"pressureMin":0.72,"pressureMax":1.45,"pressureKPaMin":150,"pressureKPaMax":400,"rimCrrK":0.012,"wheelAeroCd":-0.005,"wheelAeroCrr":0.985,"wheelMultiCd":0.004,"wheelMultiCrr":1.008,"stepFixedMass":18,"stepFixedCd":0.01,"stepElecMass":28,"stepElecCd":0.003,"massBase":540,"massLW":76,"massH":52,"massBatt":6.0,"awdMass":80,"awdEtaFactor":0.98,"awdDragKW":0.12,"chargeEffHome":0.9,"chargeEffAc":0.88,"chargeEffDc":0.93,"chargeEffSuper":0.94,"chargeEffFlash":0.94,"chargeEffPortable":0.85,"chargeAcLimit":22,"chargeDcLimit":200,"chargeAcEff":0.9,"chargeDefaultEff":0.93,"chargeTempT":15,"chargeTempHotT":40,"chargeTempLfpA":0.58,"chargeTempLfpB":0.42,"chargeTempLfpMin":0.52,"chargeTempNmcA":0.72,"chargeTempNmcB":0.28,"chargeTempNmcMin":0.68,"chargeTempHotK":0.03,"chargeTempHotMin":0.7,"chargeRHeatK":0.008,"chargeRHotK":0.002,"chargeCoolUA":25,"chargeHeatFullT":10,"chargeHeatTargetT":20,"chargeHeatMaxKw":7.0,"chargeHeatCop":1.0,"chargeCoolFullT":40,"chargeCoolTargetT":30,"chargeCoolMaxKw":3.0,"chargeCoolCop":2.5,"chargeTbMax":48,"chargeMinKw":0.5,"chargeTaperExp":1,"chargeTaperMin":0.005,"chargeTaperFlash":[[0,1],[50,1],[65,0.96],[70,0.88],[78,0.76],[84,0.63],[90,0.49],[95,0.36],[97,0.26],[100,0.05]],"chargeTaperLfp":[[0,1],[55,1],[70,0.9],[82,0.64],[90,0.42],[95,0.28],[100,0.1]],"chargeTaperNmc":[[0,1],[40,1],[60,0.85],[80,0.5],[90,0.28],[95,0.16],[100,0.06]],"styleEcoAccel":0.78,"styleEcoSpeed":0.95,"styleEcoDecel":0.9,"styleNormalAccel":1.0,"styleNormalSpeed":1.0,"styleNormalDecel":1.0,"styleSportAccel":1.32,"styleSportSpeed":1.055,"styleSportDecel":1.08,"lightStopProb":0.62,"lightWaitSec":24,"priceDefault":1.0,"payloadDefault":150,"autoStopRadiusKm":18,"autoStopMergeKm":35,"reserveSocMin":5,"reserveSocGap":10,"cabinHeatKJm3K":25,"hvacHeatMaxKw":4.0,"hvacCoolMaxKw":4.0,"hvacHeatRateMax":2.5,"hvacCoolRateMax":2.0,"hvacComfortTau":360};
   VL.TUNE_JSON_IDS = ["chargeTaperFlash", "chargeTaperLfp", "chargeTaperNmc"];
   VL.TUNE = { values: Object.assign({}, VL.TUNE_DEFAULTS), byCar: {} };
   VL._car = '';
@@ -3220,7 +3217,7 @@ body.modal-open{overflow:hidden}
     ac: { name: '公共交流', sub: '7 kW', eff: 0.88, power: 7 },
     dc: { name: '直流快充', sub: '120 kW', eff: 0.93, power: 120 },
     super: { name: '超充', sub: '250 kW+', eff: 0.94, power: 250 },
-    flash: { name: '闪充', sub: '1500 kW', eff: 0.94, power: 1500 },
+    flash: { name: '闪充', sub: '1000 kW', eff: 0.94, power: 1000 },
     portable: { name: '随车充', sub: '3.5 kW', eff: 0.85, power: 3.5 }
   };
 
@@ -3687,11 +3684,14 @@ body.modal-open{overflow:hidden}
     const speed = Math.max(0, +baseKmh || 0);
     if (!seg || seg.micro === false || speed >= 108) return { vKmh: speed, aMs2: 0, on: false };
     const status = seg.trafficStatus || '';
-    let amp = speed >= 85 ? 1.8 + (speed - 85) * 0.035 : Math.max(2.6, speed * 0.078);
+    // v5.64：畅通快速路/高速的跟车波动应明显小于城市道路；旧公式在 70–80 km/h 仍给出 ±5–6 km/h 周期振荡，
+    // 会凭空增加大量加速—回收循环，使行程电耗偏高。拥堵/缓行再由路况系数放大。
+    let amp = speed >= 70 ? 1.9 + (speed - 70) * 0.032
+      : Math.max(2.2, speed * 0.066);
     if (status === '缓行') amp *= 1.22;
     else if (status === '拥堵') amp *= 1.48;
     else if (status === '严重拥堵') amp *= 1.78;
-    amp = Math.min(amp, Math.max(1.1, speed * 0.34));
+    amp = Math.min(amp, Math.max(1.0, speed * 0.22));
     const seed = microSeed(seg.seedKey != null ? seg.seedKey : (seg.distKm + '-' + speed + '-' + status));
     const ph1 = seed * Math.PI * 2, ph2 = ((seed * 7.13) % 1) * Math.PI * 2;
     const T1 = clamp(17 - speed * 0.105, 6.5, 15.5), T2 = clamp(T1 * 0.43, 2.6, 6.8);
@@ -3832,7 +3832,7 @@ body.modal-open{overflow:hidden}
   };
 
   // 充电功率曲线（按 SOC 分段线性；低功率交流桩几乎不衰减）
-  // 比亚迪闪充车型：10→70% 5 分钟标定后，1500 kW 闪充下 10→97% 约 9 分钟（70% 后快速衰减）
+  // 比亚迪闪充车型：10→70% 5 分钟标定后，1000 kW 闪充下 10→97% 约 9 分钟（70% 后快速衰减）
   function chargeTaper(soc, btype, taperExp) {
     const pts = taperExp === 'flash' ? VL.tuneVal('chargeTaperFlash') : (btype === 'lfp' ? VL.tuneVal('chargeTaperLfp') : VL.tuneVal('chargeTaperNmc'));
     let raw = pts[pts.length - 1][1];
@@ -5657,15 +5657,7 @@ body.modal-open{overflow:hidden}
         ? '手动基准 <b>' + VL.currentSoh(state).toFixed(1) + '%</b>（仍随里程 / 年月联动）· 自动计算值 ' + VL.sohAuto(state).toFixed(1) + '%'
         : '自动：100 − 日历 − 里程 = <b>' + VL.sohAuto(state).toFixed(1) + '%</b>'
     });
-    buildCard(aging, {
-      key: 'price', label: '电价', unit: '元/kWh', min: 0.05, max: 5, step: 0.05, btn: 0.1, dec: 2,
-      tag: () => ['实时', 'auto'],
-      get: () => state.price, set: v => { state.price = v; },
-      hint: () => {
-        const cm = VL.CHARGE_METHODS[state.chargeMethod] || VL.CHARGE_METHODS.home;
-        return '百公里电费 <b>¥' + current.res.cost100.toFixed(2) + '</b>（含' + cm.name + '损耗 ' + Math.round((1 - cm.eff) * 100) + '%）· 每公里 ¥' + current.res.costKm.toFixed(3);
-      }
-    });
+    // v5.64：电池健康与费用卡片不再展示用户侧电价模块；行程充电站费用改用站点分时价格模型。
 
     // ---- D 轮毂 · 轮胎 · 踏板 ----
     buildCard($('#rimField'), {
@@ -6491,7 +6483,6 @@ body.modal-open{overflow:hidden}
     const isSteady = state.mode === 'steady';
     $('#resCons').textContent = r.cons.toFixed(1);
     $('#resRange').textContent = Math.round(r.range);
-    $('#resCost').textContent = r.cost100.toFixed(1);
     const consLabel = isSteady ? ('定速 ' + state.speed + ' km/h 电耗') : ((VL.CYCLES[state.cycle] ? VL.CYCLES[state.cycle].name : '') + '电耗');
     const rcl = $('#resConsLabel'); if (rcl) rcl.textContent = consLabel;
     const scl = $('#scConsLabel'); if (scl) scl.textContent = consLabel;
@@ -6541,7 +6532,7 @@ body.modal-open{overflow:hidden}
       : '<b>NMC：</b>基准可用 100%、低温保持率更好、高温衰减略高') + '；低温容量下降只影响可用电量，内阻热损耗计入电耗';
     $('#tireTypeNow').textContent = specs.tireSpec + ' · ' + VL.TIRES[state.tire].name + ' · 基准 Crr ' + VL.TIRES[state.tire].crr.toFixed(4);
     const cm = VL.CHARGE_METHODS[state.chargeMethod] || VL.CHARGE_METHODS.home;
-    $('#chargeMethodNow').textContent = cm.name + ' ' + cm.sub + ' · 充电效率 ' + Math.round(cm.eff * 100) + '% · 含损耗百公里电费 ¥' + r.cost100.toFixed(2);
+    $('#chargeMethodNow').textContent = cm.name + ' ' + cm.sub + ' · 充电效率 ' + Math.round(cm.eff * 100) + '%';
 
     const pb = $('#preheatCard'), pn = $('#preheatNote'), ps = $('#preheatState');
     pb.classList.toggle('on', state.preheat);
@@ -6573,7 +6564,6 @@ body.modal-open{overflow:hidden}
       ' · 可用电量（按温度曲线逐秒积分）<b>' + r.usable.toFixed(1) + ' kWh（行程平均 ' + r.usablePctAvg.toFixed(0) + '% · 起 ' + r.usablePctStart.toFixed(0) + '% → 末 ' + r.usablePctEnd.toFixed(0) + '%）</b>' +
       ' · SOH <b>' + r.soh.toFixed(0) + '%</b>' +
       ' · 实际滚阻 <b>' + specs.crrEff.toFixed(4) + '</b>（冷胎 ' + specs.tirePressure.toFixed(1) + ' bar · 热胎 ' + specs.hotPressure.toFixed(2) + ' bar，滚阻系数 ×' + specs.pressureFactor.toFixed(3) + '）' +
-      ' · 电价 <b>' + state.price.toFixed(2) + ' 元/kWh</b>' +
       ((r.battThermKWh || 0) > 0.005 ? ' · BMS 主动温控 <b>' + r.battThermKWh.toFixed(2) + ' kWh</b>（加热 ' + (r.battHeatKWh || 0).toFixed(2) + ' / 制冷 ' + (r.battCoolKWh || 0).toFixed(2) + '）' : '');
   }
 
@@ -7053,7 +7043,7 @@ body.modal-open{overflow:hidden}
       const r = current.res;
       const bName = state.batteryType === 'lfp' ? 'LFP' : 'NMC';
       set('batt-thermal', state.vehicle.battery.toFixed(1) + ' kWh ' + bName + ' · ' + r.batteryTempStart.toFixed(0) + '→' + r.batteryTempEnd.toFixed(0) + '°C' + (state.preheat ? ' · 预热开' : ''));
-      set('batt-aging', 'SOH ' + r.soh.toFixed(0) + '% · ¥' + state.price.toFixed(2) + '/kWh');
+      set('batt-aging', 'SOH ' + r.soh.toFixed(0) + '%');
       const cm = VL.CHARGE_METHODS[state.chargeMethod] || VL.CHARGE_METHODS.home;
       set('batt-charge', cm.name + ' ' + cm.sub + ' · 充电效率 ' + Math.round(cm.eff * 100) + '%');
       const isSteady = state.mode === 'steady';
@@ -7880,7 +7870,8 @@ body.modal-open{overflow:hidden}
     // v5.34：行程规划空调默认开启；座舱温度按始发地温度分冬季 26°C / 夏季 24°C
     const originTemp = (data.env.samples && data.env.samples[0] && isFinite(data.env.samples[0].temp)) ? data.env.samples[0].temp : segs[0].temp;
     const tripHvacOn = true;
-    const tripHvacSet = originTemp <= 15 ? 26 : originTemp >= 25 ? 24 : 22;
+    // v5.64：行程规划默认开启座舱温控，但目标温度沿用页面设定（默认 22°C）；旧逻辑冬季强制 26°C，会把短途暖风能耗抬高。
+    const tripHvacSet = st.hvacSet != null ? st.hvacSet : 22;
     const car = { name: (VL.PRESETS[st.preset] && VL.PRESETS[st.preset].name) || '', cd: specs.cd, area: specs.area, crr: specs.crrEff, mass: specs.curbMass + st.payload + (specs.awdMass || 0), battery: st.vehicle.battery, batteryType: btype, hvacOn: tripHvacOn, hvacSet: tripHvacSet, preheat: !!st.preheat, taperExp: specs.chargeTaper, awdEtaFactor: specs.awdEtaFactor || 1, awdDragKW: specs.awdDragKW || 0, cabinVolume: specs.cabinVolume || 3.0, cabinSizeFactor: specs.cabinSizeFactor || 1 };
     const carPeak = specs.chargePeakKW || 999, taper = specs.chargeTaper != null ? specs.chargeTaper : 1;
     let _sd = 0, _st = 0;
@@ -7982,7 +7973,7 @@ body.modal-open{overflow:hidden}
       subTrips.push(curSub); curSub = null;
     }
     let sg0Temp = segs[0].temp;
-    function doCharge(label, frac, isWaypoint, powerOverride) {
+    function doCharge(label, frac, isWaypoint, powerOverride, priceSource) {
       const socNow = clamp(socPct, 0, 100);
       if (socNow >= opts.chargeTo - 5) return null;
       const chargerKW = powerOverride || opts.power || 180;
@@ -7994,12 +7985,16 @@ body.modal-open{overflow:hidden}
       const tb0 = Tb; Tb = r.tempEnd; bmsState = { heat: false, cool: false }; // 充电后按新温度重新评估行驶温控
       addUsableMax(tb0, Tb, r.timeSec);
       const pos = pointAtKm(data.points, data.cum, frac * data.cum[data.cum.length - 1]);
-      const svcFee = stationServiceFee(chargerKW);
-      const chargeCost = r.gridKWh * (elecPrice + svcFee);
+      const svcFee = priceSource && priceSource.serviceFee != null ? +priceSource.serviceFee : stationServiceFee(chargerKW);
+      const schedule = VL.parseChargePriceSchedule(priceSource || { name: label });
+      const sourceUnit = priceSource && priceSource.price != null && isFinite(+priceSource.price) ? +priceSource.price : elecPrice;
+      const fallbackUnit = sourceUnit + (schedule ? 0 : svcFee);
+      const pricing = VL.segmentChargeCost({ gridKWh: r.gridKWh, timeSec: r.timeSec, start: at, schedule: schedule, fallbackPrice: fallbackUnit });
+      const chargeCost = pricing.cost;
       chargeCostTotal += chargeCost;
-      const stop = { lat: pos.lat, lon: pos.lon, frac: frac, label: label, socFrom: socNow, socTo: opts.chargeTo, timeSec: r.timeSec, gridKWh: r.gridKWh, lossKWh: r.lossKWh, battKWh: r.battKWh, temp0: tb0, temp1: Tb, ambientC: ambientNow, peakKW: r.peakKW, avgKW: r.avgKW, thermalKWh: r.thermalKWh, heatKWh: r.heatKWh, coolKWh: r.coolKWh, power: usePower, chargerKW: chargerKW, stationPower: chargerKW, carPeak: carPeak, auto: !isWaypoint, at: at, serviceFee: svcFee, chargeCost: chargeCost, elecPrice: elecPrice };
+      const stop = { lat: pos.lat, lon: pos.lon, frac: frac, label: label, socFrom: socNow, socTo: opts.chargeTo, timeSec: r.timeSec, gridKWh: r.gridKWh, lossKWh: r.lossKWh, battKWh: r.battKWh, temp0: tb0, temp1: Tb, ambientC: ambientNow, peakKW: r.peakKW, avgKW: r.avgKW, thermalKWh: r.thermalKWh, heatKWh: r.heatKWh, coolKWh: r.coolKWh, power: usePower, chargerKW: chargerKW, stationPower: chargerKW, carPeak: carPeak, auto: !isWaypoint, at: at, serviceFee: svcFee, chargeCost: chargeCost, elecPrice: pricing.unitPrice, pricePriced: pricing.priced, priceRows: pricing.rows, priceSchedule: schedule, priceSourceName: priceSource && priceSource.name || label };
       stops.push(stop);
-      rows.push({ type: 'charge', idx: rows.length + 1, label: label, socFrom: socNow, socTo: opts.chargeTo, power: usePower, chargerKW: chargerKW, stationPower: chargerKW, carPeak: carPeak, timeSec: r.timeSec, gridKWh: r.gridKWh, lossKWh: r.lossKWh, battKWh: r.battKWh, temp0: tb0, temp1: Tb, peakKW: r.peakKW, avgKW: r.avgKW, thermalKWh: r.thermalKWh, heatKWh: r.heatKWh, coolKWh: r.coolKWh, serviceFee: svcFee, chargeCost: chargeCost, elecPrice: elecPrice });
+      rows.push({ type: 'charge', idx: rows.length + 1, label: label, socFrom: socNow, socTo: opts.chargeTo, power: usePower, chargerKW: chargerKW, stationPower: chargerKW, carPeak: carPeak, timeSec: r.timeSec, gridKWh: r.gridKWh, lossKWh: r.lossKWh, battKWh: r.battKWh, temp0: tb0, temp1: Tb, peakKW: r.peakKW, avgKW: r.avgKW, thermalKWh: r.thermalKWh, heatKWh: r.heatKWh, coolKWh: r.coolKWh, serviceFee: svcFee, chargeCost: chargeCost, elecPrice: pricing.unitPrice, pricePriced: pricing.priced, priceRows: pricing.rows });
       return stop;
     }
     startSub(names[0] || '起点', 0, Tb);
@@ -8064,7 +8059,7 @@ body.modal-open{overflow:hidden}
           const pw = data.waypointPowers && data.waypointPowers[wpIdx] ? data.waypointPowers[wpIdx] : opts.power;
           const nm = names[wpIdx] || '途经充电站';
           const socBefore = socPct, tbBefore = Tb;
-          const stp = doCharge('充电 · ' + nm, sg.endFrac, true, pw);
+          const stp = doCharge('充电 · ' + nm, sg.endFrac, true, pw, data.places[wpIdx]);
           if (stp) {
             closeSub(nm, distKm, socBefore, tbBefore);
             if (subTrips.length) subTrips[subTrips.length - 1].charge = stp;
@@ -8080,14 +8075,22 @@ body.modal-open{overflow:hidden}
     });
     closeSub(names[names.length - 1] || '终点', distKm, socPct, Tb);
     if (subTrips.length && curSub) subTrips.push(curSub);
-    let maxSpeedKmh = 0;
+    let maxSpeedKmh = 0, minSpeedKmh = Infinity;
     subTrips.forEach(st => {
-      let subMax = 0;
-      (st.points || []).forEach(p => { const v = Math.max(0, +p.speed || 0); if (v > subMax) subMax = v; });
+      let subMax = 0, subMin = Infinity;
+      (st.points || []).forEach(p => {
+        const v = Math.max(0, +p.speed || 0);
+        if (v > subMax) subMax = v;
+        // 红灯/驻车轨迹会出现 0 km/h；“最低时速”统计行驶采样中的最低非静止车速，避免恒为 0。
+        if (v >= 1 && v < subMin) subMin = v;
+      });
       st.maxSpeedKmh = Math.round(subMax);
+      st.minSpeedKmh = Math.round(isFinite(subMin) ? subMin : subMax);
       if (subMax > maxSpeedKmh) maxSpeedKmh = subMax;
+      if (st.minSpeedKmh < minSpeedKmh) minSpeedKmh = st.minSpeedKmh;
     });
     maxSpeedKmh = Math.round(maxSpeedKmh);
+    minSpeedKmh = Math.round(isFinite(minSpeedKmh) ? minSpeedKmh : 0);
     const lightWaitSec = subTrips.reduce((s, st) => s + (+st.waitSec || 0), 0);
     const lightStopCount = subTrips.reduce((s, st) => s + (+st.stopCount || 0), 0);
     const lightCount = subTrips.reduce((s, st) => s + (+st.lightCount || 0), 0);
@@ -8121,7 +8124,7 @@ body.modal-open{overflow:hidden}
     const tripChargeEff = firstStop ? chargeEffFor(firstStop.power) : chargeEffFor(Math.min(tripPower, carPeak));
     return {
       rows: rows, stops: stops, subTrips: subTrips, baseParts: basePartsTotal, nominal: nominal, soh: soh, btype: btype, reserveSoc: reserveSoc, chargeTo: opts.chargeTo, power: tripPower, carPeak: carPeak, taper: taper, speed: routeAvgSpeed, chargeEff: tripChargeEff, chargeCostTotal: chargeCostTotal, elecPrice: elecPrice, chargeStrategy: opts.chargeStrategy || 'time', planChargers: !!opts.planChargers, needCharging: needCharging,
-      distKm: distKm, driveSec: driveSec, chargeSec: chargeSec, totalSec: driveSec + chargeSec, totalE: totalE, baseTotal: baseTotal, facTotal: facTotal, avgCons: avgCons, maxSpeedKmh: maxSpeedKmh,
+      distKm: distKm, driveSec: driveSec, chargeSec: chargeSec, totalSec: driveSec + chargeSec, totalE: totalE, baseTotal: baseTotal, facTotal: facTotal, avgCons: avgCons, maxSpeedKmh: maxSpeedKmh, minSpeedKmh: minSpeedKmh,
       avgUsableKWh: avgUsableKWh, avgUsablePct: avgUsablePct,
       gridTotal: gridTotal, lossTotal: lossTotal,
       startSoc: opts.startSoc, arriveSoc: socPct, TbStart: TbStart, TbEnd: Tb, usablePctStart: VL.tempUsableFactor(btype, TbStart) * 100, usablePctEnd: VL.tempUsableFactor(btype, Tb) * 100, departAt: depart, env: data.env, hvacOn: tripHvacOn, hvacSet: tripHvacSet,
@@ -8361,6 +8364,7 @@ body.modal-open{overflow:hidden}
       '<div class="ts-cell"><label>平均电耗</label><b>' + trip.avgCons.toFixed(1) + '<i>kWh/100km</i></b></div>' +
       '<div class="ts-cell"><label>均速（不含充电）</label><b>' + trip.speed.toFixed(0) + '<i>km/h</i></b></div>' +
       '<div class="ts-cell"><label>最高时速</label><b>' + Math.round(trip.maxSpeedKmh || 0) + '<i>km/h</i></b></div>' +
+      '<div class="ts-cell"><label>最低时速</label><b>' + Math.round(trip.minSpeedKmh || 0) + '<i>km/h · 非静止</i></b></div>' +
       '<div class="ts-cell"><label>均速（含充电）</label><b>' + overallSpd + '<i>km/h</i></b></div>' +
       '<div class="ts-cell"><label>' + (traffic ? '行驶时长（限速 + 实时路况）' : '行驶时长（按路段限速模拟）') + '</label><b>' + fmtHMS(trip.driveSec) + '<i>h:min</i></b></div>' +
       '<div class="ts-cell"><label>红灯等待（估算）</label><b>' + fmtHMS(trip.lightWaitSec || 0) + '<i>约 ' + Math.round(trip.lightStopCount || 0) + ' 次停车</i></b></div>' +
@@ -8423,7 +8427,7 @@ body.modal-open{overflow:hidden}
       const aTxt = st.altStart == null ? '—' : (Math.round(st.altStart) + ' → ' + Math.round(st.altEnd) + ' m（' + Math.round(st.altMin) + '~' + Math.round(st.altMax) + ' m）');
       const socTxt = Math.round(st.socStart != null ? st.socStart : trip.startSoc) + '%→' + Math.round(st.arriveSoc) + '%';
       const sHead = st.distKm > 0 ? (f.headKm || 0) / st.distKm : 0;
-      html += '<div class="sub-trip-wrap fold sub-fold" data-fold="sub-' + i + '"><button class="st-head fold-head" type="button" aria-expanded="false"><span class="st-idx">子行程 ' + (i + 1) + '</span><span class="st-km">' + Math.round(st.distKm) + ' km</span><span class="st-dur">' + fmtHM2(st.driveSec) + '</span><span class="st-max" title="本子行程逐秒/高密度采样中的最高车速">最高 ' + Math.round(st.maxSpeedKmh || 0) + ' km/h</span><span class="st-used" title="本子行程耗电量（电池侧，不含充电损耗）">' + stE.toFixed(1) + ' kWh</span><span class="st-soc">' + socTxt + '</span><b>' + escHtml(st.startName) + ' → ' + escHtml(st.endName) + '</b>' + chev + '</button>' +
+      html += '<div class="sub-trip-wrap fold sub-fold" data-fold="sub-' + i + '"><button class="st-head fold-head" type="button" aria-expanded="false"><span class="st-idx">子行程 ' + (i + 1) + '</span><span class="st-km">' + Math.round(st.distKm) + ' km</span><span class="st-dur">' + fmtHM2(st.driveSec) + '</span><span class="st-max" title="本子行程逐秒/高密度采样中的最高车速">最高 ' + Math.round(st.maxSpeedKmh || 0) + ' km/h</span><span class="st-min" title="本子行程行驶采样中的最低非静止车速；红灯/驻车 0 km/h 不计">最低 ' + Math.round(st.minSpeedKmh || 0) + ' km/h</span><span class="st-used" title="本子行程耗电量（电池侧，不含充电损耗）">' + stE.toFixed(1) + ' kWh</span><span class="st-soc">' + socTxt + '</span><b>' + escHtml(st.startName) + ' → ' + escHtml(st.endName) + '</b>' + chev + '</button>' +
         '<div class="fold-body sub-fold-body"><div class="sub-trip"><div class="st-energy">耗电总量 <b>' + stE.toFixed(1) + 'kWh</b> ＝ 基准能耗 ' + st.baseE.toFixed(1) + '<em class="base-detail">' + baseBreak(st.baseParts, st.baseE) + '</em>' +
           ' · 温度 <b class="' + facClass(f.temp) + '" title="' + facTip.temp + '">' + sgn(f.temp) + '</b><em>（空调 ' + sgn(f.tempHvac || 0) + ' · 驱动效率 ' + sgn(f.tempDrive || 0) + ' · 动能回收效率 ' + sgn(f.tempRegen || 0) + ' · 温度风阻 ' + sgn(f.tempWind || 0) + ' · 低温内阻 ' + sgn(f.tempOhmic || 0) + '）</em>' +
           (Math.abs(f.air || 0) >= 0.05 ? ' · 空气密度 <b class="' + facClass(f.air) + '" title="' + facTip.air + '">' + sgn(f.air) + '</b><em>（空气密度降低，风阻减小）</em>' : '') +
@@ -8437,6 +8441,7 @@ body.modal-open{overflow:hidden}
           '<div><label>行驶里程</label><b>' + st.distKm.toFixed(0) + '<i>km</i></b></div>' +
           '<div><label>平均时速</label><b>' + st.avgSpeed.toFixed(0) + '<i>km/h</i></b></div>' +
           '<div><label>最高时速</label><b>' + Math.round(st.maxSpeedKmh || 0) + '<i>km/h</i></b></div>' +
+          '<div><label>最低时速</label><b>' + Math.round(st.minSpeedKmh || 0) + '<i>km/h · 非静止</i></b></div>' +
           '<div><label>行驶时长</label><b>' + fmtHMS(st.driveSec) + '</b></div>' +
           '<div><label>红灯等待</label><b>' + Math.round((st.waitSec || 0) / 60) + '<i>分 · ' + (st.stopCount || 0).toFixed(1) + ' 次</i></b></div>' +
           '<div><label>行驶区间段</label><b class="st-range-num">' + Math.round(st.kmStart) + '–<br>' + Math.round(st.kmEnd) + '<i>km</i></b></div>' +
@@ -8479,7 +8484,7 @@ body.modal-open{overflow:hidden}
               a.distKm != null ? '偏离 ' + a.distKm.toFixed(1) + ' km' : '',
               road,
               gun + Math.round(a.power || 120) + 'KW',
-              '约 ¥' + (+(a.price != null ? a.price : trip.elecPrice)).toFixed(2) + '/度'
+              (a.priceActual ? '分时价 ' : '估价 ') + '¥' + (+(a.price != null ? a.price : trip.elecPrice)).toFixed(2) + '/度'
             ].filter(Boolean).join(' · ');
             return '<button type="button" class="sc-alt' + (selected ? ' selected' : '') + '" data-node="' + escHtml(c.nodeKey || '') + '" data-id="' + escHtml(a.id || '') + '" data-alt="' + escHtml(JSON.stringify(a)) + '"><span class="sc-alt-name">' + escHtml(a.name || '备选充电站') + (selected ? '（当前）' : '') + '</span><span class="sc-alt-meta">' + meta + '</span></button>';
           }).join('') + '</div>';
@@ -8487,7 +8492,9 @@ body.modal-open{overflow:hidden}
         html += '<div class="sub-charge"><div class="sc-head"><span class="sc-ico">⚡</span><b>总充电用时 ' + totalStopMin + ' 分钟</b><span class="sc-kwh" title="本次充入电池电量（不含充电损耗）">' + chargeKwh.toFixed(1) + ' kWh</span><span class="sc-name">' + escHtml(cname) + '</span><span class="sc-time">到达 ' + atTxt + '</span></div>' +
           '<div class="sc-body"><span>总充电用时 <b>' + totalStopMin + ' 分钟</b>（充电 ' + chargeMin + ' 分钟 + 充电路程 ' + roadMin + ' 分钟）</span><span>电量 <b>' + c.socFrom.toFixed(0) + '% → ' + c.socTo.toFixed(0) + '%</b></span><span title="该充电站真实最高充电功率">本充电站最高 <b>' + (c.chargerKW || c.power) + ' kW</b> → 实际 <b>' + c.power + ' kW</b> / 车型峰值 ' + c.carPeak + ' kW</span><span>充电时长 <b>' + chargeMin + ' 分钟</b></span><span>电网 <b>' + c.gridKWh.toFixed(1) + ' kWh</b>（含损耗 ' + c.lossKWh.toFixed(1) + '）</span>' +
           (c.detourRouteKm != null || c.detourKmEst != null ? '<span title="从原路线到充电站，再从充电站返回原路线的路程时间；选择该站后高德路线会重新规划，这段路程已计入行驶时长，不重复加入充电时长">充电路程 <b>约 ' + (c.detourRouteKm != null ? c.detourRouteKm.toFixed(1) : c.detourKmEst.toFixed(1)) + ' km / ' + roadMin + ' 分钟</b>（往返已计入路线）</span>' : '') +
-          (c.chargeCost != null ? '<span>费用约 <b>¥' + c.chargeCost.toFixed(1) + '</b>（电价 ¥' + (c.elecPrice != null ? c.elecPrice : trip.elecPrice).toFixed(2) + ' + 服务费 ¥' + (c.serviceFee || 0).toFixed(2) + '/kWh）</span>' : '') +
+          (c.chargeCost != null ? (c.pricePriced
+            ? '<span title="按充电开始时间与各时段单价分段积分；跨峰/平/谷时段自动拆分电量">分时电费 <b>¥' + c.chargeCost.toFixed(1) + '</b>（均价 ¥' + (c.elecPrice || 0).toFixed(2) + '/度' + ((c.priceRows || []).length > 1 ? '，跨 ' + c.priceRows.length + ' 个计价段' : '') + '）</span>'
+            : '<span title="该运营商/高德 POI 未返回可靠分时价格；当前金额按估算均价与服务费计算，不冒充实时电价">费用估算 <b>¥' + c.chargeCost.toFixed(1) + '</b>（估算 ¥' + (c.elecPrice != null ? c.elecPrice : trip.elecPrice).toFixed(2) + '/度 + 服务费 ¥' + (c.serviceFee || 0).toFixed(2) + '/kWh；实际以运营商 App 为准）</span>') : '') +
           ((c.thermalKWh || 0) > 0.005 ? '<span>温控 <b>+' + c.thermalKWh.toFixed(1) + ' kWh</b>（加热 ' + (c.heatKWh || 0).toFixed(1) + ' / 制冷 ' + (c.coolKWh || 0).toFixed(1) + '）</span>' : '') +
           '<span>电池 <b>' + (Math.abs(c.temp0) < 0.05 ? 0 : c.temp0).toFixed(1) + '→' + (Math.abs(c.temp1) < 0.05 ? 0 : c.temp1).toFixed(1) + '°C</b>（' + (c.temp1 >= c.temp0 ? '温升 +' + (c.temp1 - c.temp0).toFixed(1) : '温降 ' + Math.abs(c.temp1 - c.temp0).toFixed(1)) + '°C）</span></div>' + altHtml + '</div>';
       }
@@ -8863,7 +8870,7 @@ body.modal-open{overflow:hidden}
       const row = document.createElement('div'); row.className = 'trip-way-row'; row.dataset.id = wp.id;
       row.innerHTML = '<span class="tl-dot ' + (wp.type === 'charger' ? 'chg' : 'mid') + '"></span>' +
         '<input placeholder="' + (wp.type === 'charger' ? '充电站名称 / 城市' : '途经点（城市 / 地址）') + '" value="' + escHtml(wp.name || '') + '" autocomplete="off">' +
-        (wp.type === 'charger' ? '<select title="该充电站最高充电功率">' + [60, 120, 180, 250, 350, 480, 1000, 1500].map(p => '<option value="' + p + '"' + (p === wp.power ? ' selected' : '') + '>' + p + ' kW' + (p === 1000 ? '（兆瓦闪充）' : (p === 1500 ? '（闪充）' : '')) + '</option>').join('') + '</select>' : '') +
+        (wp.type === 'charger' ? '<select title="该充电站最高充电功率">' + [60, 120, 180, 250, 350, 480, 1000].map(p => '<option value="' + p + '"' + (p === wp.power ? ' selected' : '') + '>' + p + ' kW' + (p === 1000 ? '（闪充）' : '') + '</option>').join('') + '</select>' : '') +
         '<button class="tw-del" title="删除" aria-label="删除">×</button>';
       const inp = row.querySelector('input');
       inp.addEventListener('input', e => { wp.name = e.target.value; markRouteStale(); });
@@ -9044,6 +9051,68 @@ body.modal-open{overflow:hidden}
     if (p >= 120) return 0.8;
     return 0.5;
   }
+  // v5.64：服务区/停车区内的充电站即使 POI 投影偏离主线超过 1 km，也不是“下高速”。
+  function stationInServiceArea(c) {
+    if (!c) return false;
+    if (c.inServiceArea === true || c.serviceArea === true) return true;
+    const text = [c.name, c.address, c.tag, c.type, c.operator].filter(Boolean).join(' ');
+    return /服务区|停车区|高速服务|服务站充电/.test(text);
+  }
+  // 分时电价规则：schedule 为 [{start:'HH:MM', end:'HH:MM', price:1.23}]，price 为用户实付元/kWh（电费+服务费）。
+  // 跨时段充电按充电时间轴切分；电网度数在充电时长内近似均匀分布，费用 = Σ 时段电量 × 时段单价。
+  function hmToMin(hm) { const a = String(hm || '00:00').split(':'); return (+a[0] || 0) * 60 + (+a[1] || 0); }
+  function priceScheduleAt(schedule, date) {
+    if (!Array.isArray(schedule) || !schedule.length) return null;
+    const d = date || new Date(), cur = d.getHours() * 60 + d.getMinutes();
+    return schedule.find(p => {
+      const s = hmToMin(p.start), e = hmToMin(p.end);
+      return e > s ? (cur >= s && cur < e) : (cur >= s || cur < e); // 支持跨午夜时段
+    }) || schedule[0];
+  }
+  VL.priceScheduleAt = priceScheduleAt;
+  VL.segmentChargeCost = function (opts) {
+    opts = opts || {};
+    const kwh = Math.max(0, +opts.gridKWh || 0), sec = Math.max(1, +opts.timeSec || 1);
+    const schedule = Array.isArray(opts.schedule) ? opts.schedule.filter(p => isFinite(+p.price)) : [];
+    const fallback = +opts.fallbackPrice;
+    if (!schedule.length || !isFinite(fallback)) {
+      const unit = isFinite(fallback) ? fallback : 0;
+      return { cost: kwh * unit, priced: false, unitPrice: unit, rows: [{ name: '估算均价', kwh: kwh, price: unit, cost: kwh * unit }] };
+    }
+    const start = opts.start instanceof Date ? opts.start : new Date(opts.start || Date.now());
+    const rows = [];
+    let remainKwh = kwh, remainSec = sec, cursor = new Date(start.getTime()), cost = 0;
+    for (let guard = 0; guard < 48 && remainSec > 0.01 && remainKwh > 1e-6; guard++) {
+      const p = priceScheduleAt(schedule, cursor);
+      if (!p) break;
+      const curMin = cursor.getHours() * 60 + cursor.getMinutes() + cursor.getSeconds() / 60;
+      const endMin = hmToMin(p.end);
+      let boundarySec;
+      if (endMin > hmToMin(p.start)) boundarySec = Math.max(60, (endMin - curMin) * 60);
+      else boundarySec = Math.max(60, ((endMin + 1440) - curMin) * 60); // 跨午夜
+      const dt = Math.min(remainSec, boundarySec);
+      const energy = kwh * (dt / sec);
+      const c = energy * (+p.price);
+      rows.push({ name: p.name || (p.start + '–' + p.end), start: new Date(cursor), kwh: energy, price: +p.price, cost: c });
+      cost += c; remainKwh -= energy; remainSec -= dt;
+      cursor = new Date(cursor.getTime() + dt * 1000);
+    }
+    if (remainKwh > 1e-6) { const p = priceScheduleAt(schedule, cursor), unit = p ? +p.price : fallback; const c = remainKwh * unit; rows.push({ name: '尾段', kwh: remainKwh, price: unit, cost: c }); cost += c; }
+    return { cost, priced: true, unitPrice: cost / Math.max(kwh, 1e-6), rows };
+  };
+  // 解析运营商/高德可能下发的分时价格文本或数组；没有可靠价格时返回 null，不用默认 1 元冒充实时价。
+  VL.parseChargePriceSchedule = function (c) {
+    if (!c) return null;
+    if (Array.isArray(c.priceSchedule) && c.priceSchedule.length) return c.priceSchedule;
+    const raw = c.priceScheduleText || c.priceText || (c.bizExt && c.bizExt.cost) || null;
+    const text = Array.isArray(raw) ? raw.map(x => typeof x === 'string' ? x : JSON.stringify(x)).join('；') : String(raw || '');
+    if (!text) return null;
+    const rows = [];
+    const re = /(\d{1,2}:\d{2})\s*[-–~至]\s*(\d{1,2}:\d{2})[^0-9]{0,24}?(\d+(?:\.\d+)?)\s*元?\s*[\/每]?\s*度/g;
+    let m;
+    while ((m = re.exec(text))) rows.push({ start: m[1], end: m[2], price: +m[3], name: m[1] + '–' + m[2] });
+    return rows.length ? rows : null;
+  };
   function stationGunInfo() {
     const text = Array.from(arguments).filter(Boolean).map(x => typeof x === 'string' ? x : JSON.stringify(x)).join(' ');
     let m = text.match(/快(?:充|枪)?\s*(\d+)\s*[\/／]\s*(\d+)/i);
@@ -9064,7 +9133,9 @@ body.modal-open{overflow:hidden}
     const brand = c.brand || stationBrandOf(name, address, tags);
     const pw = Math.round(clamp(+inf.power || 120, 30, 1500));
     const gun = c.gun || stationGunInfo(name, address, c.tag, tags, c.bizExt);
-    return Object.assign({}, c, { name: name, address: address, power: pw, powerBasis: inf.powerBasis, brand: brand, gun: gun, serviceFee: c.serviceFee != null ? +c.serviceFee : stationServiceFee(pw) });
+    const inServiceArea = stationInServiceArea(c);
+    const priceSchedule = VL.parseChargePriceSchedule(c);
+    return Object.assign({}, c, { name: name, address: address, power: pw, powerBasis: inf.powerBasis, brand: brand, gun: gun, inServiceArea: inServiceArea, offHighway: c.offHighway != null ? !!c.offHighway : !inServiceArea, priceSchedule: priceSchedule, priceActual: !!(priceSchedule || c.priceActual), serviceFee: c.serviceFee != null ? +c.serviceFee : stationServiceFee(pw) });
   }
   async function findStationsAmap(lat, lon, radiusKm) {
     try {
@@ -9075,7 +9146,7 @@ body.modal-open{overflow:hidden}
           const inf = stationPowerInfo(name, address, null, '');
           const rawDist = +s.dist || 0;
           const distKm = rawDist > 100 ? rawDist / 1000 : rawDist;
-          return { id: s.id || ('amap-' + (+s.lat).toFixed(5) + '-' + (+s.lon).toFixed(5)), name: name, lat: +s.lat, lon: +s.lon, power: inf.power, powerBasis: inf.powerBasis, brand: stationBrandOf(name, address, null), tags: {}, tag: s.tag || '', bizExt: s.bizExt || null, gun: stationGunInfo(name, address, s.tag, s.bizExt), dist: distKm, address: address, rating: s.rating || null, src: 'amap' };
+          return { id: s.id || ('amap-' + (+s.lat).toFixed(5) + '-' + (+s.lon).toFixed(5)), name: name, lat: +s.lat, lon: +s.lon, power: inf.power, powerBasis: inf.powerBasis, brand: stationBrandOf(name, address, null), tags: {}, tag: s.tag || '', type: s.type || '', operator: s.bizExt && s.bizExt.operator || '', bizExt: s.bizExt || null, gun: stationGunInfo(name, address, s.tag, s.bizExt), dist: distKm, address: address, rating: s.rating || null, tel: s.tel || null, src: 'amap' };
         });
       }
     } catch (e) { /* 回退 Overpass */ }
@@ -9129,7 +9200,8 @@ body.modal-open{overflow:hidden}
       const chargeCost = cr.gridKWh * stationPrice;
       const detourCost = detourKWh * elecPrice;
       const costScore = chargeCost + detourCost;
-      const cand = Object.assign({}, c, { id: c.id || ('station-' + scored.length), price: stationPrice, detourKm: detourKm, detourKWh: detourKWh, chargeSec: ct, timeScore: timeScore, score: timeScore, effP: effP, chargeEff: eff, chargeCost: chargeCost, detourCost: detourCost, totalCost: costScore, serviceFee: stationServiceFee(c.power), strategy: strategy, gridKWh: cr.gridKWh, offHighway: distKm > 1.2, routeExtraMin: detourSec / 60 });
+      const inServiceArea = stationInServiceArea(c);
+      const cand = Object.assign({}, c, { id: c.id || ('station-' + scored.length), price: stationPrice, priceActual: !!c.priceActual, priceSchedule: c.priceSchedule || null, detourKm: detourKm, detourKWh: detourKWh, chargeSec: ct, timeScore: timeScore, score: timeScore, effP: effP, chargeEff: eff, chargeCost: chargeCost, detourCost: detourCost, totalCost: costScore, serviceFee: stationServiceFee(c.power), strategy: strategy, gridKWh: cr.gridKWh, inServiceArea: inServiceArea, offHighway: !inServiceArea && distKm > 1.2, routeExtraMin: detourSec / 60 });
       scored.push(cand);
     });
     if (!scored.length) return null;
@@ -9405,7 +9477,7 @@ body.modal-open{overflow:hidden}
         places.push(resolved[k]); types.push(wpTypes[k]); powers.push(waypointPowers[k]);
         if (k < resolved.length - 1) {
           autoStops.filter(s => s.leg === k).sort((a, b) => a.frac - b.frac).forEach(s => {
-            places.push({ name: s.name, lat: s.lat, lon: s.lon, online: true });
+            places.push(Object.assign({}, s, { online: true }));
             types.push('charger'); powers.push(s.power);
           });
         }
