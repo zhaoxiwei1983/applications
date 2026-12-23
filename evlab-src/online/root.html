@@ -7633,26 +7633,19 @@ body.modal-open{overflow:hidden}
         rawHours += it.baseHours;
       });
       const calibrateK = rawHours > 0 ? (movingTargetSec / 3600) / rawHours : 1;
-      // v5.67：模型最高速度为道路限速的 110%（120 km/h 限速对应 132 km/h），不再为对齐高德时长生成 134~138 的超速。
+      // v5.69：速度按高德时长校准，但最高不得超过道路限速的 110%（120 km/h 限速上限 132 km/h）。
       const roadLimit = clamp(rs.limit || 60, 20, 120);
       const modelMaxSpeed = Math.min(160, roadLimit * 1.1);
-      const stepCal = [];
       intervals.forEach(it => {
         const share = rawHours > 0 ? it.baseHours / rawHours : 1 / Math.max(1, intervals.length);
+        // v5.69：速度仍按高德 step 通行时长与路况比例校准；110% 只是上限，不把 120 km/h 路段统一设为 132。
         it.speed = clamp(it.baseSpeed / calibrateK, 5, modelMaxSpeed);
         it.waitSec = stepWaitSec * share;
         it.lights = rs.lights * share;
         it.stopCount = rs.stopCount * share;
         it.limit = modelMaxSpeed;
-        stepCal.push({ stepIndex: stepIndex, d0: it.d0, d1: it.d1, limit: it.limit, status: it.status, ratio: it.ratio, speed: it.speed, waitSec: it.waitSec, lights: it.lights, stopCount: it.stopCount });
+        calibrated.push({ stepIndex: stepIndex, d0: it.d0, d1: it.d1, limit: it.limit, status: it.status, ratio: it.ratio, speed: it.speed, waitSec: it.waitSec, lights: it.lights, stopCount: it.stopCount });
       });
-      // 120 km/h 限速的畅通路段按 110% 上限（132 km/h）采样，确保「最高时速」符合规则；其余路段保持高德时长校准。
-      if (roadLimit >= 100) {
-        let best = null;
-        stepCal.forEach(c => { if (c.ratio === 1 && (!best || c.speed > best.speed)) best = c; });
-        if (best) best.speed = modelMaxSpeed;
-      }
-      stepCal.forEach(c => calibrated.push(c));
       cursorM += stepDistM;
     });
     if (calibrated.length) { calibrated[0].d0 = 0; calibrated[calibrated.length - 1].d1 = distanceKm; }
@@ -8535,7 +8528,7 @@ body.modal-open{overflow:hidden}
       '<div class="ts-cell"><label>全程里程</label><b>' + trip.distKm.toFixed(0) + '<i>km</i></b></div>' +
       '<div class="ts-cell"><label>平均电耗</label><b>' + trip.avgCons.toFixed(1) + '<i>kWh/100km</i></b></div>' +
       '<div class="ts-cell"><label>均速（不含充电）</label><b>' + trip.speed.toFixed(0) + '<i>km/h</i></b></div>' +
-      '<div class="ts-cell" title="模型最高速度为道路限速的 110%（120 km/h 限速对应 132 km/h）"><label>最高时速</label><b>' + Math.round(trip.maxSpeedKmh || 0) + '<i>km/h</i></b></div>' +
+      '<div class="ts-cell" title="模型最高速度不超过道路限速的 110%（120 km/h 限速上限 132 km/h）"><label>最高时速</label><b>' + Math.round(trip.maxSpeedKmh || 0) + '<i>km/h</i></b></div>' +
       '<div class="ts-cell"><label>最低时速</label><b>' + Math.round(trip.minSpeedKmh || 0) + '<i>km/h · 非静止</i></b></div>' +
       '<div class="ts-cell"><label>均速（含充电）</label><b>' + overallSpd + '<i>km/h</i></b></div>' +
       '<div class="ts-cell"><label>' + (traffic ? '行驶时长（限速 + 实时路况）' : '行驶时长（按路段限速模拟）') + '</label><b>' + fmtHMS(trip.driveSec) + '<i>h:min</i></b></div>' +
@@ -8601,7 +8594,7 @@ body.modal-open{overflow:hidden}
       const socTxt = Math.round(st.socStart != null ? st.socStart : trip.startSoc) + '%→' + Math.round(st.arriveSoc) + '%';
       const sHead = st.distKm > 0 ? (f.headKm || 0) / st.distKm : 0;
       const speedLocTxt = p => p ? ('；位置约 ' + Math.round(p.km) + ' km' + (p.trafficStatus && p.trafficStatus !== '未知' ? '（' + p.trafficStatus + '）' : '')) : '';
-      const maxSpeedTip = '本子行程逐秒/高密度采样中的最高车速；模型最高速度为道路限速的 110%（120 km/h 限速对应 132 km/h）' + speedLocTxt(st.maxSpeedPoint);
+      const maxSpeedTip = '本子行程逐秒/高密度采样中的最高车速；模型最高速度不超过道路限速的 110%（120 km/h 限速上限 132 km/h）' + speedLocTxt(st.maxSpeedPoint);
       const minSpeedTip = '本子行程行驶采样中的最低非静止车速；红灯/驻车 0 km/h 不计。低值通常来自小区/服务区出入口、匝道、拥堵跟车' + speedLocTxt(st.minSpeedPoint);
       html += '<div class="sub-trip-wrap fold sub-fold" data-fold="sub-' + i + '"><button class="st-head fold-head" type="button" aria-expanded="false"><span class="st-idx">子行程 ' + (i + 1) + (st.chargerNo ? ' · 充电 ' + st.chargerNo : '') + '</span><span class="st-km">' + Math.round(st.distKm) + ' km</span><span class="st-dur">' + fmtHM2(st.driveSec) + '</span><span class="st-max" title="' + escHtml(maxSpeedTip) + '">最高 ' + Math.round(st.maxSpeedKmh || 0) + ' km/h</span><span class="st-min" title="' + escHtml(minSpeedTip) + '">最低 ' + Math.round(st.minSpeedKmh || 0) + ' km/h</span><span class="st-used" title="本子行程耗电量（电池侧，不含充电损耗）">' + stE.toFixed(1) + ' kWh</span><span class="st-soc">' + socTxt + '</span><b>' + escHtml(st.startName) + ' → ' + escHtml(st.endName) + '</b>' + chev + '</button>' +
         '<div class="fold-body sub-fold-body"><div class="sub-trip"><div class="st-energy">耗电总量 <b>' + stE.toFixed(1) + 'kWh</b> ＝ 基准能耗 ' + st.baseE.toFixed(1) + '<em class="base-detail">' + baseBreak(st.baseParts, st.baseE) + '</em>' +
