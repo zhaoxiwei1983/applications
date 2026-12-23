@@ -7495,15 +7495,16 @@ body.modal-open{overflow:hidden}
         rawHours += it.baseHours;
       });
       const calibrateK = rawHours > 0 ? (movingTargetSec / 3600) / rawHours : 1;
-      let stepMaxSpeed = 0;
+      // v5.66：高德 TMC 的拥堵比例是粗粒度估计，旧校准会为了对齐 step 总时长把畅通区间补偿到 134~138；
+      // 模型车速不得超过推断的道路限速（国内高速/快速路最高按 120 封顶），时长误差由路况估算口径保留。
+      const roadLimit = clamp(rs.limit || 60, 20, 120);
       intervals.forEach(it => {
         const share = rawHours > 0 ? it.baseHours / rawHours : 1 / Math.max(1, intervals.length);
-        it.speed = clamp(it.baseSpeed / calibrateK, 5, 140);
+        it.speed = clamp(it.baseSpeed / calibrateK, 5, roadLimit);
         it.waitSec = stepWaitSec * share;
         it.lights = rs.lights * share;
         it.stopCount = rs.stopCount * share;
-        stepMaxSpeed = Math.max(stepMaxSpeed, it.speed);
-        it.limit = clamp(Math.max(rs.limit, Math.ceil(stepMaxSpeed / 5) * 5), 60, 140);
+        it.limit = roadLimit;
         calibrated.push({ stepIndex: stepIndex, d0: it.d0, d1: it.d1, limit: it.limit, status: it.status, ratio: it.ratio, speed: it.speed, waitSec: it.waitSec, lights: it.lights, stopCount: it.stopCount });
       });
       cursorM += stepDistM;
@@ -7759,7 +7760,10 @@ body.modal-open{overflow:hidden}
       const prev = points[Math.max(0, idx - 1)], next = points[Math.min(points.length - 1, idx + 1)];
       return { frac: f, lat: p.lat, lon: p.lon, bearing: bearing(prev, next), etaSec: route.speedProfile && route.speedProfile.length ? durationFromProfile(route.speedProfile, f * km) : f * dur, temp: lerp(a.temp, b.temp, t), humidity: lerp(a.humidity, b.humidity, t), altitude: lerp(a.altitude, b.altitude, t), windMs: lerp(a.windMs, b.windMs, t), windDir: a.windDir, headwind: lerp(a.headwind, b.headwind, t), cloud: a.cloud, precip: Math.max(a.precip, b.precip) };
     });
-    const wpSet = wpFracs.map(f => +f.toFixed(4));
+    // v5.66：途经点边界必须按归一化后的精确里程分数匹配。旧版用 1e-5 容差，会把相邻的限速/TMC 边界
+    // 误判成同一个途经点结束，连续触发多次 endsLeg，导致后续充电站序号、名称和子行程整体错位。
+    const wpKey = f => +(+f).toFixed(6);
+    const wpSet = new Set(wpFracs.map(wpKey));
     const segments = [];
     let leg = 0;
     for (let i = 0; i < fine.length - 1; i++) {
@@ -7779,8 +7783,8 @@ body.modal-open{overflow:hidden}
         }
       } else if (route.limits && route.limits.length) speed = clamp(limitForRange(route.limits, a.frac * km, b.frac * km), 30, 130);
       const slopePct = clamp((b.altitude - a.altitude) / Math.max(1, dKm * 1000) * 100, -8, 8);
-      // 途经点分界：精确匹配（fine/wps 均按 4 位小数对齐），避免途经点附近多个限速段重复触发 endsLeg 导致 leg 错位
-      const endsLeg = wpSet.some(f => Math.abs(f - b.frac) < 1e-5);
+      // 途经点分界：只在归一化里程分数完全相等的分段结束处触发一次，避免相邻限速/TMC 边界重复切分。
+      const endsLeg = wpSet.has(wpKey(b.frac));
       segments.push({
         distKm: dKm, speedKmh: speed, trafficStatus: trafficStatus, trafficRatio: trafficRatio, micro: true, seedKey: 'leg' + leg + '-seg' + i + '-' + Math.round(dKm * 1000), temp: (a.temp + b.temp) / 2, tempStart: a.temp, tempEnd: b.temp, humidity: (a.humidity + b.humidity) / 2,
         altitude: (a.altitude + b.altitude) / 2, altStart: a.altitude, altEnd: b.altitude, windStart: a.windMs, windEnd: b.windMs, headwind: (a.headwind + b.headwind) / 2, slopePct: slopePct,
@@ -8000,6 +8004,9 @@ body.modal-open{overflow:hidden}
       rows.push({ type: 'charge', idx: rows.length + 1, label: label, socFrom: socNow, socTo: opts.chargeTo, power: usePower, chargerKW: chargerKW, stationPower: chargerKW, carPeak: carPeak, timeSec: r.timeSec, gridKWh: r.gridKWh, lossKWh: r.lossKWh, battKWh: r.battKWh, temp0: tb0, temp1: Tb, peakKW: r.peakKW, avgKW: r.avgKW, thermalKWh: r.thermalKWh, heatKWh: r.heatKWh, coolKWh: r.coolKWh, serviceFee: svcFee, chargeCost: chargeCost, elecPrice: pricing.unitPrice, pricePriced: pricing.priced, priceRows: pricing.rows });
       return stop;
     }
+    const chargerNoByWp = new Map();
+    let chargerNoSeq = 0;
+    wpTypes.forEach((t, i) => { if (t === 'charger') chargerNoByWp.set(i, ++chargerNoSeq); });
     startSub(names[0] || '起点', 0, Tb);
     if (socPct <= reserveSoc + 0.01) { const st0 = doCharge('出发前充电', 0, false); if (st0) { if (subTrips.length === 0) { closeSub('出发前充电', 0, socPct, Tb); } if (subTrips.length) subTrips[subTrips.length - 1].charge = st0; startSub('出发前充电', 0, Tb); } }
     segs.forEach((sg) => {
@@ -8061,13 +8068,25 @@ body.modal-open{overflow:hidden}
         if (wpTypes[wpIdx] === 'charger') {
           const pw = data.waypointPowers && data.waypointPowers[wpIdx] ? data.waypointPowers[wpIdx] : opts.power;
           const nm = names[wpIdx] || '途经充电站';
+          const chargerNo = chargerNoByWp.get(wpIdx) || null;
           const socBefore = socPct, tbBefore = Tb;
           const stp = doCharge('充电 · ' + nm, sg.endFrac, true, pw, data.places[wpIdx]);
-          if (stp) {
-            closeSub(nm, distKm, socBefore, tbBefore);
-            if (subTrips.length) subTrips[subTrips.length - 1].charge = stp;
-            startSub(nm, distKm, Tb);
+          // v5.66：每个充电站途经点都必须切分子行程并保留稳定编号；即使电量已高于充电目标而未实际补能，也不能让后续行程并入上一段。
+          closeSub(nm, distKm, socBefore, tbBefore);
+          const ended = subTrips[subTrips.length - 1];
+          if (ended) {
+            ended.waypointIndex = wpIdx;
+            ended.chargerNo = chargerNo;
+            ended.plannedCharger = true;
+            if (stp) {
+              stp.waypointIndex = wpIdx;
+              stp.chargerNo = chargerNo;
+              ended.charge = stp;
+            } else {
+              ended.chargerSkipped = true;
+            }
           }
+          startSub(nm, distKm, Tb);
         } else if (wpTypes[wpIdx] === 'via') {
           // v5.45：用户途经点（via）也作为子行程分界，起终点之间各自独立成段
           const nm = names[wpIdx] || '途经点';
@@ -8079,18 +8098,22 @@ body.modal-open{overflow:hidden}
     closeSub(names[names.length - 1] || '终点', distKm, socPct, Tb);
     if (subTrips.length && curSub) subTrips.push(curSub);
     let maxSpeedKmh = 0, minSpeedKmh = Infinity;
+    let maxSpeedPoint = null, minSpeedPoint = null;
+    const speedPointInfo = p => p ? { km: +p.km.toFixed(2), speed: +p.speed.toFixed(1), lat: p.lat, lon: p.lon, trafficStatus: p.trafficStatus || null } : null;
     subTrips.forEach(st => {
-      let subMax = 0, subMin = Infinity;
+      let subMax = 0, subMin = Infinity, subMaxPoint = null, subMinPoint = null;
       (st.points || []).forEach(p => {
         const v = Math.max(0, +p.speed || 0);
-        if (v > subMax) subMax = v;
+        if (v > subMax) { subMax = v; subMaxPoint = p; }
         // 红灯/驻车轨迹会出现 0 km/h；“最低时速”统计行驶采样中的最低非静止车速，避免恒为 0。
-        if (v >= 1 && v < subMin) subMin = v;
+        if (v >= 1 && v < subMin) { subMin = v; subMinPoint = p; }
       });
       st.maxSpeedKmh = Math.round(subMax);
       st.minSpeedKmh = Math.round(isFinite(subMin) ? subMin : subMax);
-      if (subMax > maxSpeedKmh) maxSpeedKmh = subMax;
-      if (st.minSpeedKmh < minSpeedKmh) minSpeedKmh = st.minSpeedKmh;
+      st.maxSpeedPoint = speedPointInfo(subMaxPoint);
+      st.minSpeedPoint = speedPointInfo(subMinPoint || subMaxPoint);
+      if (subMax > maxSpeedKmh) { maxSpeedKmh = subMax; maxSpeedPoint = st.maxSpeedPoint; }
+      if (st.minSpeedKmh < minSpeedKmh) { minSpeedKmh = st.minSpeedKmh; minSpeedPoint = st.minSpeedPoint; }
     });
     maxSpeedKmh = Math.round(maxSpeedKmh);
     minSpeedKmh = Math.round(isFinite(minSpeedKmh) ? minSpeedKmh : 0);
@@ -8127,7 +8150,7 @@ body.modal-open{overflow:hidden}
     const tripChargeEff = firstStop ? chargeEffFor(firstStop.power) : chargeEffFor(Math.min(tripPower, carPeak));
     return {
       rows: rows, stops: stops, subTrips: subTrips, baseParts: basePartsTotal, nominal: nominal, soh: soh, btype: btype, reserveSoc: reserveSoc, chargeTo: opts.chargeTo, power: tripPower, carPeak: carPeak, taper: taper, speed: routeAvgSpeed, chargeEff: tripChargeEff, chargeCostTotal: chargeCostTotal, elecPrice: elecPrice, chargeStrategy: opts.chargeStrategy || 'time', planChargers: !!opts.planChargers, needCharging: needCharging,
-      distKm: distKm, driveSec: driveSec, chargeSec: chargeSec, totalSec: driveSec + chargeSec, totalE: totalE, baseTotal: baseTotal, facTotal: facTotal, avgCons: avgCons, maxSpeedKmh: maxSpeedKmh, minSpeedKmh: minSpeedKmh,
+      distKm: distKm, driveSec: driveSec, chargeSec: chargeSec, totalSec: driveSec + chargeSec, totalE: totalE, baseTotal: baseTotal, facTotal: facTotal, avgCons: avgCons, maxSpeedKmh: maxSpeedKmh, minSpeedKmh: minSpeedKmh, maxSpeedPoint: maxSpeedPoint, minSpeedPoint: minSpeedPoint,
       avgUsableKWh: avgUsableKWh, avgUsablePct: avgUsablePct,
       gridTotal: gridTotal, lossTotal: lossTotal,
       startSoc: opts.startSoc, arriveSoc: socPct, TbStart: TbStart, TbEnd: Tb, usablePctStart: VL.tempUsableFactor(btype, TbStart) * 100, usablePctEnd: VL.tempUsableFactor(btype, Tb) * 100, departAt: depart, env: data.env, hvacOn: tripHvacOn, hvacSet: tripHvacSet,
@@ -8431,7 +8454,10 @@ body.modal-open{overflow:hidden}
       const aTxt = st.altStart == null ? '—' : (Math.round(st.altStart) + ' → ' + Math.round(st.altEnd) + ' m（' + Math.round(st.altMin) + '~' + Math.round(st.altMax) + ' m）');
       const socTxt = Math.round(st.socStart != null ? st.socStart : trip.startSoc) + '%→' + Math.round(st.arriveSoc) + '%';
       const sHead = st.distKm > 0 ? (f.headKm || 0) / st.distKm : 0;
-      html += '<div class="sub-trip-wrap fold sub-fold" data-fold="sub-' + i + '"><button class="st-head fold-head" type="button" aria-expanded="false"><span class="st-idx">子行程 ' + (i + 1) + '</span><span class="st-km">' + Math.round(st.distKm) + ' km</span><span class="st-dur">' + fmtHM2(st.driveSec) + '</span><span class="st-max" title="本子行程逐秒/高密度采样中的最高车速">最高 ' + Math.round(st.maxSpeedKmh || 0) + ' km/h</span><span class="st-min" title="本子行程行驶采样中的最低非静止车速；红灯/驻车 0 km/h 不计">最低 ' + Math.round(st.minSpeedKmh || 0) + ' km/h</span><span class="st-used" title="本子行程耗电量（电池侧，不含充电损耗）">' + stE.toFixed(1) + ' kWh</span><span class="st-soc">' + socTxt + '</span><b>' + escHtml(st.startName) + ' → ' + escHtml(st.endName) + '</b>' + chev + '</button>' +
+      const speedLocTxt = p => p ? ('；位置约 ' + Math.round(p.km) + ' km' + (p.trafficStatus && p.trafficStatus !== '未知' ? '（' + p.trafficStatus + '）' : '')) : '';
+      const maxSpeedTip = '本子行程逐秒/高密度采样中的最高车速；模型按道路限速封顶，不再为对齐高德时长生成超速区间' + speedLocTxt(st.maxSpeedPoint);
+      const minSpeedTip = '本子行程行驶采样中的最低非静止车速；红灯/驻车 0 km/h 不计。低值通常来自小区/服务区出入口、匝道、拥堵跟车' + speedLocTxt(st.minSpeedPoint);
+      html += '<div class="sub-trip-wrap fold sub-fold" data-fold="sub-' + i + '"><button class="st-head fold-head" type="button" aria-expanded="false"><span class="st-idx">子行程 ' + (i + 1) + (st.chargerNo ? ' · 充电 ' + st.chargerNo : '') + '</span><span class="st-km">' + Math.round(st.distKm) + ' km</span><span class="st-dur">' + fmtHM2(st.driveSec) + '</span><span class="st-max" title="' + escHtml(maxSpeedTip) + '">最高 ' + Math.round(st.maxSpeedKmh || 0) + ' km/h</span><span class="st-min" title="' + escHtml(minSpeedTip) + '">最低 ' + Math.round(st.minSpeedKmh || 0) + ' km/h</span><span class="st-used" title="本子行程耗电量（电池侧，不含充电损耗）">' + stE.toFixed(1) + ' kWh</span><span class="st-soc">' + socTxt + '</span><b>' + escHtml(st.startName) + ' → ' + escHtml(st.endName) + '</b>' + chev + '</button>' +
         '<div class="fold-body sub-fold-body"><div class="sub-trip"><div class="st-energy">耗电总量 <b>' + stE.toFixed(1) + 'kWh</b> ＝ 基准能耗 ' + st.baseE.toFixed(1) + '<em class="base-detail">' + baseBreak(st.baseParts, st.baseE) + '</em>' +
           ' · 温度 <b class="' + facClass(f.temp) + '" title="' + facTip.temp + '">' + sgn(f.temp) + '</b><em>（空调 ' + sgn(f.tempHvac || 0) + ' · 驱动效率 ' + sgn(f.tempDrive || 0) + ' · 动能回收效率 ' + sgn(f.tempRegen || 0) + ' · 温度风阻 ' + sgn(f.tempWind || 0) + ' · 低温内阻 ' + sgn(f.tempOhmic || 0) + '）</em>' +
           (Math.abs(f.air || 0) >= 0.05 ? ' · 空气密度 <b class="' + facClass(f.air) + '" title="' + facTip.air + '">' + sgn(f.air) + '</b><em>（空气密度降低，风阻减小）</em>' : '') +
@@ -8444,8 +8470,8 @@ body.modal-open{overflow:hidden}
           '<div><label>平均电耗</label><b>' + st.avgCons.toFixed(1) + '<i>kWh/100km</i></b></div>' +
           '<div><label>行驶里程</label><b>' + st.distKm.toFixed(0) + '<i>km</i></b></div>' +
           '<div><label>平均时速</label><b>' + st.avgSpeed.toFixed(0) + '<i>km/h</i></b></div>' +
-          '<div><label>最高时速</label><b>' + Math.round(st.maxSpeedKmh || 0) + '<i>km/h</i></b></div>' +
-          '<div><label>最低时速</label><b>' + Math.round(st.minSpeedKmh || 0) + '<i>km/h · 非静止</i></b></div>' +
+          '<div title="' + escHtml(maxSpeedTip) + '"><label>最高时速</label><b>' + Math.round(st.maxSpeedKmh || 0) + '<i>km/h</i></b></div>' +
+          '<div title="' + escHtml(minSpeedTip) + '"><label>最低时速</label><b>' + Math.round(st.minSpeedKmh || 0) + '<i>km/h · 非静止</i></b></div>' +
           '<div><label>行驶时长</label><b>' + fmtHMS(st.driveSec) + '</b></div>' +
           '<div><label>红灯等待</label><b>' + Math.round((st.waitSec || 0) / 60) + '<i>分 · ' + (st.stopCount || 0).toFixed(1) + ' 次</i></b></div>' +
           '<div><label>行驶区间段</label><b class="st-range-num">' + Math.round(st.kmStart) + '–<br>' + Math.round(st.kmEnd) + '<i>km</i></b></div>' +
@@ -8501,6 +8527,8 @@ body.modal-open{overflow:hidden}
             : '<span title="该运营商/高德 POI 未返回可靠分时价格；当前金额按估算均价与服务费计算，不冒充实时电价">费用估算 <b>¥' + c.chargeCost.toFixed(1) + '</b>（估算 ¥' + (c.elecPrice != null ? c.elecPrice : trip.elecPrice).toFixed(2) + '/度 + 服务费 ¥' + (c.serviceFee || 0).toFixed(2) + '/kWh；实际以运营商 App 为准）</span>') : '') +
           ((c.thermalKWh || 0) > 0.005 ? '<span>温控 <b>+' + c.thermalKWh.toFixed(1) + ' kWh</b>（加热 ' + (c.heatKWh || 0).toFixed(1) + ' / 制冷 ' + (c.coolKWh || 0).toFixed(1) + '）</span>' : '') +
           '<span>电池 <b>' + (Math.abs(c.temp0) < 0.05 ? 0 : c.temp0).toFixed(1) + '→' + (Math.abs(c.temp1) < 0.05 ? 0 : c.temp1).toFixed(1) + '°C</b>（' + (c.temp1 >= c.temp0 ? '温升 +' + (c.temp1 - c.temp0).toFixed(1) : '温降 ' + Math.abs(c.temp1 - c.temp0).toFixed(1)) + '°C）</span></div>' + altHtml + '</div>';
+      } else if (st.chargerSkipped) {
+        html += '<div class="sub-charge"><div class="sc-head"><span class="sc-ico">⚡</span><b>途经充电站 ' + (st.chargerNo || '') + '：到达电量已高于充电目标</b></div><div class="sc-body"><span>该站仍作为子行程分界与地图编号保留；模型判断无需重复补能，实际长途规划若要强制进站，可降低目标到达电量或手动删除过密站点。</span></div></div>';
       }
       html += '</div></div>';
     });
@@ -8800,20 +8828,27 @@ body.modal-open{overflow:hidden}
       ctx.fillText(text, box.x + 4, box.y + th / 2 + 0.5);
       ctx.textBaseline = 'alphabetic';
     };
-    let chIdx = 0;
+    const chargerNoByMapIndex = new Map();
+    let mapChargerNo = 0;
+    places.forEach((p, i) => {
+      const isStart0 = i === 0, isEnd0 = i === places.length - 1;
+      if (!isStart0 && !isEnd0 && routeData.waypointTypes[i] === 'charger') chargerNoByMapIndex.set(i, ++mapChargerNo);
+    });
     places.forEach((p, i) => {
       const s = S(p.lat, p.lon);
       const isStart = i === 0, isEnd = i === places.length - 1;
       const isCh = !isStart && !isEnd && routeData.waypointTypes[i] === 'charger';
-      const idx = isCh ? (++chIdx) : 0;
+      const idx = chargerNoByMapIndex.get(i) || 0;
       mapHits.push({ x: s[0], y: s[1], place: { name: names[i] || (isStart ? '起点' : isEnd ? '终点' : '途经点'), lat: p.lat, lon: p.lon }, type: isStart ? 'start' : isEnd ? 'end' : (isCh ? 'charger' : 'via'), idx: idx });
       if (isStart || isEnd) {
         ctx.beginPath(); ctx.arc(s[0], s[1], 5.5, 0, Math.PI * 2); ctx.fillStyle = isStart ? '#d6ff4f' : '#ffffff'; ctx.fill();
         ctx.strokeStyle = '#0b0e0d'; ctx.lineWidth = 2; ctx.stroke();
       } else if (isCh) {
-        ctx.beginPath(); ctx.arc(s[0], s[1], 8, 0, Math.PI * 2); ctx.fillStyle = '#2f9e77'; ctx.fill();
-        ctx.strokeStyle = '#0b0e0d'; ctx.lineWidth = 1.8; ctx.stroke();
-        ctx.fillStyle = '#fff'; ctx.font = '700 8.5px "IBM Plex Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        const radius = idx >= 10 ? 9.5 : 8.5;
+        ctx.beginPath(); ctx.arc(s[0], s[1], radius, 0, Math.PI * 2); ctx.fillStyle = '#2f9e77'; ctx.fill();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.4; ctx.stroke();
+        ctx.strokeStyle = '#0b0e0d'; ctx.lineWidth = 1; ctx.stroke();
+        ctx.fillStyle = '#fff'; ctx.font = '700 ' + (idx >= 10 ? 7.6 : 8.5) + 'px "IBM Plex Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(String(idx), s[0], s[1] + 0.5); ctx.textBaseline = 'alphabetic';
       } else {
         ctx.beginPath(); ctx.arc(s[0], s[1], 4.5, 0, Math.PI * 2); ctx.fillStyle = '#f0a23a'; ctx.fill();
@@ -8832,11 +8867,13 @@ body.modal-open{overflow:hidden}
     if (lastTrip && lastTrip.stops) {
       const placeList = (routeData && routeData.places) || [];
       lastTrip.stops.forEach(s => {
-        // 已作为起终点/途经充电站绘制的点不再重复画方块，避免遮挡编号
-        if (placeList.some(p => Math.abs(p.lat - s.lat) < 1e-4 && Math.abs(p.lon - s.lon) < 1e-4)) return;
-        const sp = S(s.lat, s.lon);
-        ctx.beginPath(); ctx.rect(sp[0] - 4, sp[1] - 4, 8, 8); ctx.fillStyle = '#2f9e77'; ctx.fill();
-        ctx.strokeStyle = '#0b0e0d'; ctx.lineWidth = 1.5; ctx.stroke();
+        // 充电站途经点已按 routeData.places 绘制统一编号；只有路线吸附坐标与 POI 偏差较大时才补画同号圆点，避免出现无编号方块。
+        if (placeList.some(p => haversine(p, { lat: s.lat, lon: s.lon }) < 0.3)) return;
+        const sp = S(s.lat, s.lon), no = s.chargerNo || '';
+        ctx.beginPath(); ctx.arc(sp[0], sp[1], no >= 10 ? 9.5 : 8.5, 0, Math.PI * 2); ctx.fillStyle = '#2f9e77'; ctx.fill();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.4; ctx.stroke();
+        ctx.fillStyle = '#fff'; ctx.font = '700 8px "IBM Plex Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(String(no), sp[0], sp[1] + 0.5); ctx.textBaseline = 'alphabetic';
       });
     }
     if (playback.lat != null && playback.lon != null && (playback.active || playback.hold || playback.progress > 0)) {
