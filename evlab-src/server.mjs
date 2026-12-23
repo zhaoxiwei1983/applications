@@ -25,7 +25,7 @@ function point(value) {
 }
 function polyline(value) { return text(value).split(';').map(point).filter(Boolean); }
 async function upstream(url, ms = 12000) {
-  const r = await fetch(url, { signal: AbortSignal.timeout(ms), headers: { 'User-Agent': 'EVLAB/5.59' } });
+  const r = await fetch(url, { signal: AbortSignal.timeout(ms), headers: { 'User-Agent': 'EVLAB/5.60' } });
   const body = await r.text();
   if (!r.ok) throw new Error('上游请求失败 ' + r.status);
   return JSON.parse(body);
