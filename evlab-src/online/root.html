@@ -601,7 +601,6 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acid);outline-o
   .pc-num .num{font-size:26px;width:70px}
   .pc-sub{display:none}
   .scenario-grid{grid-template-columns:minmax(0,1fr)}
-  .dock #dockPower{display:none}
   .stage-card{max-width:58%}
   .dim-pill{height:28px;font-size:10px;padding:0 9px}
   .view-btns{display:none}
@@ -995,7 +994,6 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acid);outline-o
   .gd-btn{height:32px;padding:0 11px;font-size:11px;flex:1 1 auto;text-align:center}
   .gi-stats{gap:14px}
   .scenario-grid{grid-template-columns:minmax(0,1fr)}
-  .dock #dockPower{display:none}
   .stage-card{max-width:58%}
   .dim-pill{height:28px;font-size:10px;padding:0 9px}
   .view-btns{display:none}
@@ -1188,11 +1186,11 @@ b.neg{color:#c24a22}
 .st-stats b{font-family:var(--cond);font-weight:700;font-size:18px;color:#151815;white-space:nowrap}
 .st-stats b.sm{font-family:var(--mono);font-size:9px;font-weight:600;white-space:normal;line-height:1.45;display:block}
 .st-stats b i{display:block;font-style:normal;font-family:var(--mono);font-size:9px;color:var(--muted);margin:2px 0 0;font-weight:500;line-height:1.25;white-space:normal;letter-spacing:.01em}
-.st-charts{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:10px;border-top:1px dashed var(--line);padding-top:9px}
+.st-charts{display:grid;grid-template-columns:minmax(0,2fr) repeat(5,minmax(0,1fr));gap:10px;margin-top:10px;border-top:1px dashed var(--line);padding-top:9px}
 .st-chart{min-width:0}
 .st-chart label{display:block;font-family:var(--mono);font-size:8px;color:var(--muted);margin-bottom:3px;white-space:nowrap}
 .st-svg{width:100%;height:92px;display:block;background:var(--card);border:1px solid var(--line);border-radius:8px}
-.st-svg.segment-map-svg{pointer-events:none}
+.st-svg.segment-map-canvas{pointer-events:none;user-select:none;background:#0a0f0d}
 .sv-grid{stroke:rgba(27,30,26,.1);stroke-width:1;stroke-dasharray:2 3}
 .sv-lb{font-family:var(--mono);font-size:8px;fill:rgba(27,30,26,.55)}
 .sub-charge{background:#141a17;color:#cfd5cb;border-radius:12px;padding:10px 14px;margin:-2px 0 2px;border:1px solid #141a17}
@@ -1321,9 +1319,8 @@ b.neg{color:#c24a22}
 @media (max-width:560px){.trip-btn-row{flex-wrap:wrap}.trip-status{flex:1 1 100%;height:16px;line-height:16px}}
 .dk-item{flex:0 0 auto}
 #dockPower{min-width:74px;white-space:nowrap}
-.dk-regen b{color:#dfffe9;min-width:70px}
-#dockRegen.negative{color:#54e3a4;text-shadow:0 0 12px rgba(84,227,164,.28)}
-@media (max-width:560px){.dock #dockPower{display:none}.dk-regen b{min-width:58px}}
+#dockPower.negative{color:#54e3a4;text-shadow:0 0 12px rgba(84,227,164,.28)}
+@media (max-width:560px){#dockPower{min-width:58px}}
 .dk-main b,#dockCons{white-space:nowrap}
 .tft-base{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:9px;padding-top:9px;border-top:1px solid rgba(255,255,255,.1);font-family:var(--mono);font-size:11px;color:#aab3a6}
 .tft-base-head{color:#d6ff4f;letter-spacing:.04em}
@@ -1426,9 +1423,11 @@ b.neg{color:#c24a22}
 @media (max-width:900px){
   .st-charts{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
   .st-chart .st-svg{height:62px}
+  .st-chart.st-chart-map{grid-column:1/-1}
+  .st-chart.st-chart-map .st-svg{height:104px}
   .st-chart label{font-size:7px;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis}
 }
-@media (max-width:380px){.st-chart .st-svg{height:54px}}
+@media (max-width:380px){.st-chart .st-svg{height:54px}.st-chart.st-chart-map .st-svg{height:94px}}
 
 /* ================= v5.28 磁吸分类气泡 / 工况上移右侧 / 手机温度行不溢出 / 底部单位下移 ================= */
 .lib-dock-row1{gap:10px}
@@ -1465,7 +1464,7 @@ b.neg{color:#c24a22}
 .dock .dk-item{gap:2px;padding-left:14px}
 .dock .dk-item b{font-size:20px;line-height:1;min-width:22px}
 .dock .dk-item i{display:block;font-style:normal;font-family:var(--mono);font-size:8px;line-height:1.25;color:#8d968a}
-#dockPower{min-width:0}
+#dockPower{min-width:64px}
 .dk-p b.auto::after{content:' 自动';font-size:9px;font-weight:500;color:#8a928a}
 @media (max-width:820px){
   .dock .dk-main b{font-size:28px;min-width:40px}
@@ -2423,8 +2422,7 @@ body.modal-open{overflow:hidden}
   <div class="dk-main"><label id="dockConsLabel">CLTC电耗</label><div class="dk-v"><b id="dockCons">13.7</b><i>kWh/100km</i></div></div>
   <div class="dk-item"><label>续航</label><div class="dk-v"><b id="dockRange">521</b><i>km</i></div></div>
   <div class="dk-item"><label>实时车速</label><div class="dk-v"><b id="dockSpeed">0</b><i>km/h</i></div></div>
-  <div class="dk-item dk-regen"><label>动能回收</label><div class="dk-v"><b id="dockRegen">0.0</b><i>kW（负功率）</i></div></div>
-  <div class="dk-item"><label>瞬时功率</label><div class="dk-v"><b id="dockPower">0.5</b><i>kW</i></div></div>
+  <div class="dk-item" title="含低压电器、空调与电池温控后的电池净功率；负值表示动能回收"><label>瞬时功率</label><div class="dk-v"><b id="dockPower">0.5</b><i>kW</i></div></div>
   <button class="dk-save" id="btnDockSave">保存方案</button>
 </div>
 
@@ -6799,14 +6797,14 @@ body.modal-open{overflow:hidden}
   }
 
   // ---------------- live playback (随速动态显示) ----------------
-  function setDockRegen(v) {
-    const el = $('#dockRegen');
+  function setDockPower(v, charging) {
+    const el = $('#dockPower');
     if (!el) return;
-    const value = Math.min(0, +v || 0);
+    const value = +v || 0;
     el.textContent = value.toFixed(1);
-    el.classList.toggle('negative', value < -0.05);
+    el.classList.toggle('negative', value < -0.05 && !charging);
   }
-  VL.setDockRegen = setDockRegen;
+  VL.setDockPower = setDockPower;
   function tick(ts) {
     requestAnimationFrame(tick);
     if (document.hidden || !current) return;
@@ -6832,8 +6830,7 @@ body.modal-open{overflow:hidden}
         $('#dockCons').textContent = (pb.cons || 0).toFixed(1);
         $('#dockRange').textContent = Math.max(0, Math.round(pb.range || 0));
         $('#dockSpeed').textContent = Math.round(liveSpeed);
-        $('#dockPower').textContent = (livePower || 0).toFixed(1);
-        setDockRegen(pb.regen != null ? pb.regen : Math.min(0, livePower));
+        setDockPower(livePower, pb.charging);
       }
       return;
     } else if (lastLiveKey.indexOf('pb') === 0) {
@@ -6851,8 +6848,8 @@ body.modal-open{overflow:hidden}
       if (lastLiveKey !== 'idle' || (dcEl && dcEl.textContent !== cTxt) || (drEl && drEl.textContent !== rTxt) || (dsEl && dsEl.textContent !== '0') || (dpEl && dpEl.textContent !== '0.0')) {
         lastLiveKey = 'idle';
         if (dcEl) dcEl.textContent = cTxt; if (drEl) drEl.textContent = rTxt;
-        if (dsEl) dsEl.textContent = '0'; if (dpEl) dpEl.textContent = '0.0';
-        setDockRegen(0);
+        if (dsEl) dsEl.textContent = '0';
+        setDockPower(0);
         const scs = $('#scSpeed'); if (scs) scs.textContent = '0';
         const scp = $('#scPower'); if (scp) scp.textContent = '0.0';
         const lsb = $('#liveSpeedBig'); if (lsb) lsb.textContent = '0';
@@ -6880,8 +6877,7 @@ body.modal-open{overflow:hidden}
       $('#dockCons').textContent = r.cons.toFixed(1);
       $('#dockRange').textContent = Math.round(r.range);
       $('#dockSpeed').textContent = sp;
-      $('#dockPower').textContent = pw;
-      setDockRegen(Math.min(0, +pw || 0));
+      setDockPower(livePower);
       $('#liveSpeedBig').textContent = sp;
     }
     drawTrace();
@@ -7204,7 +7200,7 @@ body.modal-open{overflow:hidden}
     if (!tripInit) { const s = seasonComfort(departDate()); tripInit = { cabinMode: 'outdoor', cabinTemp: s.cabin, battMode: 'outdoor', battTemp: s.batt }; }
     return tripInit;
   }
-  const playback = { active: false, hold: false, paused: false, speed: 0, power: 0, regen: 0, cons: 0, range: 0, progress: 0, charging: false, lat: null, lon: null, distKm: 0, seek: null, avgCons: 0, avgRange: 0, avgRemainE: 0, avgMaxE: 0, finish: null };
+  const playback = { active: false, hold: false, paused: false, speed: 0, power: 0, cons: 0, range: 0, progress: 0, charging: false, lat: null, lon: null, distKm: 0, seek: null, avgCons: 0, avgRange: 0, avgRemainE: 0, avgMaxE: 0, finish: null };
   if (VL) VL.TripPlayback = playback;
 
   // ---------- utils ----------
@@ -8094,56 +8090,183 @@ body.modal-open{overflow:hidden}
       '<line x1="' + padL + '" y1="' + (H - padB) + '" x2="' + (W - padR) + '" y2="' + (H - padB) + '" class="sv-grid"/>' +
       lineSvg + labels + '</svg>';
   }
-  const SEGMENT_TRAFFIC_COLORS = { '畅通': '#159a63', '缓行': '#d8b51f', '拥堵': '#e06a1f', '严重拥堵': '#d23b3b', '事故': '#e5484d', '未知': '#9aa39b' };
+  const SEGMENT_TRAFFIC_COLORS = { '畅通': '#2fd07c', '缓行': '#f2d54b', '拥堵': '#ff8a3d', '严重拥堵': '#ff4d4d', '事故': '#e5484d' };
   function segmentColor(p) {
-    if (p.trafficStatus && SEGMENT_TRAFFIC_COLORS[p.trafficStatus]) return SEGMENT_TRAFFIC_COLORS[p.trafficStatus];
-    const sp = p.speed != null ? +p.speed : (((+p.sp0 || 0) + (+p.sp1 || +p.sp0 || 0)) / 2);
-    return sp >= 100 ? '#159a63' : sp >= 70 ? '#d8b51f' : sp >= 40 ? '#e06a1f' : '#d23b3b';
+    if (p && p.trafficStatus && SEGMENT_TRAFFIC_COLORS[p.trafficStatus]) return SEGMENT_TRAFFIC_COLORS[p.trafficStatus];
+    const sp = p && p.speed != null ? +p.speed : (((+p.sp0 || 0) + (+p.sp1 || +p.sp0 || 0)) / 2);
+    return sp >= 100 ? '#2fd07c' : sp >= 70 ? '#f2d54b' : sp >= 40 ? '#ff8a3d' : '#ff4d4d';
   }
-  // v5.59：子行程最左侧是“分段行程地图”，用真实经纬度路线形状绘制，而不是横向路况条。
-  function segmentMapSvg(st) {
-    const W = 320, H = 92, padL = 8, padR = 8, padT = 8, padB = 16;
-    const pts = Array.isArray(st.points) ? st.points : [];
-    const x0 = +st.kmStart || 0, x1 = Math.max(x0 + 0.01, +st.kmEnd || x0 + 1);
+  // v5.62：子行程最左侧分段地图改为与主地图一致的“高德浅色底图 + 路况着色路线 + 图例/起终点标记”，不可交互。
+  function segmentMapHtml(st, i) {
+    return '<canvas class="st-svg segment-map-canvas" data-seg="' + i + '" role="img" aria-label="分段行程地图：底图、路况着色路线与起终点/充电站标记"></canvas>';
+  }
+  function roundRectPath(ctx, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+  }
+  function fitCanvasText(ctx, text, maxW) {
+    text = String(text == null ? '' : text);
+    if (ctx.measureText(text).width <= maxW) return text;
+    let out = text;
+    while (out.length > 1 && ctx.measureText(out + '…').width > maxW) out = out.slice(0, -1);
+    return out + '…';
+  }
+  function scheduleSegmentMapDraw(cv) {
+    if (!cv || cv.__segTimer) return;
+    cv.__segTimer = setTimeout(function () { cv.__segTimer = 0; drawSegmentMap(cv); }, 60);
+  }
+  function drawSegmentMap(cv) {
+    const st = cv && cv.__seg; if (!st) return;
+    const rect = cv.getBoundingClientRect(), w = Math.round(rect.width), h = Math.round(rect.height);
+    if (w < 8 || h < 8) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const cw = Math.round(w * dpr), ch = Math.round(h * dpr);
+    if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
+    const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // 与主地图一致：深色网格底 + 高德浅色栅格瓦片（OSM 回退）
+    const bg = ctx.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#12201a'); bg.addColorStop(1, '#0a0f0d');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = 'rgba(255,255,255,.045)'; ctx.lineWidth = 1;
+    for (let x = 0; x < w; x += 28) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+    for (let y = 0; y < h; y += 28) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+    const pts = (Array.isArray(st.points) ? st.points : []).filter(p => p && isFinite(+p.lat) && isFinite(+p.lon));
     if (pts.length < 2) {
-      return '<svg viewBox="0 0 ' + W + ' ' + H + '" class="st-svg segment-map-svg" role="img" aria-label="分段行程地图"><text x="160" y="48" text-anchor="middle" class="sv-lb">地图生成中</text></svg>';
+      ctx.fillStyle = 'rgba(255,255,255,.72)'; ctx.font = '9px "IBM Plex Mono", monospace'; ctx.textAlign = 'center';
+      ctx.fillText((st.distKm || 0) > 0.05 ? '地图生成中' : '本段无行驶路线', w / 2, h / 2 + 3);
+      return;
     }
-    let latMin = Infinity, latMax = -Infinity, lonMin = Infinity, lonMax = -Infinity;
-    pts.forEach(p => {
-      if (p.lat < latMin) latMin = p.lat; if (p.lat > latMax) latMax = p.lat;
-      if (p.lon < lonMin) lonMin = p.lon; if (p.lon > lonMax) lonMax = p.lon;
-    });
-    const midLat = (latMin + latMax) / 2 * Math.PI / 180, cosLat = Math.max(0.2, Math.cos(midLat));
-    const spanX = Math.max(1e-6, (lonMax - lonMin) * cosLat), spanY = Math.max(1e-6, latMax - latMin);
-    const availW = W - padL - padR, availH = H - padT - padB;
-    const scale = Math.min(availW / spanX, availH / spanY);
-    const drawW = spanX * scale, drawH = spanY * scale;
-    const ox = padL + (availW - drawW) / 2, oy = padT + (availH - drawH) / 2;
-    const X = lon => ox + (lon - lonMin) * cosLat * scale;
-    const Y = lat => oy + (latMax - lat) * scale;
-    const xy = p => [X(p.lon), Y(p.lat)];
-    let d = '';
-    pts.forEach((p, i) => { const q = xy(p); d += (i ? 'L' : 'M') + q[0].toFixed(2) + ' ' + q[1].toFixed(2); });
-    let chunks = '';
+    const m = pts.map(p => merc(+p.lat, +p.lon));
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    m.forEach(p => { if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; });
+    const padX = Math.max(7, w * 0.07), padY = Math.max(7, h * 0.1);
+    const fitZ = clamp(Math.log2(Math.min((w - padX * 2) / Math.max(1e-9, x1 - x0), (h - padY * 2) / Math.max(1e-9, y1 - y0)) / 256), MAP_MIN_Z, 16);
+    const scale = 256 * Math.pow(2, fitZ);
+    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, ox = cx * scale - w / 2, oy = cy * scale - h / 2;
+    const tz = clamp(Math.round(fitZ), MAP_MIN_Z, 16), ts = 256 * Math.pow(2, fitZ - tz);
+    const S = (lat, lon) => { const p = merc(lat, lon); return [p[0] * scale - ox, p[1] * scale - oy]; };
+    // 栅格瓦片（与主地图共用缓存）
+    const n = Math.pow(2, tz), tx0 = Math.floor(ox / ts), tx1 = Math.floor((ox + w) / ts), ty0 = Math.floor(oy / ts), ty1 = Math.floor((oy + h) / ts);
+    let pending = 0, loaded = 0, provUsed = -1;
+    for (let tx = tx0; tx <= tx1; tx++) for (let ty = ty0; ty <= ty1; ty++) {
+      if (ty < 0 || ty >= n) continue;
+      const wx = ((tx % n) + n) % n, key = tz + '/' + wx + '/' + ty, im = mapImgCache.get(key);
+      const dx = tx * ts - ox, dy = ty * ts - oy;
+      if (im && im.complete && im.naturalWidth) { ctx.globalAlpha = 0.86; ctx.drawImage(im, dx, dy, ts + 0.5, ts + 0.5); ctx.globalAlpha = 1; loaded++; provUsed = im.__prov || 0; }
+      else if (im && im.__failed) { /* 离线：保留网格底图 */ }
+      else { pending++; loadTile(tz, wx, ty, () => scheduleSegmentMapDraw(cv)); ctx.fillStyle = 'rgba(255,255,255,.025)'; ctx.fillRect(dx, dy, ts + 0.5, ts + 0.5); }
+    }
+    // 路线：深色底线 + 路况/速度着色（与主地图同色系）
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    ctx.beginPath();
+    pts.forEach((p, i) => { const s = S(+p.lat, +p.lon); if (i === 0) ctx.moveTo(s[0], s[1]); else ctx.lineTo(s[0], s[1]); });
+    ctx.strokeStyle = 'rgba(8,12,10,.75)'; ctx.lineWidth = 5; ctx.stroke();
     for (let i = 1; i < pts.length; i++) {
-      const a = xy(pts[i - 1]), b = xy(pts[i]), col = segmentColor(pts[i]);
-      const tip = (pts[i].trafficStatus ? pts[i].trafficStatus + ' · ' : '') + Math.round(+pts[i].speed || 0) + ' km/h · ' + Math.round(pts[i].km || 0) + ' km';
-      chunks += '<line x1="' + a[0].toFixed(2) + '" y1="' + a[1].toFixed(2) + '" x2="' + b[0].toFixed(2) + '" y2="' + b[1].toFixed(2) + '" stroke="' + col + '" stroke-width="3.1" stroke-linecap="round"><title>' + tip + '</title></line>';
+      const a = S(+pts[i - 1].lat, +pts[i - 1].lon), b = S(+pts[i].lat, +pts[i].lon);
+      ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]);
+      ctx.strokeStyle = segmentColor(pts[i]); ctx.lineWidth = 2.7; ctx.stroke();
     }
-    const s = xy(pts[0]), e = xy(pts[pts.length - 1]);
-    const endColor = st.charge ? '#2f9e77' : '#ffffff';
-    return '<svg viewBox="0 0 ' + W + ' ' + H + '" class="st-svg segment-map-svg" role="img" aria-label="分段行程地图">' +
-      '<path d="' + d + '" fill="none" stroke="rgba(20,28,23,.22)" stroke-width="6.2" stroke-linejoin="round" stroke-linecap="round"/>' +
-      chunks +
-      '<circle cx="' + s[0].toFixed(2) + '" cy="' + s[1].toFixed(2) + '" r="4.1" fill="#d6ff4f" stroke="#1b1e1a" stroke-width="1.3"><title>子行程起点 ' + Math.round(x0) + ' km</title></circle>' +
-      '<circle cx="' + e[0].toFixed(2) + '" cy="' + e[1].toFixed(2) + '" r="4.4" fill="' + endColor + '" stroke="#1b1e1a" stroke-width="1.3"><title>' + (st.charge ? '到达充电站' : '子行程终点') + ' ' + Math.round(x1) + ' km</title></circle>' +
-      '<text x="12" y="' + (H - 5) + '" class="sv-lb">' + Math.round(x0) + 'km</text>' +
-      '<text x="' + (W - 12) + '" y="' + (H - 5) + '" text-anchor="end" class="sv-lb">' + Math.round(x1) + 'km</text>' +
-      '</svg>';
+    // 起终点 / 充电站标记（图一风格：白底黑边圆点、绿色方块）
+    const s0 = S(+pts[0].lat, +pts[0].lon), s1 = S(+pts[pts.length - 1].lat, +pts[pts.length - 1].lon);
+    const drawDot = (x, y, r, fill, stroke, lw) => { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = fill; ctx.fill(); ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); };
+    drawDot(s0[0], s0[1], 4.1, '#ffffff', '#0b0e0d', 1.7);
+    if (st.charge) {
+      const sz = 5.1;
+      ctx.fillStyle = '#2f9e77'; ctx.strokeStyle = '#0b0e0d'; ctx.lineWidth = 1.7;
+      ctx.beginPath(); ctx.rect(s1[0] - sz, s1[1] - sz, sz * 2, sz * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#0b0e0d'; ctx.fillRect(s1[0] - 1.7, s1[1] - 1.7, 3.4, 3.4);
+    } else drawDot(s1[0], s1[1], 4.1, '#ffffff', '#0b0e0d', 1.7);
+    // 图例：只展示本段实际出现的路况
+    const placed = [];
+    const statuses = [];
+    for (let i = 1; i < pts.length; i++) { const s = pts[i].trafficStatus; if (s && SEGMENT_TRAFFIC_COLORS[s] && statuses.indexOf(s) < 0) statuses.push(s); }
+    const legendItems = (statuses.length ? statuses.map(s => ({ label: s, color: SEGMENT_TRAFFIC_COLORS[s] })) : [{ label: '路线', color: '#d6ff4f' }]);
+    if (st.charge) legendItems.push({ label: '充电站', color: '#2f9e77' });
+    legendItems.push({ label: '起终点', color: '#ffffff' });
+    if (w >= 210 && h >= 66) {
+      ctx.font = '600 7.5px "IBM Plex Mono", monospace';
+      const dotR = 2.3, gap = 6;
+      let lw = 8;
+      legendItems.forEach(it => { lw += dotR * 2 + 2.5 + ctx.measureText(it.label).width + gap; });
+      lw = lw - gap + 8;
+      const lh = 16, lx = w - lw - 5, ly = 5;
+      roundRectPath(ctx, lx, ly, lw, lh, 4.5); ctx.fillStyle = 'rgba(8,12,10,.72)'; ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.lineWidth = 1; ctx.stroke();
+      let tx2 = lx + 8;
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      legendItems.forEach(it => {
+        ctx.beginPath(); ctx.arc(tx2 + dotR, ly + lh / 2, dotR, 0, Math.PI * 2); ctx.fillStyle = it.color; ctx.fill();
+        tx2 += dotR * 2 + 2.5;
+        ctx.fillStyle = 'rgba(255,255,255,.86)'; ctx.fillText(it.label, tx2, ly + lh / 2 + 0.5);
+        tx2 += ctx.measureText(it.label).width + gap;
+      });
+      ctx.textBaseline = 'alphabetic';
+      placed.push({ x: lx - 1, y: ly - 1, w: lw + 2, h: lh + 2 });
+    }
+    // 底图版权 / 路线来源（图一左下角）
+    if (w >= 150 && h >= 48) {
+      const src = (loaded > 0 ? (provUsed === 0 ? '底图 © 高德地图' : '底图 © OpenStreetMap') : (pending ? '底图加载中…' : '离线示意底图'));
+      const routeSrc = (routeData && routeData.routeSrc) || '';
+      let attr = src + (routeSrc ? ' · 路线 ' + routeSrc : '');
+      ctx.font = '600 7px "IBM Plex Mono", monospace';
+      attr = fitCanvasText(ctx, attr, w - 16);
+      const aw = ctx.measureText(attr).width + 9, ah = 13, ax = 5, ay = h - ah - 5;
+      roundRectPath(ctx, ax, ay, aw, ah, 4); ctx.fillStyle = 'rgba(8,12,10,.62)'; ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.76)'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillText(attr, ax + 4.5, ay + ah / 2 + 0.4); ctx.textBaseline = 'alphabetic';
+      placed.push({ x: ax - 1, y: ay - 1, w: aw + 2, h: ah + 2 });
+    }
+    // 起终点标签（防碰撞，避开图例与版权条）
+    if (w >= 170 && h >= 58) {
+      const drawTag = (text, sx, sy, preferBelow) => {
+        text = String(text == null ? '' : text).trim(); if (!text) return;
+        ctx.font = '600 7.5px "IBM Plex Mono", monospace';
+        text = fitCanvasText(ctx, text, Math.max(36, w * 0.42));
+        const tw = Math.min(w - 6, ctx.measureText(text).width + 8), th = 14;
+        const above = [sx - tw / 2, sy - th - 7], below = [sx - tw / 2, sy + 8], right = [sx + 8, sy - th / 2], left = [sx - tw - 8, sy - th / 2];
+        const cands = preferBelow ? [below, above, right, left] : [above, below, right, left];
+        let box = null;
+        for (const cd of cands) {
+          const x = clamp(cd[0], 3, w - tw - 3), y = clamp(cd[1], 3, h - th - 3), b = { x, y, w: tw, h: th };
+          if (!placed.some(o => !(b.x > o.x + o.w + 1 || b.x + b.w < o.x - 1 || b.y > o.y + o.h + 1 || b.y + b.h < o.y - 1))) { box = b; break; }
+        }
+        if (!box) box = { x: clamp(sx - tw / 2, 3, w - tw - 3), y: clamp(sy + 8, 3, h - th - 3), w: tw, h: th };
+        placed.push(box);
+        ctx.fillStyle = 'rgba(8,12,10,.82)'; ctx.fillRect(box.x, box.y, tw, th);
+        ctx.fillStyle = '#ffffff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        ctx.fillText(text, box.x + 4, box.y + th / 2 + 0.5); ctx.textBaseline = 'alphabetic';
+      };
+      drawTag(st.startName || '起点', s0[0], s0[1], false);
+      drawTag(st.endName || (st.charge ? '充电站' : '终点'), s1[0], s1[1], true);
+    }
+  }
+  let segMapRO = null;
+  if (window.ResizeObserver) {
+    segMapRO = new ResizeObserver(function (entries) {
+      entries.forEach(function (en) { const cv = en.target; if (cv && cv.__seg) scheduleSegmentMapDraw(cv); });
+    });
+  }
+  function renderVisibleSegmentMaps(root) {
+    const scope = root || document;
+    Array.from(scope.querySelectorAll('.segment-map-canvas')).forEach(cv => { if (cv.__seg) scheduleSegmentMapDraw(cv); });
+  }
+  function initSegmentMaps(box, trip) {
+    if (!box || !trip) return;
+    const cvs = Array.from(box.querySelectorAll('.segment-map-canvas'));
+    if (segMapRO) { try { segMapRO.disconnect(); } catch (e) { /* ignore */ } }
+    cvs.forEach(cv => {
+      const idx = +cv.getAttribute('data-seg');
+      cv.__seg = (trip.subTrips || [])[idx] || null;
+      if (segMapRO) segMapRO.observe(cv);
+    });
+    renderVisibleSegmentMaps(box);
   }
   function renderResults(trip) {
     const box = $('#tripResults'); if (!box) return;
-    if (!trip) { box.innerHTML = '<div class="trip-empty">填写起点与终点后点击「开始规划」，将抓取沿途天气、海拔与路线并计算充电方案。</div>'; return; }
+    if (!trip) { if (segMapRO) { try { segMapRO.disconnect(); } catch (e) { /* ignore */ } } box.innerHTML = '<div class="trip-empty">填写起点与终点后点击「开始规划」，将抓取沿途天气、海拔与路线并计算充电方案。</div>'; return; }
     const env = trip.env;
     const srcTxt = env.source === 'online' ? '在线天气 / 海拔（Open-Meteo）' : '离线估算（沿用当前环境设定）';
     const autoStops = trip.stops.filter(s => s.auto);
@@ -8244,7 +8367,7 @@ body.modal-open{overflow:hidden}
           '<div><label>座舱温度</label><b>' + (st.cabinStart != null ? st.cabinStart.toFixed(1) + '→' + (st.cabinEnd != null ? st.cabinEnd : st.cabinStart).toFixed(1) + '<i>°C</i>' : '—') + '</b></div>' +
         '</div>' +
         '<div class="st-charts">' +
-          '<div class="st-chart"><label title="分段行程地图：按真实经纬度绘制本子行程的路线形状，颜色表示路况 / 速度；绿点表示到达充电节点（' + Math.round(st.kmStart) + '–' + Math.round(st.kmEnd) + ' 公里）">分段地图</label>' + segmentMapSvg(st) + '</div>' +
+          '<div class="st-chart st-chart-map"><label title="分段行程地图：与主地图一致的高德底图与按路况着色的路线；白点/绿块表示起点、充电站或终点（' + Math.round(st.kmStart) + '–' + Math.round(st.kmEnd) + ' 公里）">分段地图</label>' + segmentMapHtml(st, i) + '</div>' +
           '<div class="st-chart"><label title="时速图（' + Math.round(st.kmStart) + '–' + Math.round(st.kmEnd) + ' 公里 · km/h）">时速 km/h</label>' + sparkSvg(st.points, 'speed', '#1b1e1a', '', st.kmStart, st.kmEnd) + '</div>' +
           '<div class="st-chart"><label title="海拔图（' + Math.round(st.kmStart) + '–' + Math.round(st.kmEnd) + ' 公里 · m）">海拔 m</label>' + sparkSvg(st.points, 'alt', '#2f9e77', '', st.kmStart, st.kmEnd) + '</div>' +
           '<div class="st-chart"><label title="电池温度图（' + Math.round(st.kmStart) + '–' + Math.round(st.kmEnd) + ' 公里 · °C）">电池温度 °C</label>' + sparkSvg(st.points, 'tb', '#c24a22', '°', st.kmStart, st.kmEnd) + '</div>' +
@@ -8308,7 +8431,9 @@ body.modal-open{overflow:hidden}
         '<div class="trip-notes">说明：充电时长按当前车型的电池容量、化学体系（' + (trip.btype === 'lfp' ? 'LFP' : 'NMC') + '）、车型峰值充电功率（由官方快充时间校准）与锥度曲线、站点最高充电功率、电池温度衰减积分得到（实际功率取「站点最高充电功率」与「车型峰值」的较小值；比亚迪闪充车型采用闪充曲线，1000 kW 兆瓦闪充下 10→97% 约 9 分钟）；v5.59 默认只规划行驶路线、不自动添加充电站；点击「规划沿途充电站」后，会同时评估预留电量点与 20% / 30% 提前充电点，在沿途 30 km 真实充电站中按总停靠耗时或费用选择，并为每个充电节点保留最多 6 个备选站；搜不到真实站点时提示手动添加，不再虚构充电站。时间优先比较进站往返路程（优先用高德路线实测，失败时按 45 km/h 估算）+ 充电时间；费用优先 = 充电电价 × 电网取电度数 + 绕行电费；选中的充电站作为真实途经点重新请求高德路线，进站 / 出站里程与时间计入行驶时长，充电卡另显示“充电时间 + 充电路程时间”的总停靠用时；备选站的“多 N 分钟”是相较原路线直接通过该路段的额外时间，距起点里程按各站自身投影位置计算；枪数和实时电价仅在数据源提供时展示，不虚构“6/6”或固定 0.66 元/度。站点最高充电功率按站名/地址显式 kW、品牌站型（比亚迪闪充 1000、华为液冷 600、理想 5C 520、小鹏 S4 360、特斯拉 250、蔚来 200 等）与超充/快充等级识别；行驶时长以高德 / OSRM 每个 step 的官方 duration 校准（例如北京—乌鲁木齐约 31 小时、2782 km），道路名称推断限速只作为路况比例的相对基准，避免把不含“高速”字样的长隧道 / 互通 / 服务区路段机械压到 80 km/h；高德实时路况可用时按 tmcs 真实里程边界应用畅通 ×1.00 / 缓行 ×0.70 / 拥堵 ×0.40 / 严重拥堵 ×0.20，未知或无数据保持校准速度，并逐段重算行驶时间、空调与电池温控，逐段计算能耗后求和得到总能耗、平均电耗与平均时速；温度 / 空气密度 / 海拔 / 风 / 电池温度按逐段顺序分解，正值为额外能耗损失、负值为收益（温度：空调负荷与电池/驱动效率变化；空气密度：海拔升高、空气密度降低，风阻减小；海拔：车重×高差势能，上坡耗电、下坡回收；风：逆风增阻、顺风减阻；电池温度：低温效率/回收受限与主动预热）；充电中 BMS 主动温控按电池温度逐 SOC 动态加热/制冷，温控耗电计入电网取电与损耗；电池温度按「行驶产热 + 车速相关风冷 + 行驶 BMS 智能温控（低于 ' + VL.tuneVal('bmsHeatFullT') + '°C 启动满功率加热，升至 ' + VL.tuneVal('bmsHeatTargetT') + '°C 停止主动加热；高于 ' + VL.tuneVal('bmsCoolFullT') + '°C 启动满功率制冷，降至 ' + VL.tuneVal('bmsCoolTargetT') + '°C 停止主动制冷；带滞回，电耗计入电池温控项）+ 充电内阻/环境换热 + 充电 BMS 智能温控（低于 ' + VL.tuneVal('chargeHeatFullT') + '°C 启动满功率加热至 ' + VL.tuneVal('chargeHeatTargetT') + '°C 停止、高于 ' + VL.tuneVal('chargeCoolFullT') + '°C 启动满功率制冷至 ' + VL.tuneVal('chargeCoolTargetT') + '°C 停止，温控耗电计入电网与充电损耗）+ 主动预热」逐时动态演化，并联动低温驱动效率、回收功率与最大可用电量；座舱温度按一阶热容模型随行驶时间连续演化（dTc/dt = clamp((Tset−Tc)/τ, 0, rmax)，制热 rmax=2.5°C/min、制冷 2.0°C/min、τ=360s；C_cabin 与 UA 随车型座舱容积/空间缩放），短途只计算实际行驶时间内发生的升温/降温能耗；计算式：温度 = E(实际气温) − E(23°C)（空调项取 HVAC 功率差；驱动效率、动能回收效率、温度风阻三项按低温 η、低温回收系数与气温→空气密度分别对比基准）；电池预热 = ' + VL.tuneVal('heaterPower').toFixed(1) + ' kW × 加热时长（≤' + Math.round(VL.tuneVal('heaterMaxSec') / 60) + ' 分钟或至 ' + VL.tuneVal('heaterTarget') + '°C），基准能耗 = 按 23°C / 湿度 50% / 海平面 0 m / 无风 / 平路 / 电池 23°C / 不预热（保持当前空调开关状态）逐段计算的能耗，包含空气阻力、滚动阻力、加速与回收、驱动损耗、基础电器及 23°C 下的空调负荷；实际全程 = 基准 + 温度（空调/驱动效率/动能回收效率/温度风阻）+ 空气密度 + 海拔 + 风 + 电池预热 + 电池温控（行驶 BMS 主动加热/制冷）；沿途天气、海拔、风向风速来自 Open-Meteo，路线优先高德驾车路线、不可用时回退 OSRM 或离线估算（内置城市坐标与当前环境设定）。</div>' +
       '</div></div>';
     box.innerHTML = html;
+    try { initSegmentMaps(box, trip); } catch (e) { /* 分段地图初始化不阻塞主流程 */ }
     try { enhanceTripCards(box); } catch (e) { /* v5.27 卡片详情增强不阻塞主流程 */ }
+    try { renderVisibleSegmentMaps(box); } catch (e) { /* ignore */ }
     box.querySelectorAll('.sc-alt').forEach(btn => {
       btn.addEventListener('click', () => {
         const planBtn = $('#tripPlanBtn');
@@ -9081,7 +9206,7 @@ body.modal-open{overflow:hidden}
       for (let i = 0; i < phases.length; i++) {
         const x = phases[i]; if (x.t1 <= ph.t0) { if (x.type === 'drive') { driven += x.dist; consumed += x.power * (x.t1 - x.t0) / 3600; cons = x.cons; } else charged += x.addE || 0; }
       }
-      let speed = 0, power = 0, regen = 0, charging = false;
+      let speed = 0, power = 0, charging = false;
       if (ph.type === 'drive') {
         const frac = ph.t1 > ph.t0 ? clamp((t - ph.t0) / (ph.t1 - ph.t0), 0, 1) : 1;
         driven += ph.dist * frac; consumed += ph.power * (t - ph.t0) / 3600; cons = ph.cons; speed = ph.speed; power = ph.power;
@@ -9089,15 +9214,14 @@ body.modal-open{overflow:hidden}
           const idx = clamp(Math.floor(frac * ph.powerSeries.length), 0, ph.powerSeries.length - 1);
           power = ph.powerSeries[idx];
         }
-        regen = Math.min(0, power);
       } else {
         const frac = ph.t1 > ph.t0 ? clamp((t - ph.t0) / (ph.t1 - ph.t0), 0, 1) : 1;
-        charged += (ph.addE || 0) * frac; charging = true; speed = 0; power = -ph.power; regen = 0;
+        charged += (ph.addE || 0) * frac; charging = true; speed = 0; power = -ph.power;
       }
       const remainE = Math.max(0, startE - consumed + charged);
       const range = remainE / Math.max(cons, 1) * 100;
       const km = clamp(driven, 0, totalDist), pos = pointAtKm(routeData.points, routeData.cum, km / Math.max(0.01, totalDist) * totalKm);
-      playback.progress = p; playback.speed = speed; playback.power = power; playback.regen = regen; playback.cons = cons; playback.range = range; playback.distKm = driven; playback.charging = charging; playback.lat = pos.lat; playback.lon = pos.lon;
+      playback.progress = p; playback.speed = speed; playback.power = power; playback.cons = cons; playback.range = range; playback.distKm = driven; playback.charging = charging; playback.lat = pos.lat; playback.lon = pos.lon;
       // v5.30 回放循环直接驱动底部滑块，避免另一套 UI tick 因 dockMode/焦点判断导致“黄点在动、滑块不动”
       const dockEl9 = $('#dock'); if (dockEl9 && (playback.active || playback.hold)) dockEl9.classList.add('show-scrub');
       const dcl9 = $('#dockConsLabel'); if (dcl9 && playback.active) dcl9.textContent = '实时电耗';
@@ -9126,8 +9250,7 @@ body.modal-open{overflow:hidden}
       const dc = $('#dockCons'); if (dc) dc.textContent = avgCons.toFixed(1);
       const dr = $('#dockRange'); if (dr) dr.textContent = String(Math.max(0, Math.round(avgRange)));
       const ds = $('#dockSpeed'); if (ds) ds.textContent = '0';
-      const dp = $('#dockPower'); if (dp) dp.textContent = '0.0';
-      if (VL.setDockRegen) VL.setDockRegen(0);
+      if (VL.setDockPower) VL.setDockPower(0);
       const lsb = $('#liveSpeedBig'); if (lsb) lsb.textContent = '0';
       const stEl = $('#tripStatus'); if (stEl) stEl.textContent = baseStatus;
       renderMap();
@@ -9465,7 +9588,13 @@ body.modal-open{overflow:hidden}
       const redraw = () => drawChargeCurve(cv, lastTrip, fromSoc, toSoc);
       if (window.requestAnimationFrame) requestAnimationFrame(redraw); else setTimeout(redraw, 0);
     });
-    window.addEventListener('resize', () => { clearTimeout(mapRenderTimer); mapRenderTimer = setTimeout(() => { renderMap(); if (lastTrip) { const cv = $('#tripCurveCanvas'); if (cv) { const st0 = lastTrip.stops[0]; drawChargeCurve(cv, lastTrip, st0 ? st0.socFrom : Math.max(10, lastTrip.reserveSoc), st0 ? st0.socTo : lastTrip.chargeTo); } } }, 120); });
+    document.addEventListener('evlab:foldopen', function (e) {
+      const el = e && e.detail && e.detail.el;
+      if (!el || !el.querySelector || !el.querySelector('.segment-map-canvas')) return;
+      const redraw = () => renderVisibleSegmentMaps(el);
+      if (window.requestAnimationFrame) requestAnimationFrame(redraw); else setTimeout(redraw, 0);
+    });
+    window.addEventListener('resize', () => { clearTimeout(mapRenderTimer); mapRenderTimer = setTimeout(() => { renderMap(); renderVisibleSegmentMaps(document); if (lastTrip) { const cv = $('#tripCurveCanvas'); if (cv) { const st0 = lastTrip.stops[0]; drawChargeCurve(cv, lastTrip, st0 ? st0.socFrom : Math.max(10, lastTrip.reserveSoc), st0 ? st0.socTo : lastTrip.chargeTo); } } }, 120); });
     if (window.ResizeObserver) { const ro = new ResizeObserver(() => { clearTimeout(mapRenderTimer); mapRenderTimer = setTimeout(renderMap, 120); }); const mw = $('.trip-map-wrap'); if (mw) ro.observe(mw); }
   }
 
