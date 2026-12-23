@@ -1894,9 +1894,12 @@ body.modal-open{overflow:hidden}
 .lib-trims-head{font-family:var(--mono);font-size:10px;color:#6b6a61;margin-bottom:7px;display:flex;justify-content:space-between;gap:8px}
 .lib-trims-head b{color:#1b1e1a}
 .lib-trim-list{display:flex;flex-wrap:wrap;gap:6px}
-.lib-trim{font-size:11px;line-height:1.35;padding:5px 10px;border-radius:10px;border:1px solid rgba(27,30,26,.14);background:#fff;color:#3d3f39;cursor:pointer;text-align:left}
-.lib-trim:hover{border-color:rgba(27,30,26,.4)}
-.lib-trim.on{background:#141a17;color:var(--acid);border-color:#141a17;font-weight:700}
+.lib-trim{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 13px 0 10px;border-radius:17px;border:1px solid rgba(27,30,26,.16);background:var(--card);font-size:11.5px;color:#1b1e1a;cursor:pointer;text-align:left;transition:all .15s;max-width:100%}
+.lib-trim i{width:8px;height:8px;border-radius:50%;flex:0 0 auto;box-shadow:0 0 0 1px rgba(0,0,0,.18)}
+.lib-trim b{font-weight:700;white-space:nowrap}
+.lib-trim:hover{border-color:#1b1e1a;transform:translateY(-1px)}
+.lib-trim.on{background:#141a17;color:#fff;border-color:#141a17;box-shadow:0 6px 16px rgba(11,14,13,.2)}
+.lib-trim.on i{box-shadow:0 0 0 2px rgba(214,255,79,.85)}
 
 /* v5.70：顶部磁吸气泡显示全部车型，点击车型后再选在售款型 */
 .lib-dock.show{transform:none!important}
@@ -1910,17 +1913,20 @@ body.modal-open{overflow:hidden}
 .dock-sec{margin:0 0 12px}
 .dock-sec-head{font-family:var(--mono);font-size:10px;color:#6b6a61;margin:0 0 6px;display:flex;justify-content:space-between;gap:8px}
 .dock-sec-head span{color:#9a988d}
-.dock-sec-chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:6px}
-.dock-sec-chips .m-chip{height:28px;padding:0 10px 0 8px;border-radius:14px;font-size:11px;justify-content:flex-start;min-width:0}
-.dock-sec-chips .m-chip b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dock-sec-chips{display:flex;flex-wrap:wrap;gap:6px}
+.dock-sec-chips .m-chip{flex:0 0 auto;width:auto;height:30px;padding:0 12px 0 9px;border-radius:15px;font-size:11px;justify-content:flex-start;min-width:0}
+.dock-sec-chips .m-chip b{overflow:visible;text-overflow:clip;white-space:nowrap}
 .dock-back{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:11px;color:#3d3f39;margin-bottom:8px;flex-wrap:wrap}
 .dock-back button{height:28px;padding:0 12px;border-radius:14px;border:1px solid rgba(27,30,26,.14);background:#f0ede3;color:#1b1e1a;font-size:11px;cursor:pointer}
 .dock-back b{color:#1b1e1a;font-size:12px}
 .dock-back span{color:#8a887e;margin-left:auto}
-.dock-trim-list{display:flex;flex-wrap:wrap;gap:7px}
-.dock-trim{font-size:12px;line-height:1.35;padding:7px 12px;border-radius:11px;border:1px solid rgba(27,30,26,.14);background:#fff;color:#3d3f39;cursor:pointer;text-align:left}
-.dock-trim:hover{border-color:rgba(27,30,26,.4)}
-.dock-trim.on{background:#141a17;color:var(--acid);border-color:#141a17;font-weight:700}
+.dock-trim-list{display:flex;flex-wrap:wrap;gap:6px}
+.dock-trim{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 13px 0 10px;border-radius:17px;border:1px solid rgba(27,30,26,.16);background:var(--card);font-size:11.5px;color:#1b1e1a;cursor:pointer;text-align:left;transition:all .15s;max-width:100%}
+.dock-trim i{width:8px;height:8px;border-radius:50%;flex:0 0 auto;box-shadow:0 0 0 1px rgba(0,0,0,.18)}
+.dock-trim b{font-weight:700;white-space:nowrap}
+.dock-trim:hover{border-color:#1b1e1a;transform:translateY(-1px)}
+.dock-trim.on{background:#141a17;color:#fff;border-color:#141a17;box-shadow:0 6px 16px rgba(11,14,13,.2)}
+.dock-trim.on i{box-shadow:0 0 0 2px rgba(214,255,79,.85)}
 .dock-trims-inline{margin-top:12px;padding-top:11px;border-top:1px solid rgba(27,30,26,.12)}
 .dock-trims-head{display:flex;align-items:center;justify-content:space-between;gap:10px;font-family:var(--mono);font-size:10.5px;color:#6b6a61;margin-bottom:7px}
 .dock-trims-head b{color:#1b1e1a;font-size:12px}
@@ -3375,6 +3381,19 @@ body.modal-open{overflow:hidden}
     ],
     '理想i6': [
       { name: '理想i6 710km 四驱版', version: '2026款 四驱 710km', range: 710, battery: 96, motor: 400, curb: 2465, price: '27.98万', rim: 20, tireW: 255, aspect: 50, chargePeak: 250, chargeMinutes: 10, chargeFrom: 10, chargeTo: 80, taper: 0.96 }
+    ],
+    '深蓝S05': [
+      { name: '深蓝S05 520智行版', version: '2027款 520智行版', range: 520, battery: 56.12, motor: 200, curb: 1770, price: '11.99万', rim: 18, tireW: 225, aspect: 60, chargePeak: 151, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 0.96 },
+      { name: '深蓝S05 520智臻版', version: '2027款 520智臻版', range: 520, battery: 56.12, motor: 200, curb: 1770, price: '12.99万', rim: 18, tireW: 225, aspect: 60, chargePeak: 151, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 0.96 },
+      { name: '深蓝S05 520智臻激光版', version: '2027款 520智臻激光版', range: 520, battery: 56.12, motor: 200, curb: 1770, price: '14.19万', rim: 18, tireW: 225, aspect: 60, chargePeak: 151, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 0.96 },
+      { name: '深蓝S05 620智臻激光版', version: '2027款 620智臻激光版', range: 620, battery: 68.82, motor: 200, curb: 1856, price: '15.19万', rim: 18, tireW: 225, aspect: 60, chargePeak: 151, chargeMinutes: 15, chargeFrom: 30, chargeTo: 80, taper: 0.96 }
+    ],
+    '海狮05': [
+      { name: '海狮05 540领航版', version: '2026款 540 领航版', range: 540, battery: 57.545, motor: 200, curb: 1760, price: '11.99万', rim: 18, tireW: 235, aspect: 50, chargePeak: 151, chargeMinutes: 5, chargeFrom: 10, chargeTo: 70, taper: 0.96 },
+      { name: '海狮05 540智航版', version: '2026款 540 智航版', range: 540, battery: 57.545, motor: 200, curb: 1760, price: '12.99万', rim: 18, tireW: 235, aspect: 50, chargePeak: 151, chargeMinutes: 5, chargeFrom: 10, chargeTo: 70, taper: 0.96 }
+    ],
+    '秦MAX': [
+      { name: '秦MAX 530KM 超越型', version: '2026款 530KM 超越型', range: 530, battery: 56.64, motor: 120, curb: 1750, price: '10.99万', rim: 17, tireW: 225, aspect: 55, chargePeak: 120, chargeMinutes: 5, chargeFrom: 10, chargeTo: 70, taper: 0.96 }
     ]
   };
   Object.keys(VARIANT_TRIMS).forEach(baseName => {
@@ -3396,7 +3415,7 @@ body.modal-open{overflow:hidden}
       seg.ids.splice(seg.ids.indexOf(baseId) + 1 + trIdx, 0, id);
     });
   });
-  VL.LIB_TREE.hot.segments[0].ids = [findId('腾势N8'), findId('长安启源Q05'), findId('海豚'), findId('MG4'), findId('MG 07'), findId('银河TT'), findId('小米SU7'), findId('小米YU7'), findId('钛7'), findId('Model Y'), findId('理想MEGA'), findId('极氪009'), findId('Model 3'), findId('星愿'), findId('元UP'), findId('理想i6'), findId('零跑A10'), findId('元PLUS'), findId('海狮06'), findId('小鹏MONA L03'), findId('宋Ultra'), findId('唐L EV')].filter((x, i, a) => x && a.indexOf(x) === i).concat(['custom']);
+  VL.LIB_TREE.hot.segments[0].ids = [findId('小米SU7'), findId('腾势N8'), findId('长安启源Q05'), findId('海豚'), findId('MG4'), findId('MG 07'), findId('银河TT'), findId('小米YU7'), findId('钛7'), findId('Model Y'), findId('理想MEGA'), findId('极氪009'), findId('Model 3'), findId('星愿'), findId('元UP'), findId('理想i6'), findId('零跑A10'), findId('元PLUS'), findId('海狮06'), findId('小鹏MONA L03'), findId('宋Ultra'), findId('唐L EV')].filter((x, i, a) => x && a.indexOf(x) === i).concat(['custom']);
   VL.PRESET_ORDER = Object.keys(VL.PRESETS);
   VL.DEFAULT_ID = findId('小米SU7') || VL.PRESET_ORDER[0];
   VL.findId = findId;
@@ -5909,9 +5928,10 @@ body.modal-open{overflow:hidden}
     html += '</div>';
     if (dockModelId && VL.PRESETS[dockModelId]) {
       const base = VL.PRESETS[dockModelId], trims = trimsOf(dockModelId);
-      html += '<div class="dock-trims-inline"><div class="dock-trims-head"><b>' + esc(fullTrimName(base)) + '</b><span>在售款型 · ' + trims.length + ' 款</span></div><div class="dock-trim-list">';
+      html += '<div class="dock-trims-inline"><div class="dock-trim-list">';
+      const trimHex = (VL.PAINT_MAP[base.paint] || VL.PAINTS[0]).hex;
       trims.forEach(t => {
-        html += '<button type="button" class="dock-trim' + (t.id === state.preset ? ' on' : '') + '" data-id="' + t.id + '">' + esc(t.version || t.name) + ' · CLTC ' + Math.round(t.rangeCLTC || 0) + ' km</button>';
+        html += '<button type="button" class="dock-trim' + (t.id === state.preset ? ' on' : '') + '" data-id="' + t.id + '"><i style="background:' + trimHex + '"></i><b>' + esc(t.version || t.name) + ' · CLTC ' + Math.round(t.rangeCLTC || 0) + ' km</b></button>';
       });
       html += '</div></div>';
     }
@@ -5946,7 +5966,8 @@ body.modal-open{overflow:hidden}
     const p = $('#libPop'); if (!p) return;
     dkPopClose();
     dkTempPopClose();
-    dockModelId = null;
+    const cp = VL.PRESETS[state.preset];
+    dockModelId = cp ? (cp.baseId || state.preset) : null;
     p.classList.add('show');
     renderLibDock();
     const b = $('#libCatBtn'); if (b) b.setAttribute('aria-expanded', 'true');
@@ -6249,8 +6270,9 @@ body.modal-open{overflow:hidden}
     if (!activeModelId) { box.innerHTML = ''; return; }
     const base = VL.PRESETS[activeModelId], trims = trimsOf(activeModelId);
     if (!base || trims.length <= 1) { box.innerHTML = ''; return; }
+    const trimHex = (VL.PAINT_MAP[base.paint] || VL.PAINTS[0]).hex;
     box.innerHTML = '<div class="lib-trims-head"><span>在售款型 · <b>' + base.name + '</b></span><span>' + trims.length + ' 款</span></div><div class="lib-trim-list">' +
-      trims.map(t => '<button type="button" class="lib-trim' + (t.id === state.preset ? ' on' : '') + '" data-id="' + t.id + '">' + t.version + ' · CLTC ' + Math.round(t.rangeCLTC || 0) + ' km</button>').join('') + '</div>';
+      trims.map(t => '<button type="button" class="lib-trim' + (t.id === state.preset ? ' on' : '') + '" data-id="' + t.id + '"><i style="background:' + trimHex + '"></i><b>' + t.version + ' · CLTC ' + Math.round(t.rangeCLTC || 0) + ' km</b></button>').join('') + '</div>';
     box.querySelectorAll('.lib-trim').forEach(b => { b.onclick = () => selectPreset(b.dataset.id); });
   }
   function renderLibrary() {
