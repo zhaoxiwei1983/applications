@@ -1909,7 +1909,9 @@ body.modal-open{overflow:hidden}
 #libPop #libDockTabs{display:flex;flex-wrap:wrap;gap:6px;padding:0;background:transparent;border:0;border-radius:0}
 #libPop #libDockTabs button{height:28px;padding:0 14px;border-radius:14px;font-size:11px;background:#f0ede3;color:#5b6259;font-weight:600}
 #libPop #libDockTabs button.on{background:#141a17;color:var(--acid);font-weight:700}
-#libPop #libDockChips{display:block;flex:1 1 auto;min-width:0;max-height:none;overflow:visible;padding:2px 4px 4px 2px;gap:0;width:100%}
+#libPop #libDockChips{display:block;flex:1 1 auto;min-width:0;max-height:calc(92vh - 86px);overflow-y:auto;overflow-x:hidden;padding:2px 4px 4px 2px;gap:0;width:100%;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+body.lib-pop-open{overflow:hidden}
+#libPop{touch-action:pan-y}
 .dock-sec{margin:0 0 12px}
 .dock-sec-head{font-family:var(--mono);font-size:10px;color:#6b6a61;margin:0 0 6px;display:flex;justify-content:space-between;gap:8px}
 .dock-sec-head span{color:#9a988d}
@@ -1932,7 +1934,7 @@ body.modal-open{overflow:hidden}
 .dock-trims-head b{color:#1b1e1a;font-size:12px}
 @media (max-width:820px){
   #libPop,#libPop.show{top:calc(var(--dock-h,64px) + 6px);width:calc(100vw - 12px);max-height:94vh;padding:11px 10px;border-radius:14px}
-  #libPop #libDockChips{max-height:none}
+  #libPop #libDockChips{max-height:calc(94vh - 78px)}
   .dock-sec-chips{grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:5px}
   .dock-sec-chips .m-chip{height:26px;font-size:10.5px;padding:0 7px 0 6px}
 }
@@ -5901,6 +5903,36 @@ body.modal-open{overflow:hidden}
     }
     renderLibrary();
   }
+  const DOCK_PINNED = {
+    hot: ['小米SU7', 'Model Y', '小米YU7', '钛7', 'Model 3'],
+    sedan: ['小米SU7', '大汉', '方程S', '银河TT', '星愿'],
+    suv: ['Model Y', '大唐', '小鹏GX', '海狮08', '元PLUS'],
+    mpv: ['腾势D9']
+  };
+  function sortedModelIds(k) {
+    const tree = VL.LIB_TREE[k]; if (!tree) return [];
+    const seen = {}, ids = [];
+    tree.segments.forEach(seg => baseModelsOf(seg).forEach(id => { if (!seen[id]) { seen[id] = 1; ids.push(id); } }));
+    const pinned = (DOCK_PINNED[k] || []).map(n => VL.findId(n)).filter(Boolean).filter(id => ids.indexOf(id) >= 0);
+    const pinnedSet = new Set(pinned);
+    const rest = ids.filter(id => !pinnedSet.has(id)).sort((a, b) => {
+      const sa = VL.PRESETS[a].sales || 0, sb = VL.PRESETS[b].sales || 0;
+      if (sb !== sa) return sb - sa;
+      return String(VL.PRESETS[a].name || '').localeCompare(String(VL.PRESETS[b].name || ''), 'zh-CN');
+    });
+    return pinned.concat(rest);
+  }
+  function selectDockCategory(k) {
+    if (!VL.LIB_TREE[k]) return;
+    libGroup = k;
+    const g = VL.LIB_TREE[k];
+    if (!libSeg[k] || !g.segments.some(s => s.id === libSeg[k])) libSeg[k] = g.segments[0].id;
+    const ids = sortedModelIds(k);
+    const first = ids[0] || null;
+    dockModelId = first;
+    const trims = first ? trimsOf(first) : [];
+    if (trims[0]) selectPreset(trims[0].id); else renderLibrary();
+  }
   function renderLibDock() {
     const tabs = $('#libDockTabs'), chips = $('#libDockChips');
     if (!tabs || !chips) return;
@@ -5910,15 +5942,14 @@ body.modal-open{overflow:hidden}
     tabs.innerHTML = '';
     ['hot', 'sedan', 'suv', 'mpv'].forEach(k => {
       const b = document.createElement('button'); b.type = 'button'; b.textContent = tree[k].name; b.className = (k === libGroup ? 'on' : '');
-      b.onclick = () => { dockSwitchCat(k); dockModelId = null; renderLibDock(); };
+      b.onclick = () => { selectDockCategory(k); };
       tabs.appendChild(b);
     });
     const label = $('#libPopCarLabel');
     const curP = VL.PRESETS[state.preset], curBase = curP ? (curP.baseId || state.preset) : null;
     const grp = tree[libGroup];
     if (label) label.textContent = grp.name + ' · 全部车型';
-    const seen = {}, ids = [];
-    grp.segments.forEach(seg => baseModelsOf(seg).forEach(id => { if (!seen[id]) { seen[id] = 1; ids.push(id); } }));
+    const ids = sortedModelIds(libGroup);
     let html = '<div class="dock-sec-chips">';
     ids.forEach(id => {
       const p = VL.PRESETS[id]; if (!p) return;
@@ -5936,7 +5967,7 @@ body.modal-open{overflow:hidden}
       html += '</div></div>';
     }
     chips.innerHTML = html;
-    chips.querySelectorAll('.m-chip').forEach(b => { b.onclick = () => { dockModelId = b.dataset.id; renderLibDock(); }; });
+    chips.querySelectorAll('.m-chip').forEach(b => { b.onclick = () => { dockModelId = b.dataset.id; const tr = trimsOf(b.dataset.id); if (tr[0]) selectPreset(tr[0].id); else renderLibDock(); }; });
     chips.querySelectorAll('.dock-trim').forEach(b => { b.onclick = () => { selectPreset(b.dataset.id); }; });
     if (!$('#dkTemp')) buildDockParams();
     const dkMd0 = $('#dkMode'); if (dkMd0 && !dkMd0.children.length) buildDockMode();
@@ -5960,6 +5991,7 @@ body.modal-open{overflow:hidden}
   let libPopBound = false;
   function libPopClose() {
     const p = $('#libPop'); if (p) p.classList.remove('show');
+    document.body.classList.remove('lib-pop-open');
     const b = $('#libCatBtn'); if (b) b.setAttribute('aria-expanded', 'false');
   }
   function libPopOpen() {
@@ -5969,6 +6001,7 @@ body.modal-open{overflow:hidden}
     const cp = VL.PRESETS[state.preset];
     dockModelId = cp ? (cp.baseId || state.preset) : null;
     p.classList.add('show');
+    document.body.classList.add('lib-pop-open');
     renderLibDock();
     const b = $('#libCatBtn'); if (b) b.setAttribute('aria-expanded', 'true');
   }
@@ -6060,6 +6093,8 @@ body.modal-open{overflow:hidden}
       libPopToggle();
     });
     pop.addEventListener('pointerdown', e => e.stopPropagation());
+    pop.addEventListener('touchmove', e => e.stopPropagation(), { passive: true });
+    pop.addEventListener('wheel', e => e.stopPropagation(), { passive: true });
     document.addEventListener('pointerdown', e => {
       if (!pop.classList.contains('show')) return;
       if (e.target.closest('#libCatWrap')) return;
