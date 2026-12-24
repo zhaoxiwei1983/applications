@@ -10872,11 +10872,25 @@ button, .trip-seg button { touch-action: manipulation; }
             chosen = await chooseStation({ lat: autoStop.lat, lon: autoStop.lon }, autoStop.socFrom, opts, sp, autoStop.temp0, trip.avgCons, hint, chargerAltChoice[nodeKey] || null);
             if (chosen) { chosen.triggerSoc = autoStop.socFrom; chosen.chargeTiming = 'reserve'; }
             else {
+              // v5.82：10% 触发点附近没有可达站时，不再只把搜索范围限制在触发点前 5 km（那样回溯采样为空、永远找不到站）。
+              // 改为以当前子段起点（上一次充电处）到「触发点 + 剩余电量还能前进的距离（最低 2%）」为范围沿路找站：
+              // 找不到 10% 点附近的站时，既可以提前在电量更高处停车，也可以在 10%→2% 电量内开到稍前方的站，不会直接耗尽。
               const legStartKm = bounds.frac[nodeLeg] * route.distanceKm;
               const triggerKm = autoStop.frac * route.distanceKm;
+              const legEndKm = bounds.frac[Math.min(nodeLeg + 1, resolved.length - 1)] * route.distanceKm;
               const prevStopKm = autoStops.filter(a => (a.leg || 0) === nodeLeg).reduce((mx, a) => Math.max(mx, (a.frac || 0) * route.distanceKm), legStartKm);
-              const pseudoStart = Math.min(triggerKm - 5, Math.max(legStartKm, prevStopKm + 80));
-              const pseudo = { kmStart: pseudoStart, kmEnd: triggerKm, socStart: Math.min(opts.chargeTo, 85), energy: Math.max(0, triggerKm - pseudoStart) * Math.max(10, trip.avgCons) / 100, distKm: Math.max(1, triggerKm - pseudoStart), tempStart: autoStop.temp0 != null ? autoStop.temp0 : 15 };
+              const startKm = Math.min(prevStopKm, Math.max(legStartKm, triggerKm - 1));
+              const tempRef = autoStop.temp0 != null ? autoStop.temp0 : 15;
+              const usableKWh = trip.nominal * VL.tempUsableFactor(trip.btype, tempRef);
+              const consPerKm = Math.max(0.1, (trip.avgCons || 15) / 100);
+              const socTrigger = autoStop.socFrom != null ? autoStop.socFrom : (opts.reserveSoc || 10);
+              const forwardKm = Math.max(0, (socTrigger - 2) / 100 * usableKWh / consPerKm);
+              const pseudoEnd = Math.min(legEndKm, triggerKm + forwardKm);
+              let subAt = null;
+              for (const x of (trip.subTrips || [])) { if (x.waypointIndex == null && x.kmEnd >= triggerKm - 5 && x.kmEnd <= triggerKm + 5) { subAt = x; break; } }
+              const startSoc = subAt && subAt.socStart != null ? subAt.socStart : (prevStopKm > legStartKm + 1 ? Math.min(opts.chargeTo, 85) : opts.startSoc);
+              const pseudoDist = Math.max(1, pseudoEnd - startKm);
+              const pseudo = { kmStart: startKm, kmEnd: pseudoEnd, socStart: startSoc, energy: pseudoDist * consPerKm, distKm: pseudoDist, tempStart: tempRef };
               chosen = await findStationForBadLeg(pseudo, route, cum, bounds, trip, opts, sp, st, resolved, legOfFrac);
               if (chosen) { chosen.triggerSoc = autoStop.socFrom; chosen.chargeTiming = 'backtrack'; }
             }

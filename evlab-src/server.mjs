@@ -35,7 +35,7 @@ async function amapJSON(url, opts = {}) {
     try {
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), opts.timeout || 15000);
-      const r = await fetch(url, { signal: ctrl.signal, headers: { 'User-Agent': 'EVLAB-Server/5.81' } });
+      const r = await fetch(url, { signal: ctrl.signal, headers: { 'User-Agent': 'EVLAB-Server/5.82' } });
       clearTimeout(timer);
       const j = await r.json();
       if (j && (j.infocode === '10021' || j.infocode === '10020' || j.infocode === '10004' || j.infocode === '10019')) {
@@ -289,7 +289,7 @@ const server = http.createServer(async (req, res) => {
   try {
     const u = new URL(req.url, 'http://localhost');
     const p = u.pathname;
-    if (p === '/api/health') return sendJSON(res, 200, { ok: true, v: '5.81.0', amap: !!AMAP_KEY, t: Date.now() });
+    if (p === '/api/health') return sendJSON(res, 200, { ok: true, v: '5.82.0', amap: !!AMAP_KEY, t: Date.now() });
     if (p === '/api/route' && req.method === 'GET') { const r = await handleRoute(u); return sendJSON(res, r.code, r.body); }
     if (p === '/api/geocode' && req.method === 'GET') { const r = await handleGeocode(u); return sendJSON(res, r.code, r.body); }
     if (p === '/api/suggest' && req.method === 'GET') { const r = await handleSuggest(u); return sendJSON(res, r.code, r.body); }
@@ -305,5 +305,5 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, HOST, () => {
-  console.log('EVLAB server v5.81 listening on http://' + HOST + ':' + PORT + ' (AMAP_KEY ' + (AMAP_KEY ? 'configured' : 'MISSING') + ')');
+  console.log('EVLAB server v5.82 listening on http://' + HOST + ':' + PORT + ' (AMAP_KEY ' + (AMAP_KEY ? 'configured' : 'MISSING') + ')');
 });
