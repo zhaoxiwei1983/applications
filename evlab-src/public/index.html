@@ -2158,6 +2158,97 @@ button, .trip-seg button { touch-action: manipulation; }
   .dock .dk-main + .dk-item,.dock .dk-item + .dk-item{padding-left:7px;border-left:1px solid rgba(255,255,255,.1)}
   .dock-scrub{left:10px;right:10px;width:calc(100% - 20px)}
 }
+/* v5.84：手机首屏上移与车漆选择、路线卡片（图一样式）、右侧加号折叠、规划工况与总览摘要 */
+/* 路线卡片 */
+.route-card{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid rgba(27,30,26,.12);border-radius:16px;padding:8px 8px 8px 14px;box-shadow:0 6px 18px rgba(27,30,26,.06)}
+.route-inputs{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.route-card .trip-loc-row{margin-bottom:0;gap:10px;padding:1px 0}
+.route-card .trip-loc-row input{height:34px;border:0;background:transparent;padding:0 4px;font-size:14px;font-weight:600;color:#1b1e1a;box-shadow:none}
+.route-card .trip-loc-row input:focus{background:transparent;border:0;outline:none}
+.route-card .trip-loc-row input::placeholder{color:#9aa197;font-weight:500}
+.route-card .tl-dot{width:8px;height:8px;border:0}
+.route-card .tl-dot.start{background:#2f9e77;box-shadow:0 0 0 3px rgba(47,158,119,.16)}
+.route-card .tl-dot.end{background:#e8614d;box-shadow:0 0 0 3px rgba(232,97,77,.14)}
+.route-card .tl-dot.mid{background:var(--amber)}
+.route-card .tl-dot.chg{background:#2f9e77}
+.route-card .trip-way-row{margin:2px 0 4px;gap:7px;padding-left:18px}
+.route-card .trip-way-row input{height:32px;background:#f6f4ec;border:1px solid rgba(27,30,26,.1);border-radius:9px;font-size:12px;padding:0 9px}
+.route-card .trip-way-row select{height:32px;border-radius:9px}
+.route-card .trip-way-row .tw-del{width:26px;height:26px;font-size:13px}
+.route-acts{display:flex;align-items:center;gap:4px;flex:0 0 auto}
+.route-act{width:38px;height:38px;border-radius:50%;border:0;background:transparent;color:#141a17;display:grid;place-items:center;cursor:pointer;transition:background .15s,transform .15s;-webkit-tap-highlight-color:transparent}
+.route-act svg{width:22px;height:22px}
+.route-act:hover{background:rgba(27,30,26,.06)}
+.route-act:active{transform:scale(.92)}
+#tripAutoStops{display:grid;gap:6px;margin-top:8px}
+#tripAutoStops:empty{display:none}
+.trip-plan-row{display:flex;justify-content:flex-end;margin-top:12px}
+.trip-plan-row #tripPlanBtn{width:196px;height:40px;border-radius:20px;font-size:14px}
+#tripPlanBtn.is-status{white-space:normal;word-break:break-word;height:auto;min-height:40px;padding:6px 12px;font-size:11px;line-height:1.3;text-align:center}
+@media (max-width:560px){
+  .route-card{padding:7px 6px 7px 12px;border-radius:15px}
+  .route-card .trip-loc-row input{height:34px}
+  .route-act{width:36px;height:36px}
+  .route-act svg{width:21px;height:21px}
+  .trip-plan-row #tripPlanBtn{width:100%}
+}
+/* 手机首屏上移 + 车漆选择 */
+@media (max-width:820px){
+  .hero{padding-bottom:14px}
+  .topbar{min-height:0;height:auto;padding:2px 0 0}
+  .hero-grid{gap:8px;padding-top:0}
+  .hero-copy h1{margin:2px 0 0;line-height:1.08;font-size:clamp(28px,8.4vw,40px)}
+  .stage-wrap{height:clamp(232px,62vw,280px)}
+  .stage-paint{z-index:8;display:flex;pointer-events:auto}
+  .stage-paint .paint-dots{flex-wrap:nowrap;overflow-x:auto;touch-action:pan-x}
+  .stage-paint .pdot{touch-action:manipulation}
+}
+/* 手机总览摘要紧跟「总览」同行 */
+@media (max-width:820px){
+  .trip-overview.fold > .fold-head{flex-wrap:nowrap;align-items:flex-start}
+  .trip-overview.fold .fold-title{flex:0 0 auto}
+  .trip-overview.fold .fold-sum{flex:1 1 0%;min-width:0;max-width:none;margin-left:10px;text-align:left;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.3}
+  .trip-overview.fold .fold-chev{margin-left:2px;align-self:center}
+}
+/* 磁吸条规划工况：不溢出、不换行 */
+@media (max-width:820px){
+  .lib-dock-row1{flex-wrap:nowrap}
+  .lib-cat-wrap{flex:1 1 0%;min-width:0}
+  .dk-temp-btn{flex:0 0 auto}
+  .dk-mode-wrap{flex:0 0 auto}
+  #dkMode{flex-wrap:nowrap;white-space:nowrap}
+  #dkMode button{padding:0 6px;font-size:9.5px}
+}
+@media (max-width:380px){
+  #dkMode button{padding:0 4px;font-size:9px}
+  .dk-temp-btn{padding:0 5px}
+}
+.dkp-note{font-size:10.5px;line-height:1.65;color:#5b6259;max-width:240px}
+/* 右侧工具轨：默认收进加号按钮，点击展开为减号 */
+.right-rail > *:not(.rail-fab){opacity:0;transform:translateY(12px) scale(.72);pointer-events:none;max-height:0;overflow:hidden;border-width:0;padding-top:0;padding-bottom:0;margin:0;transition:opacity .2s ease,transform .3s cubic-bezier(.22,1,.36,1),max-height .34s cubic-bezier(.22,1,.36,1),padding .3s ease,border-width .2s ease}
+.right-rail.open > *:not(.rail-fab){opacity:1;transform:none;pointer-events:auto;margin:0}
+.right-rail.open .rail-nav{max-height:480px;padding:5px;border-width:1px;transition-delay:0s}
+.right-rail.open .rail-nav-toggle{max-height:40px;border-width:1px;transition-delay:.03s}
+.right-rail.open .float-fold,.right-rail.open .float-share,.right-rail.open .float-reset,.right-rail.open .float-top{max-height:44px;border-width:1px}
+.right-rail.open .float-fold{transition-delay:.06s}
+.right-rail.open .float-share{transition-delay:.09s}
+.right-rail.open .float-reset{transition-delay:.12s}
+.right-rail.open .float-top{transition-delay:.15s}
+@media (max-width:820px){
+  .right-rail.open .float-fold,.right-rail.open .float-share,.right-rail.open .float-reset,.right-rail.open .float-top{max-height:40px}
+}
+.rail-fab{position:relative;width:44px;height:44px;border-radius:50%;border:1px solid rgba(214,255,79,.42);background:rgba(20,26,23,.94);color:var(--acid);display:grid;place-items:center;cursor:pointer;flex:0 0 auto;box-shadow:0 12px 28px rgba(0,0,0,.34);transition:transform .3s cubic-bezier(.22,1,.36,1),background .2s ease,box-shadow .2s ease;-webkit-tap-highlight-color:transparent}
+.rail-fab:hover{background:#1d2620;box-shadow:0 14px 34px rgba(0,0,0,.42)}
+.rail-fab:active{transform:scale(.92)}
+.rail-fab i{position:absolute;width:16px;height:2px;border-radius:2px;background:currentColor;transition:transform .34s cubic-bezier(.22,1,.36,1),opacity .24s ease}
+.rail-fab i:first-child{transform:rotate(0deg)}
+.rail-fab i:last-child{transform:rotate(90deg)}
+.right-rail.open .rail-fab{background:#141a17;border-color:rgba(214,255,79,.55)}
+.right-rail.open .rail-fab i:last-child{transform:rotate(180deg);opacity:0}
+@media (max-width:820px){
+  .rail-fab{width:40px;height:40px}
+  .rail-fab i{width:14px}
+}
 </style>
 <script src="/assets/cms-runtime.js" defer></script>
 
@@ -2251,37 +2342,26 @@ button, .trip-seg button { touch-action: manipulation; }
 <main class="sheet">
   <div class="wrap">
 
-    <div class="res-grid">
-      <div class="res-cell">
-        <div class="rc-label"><i></i><span id="resConsLabel">CLTC电耗</span></div>
-        <div class="rc-val"><b id="resCons">13.7</b><i>kWh/100km</i></div>
-      </div>
-      <div class="res-cell">
-        <div class="rc-label">预估续航</div>
-        <div class="rc-val"><b id="resRange">521</b><i>km</i></div>
-      </div>
-    </div>
-
     <!-- ============ F 行程规划 ============ -->
     <section class="block" id="secTrip">
       <div class="block-head"><h2>行程规划</h2></div>
       <div class="card trip-card">
         <div class="trip-grid">
           <div class="trip-form">
-            <div class="sub-label">路线</div>
-            <div class="trip-loc-row"><span class="tl-dot start"></span><input id="tripStart" value="我的位置" placeholder="起点（城市 / 地址）" autocomplete="off"></div>
-            <div id="tripWaypoints"></div>
-            <div class="trip-loc-row"><span class="tl-dot end"></span><input id="tripEnd" value="" placeholder="终点（城市 / 地址）" autocomplete="off"></div>
-            <div class="trip-action-grid">
-              <div class="trip-add-col">
-                <div class="trip-add-row"><button class="btn-line" id="tripAddWaypoint" type="button">＋ 添加途经点</button></div>
-                <div class="trip-add-row"><button class="btn-line" id="tripAddCharger" type="button">＋ 添加充电站</button></div>
+            <div class="route-card" id="routeCard">
+              <div class="route-inputs">
+                <div class="trip-loc-row"><span class="tl-dot start"></span><input id="tripStart" value="我的位置" placeholder="起点（城市 / 地址）" autocomplete="off"></div>
+                <div id="tripWaypoints"></div>
+                <div class="trip-loc-row"><span class="tl-dot end"></span><input id="tripEnd" value="" placeholder="终点（城市 / 地址）" autocomplete="off"></div>
               </div>
-              <div class="trip-plan-col">
-                <div class="trip-btn-row">
-                  <button class="btn-dark" id="tripPlanBtn" type="button">开始规划</button>
-                </div>
+              <div class="route-acts">
+                <button class="route-act" id="tripSwapBtn" type="button" title="倒转起点与终点" aria-label="倒转起点与终点"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 20V5m0 0L4.8 8.2M8 5l3.2 3.2M16 4v15m0 0-3.2-3.2M16 19l3.2-3.2"/></svg></button>
+                <button class="route-act" id="tripAddWaypointBtn" type="button" title="添加途经点" aria-label="添加途经点"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
               </div>
+            </div>
+            <div id="tripAutoStops"></div>
+            <div class="trip-plan-row">
+              <button class="btn-dark" id="tripPlanBtn" type="button">开始规划</button>
             </div>
             <div class="trip-strategy-row">
               <span class="tsr-label">速度策略</span>
@@ -2728,6 +2808,7 @@ button, .trip-seg button { touch-action: manipulation; }
   <button class="float-top" id="btnFloatTop" aria-label="返回顶部" title="返回顶部">
     <svg viewBox="0 0 16 16"><path d="M8 13V3.6M4.2 7.2 8 3.4l3.8 3.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
   </button>
+  <button class="rail-fab" id="railFab" type="button" aria-label="展开工具" aria-expanded="false" title="展开工具"><i></i><i></i></button>
 </div>
 
 <!-- ================= 分享弹窗 ================= -->
@@ -6124,6 +6205,9 @@ button, .trip-seg button { touch-action: manipulation; }
   let playT = 0, lastTs = 0, liveSpeed = 0, livePower = 0, liveIdx = 0;
   let traceData = null, sweepPts = [];
   let stdSubFam = '', dockMode = 'lab';
+  // v5.84：磁吸条新增「规划工况」——显示行程规划的平均电耗与对应续航；未规划时为 0
+  let planDockMode = false;
+  VL.planDockStats = { cons: 0, range: 0 };
   let traceCssW = 320, traceCssH = 128, sweepCssW = 520, sweepCssH = 236, chartDpr = 1;
   let stageReady = false, lastBox = null, saveTimer = 0;
   let lastLiveKey = '', lastDockTs = 0, lastStageSpeed = -1;
@@ -6161,7 +6245,14 @@ button, .trip-seg button { touch-action: manipulation; }
     const y = window.scrollY || 0;
     const maxY = document.documentElement.scrollHeight - window.innerHeight;
     const rail = $('#rightRail');
-    if (rail) rail.classList.toggle('show', y > 240);
+    if (rail) {
+      const showRail = y > 240;
+      rail.classList.toggle('show', showRail);
+      if (!showRail && (rail.classList.contains('open') || rail.classList.contains('nav-open'))) {
+        rail.classList.remove('open', 'nav-open');
+        const fb = $('#railFab'); if (fb) { fb.setAttribute('aria-expanded', 'false'); fb.title = '展开工具'; fb.setAttribute('aria-label', fb.title); }
+      }
+    }
     const show = y > 300 && y < maxY - 140;
     const fs = $('#btnFloatShare'); if (fs) fs.classList.toggle('show', show);
     const fr = $('#btnFloatReset'); if (fr) fr.classList.toggle('show', show && stateModified());
@@ -6910,6 +7001,22 @@ button, .trip-seg button { touch-action: manipulation; }
       }
     }, { passive: false });
   }
+  // v5.84：手机端磁吸气泡快速上滑收起；正常慢速上下滑动仍走原生滚动，不误触关闭
+  function bindSwipeDismiss(el, closeFn) {
+    if (!el || el.__swipeDismiss) return; el.__swipeDismiss = 1;
+    let tracking = false, sx = 0, sy = 0, st = 0;
+    el.addEventListener('touchstart', e => {
+      if (!e.touches || e.touches.length !== 1) { tracking = false; return; }
+      const t = e.touches[0]; tracking = true; sx = t.clientX; sy = t.clientY; st = performance.now();
+    }, { passive: true });
+    el.addEventListener('touchend', e => {
+      if (!tracking) return; tracking = false;
+      const t = e.changedTouches && e.changedTouches[0]; if (!t) return;
+      const dy = t.clientY - sy, dx = t.clientX - sx, dt = Math.max(1, performance.now() - st);
+      const vy = Math.abs(dy) / dt;
+      if (dy < -36 && Math.abs(dy) > Math.abs(dx) * 1.3 && vy >= 0.5) closeFn();
+    }, { passive: true });
+  }
   function buildLibPop() {
     const btn = $('#libCatBtn'), pop = $('#libPop');
     if (!btn || !pop || libPopBound) return;
@@ -6923,6 +7030,7 @@ button, .trip-seg button { touch-action: manipulation; }
     pop.addEventListener('pointerdown', e => e.stopPropagation());
     pop.addEventListener('touchmove', e => e.stopPropagation(), { passive: true });
     pop.addEventListener('wheel', e => e.stopPropagation(), { passive: true });
+    bindSwipeDismiss(pop, libPopClose);
     document.addEventListener('pointerdown', e => {
       if (!pop.classList.contains('show')) return;
       if (e.target.closest('#libCatWrap')) return;
@@ -6932,6 +7040,7 @@ button, .trip-seg button { touch-action: manipulation; }
   }
   function buildDockParams() {
     const box = $('#libDockParams'); if (!box) return;
+    bindSwipeDismiss(box, dkTempPopClose);
     box.innerHTML = '';
     const mk = (id, label, min, max, step, parent) => {
       const w = document.createElement('div'); w.className = 'dk-p'; w.id = id;
@@ -6989,18 +7098,45 @@ button, .trip-seg button { touch-action: manipulation; }
   }
   function dkPopToggle(mode) {
     const p = $('#dkPop'); if (!p) return;
+    planDockMode = false;
     // v5.31：点击当前已展开的同一模式才收起；切换模式时先切换 state 再展开对应气泡
     if (p.classList.contains('show') && p.dataset.for === mode) { dkPopClose(); return; }
     if (state.mode !== mode) { state.mode = mode; recompute(); }
     dkPopOpen(mode);
   }
+  // v5.84：切换规划工况（磁吸条显示行程规划平均电耗与对应续航）
+  function selectPlanDockMode(on) {
+    const next = !!on;
+    if (planDockMode === next) return;
+    planDockMode = next;
+    if (next) dkPopClose();
+    lastLiveKey = '';
+    syncDockParams();
+  }
+  VL.selectPlanDockMode = selectPlanDockMode;
+  VL.isPlanDockMode = () => planDockMode;
   function buildDockMode() {
     const md = $('#dkMode');
     if (!md) return;
     md.innerHTML = '';
-    [['cycle', '循环工况'], ['steady', '定速巡航']].forEach(pair => {
+    [['cycle', '循环工况'], ['steady', '定速巡航'], ['trip', '规划工况']].forEach(pair => {
       const b = document.createElement('button'); b.type = 'button'; b.dataset.mode = pair[0]; b.textContent = pair[1];
-      b.onclick = e => { e.stopPropagation(); dkPopToggle(pair[0]); };
+      b.onclick = e => {
+        e.stopPropagation();
+        if (pair[0] === 'trip') {
+          if (planDockMode) { dkPopClose(); return; }
+          planDockMode = true;
+          lastLiveKey = '';
+          syncDockParams();
+          const p = $('#dkPop');
+          if (p) { renderDkPop(); p.classList.add('show'); dkPopScheduleHide(); }
+          return;
+        }
+        planDockMode = false;
+        dkPopToggle(pair[0]);
+        syncDockParams();
+        lastLiveKey = '';
+      };
       md.appendChild(b);
     });
     const pop = $('#dkPop');
@@ -7008,6 +7144,7 @@ button, .trip-seg button { touch-action: manipulation; }
       pop.addEventListener('pointerdown', () => dkPopScheduleHide());
       pop.addEventListener('click', () => dkPopScheduleHide());
       pop.addEventListener('input', () => dkPopScheduleHide());
+      bindSwipeDismiss(pop, dkPopClose);
     }
     document.addEventListener('pointerdown', e => {
       const p = $('#dkPop'); if (!p || !p.classList.contains('show')) return;
@@ -7018,6 +7155,11 @@ button, .trip-seg button { touch-action: manipulation; }
   }
   function renderDkPop() {
     const p = $('#dkPop'); if (!p) return;
+    if (planDockMode) {
+      p.dataset.for = 'trip';
+      p.innerHTML = '<div class="dkp-label">规划工况 PLANNED</div><div class="dkp-note">显示行程规划计算出的平均电耗与对应续航；尚未进行行程规划时均为 0。点击「开始规划」后会自动切换到此工况。</div>';
+      return;
+    }
     // v5.31：气泡内容始终跟随当前 state.mode，避免与主面板/磁吸按钮不同步
     p.dataset.for = state.mode;
     if (state.mode === 'steady') {
@@ -7061,11 +7203,13 @@ button, .trip-seg button { touch-action: manipulation; }
     });
   }
   function syncDockParams() {
+    const selMode = planDockMode ? 'trip' : state.mode;
     const md = $('#dkMode');
-    if (md) $$('#dkMode button').forEach(b => b.classList.toggle('on', b.dataset.mode === state.mode));
+    if (md) $$('#dkMode button').forEach(b => b.classList.toggle('on', b.dataset.mode === selMode));
     const hint = $('#dkModeHint');
     if (hint) {
-      if (state.mode === 'steady') hint.textContent = '定速 ' + Math.round(state.speed) + ' km/h';
+      if (planDockMode) hint.textContent = '行程平均';
+      else if (state.mode === 'steady') hint.textContent = '定速 ' + Math.round(state.speed) + ' km/h';
       else { const c = VL.CYCLES[state.cycle]; hint.textContent = c ? c.name : '循环工况'; }
     }
     const set = (id, v, txt, auto) => {
@@ -7087,8 +7231,9 @@ button, .trip-seg button { touch-action: manipulation; }
     const pop = $('#dkPop');
     if (pop && pop.classList.contains('show')) {
       // v5.31：模式从主面板或其它入口切换后，旧模式气泡直接关闭，避免内容与当前模式错位
-      if (pop.dataset.for !== state.mode) dkPopClose();
-      else if (state.mode === 'cycle') {
+      const wantFor = planDockMode ? 'trip' : state.mode;
+      if (pop.dataset.for !== wantFor) dkPopClose();
+      else if (!planDockMode && state.mode === 'cycle') {
         // v5.32：标准工况族（CLTC/WLTP/EPA）变化时重建气泡下方子工况列表，不再残留旧族按钮
         const c = VL.CYCLES[state.cycle];
         const famId = c && c.family ? c.family : 'cltc';
@@ -7097,7 +7242,7 @@ button, .trip-seg button { touch-action: manipulation; }
           pop.querySelectorAll('[data-cycle]').forEach(b => b.classList.toggle('on', b.dataset.cycle === state.cycle));
           pop.querySelectorAll('[data-fam]').forEach(b => { b.classList.toggle('on', !!c && b.dataset.fam === c.family); });
         }
-      } else {
+      } else if (!planDockMode) {
         const sp = pop.querySelector('.dkp-speed-row input'); if (sp && +sp.value !== state.speed) sp.value = state.speed;
         const sb = pop.querySelector('.dkp-speed-row b'); if (sb) sb.textContent = Math.round(state.speed) + ' km/h';
         pop.querySelectorAll('[data-spd]').forEach(b => b.classList.toggle('on', +b.dataset.spd === Math.round(state.speed)));
@@ -7255,6 +7400,7 @@ button, .trip-seg button { touch-action: manipulation; }
   // ---------------- static controls ----------------
   function selectStdCycle(id) {
     const c = VL.CYCLES[id]; if (!c) return;
+    planDockMode = false;
     state.mode = 'cycle'; state.cycle = id;
     if (c.env) {
       const dT = c.env.temp - state.temp; state.temp = c.env.temp; state.humidity = c.env.humidity; state.hvacOn = c.env.hvacOn; state.hvacSet = c.env.hvacSet; if (state.batteryTempMode === 'manual') state.batteryTemp = clamp(state.batteryTemp + dT, -30, 45);
@@ -7278,7 +7424,7 @@ button, .trip-seg button { touch-action: manipulation; }
   }
 
   function buildStaticControls() {
-    $$('#modeSeg button').forEach(b => b.onclick = () => { state.mode = b.dataset.mode; recompute(); });
+    $$('#modeSeg button').forEach(b => b.onclick = () => { planDockMode = false; state.mode = b.dataset.mode; recompute(); });
     $$('#driveTypeSeg button').forEach(b => b.onclick = () => { state.driveType = b.dataset.drive === '4wd' ? '4wd' : '2wd'; recompute(); });
     $$('#btypeSeg button').forEach(b => b.onclick = () => {
       const a0 = VL.sohAuto(state);
@@ -7315,7 +7461,7 @@ button, .trip-seg button { touch-action: manipulation; }
       b.innerHTML = '<span class="cc-radio"></span><div class="cc-t">' + c.name + '</div><div class="cc-d">' + c.desc + '</div>' +
         '<div class="cc-spark"><svg viewBox="0 0 120 34" preserveAspectRatio="none"><path d="' + path + '" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg></div>' +
         '<div class="cc-foot"><span>均速 <b>' + Math.round(tr.avg) + '</b> km/h</span><span>极速 <b>' + Math.round(tr.max) + '</b></span></div>';
-      b.onclick = () => { state.cycle = id; state.mode = 'cycle'; recompute(); };
+      b.onclick = () => { planDockMode = false; state.cycle = id; state.mode = 'cycle'; recompute(); };
       cc.appendChild(b);
     });
 
@@ -7368,7 +7514,11 @@ button, .trip-seg button { touch-action: manipulation; }
     const resetFirstOpen = () => {
       state = VL.makeState(VL.DEFAULT_ID);
       libGroup = 'hot'; libSeg.hot = 'hot';
-      recompute({ fit: true }); renderLibrary(); toast('已恢复首次打开时的默认设定（小米 SU7）');
+      recompute({ fit: true }); renderLibrary();
+      // v5.84：恢复默认同时收起所有折叠卡片
+      if (VL.folds && VL.folds.set) $$('.fold[data-fold]').forEach(el => VL.folds.set(el, false, true));
+      const fb = $('#btnFoldAll'); if (fb) { fb.title = '全部展开'; fb.setAttribute('aria-label', '全部展开'); fb.classList.remove('expanded'); }
+      toast('已恢复首次打开时的默认设定（小米 SU7），已收起全部卡片');
     };
     $('#btnReset').onclick = resetFirstOpen;
     if ($('#btnReset2')) $('#btnReset2').onclick = resetFirstOpen;
@@ -7446,9 +7596,25 @@ button, .trip-seg button { touch-action: manipulation; }
       e.stopPropagation();
       const rail = $('#rightRail'); if (rail) rail.classList.toggle('nav-open');
     };
+    // v5.84：右侧按钮默认收进加号按钮，点击展开并变为减号；点击外部自动收起
+    const railFab = $('#railFab');
+    if (railFab) railFab.onclick = e => {
+      e.stopPropagation();
+      const rail = $('#rightRail'); if (!rail) return;
+      const open = !rail.classList.contains('open');
+      rail.classList.toggle('open', open);
+      if (!open) rail.classList.remove('nav-open');
+      railFab.setAttribute('aria-expanded', open ? 'true' : 'false');
+      railFab.title = open ? '收起工具' : '展开工具';
+      railFab.setAttribute('aria-label', railFab.title);
+    };
     document.addEventListener('pointerdown', e => {
       const rail = $('#rightRail');
       if (rail && rail.classList.contains('nav-open') && !e.target.closest('#rightRail')) rail.classList.remove('nav-open');
+      if (rail && rail.classList.contains('open') && !e.target.closest('#rightRail')) {
+        rail.classList.remove('open');
+        const fb = $('#railFab'); if (fb) { fb.setAttribute('aria-expanded', 'false'); fb.title = '展开工具'; fb.setAttribute('aria-label', fb.title); }
+      }
     }, true);
 
     // quick nav
@@ -7615,8 +7781,8 @@ button, .trip-seg button { touch-action: manipulation; }
   function updateHeader() {
     const r = current.res;
     const isSteady = state.mode === 'steady';
-    $('#resCons').textContent = r.cons.toFixed(1);
-    $('#resRange').textContent = Math.round(r.range);
+    const rcEl = $('#resCons'); if (rcEl) rcEl.textContent = r.cons.toFixed(1);
+    const rrEl = $('#resRange'); if (rrEl) rrEl.textContent = Math.round(r.range);
     const consLabel = isSteady ? ('定速 ' + state.speed + ' km/h 电耗') : ((VL.CYCLES[state.cycle] ? VL.CYCLES[state.cycle].name : '') + '电耗');
     const rcl = $('#resConsLabel'); if (rcl) rcl.textContent = consLabel;
     const scl = $('#scConsLabel'); if (scl) scl.textContent = consLabel;
@@ -7966,6 +8132,26 @@ button, .trip-seg button { touch-action: manipulation; }
     const dt = Math.min(0.06, (ts - lastTs) / 1000 || 0.016); lastTs = ts;
     const r = current.res;
     const pb = VL.TripPlayback, dockEl = $('#dock');
+    // v5.84：规划工况——始终显示行程规划计算出的平均电耗与对应续航；尚未规划时均为 0
+    if (planDockMode) {
+      if (dockEl) dockEl.classList.remove('show-scrub');
+      const dcl = $('#dockConsLabel'); if (dcl && dcl.textContent !== '平均电耗') dcl.textContent = '平均电耗';
+      const dcEl = $('#dockCons'), drEl = $('#dockRange'), dsEl = $('#dockSpeed'), dpEl = $('#dockPower');
+      const ps = VL.planDockStats || { cons: 0, range: 0 };
+      const cTxt = (+ps.cons || 0).toFixed(1), rTxt = String(Math.max(0, Math.round(+ps.range || 0)));
+      const pkey = 'plan|' + cTxt + '|' + rTxt;
+      if (lastLiveKey !== pkey || (dcEl && dcEl.textContent !== cTxt) || (drEl && drEl.textContent !== rTxt) || (dsEl && dsEl.textContent !== '0') || (dpEl && dpEl.textContent !== '0.0')) {
+        lastLiveKey = pkey;
+        if (dcEl) dcEl.textContent = cTxt; if (drEl) drEl.textContent = rTxt;
+        if (dsEl) dsEl.textContent = '0';
+        setDockPower(0);
+        const scs = $('#scSpeed'); if (scs) scs.textContent = '0';
+        const scp = $('#scPower'); if (scp) scp.textContent = '0.0';
+        const lsb = $('#liveSpeedBig'); if (lsb) lsb.textContent = '0';
+      }
+      if (stageReady && lastStageSpeed > 0.08) { lastStageSpeed = 0; VL.Car3D.setSpeed(0); }
+      return;
+    }
     const tripShow = dockMode === 'trip' && pb && (pb.active || pb.hold);
     if (tripShow) {
       liveSpeed = pb.speed || 0; livePower = pb.power || 0;
@@ -10119,7 +10305,9 @@ button, .trip-seg button { touch-action: manipulation; }
   }
   function renderWaypoints() {
     const box = $('#tripWaypoints'); if (!box) return;
+    const autoBox = $('#tripAutoStops') || box;
     box.innerHTML = '';
+    if (autoBox !== box) autoBox.innerHTML = '';
     waypoints.forEach((wp) => {
       const row = document.createElement('div'); row.className = 'trip-way-row'; row.dataset.id = wp.id;
       row.innerHTML = '<span class="tl-dot ' + (wp.type === 'charger' ? 'chg' : 'mid') + '"></span>' +
@@ -10149,7 +10337,7 @@ button, .trip-seg button { touch-action: manipulation; }
           mapHighlightPlace = { lat: sp.lat, lon: sp.lon, idx: no };
           renderWaypoints(); renderMap();
         });
-        box.appendChild(row);
+        autoBox.appendChild(row);
         const altBtn = row.querySelector('.tw-auto-alt-btn');
         const alts = Array.isArray(sp.alternatives) ? sp.alternatives : [];
         if (alts.length > 1) {
@@ -10168,7 +10356,7 @@ button, .trip-seg button { touch-action: manipulation; }
             applyAltChoice(sp.nodeKey, id, alt, alts);
           }));
           altBtn.onclick = ev => { ev.stopPropagation(); altBox.style.display = altBox.style.display === 'none' ? 'grid' : 'none'; };
-          box.appendChild(altBox);
+          autoBox.appendChild(altBox);
         } else {
           altBtn.style.display = 'none';
         }
@@ -10178,8 +10366,8 @@ button, .trip-seg button { touch-action: manipulation; }
         const more = document.createElement('button');
         more.type = 'button'; more.className = 'tw-auto-more';
         more.textContent = autoStopsExpanded ? '收起 ▴' : ('+' + (plannedStops.length - 1));
-        if (!autoStopsExpanded) { const firstRow = box.querySelector('.trip-way-row.auto'); if (firstRow) firstRow.appendChild(more); else box.appendChild(more); }
-        else box.appendChild(more);
+        if (!autoStopsExpanded) { const firstRow = autoBox.querySelector('.trip-way-row.auto'); if (firstRow) firstRow.appendChild(more); else autoBox.appendChild(more); }
+        else autoBox.appendChild(more);
         more.onclick = ev => { ev.stopPropagation(); autoStopsExpanded = !autoStopsExpanded; renderWaypoints(); };
       }
     }
@@ -10596,6 +10784,8 @@ button, .trip-seg button { touch-action: manipulation; }
     const avgMaxE = trip.avgUsableKWh != null ? trip.avgUsableKWh : (trip.nominal * VL.tempUsableFactor(trip.btype || 'lfp', trip.TbStart != null ? trip.TbStart : 20));
     const avgCons = trip.avgCons || lastCons || 15;
     const avgRange = avgCons > 0 ? avgMaxE / avgCons * 100 : 0;
+    // v5.84：记录规划工况的平均电耗与对应续航，供磁吸条「规划工况」显示
+    VL.planDockStats = { cons: avgCons || 0, range: avgRange || 0 };
     const baseStatus = '已更新 · ' + (routeData.source || '') + (plannedStops.length ? ' · 沿途规划 ' + plannedStops.length + ' 个充电站' : '');
     const ctx = { trip: trip, phases: phases, totalT: totalT, totalDist: totalDist, totalKm: totalKm, startE: startE, lastCons: lastCons, cancel: false, avgRemainE: avgRemainE, avgMaxE: avgMaxE, avgCons: avgCons, avgRange: avgRange, baseStatus: baseStatus };
     playCtx = ctx;
@@ -10625,8 +10815,10 @@ button, .trip-seg button { touch-action: manipulation; }
       const km = clamp(driven, 0, totalDist), pos = pointAtKm(routeData.points, routeData.cum, km / Math.max(0.01, totalDist) * totalKm);
       playback.progress = p; playback.speed = speed; playback.power = power; playback.cons = cons; playback.range = range; playback.distKm = driven; playback.charging = charging; playback.lat = pos.lat; playback.lon = pos.lon;
       // v5.30 回放循环直接驱动底部滑块，避免另一套 UI tick 因 dockMode/焦点判断导致“黄点在动、滑块不动”
-      const dockEl9 = $('#dock'); if (dockEl9 && (playback.active || playback.hold)) dockEl9.classList.add('show-scrub');
-      const dcl9 = $('#dockConsLabel'); if (dcl9 && playback.active) dcl9.textContent = '实时电耗';
+      // v5.84：规划工况下磁吸条固定显示规划平均电耗与续航，不被回放实时值覆盖
+      const planModeNow = !!(VL.isPlanDockMode && VL.isPlanDockMode());
+      const dockEl9 = $('#dock'); if (dockEl9 && !planModeNow && (playback.active || playback.hold)) dockEl9.classList.add('show-scrub');
+      const dcl9 = $('#dockConsLabel'); if (dcl9 && playback.active && !planModeNow) dcl9.textContent = '实时电耗';
       const scrubEl = $('#dockScrub');
       if (scrubEl && document.activeElement !== scrubEl) {
         const sv = Math.round(p * 1000);
@@ -10711,6 +10903,8 @@ button, .trip-seg button { touch-action: manipulation; }
     try {
     const startName = ($('#tripStart').value || '').trim(), endName = ($('#tripEnd').value || '').trim();
     if (!startName || !endName) { toast('请填写起点与终点'); return; }
+    // v5.84：开始规划后磁吸条工况自动切换到规划工况
+    if (VL.selectPlanDockMode) VL.selectPlanDockMode(true);
     const wps = waypoints.filter(w => (w.name || '').trim());
     const names = [startName].concat(wps.map(w => w.name.trim())).concat([endName]);
     const wpTypes = ['start'].concat(wps.map(w => w.type)).concat(['end']);
@@ -10725,7 +10919,7 @@ button, .trip-seg button { touch-action: manipulation; }
     let autoStops = []; // {name, lat, lon, power, leg, frac}；leg = 属于原始地点之间的第几段路程
     let chargerWarnings = [];
     plannedStops = []; overpassDown = false;
-    let finalRouteData = null, sitingNeeded = false;
+    let finalRouteData = null, sitingNeeded = false, curRouteKm = 1;
     // 原始地点（起点 / 用户途经点 / 终点）沿当前路线的位置索引与 frac，用于把自动充电站放回所属路段
     const placeBounds = (route, cum) => {
       const pts = route.points || [], total = cum[cum.length - 1] || 1, n = resolved.length;
@@ -10831,7 +11025,8 @@ button, .trip-seg button { touch-action: manipulation; }
     function tryAddAutoStop(cand, frac, nodeKey, leg) {
       if (!cand) return false;
       cand.leg = leg; cand.frac = frac; cand.nodeKey = nodeKey;
-      const nearIdx = autoStops.findIndex(a => haversine({ lat: a.lat, lon: a.lon }, { lat: cand.lat, lon: cand.lon }) < 80);
+      // v5.84：去重同时看直线距离与沿路里程，避免去程/回程或绕行路线上“同城但沿路相距几百公里”的站被误判为重复
+      const nearIdx = autoStops.findIndex(a => haversine({ lat: a.lat, lon: a.lon }, { lat: cand.lat, lon: cand.lon }) < 80 && Math.abs((a.frac || 0) - (frac || 0)) * curRouteKm < 80);
       if (nearIdx >= 0) {
         const old = autoStops[nearIdx];
         if (autoStopScore(cand) > autoStopScore(old)) { autoStops[nearIdx] = cand; return true; }
@@ -10852,6 +11047,7 @@ button, .trip-seg button { touch-action: manipulation; }
       const env = await getEnv(route, places, types, depart);
       if (seq !== planSeq) return;
       const cum = buildCum(route.points);
+      curRouteKm = route.distanceKm || cum[cum.length - 1] || 1;
       const bounds = placeBounds(route, cum);
       routeData = {
         points: route.points, cum: cum, totalKm: cum[cum.length - 1], distanceKm: route.distanceKm, durationSec: route.durationSec,
@@ -10907,7 +11103,7 @@ button, .trip-seg button { touch-action: manipulation; }
         for (let j = 1; j < bounds.frac.length - 1; j++) if (f >= bounds.frac[j] - 1e-6) k = j;
         return Math.min(k, resolved.length - 2);
       };
-      const fresh = autoAll.filter(s => !autoStops.some(a => haversine({ lat: a.lat, lon: a.lon }, { lat: s.lat, lon: s.lon }) < 35));
+      const fresh = autoAll.filter(s => !autoStops.some(a => haversine({ lat: a.lat, lon: a.lon }, { lat: s.lat, lon: s.lon }) < 35 && Math.abs((a.frac || 0) - s.frac) * curRouteKm < 35));
       let added = 0;
       if (fresh.length && autoStops.length < MAX_AUTO_STOPS) {
         const room = MAX_AUTO_STOPS - autoStops.length;
@@ -10978,6 +11174,14 @@ button, .trip-seg button { touch-action: manipulation; }
           if (seq !== planSeq) return;
           if (extra && tryAddAutoStop(extra, extra.frac, extra.nodeKey, extra.leg)) {
             added++;
+          } else if (extra) {
+            // v5.84：兜底——若因去重被拒绝但与已有站并非同一地点（>1 km），仍追加该站，绝不让该段跑空到 0%
+            const samePlace = autoStops.some(a => haversine({ lat: a.lat, lon: a.lon }, { lat: extra.lat, lon: extra.lon }) < 1);
+            if (!samePlace) {
+              autoStops.push(extra); added++;
+            } else {
+              chargerWarnings.push('K' + Math.round(bad.kmStart) + '–' + Math.round(bad.kmEnd) + ' km 路段电量偏低且沿途未找到可用充电站，请手动添加充电站或调整预留电量。');
+            }
           } else if (!extra) {
             chargerWarnings.push('K' + Math.round(bad.kmStart) + '–' + Math.round(bad.kmEnd) + ' km 路段电量偏低且沿途未找到可用充电站，请手动添加充电站或调整预留电量。');
           }
@@ -11091,8 +11295,16 @@ button, .trip-seg button { touch-action: manipulation; }
   }
 
   function bindUI() {
-    $('#tripAddWaypoint').onclick = () => { waypoints.push({ id: Date.now() + Math.random(), name: '', type: 'via' }); renderWaypoints(); const ins = $$('#tripWaypoints input'); if (ins.length) ins[ins.length - 1].focus(); };
-    $('#tripAddCharger').onclick = () => { waypoints.push({ id: Date.now() + Math.random(), name: '', type: 'charger', power: 180 }); renderWaypoints(); const ins = $$('#tripWaypoints input'); if (ins.length) ins[ins.length - 1].focus(); };
+    // v5.84：删除添加途经点/添加充电站按钮；路线卡片右侧加号添加途经点、倒转按钮交换起终点
+    const addWaypoint = () => { waypoints.push({ id: Date.now() + Math.random(), name: '', type: 'via' }); renderWaypoints(); const ins = $$('#tripWaypoints input'); if (ins.length) ins[ins.length - 1].focus(); };
+    const addWpBtn = $('#tripAddWaypointBtn'); if (addWpBtn) addWpBtn.onclick = addWaypoint;
+    const swapBtn = $('#tripSwapBtn');
+    if (swapBtn) swapBtn.onclick = () => {
+      const s = $('#tripStart'), e = $('#tripEnd'); if (!s || !e) return;
+      const sv = s.value, ev = e.value; s.value = ev; e.value = sv;
+      if (waypoints.length) { waypoints = waypoints.slice().reverse(); renderWaypoints(); }
+      markRouteStale();
+    };
     $('#tripPlanBtn').onclick = () => { requestStartPlan(); };
     const tiClose = $('#tripInitClose'), tiCancel = $('#tripInitCancel'), tiGo = $('#tripInitGo'), tiModal = $('#tripInitModal');
     if (tiClose) tiClose.onclick = () => closeTripInitModal();
