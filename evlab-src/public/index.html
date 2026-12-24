@@ -1939,9 +1939,7 @@ body.lib-pop-open{overflow:hidden}
   .dock-sec-chips{grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:5px}
   .dock-sec-chips .m-chip{height:26px;font-size:10.5px;padding:0 7px 0 6px}
 }
-/* v5.77：开始规划右侧「规划沿途充电站」按钮 + 出发状态弹窗精简 + 充电明细点击查看 */
-#tripPlanChargers{height:38px;padding:0 15px;border-radius:19px;font-size:12px;font-weight:700;white-space:nowrap}
-#tripPlanChargers[aria-pressed="true"]{background:#2f9e77;border-color:#2f9e77;color:#fff}
+/* v5.77：出发状态弹窗精简 + 充电明细点击查看 */
 .trip-init-card .modal-head{justify-content:flex-end}
 .sub-charge .sc-head{cursor:pointer}
 .sub-charge .sc-body{display:none}
@@ -2005,7 +2003,6 @@ body.lib-pop-open{overflow:hidden}
   .sub-charge { padding:10px 10px 8px; }
   .sub-charge .sc-head .sc-name { flex-basis:100%; }
   .trip-btn-row { flex-wrap:wrap; }
-  #tripPlanChargers { height:34px; padding:0 13px; font-size:11.5px; }
 }
 
 /* ================= v5.79：按钮按压实影修复 / 行程操作栅格 / 速度策略 / 子行程头精简 ================= */
@@ -2024,7 +2021,6 @@ button, .trip-seg button { touch-action: manipulation; }
 .trip-plan-col{display:flex;justify-content:flex-end;min-width:0}
 .trip-plan-col .trip-btn-row{flex-direction:column;align-items:stretch;gap:8px;margin:0;flex-wrap:nowrap;width:196px}
 .trip-plan-col .trip-btn-row .btn-dark{width:100%}
-.trip-plan-col #tripPlanChargers{width:100%;height:38px;padding:0 15px;border-radius:19px;display:inline-flex;align-items:center;justify-content:center}
 #tripStatus{display:block;flex:none;width:100%;height:auto;min-height:15px;margin-top:8px;white-space:normal;overflow:visible;text-overflow:clip}
 #tripStatus:empty{display:none}
 
@@ -2045,7 +2041,6 @@ button, .trip-seg button { touch-action: manipulation; }
   .trip-add-col{align-items:stretch}
   .trip-add-col .btn-line{width:100%;height:34px;padding:0 11px;font-size:11px}
   .trip-plan-col .trip-btn-row{width:100%}
-  .trip-plan-col #tripPlanChargers{height:34px;padding:0 10px;font-size:11px}
   .st-head{gap:6px;padding:8px 10px}
   .st-head .st-route{flex:1 1 100%;text-align:right;order:99}
 }
@@ -2117,7 +2112,16 @@ button, .trip-seg button { touch-action: manipulation; }
   .st-svg{height:66px}
   .st-charts{gap:5px}
 }
+/* v5.81：行程总览折叠头文字“总览”+ 右侧摘要左对齐；规划沿途充电站改为开关 */
+.trip-overview.fold > .fold-head{justify-content:flex-start}
+.trip-overview.fold .fold-sum{margin-left:14px;text-align:left;max-width:none;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.trip-charger-switch-wrap{display:inline-flex;align-items:center;gap:8px;margin-left:auto;flex:0 0 auto}
+.trip-charger-switch-wrap .switch{width:40px;height:22px;border-radius:11px}
+.trip-charger-switch-wrap .switch::after{width:16px;height:16px;left:3px;top:3px}
+.trip-charger-switch-wrap .switch.on::after{transform:translateX(18px)}
 @media (max-width:560px){
+  .trip-overview.fold .fold-sum{white-space:normal;line-height:1.25}
+  .trip-charger-switch-wrap{margin-left:0}
   .tw-auto-kw{display:none}
   .trip-way-row.auto{gap:5px;padding:6px 7px}
   .tw-auto-name{font-size:10.5px}
@@ -2246,7 +2250,6 @@ button, .trip-seg button { touch-action: manipulation; }
               <div class="trip-plan-col">
                 <div class="trip-btn-row">
                   <button class="btn-dark" id="tripPlanBtn" type="button">开始规划</button>
-                  <button class="btn-line" id="tripPlanChargers" type="button" aria-pressed="false">规划沿途充电站</button>
                 </div>
               </div>
             </div>
@@ -2257,6 +2260,10 @@ button, .trip-seg button { touch-action: manipulation; }
                 <button type="button" data-value="eco">效率</button>
                 <button type="button" data-value="fast">极速</button>
               </div>
+              <span class="trip-charger-switch-wrap">
+                <span class="tsr-label">规划沿途充电站</span>
+                <button class="switch" id="tripChargerSwitch" type="button" role="switch" aria-checked="false" aria-label="规划沿途充电站"></button>
+              </span>
             </div>
             <span class="trip-status" id="tripStatus" role="status" aria-live="polite"></span>
           </div>
@@ -2424,7 +2431,7 @@ button, .trip-seg button { touch-action: manipulation; }
               <label class="trip-field"><span>出发时间</span><b><input id="tripDepart" type="datetime-local" class="dt"></b></label>
               <label class="trip-field"><span>出发电量</span><b><input id="tripSocStart" type="number" value="100" min="5" max="100" step="1">%</b></label>
               <label class="trip-field"><span>预留电量（低于即找桩）</span><b><input id="tripSocReserve" type="number" value="10" min="5" max="50" step="1">%</b></label>
-              <label class="trip-field"><span>充电到</span><b><input id="tripSocCharge" type="number" value="100" min="40" max="100" step="1">%</b></label>
+              <label class="trip-field" title="每站最多充到该电量；实际会按到达下一站/终点所需电量动态计算，避免每站充满"><span>充电上限</span><b><input id="tripSocCharge" type="number" value="100" min="40" max="100" step="1">%</b></label>
             </div>
             <div class="trip-hint" id="tripChargeHint">默认只规划行驶路线，不自动添加充电站；需要时在行程规划中点击「规划沿途充电站」。搜索范围为沿途 30 km，含需要下高速的站点，进站 / 出站绕行里程与时间会重新进入高德路线并计入总行程。</div>
           </div>
@@ -8158,8 +8165,8 @@ button, .trip-seg button { touch-action: manipulation; }
       set('model-shape', (st.name || '车身形态') + ' · 溜背 ' + Math.round((fb || 0) * 100) + '%');
       set('model-lib', presetOf().name);
       const ts = $('#tripSocStart'), tr = $('#tripSocReserve');
-      const planBtn = $('#tripPlanChargers');
-      const chargeOn = !!(planBtn && planBtn.getAttribute('aria-pressed') === 'true');
+      const sw = $('#tripChargerSwitch');
+      const chargeOn = !!(sw && (sw.getAttribute('aria-checked') === 'true' || sw.classList.contains('on')));
       // v5.80：电量与充电摘要只保留出发/预留电量（开启沿途规划时追加标记），不含价格与偏好
       const baseTxt = '出发 ' + (ts.value || '100') + '% · 预留 ' + (tr ? tr.value : '10') + '%';
       if (ts) set('trip-charge', chargeOn ? (baseTxt + ' · 沿途充电站') : baseTxt);
@@ -9019,7 +9026,34 @@ button, .trip-seg button { touch-action: manipulation; }
     const heater = actual.heaterKWh || 0, batt = heater;
     return { actual: actual, baseE: E0, baseParts: baseParts, factors: { temp: temp, tempHvac: tempHvac, tempOther: tempOther, tempWind: tempWind, tempDrive: tempDrive, tempRegen: tempRegen, tempOhmic: tempOhmic, hum: E2 - E1, air: E3 - E2, alt: E5 - E4, altUp: altUp, altDown: altDown, climbM: dAlt > 0 ? dAlt : 0, descM: dAlt < 0 ? -dAlt : 0, wind: E4 - E3, grade: 0, batt: batt, heater: heater, battOther: 0, battTherm: actual.battThermKWh || 0, battHeat: actual.battHeatKWh || 0, battCool: actual.battCoolKWh || 0, headKm: (sg.headwind || 0) * distKm } };
   }
+  // v5.81：充电规划模型升级——先按充电上限模拟一遍得到各段真实能耗，再为每个充电站计算
+  // “刚好够到下一站/终点 + 预留电量 + 4% 舒适余量”的动态充电目标，避免每站充满到 100%（80% 以后涓流慢充）。
   function computeTrip(st, specs, opts) {
+    if (!opts || opts.sitingPass || opts.fixedChargeTo) return computeTripCore(st, specs, opts);
+    const first = computeTripCore(st, specs, opts);
+    if (!first || !Array.isArray(first.stops) || !first.stops.length) return first;
+    const targets = {};
+    const btype = first.btype, nominal = first.nominal;
+    first.stops.forEach(sp => {
+      if (sp.waypointIndex == null) return;
+      const endIdx = first.subTrips.findIndex(x => x.waypointIndex === sp.waypointIndex);
+      const nextSub = endIdx >= 0 ? first.subTrips[endIdx + 1] : null;
+      if (!nextSub || !(nextSub.distKm > 0.5)) return;
+      const tRef = sp.temp1 != null ? sp.temp1 : (nextSub.tempStart != null ? nextSub.tempStart : 15);
+      const usable = nominal * VL.tempUsableFactor(btype, tRef);
+      const needPct = nextSub.energy / Math.max(1, usable) * 100;
+      let target = first.reserveSoc + needPct + 4; // 4% 舒适余量
+      target = clamp(target, Math.min(opts.chargeTo, first.reserveSoc + 6), opts.chargeTo);
+      if (target >= opts.chargeTo - 2) target = opts.chargeTo;
+      targets['wp' + sp.waypointIndex] = Math.round(target * 10) / 10;
+    });
+    if (!Object.keys(targets).length) return first;
+    // 若所有站目标都等于上限，无需第二遍
+    if (Object.keys(targets).every(k => targets[k] >= opts.chargeTo - 0.5)) return first;
+    const second = computeTripCore(st, specs, Object.assign({}, opts, { chargeTargets: targets }));
+    return second || first;
+  }
+  function computeTripCore(st, specs, opts) {
     const data = routeData; if (!data || !st || !specs) return null;
     VL._car = (VL.PRESETS[st.preset] && VL.PRESETS[st.preset].name) || VL._car || '';
     const soh = VL.currentSoh(st), nominal = st.vehicle.battery * soh / 100, btype = st.batteryType || 'lfp';
@@ -9129,21 +9163,29 @@ button, .trip-seg button { touch-action: manipulation; }
       subTrips.push(curSub); curSub = null;
     }
     let sg0Temp = segs[0].temp;
-    function doCharge(label, frac, isWaypoint, powerOverride) {
+    function doCharge(label, frac, isWaypoint, powerOverride, targetKey) {
       const socNow = clamp(socPct, 0, 100);
-      if (socNow >= opts.chargeTo - 5) return null;
+      // v5.81：每站目标电量默认取用户上限，动态目标模式下取“够到下一站/终点 + 预留 + 4%”
+      let targetSoc = opts.chargeTo;
+      if (opts.chargeTargets && targetKey && opts.chargeTargets[targetKey] != null && isFinite(+opts.chargeTargets[targetKey])) {
+        targetSoc = clamp(+opts.chargeTargets[targetKey], reserveSoc + 3, opts.chargeTo);
+      } else if (opts.sitingPass && opts.sitingChargeTo != null) {
+        // v5.81：选址模拟按“充到 85%”规划服务区节奏（避开 80% 以上慢充），实际每站再按下一段所需动态计算
+        targetSoc = clamp(+opts.sitingChargeTo, reserveSoc + 3, opts.chargeTo);
+      }
+      if (socNow >= targetSoc - 2) return null;
       const chargerKW = powerOverride || opts.power || 180;
       const usePower = Math.min(chargerKW, carPeak), useEff = chargeEffFor(usePower);
-      const r = VL.chargeTime(nominal, socNow, opts.chargeTo, btype, usePower, Tb, useEff, taper, carPeak, ambientNow);
+      const r = VL.chargeTime(nominal, socNow, targetSoc, btype, usePower, Tb, useEff, taper, carPeak, ambientNow);
       const at = new Date(depart.getTime() + timeSec * 1000);
       gridTotal += r.gridKWh; lossTotal += r.lossKWh; chargeSec += r.timeSec; timeSec += r.timeSec;
-      socPct = opts.chargeTo;
+      socPct = targetSoc;
       const tb0 = Tb; Tb = r.tempEnd; bmsState = { heat: false, cool: false }; // 充电后按新温度重新评估行驶温控
       addUsableMax(tb0, Tb, r.timeSec);
       const pos = pointAtKm(data.points, data.cum, frac * data.cum[data.cum.length - 1]);
-      const stop = { lat: pos.lat, lon: pos.lon, frac: frac, label: label, socFrom: socNow, socTo: opts.chargeTo, timeSec: r.timeSec, gridKWh: r.gridKWh, lossKWh: r.lossKWh, battKWh: r.battKWh, temp0: tb0, temp1: Tb, ambientC: ambientNow, peakKW: r.peakKW, avgKW: r.avgKW, thermalKWh: r.thermalKWh, heatKWh: r.heatKWh, coolKWh: r.coolKWh, power: usePower, chargerKW: chargerKW, stationPower: chargerKW, carPeak: carPeak, auto: !isWaypoint, at: at };
+      const stop = { lat: pos.lat, lon: pos.lon, frac: frac, label: label, socFrom: socNow, socTo: targetSoc, timeSec: r.timeSec, gridKWh: r.gridKWh, lossKWh: r.lossKWh, battKWh: r.battKWh, temp0: tb0, temp1: Tb, ambientC: ambientNow, peakKW: r.peakKW, avgKW: r.avgKW, thermalKWh: r.thermalKWh, heatKWh: r.heatKWh, coolKWh: r.coolKWh, power: usePower, chargerKW: chargerKW, stationPower: chargerKW, carPeak: carPeak, auto: !isWaypoint, at: at };
       stops.push(stop);
-      rows.push({ type: 'charge', idx: rows.length + 1, label: label, socFrom: socNow, socTo: opts.chargeTo, power: usePower, chargerKW: chargerKW, stationPower: chargerKW, carPeak: carPeak, timeSec: r.timeSec, gridKWh: r.gridKWh, lossKWh: r.lossKWh, battKWh: r.battKWh, temp0: tb0, temp1: Tb, peakKW: r.peakKW, avgKW: r.avgKW, thermalKWh: r.thermalKWh, heatKWh: r.heatKWh, coolKWh: r.coolKWh });
+      rows.push({ type: 'charge', idx: rows.length + 1, label: label, socFrom: socNow, socTo: targetSoc, power: usePower, chargerKW: chargerKW, stationPower: chargerKW, carPeak: carPeak, timeSec: r.timeSec, gridKWh: r.gridKWh, lossKWh: r.lossKWh, battKWh: r.battKWh, temp0: tb0, temp1: Tb, peakKW: r.peakKW, avgKW: r.avgKW, thermalKWh: r.thermalKWh, heatKWh: r.heatKWh, coolKWh: r.coolKWh });
       return stop;
     }
     const chargerNoByWp = new Map();
@@ -9212,7 +9254,7 @@ button, .trip-seg button { touch-action: manipulation; }
           const nm = names[wpIdx] || '途经充电站';
           const chargerNo = chargerNoByWp.get(wpIdx) || null;
           const socBefore = socPct, tbBefore = Tb;
-          const stp = doCharge('充电 · ' + nm, sg.endFrac, true, pw);
+          const stp = doCharge('充电 · ' + nm, sg.endFrac, true, pw, 'wp' + wpIdx);
           // v5.66：每个充电站途经点都必须切分子行程并保留稳定编号；即使电量已高于充电目标而未实际补能，也不能让后续行程并入上一段。
           closeSub(nm, distKm, socBefore, tbBefore);
           const ended = subTrips[subTrips.length - 1];
@@ -9529,7 +9571,7 @@ button, .trip-seg button { touch-action: manipulation; }
     const chev = VL.folds ? VL.folds.chev() : '';
     let html = '<div class="trip-overview fold" data-fold="trip-main">' +
       '<button class="fold-head trip-fold-head" type="button" aria-expanded="false">' +
-        '<span class="fold-title">行程总览</span>' +
+        '<span class="fold-title">总览</span>' +
         '<span class="fold-sum" data-fold-sum="trip-main">' + mainSum + '</span>' + chev +
       '</button>' +
       '<div class="fold-body">' +
@@ -9708,7 +9750,7 @@ button, .trip-seg button { touch-action: manipulation; }
       '<div class="fold-body">' +
         '<div class="trip-curve-box"><div><canvas id="tripCurveCanvas"></canvas></div>' +
           '<div class="trip-curve-note" id="tripCurveNote"></div></div>' +
-        '<div class="trip-notes">说明：充电时长按当前车型的电池容量、化学体系（' + (trip.btype === 'lfp' ? 'LFP' : 'NMC') + '）、车型峰值充电功率（由官方快充时间校准）与锥度曲线、站点最高充电功率、电池温度衰减积分得到（实际功率取「站点最高充电功率」与「车型峰值」的较小值；比亚迪闪充车型采用闪充曲线，1000 kW 兆瓦闪充下 10→97% 约 9 分钟）；v5.80 默认只规划行驶路线、不自动添加充电站；点击「规划沿途充电站」后，会同时评估预留电量点与 20% / 30% 提前充电点，在沿途 30 km 真实充电站中按时间优先（进站往返路程 + 充电时间）选择，并为每个充电节点保留最多 6 个备选站；若某段到达电量过低还会自动沿该段补充充电站，避免电量归零；搜不到真实站点时提示手动添加，不虚构充电站；选中的充电站作为真实途经点重新请求高德路线，进站 / 出站里程与时间计入行驶时长，充电卡另显示“充电时间 + 充电路程时间”的总停靠用时；备选站的“多 N 分钟”是相较原路线直接通过该路段的额外时间，距起点里程按各站自身投影位置计算；枪数仅在数据源提供时展示，不虚构“6/6”。站点最高充电功率按站名/地址显式 kW、品牌站型（比亚迪闪充 1000、华为液冷 600、理想 5C 520、小鹏 S4 360、特斯拉 250、蔚来 200 等）与超充/快充等级识别；行驶时长以高德 / OSRM 每个 step 的官方 duration 校准（例如北京—乌鲁木齐约 31 小时、2782 km），道路名称推断限速只作为路况比例的相对基准，避免把不含“高速”字样的长隧道 / 互通 / 服务区路段机械压到 80 km/h；高德实时路况可用时按 tmcs 真实里程边界应用畅通 ×1.00 / 缓行 ×0.70 / 拥堵 ×0.40 / 严重拥堵 ×0.20，未知或无数据保持校准速度，并逐段重算行驶时间、座舱空调与电池温控，逐段计算能耗后求和得到总能耗、平均电耗与平均时速；温度影响 / 空气密度变化 / 海拔势能 / 风阻（逆/顺风） / 电池温度按逐段顺序分解，正值为额外能耗损失、负值为收益（温度影响：座舱空调温控、驱动效率损失、动能回收效率损失、温度风阻变化与低温内阻增量；空气密度变化：海拔升高、空气密度降低，风阻减小；海拔势能：车重×高差势能，上坡耗电、下坡回收；风阻（逆/顺风）：逆风增阻、顺风减阻；电池温度：低温效率/回收受限与主动预热）；充电中 BMS 主动温控按电池温度逐 SOC 动态加热/制冷，温控耗电计入电网取电与损耗；电池温度按「行驶产热 + 车速相关风冷 + 行驶 BMS 智能温控（低于 ' + VL.tuneVal('bmsHeatFullT') + '°C 启动满功率加热，升至 ' + VL.tuneVal('bmsHeatTargetT') + '°C 停止主动加热；高于 ' + VL.tuneVal('bmsCoolFullT') + '°C 启动满功率制冷，降至 ' + VL.tuneVal('bmsCoolTargetT') + '°C 停止主动制冷；带滞回，电耗计入电池温控项）+ 充电内阻/环境换热 + 充电 BMS 智能温控（低于 ' + VL.tuneVal('chargeHeatFullT') + '°C 启动满功率加热至 ' + VL.tuneVal('chargeHeatTargetT') + '°C 停止、高于 ' + VL.tuneVal('chargeCoolFullT') + '°C 启动满功率制冷至 ' + VL.tuneVal('chargeCoolTargetT') + '°C 停止，温控耗电计入电网与充电损耗）+ 主动预热」逐时动态演化，并联动低温驱动效率、回收功率与最大可用电量；座舱温度按一阶热容模型随行驶时间连续演化（dTc/dt = clamp((Tset−Tc)/τ, 0, rmax)，制热 rmax=2.5°C/min、制冷 2.0°C/min、τ=360s；C_cabin 与 UA 随车型座舱容积/空间缩放），短途只计算实际行驶时间内发生的升温/降温能耗；计算式：温度影响 = E(实际气温) − E(23°C)（座舱空调温控项取 HVAC 功率差；驱动效率损失、动能回收效率损失、温度风阻变化三项按低温 η、低温回收系数与气温→空气密度分别对比基准）；电池预热 = ' + VL.tuneVal('heaterPower').toFixed(1) + ' kW × 加热时长（≤' + Math.round(VL.tuneVal('heaterMaxSec') / 60) + ' 分钟或至 ' + VL.tuneVal('heaterTarget') + '°C），基准能耗 = 按 23°C / 湿度 50% / 海平面 0 m / 无风 / 平路 / 电池 23°C / 不预热（保持当前空调开关状态）逐段计算的能耗，包含空气阻力、滚动阻力、加速惯性/制动回收、驱动损耗、电池内阻损耗、车载电器与 23°C 基准座舱空调负荷；实际全程 = 基准 + 温度影响（座舱空调温控/驱动效率损失/动能回收效率损失/温度风阻变化/低温内阻增量）+ 空气密度变化 + 海拔势能 + 风阻（逆/顺风）+ 电池预热 + 电池温控（行驶 BMS 主动加热/制冷）；沿途天气、海拔、风向风速来自 Open-Meteo，路线优先高德驾车路线、不可用时回退 OSRM 或离线估算（内置城市坐标与当前环境设定）。</div>' +
+        '<div class="trip-notes">说明：充电时长按当前车型的电池容量、化学体系（' + (trip.btype === 'lfp' ? 'LFP' : 'NMC') + '）、车型峰值充电功率（由官方快充时间校准）与锥度曲线、站点最高充电功率、电池温度衰减积分得到（实际功率取「站点最高充电功率」与「车型峰值」的较小值；比亚迪闪充车型采用闪充曲线，1000 kW 兆瓦闪充下 10→97% 约 9 分钟）；v5.81 默认只规划行驶路线、不自动添加充电站；打开「规划沿途充电站」开关后，只在电量降到预留值时找站，在沿途 30 km 真实充电站中按时间优先（沿路/服务区优先，绕行 + 充电总耗时）选择，并为每个充电节点保留最多 6 个备选站；每站按“刚好够到下一站/终点 + 预留电量 + 4% 余量”动态充至所需电量（上限为「充电上限」），不再每站充满到 100%，也不会在高电量时提前停车；若某段到达电量过低还会自动沿该段补充充电站，避免电量归零；搜不到真实站点时提示手动添加，不虚构充电站；选中的充电站作为真实途经点重新请求高德路线，进站 / 出站里程与时间计入行驶时长，充电卡另显示“充电时间 + 充电路程时间”的总停靠用时；备选站的“多 N 分钟”是相较原路线直接通过该路段的额外时间，距起点里程按各站自身投影位置计算；枪数仅在数据源提供时展示，不虚构“6/6”。站点最高充电功率按站名/地址显式 kW、品牌站型（比亚迪闪充 1000、华为液冷 600、理想 5C 520、小鹏 S4 360、特斯拉 250、蔚来 200 等）与超充/快充等级识别；行驶时长以高德 / OSRM 每个 step 的官方 duration 校准（例如北京—乌鲁木齐约 31 小时、2782 km），道路名称推断限速只作为路况比例的相对基准，避免把不含“高速”字样的长隧道 / 互通 / 服务区路段机械压到 80 km/h；高德实时路况可用时按 tmcs 真实里程边界应用畅通 ×1.00 / 缓行 ×0.70 / 拥堵 ×0.40 / 严重拥堵 ×0.20，未知或无数据保持校准速度，并逐段重算行驶时间、座舱空调与电池温控，逐段计算能耗后求和得到总能耗、平均电耗与平均时速；温度影响 / 空气密度变化 / 海拔势能 / 风阻（逆/顺风） / 电池温度按逐段顺序分解，正值为额外能耗损失、负值为收益（温度影响：座舱空调温控、驱动效率损失、动能回收效率损失、温度风阻变化与低温内阻增量；空气密度变化：海拔升高、空气密度降低，风阻减小；海拔势能：车重×高差势能，上坡耗电、下坡回收；风阻（逆/顺风）：逆风增阻、顺风减阻；电池温度：低温效率/回收受限与主动预热）；充电中 BMS 主动温控按电池温度逐 SOC 动态加热/制冷，温控耗电计入电网取电与损耗；电池温度按「行驶产热 + 车速相关风冷 + 行驶 BMS 智能温控（低于 ' + VL.tuneVal('bmsHeatFullT') + '°C 启动满功率加热，升至 ' + VL.tuneVal('bmsHeatTargetT') + '°C 停止主动加热；高于 ' + VL.tuneVal('bmsCoolFullT') + '°C 启动满功率制冷，降至 ' + VL.tuneVal('bmsCoolTargetT') + '°C 停止主动制冷；带滞回，电耗计入电池温控项）+ 充电内阻/环境换热 + 充电 BMS 智能温控（低于 ' + VL.tuneVal('chargeHeatFullT') + '°C 启动满功率加热至 ' + VL.tuneVal('chargeHeatTargetT') + '°C 停止、高于 ' + VL.tuneVal('chargeCoolFullT') + '°C 启动满功率制冷至 ' + VL.tuneVal('chargeCoolTargetT') + '°C 停止，温控耗电计入电网与充电损耗）+ 主动预热」逐时动态演化，并联动低温驱动效率、回收功率与最大可用电量；座舱温度按一阶热容模型随行驶时间连续演化（dTc/dt = clamp((Tset−Tc)/τ, 0, rmax)，制热 rmax=2.5°C/min、制冷 2.0°C/min、τ=360s；C_cabin 与 UA 随车型座舱容积/空间缩放），短途只计算实际行驶时间内发生的升温/降温能耗；计算式：温度影响 = E(实际气温) − E(23°C)（座舱空调温控项取 HVAC 功率差；驱动效率损失、动能回收效率损失、温度风阻变化三项按低温 η、低温回收系数与气温→空气密度分别对比基准）；电池预热 = ' + VL.tuneVal('heaterPower').toFixed(1) + ' kW × 加热时长（≤' + Math.round(VL.tuneVal('heaterMaxSec') / 60) + ' 分钟或至 ' + VL.tuneVal('heaterTarget') + '°C），基准能耗 = 按 23°C / 湿度 50% / 海平面 0 m / 无风 / 平路 / 电池 23°C / 不预热（保持当前空调开关状态）逐段计算的能耗，包含空气阻力、滚动阻力、加速惯性/制动回收、驱动损耗、电池内阻损耗、车载电器与 23°C 基准座舱空调负荷；实际全程 = 基准 + 温度影响（座舱空调温控/驱动效率损失/动能回收效率损失/温度风阻变化/低温内阻增量）+ 空气密度变化 + 海拔势能 + 风阻（逆/顺风）+ 电池预热 + 电池温控（行驶 BMS 主动加热/制冷）；沿途天气、海拔、风向风速来自 Open-Meteo，路线优先高德驾车路线、不可用时回退 OSRM 或离线估算（内置城市坐标与当前环境设定）。</div>' +
       '</div></div>';
     box.innerHTML = html;
     // v5.77：点击充电卡片头部展开/收起充电明细
@@ -10410,9 +10452,11 @@ button, .trip-seg button { touch-action: manipulation; }
       const effP = Math.min(c.power, carPeak), eff = chargeEffFor(effP);
       const cr = VL.chargeTime(nominal, soc, opts.chargeTo, btype, effP, Tb != null ? Tb : 15, eff, taper, carPeak);
       const ct = cr.timeSec;
-      const timeScore = detourSec + ct;
       const inServiceArea = stationInServiceArea(c);
-      const cand = Object.assign({}, c, { id: c.id || ('station-' + scored.length), detourKm: detourKm, detourKWh: detourKWh, chargeSec: ct, timeScore: timeScore, score: timeScore, effP: effP, chargeEff: eff, gridKWh: cr.gridKWh, inServiceArea: inServiceArea, offHighway: !inServiceArea && distKm > 1.2, routeExtraMin: detourSec / 60 });
+      const offHighway = !inServiceArea && distKm > 1.2;
+      // v5.81：司机舒适度——需下高速的站点额外增加 4 分钟不适成本，优先服务区/沿路站
+      const timeScore = detourSec + ct + (offHighway ? 240 : 0);
+      const cand = Object.assign({}, c, { id: c.id || ('station-' + scored.length), detourKm: detourKm, detourKWh: detourKWh, chargeSec: ct, timeScore: timeScore, score: timeScore, effP: effP, chargeEff: eff, gridKWh: cr.gridKWh, inServiceArea: inServiceArea, offHighway: offHighway, routeExtraMin: detourSec / 60 });
       scored.push(cand);
     });
     if (!scored.length) return null;
@@ -10747,7 +10791,8 @@ button, .trip-seg button { touch-action: manipulation; }
         }
       }
       if (!found.length) return null;
-      found.sort((a, b) => (a.best.timeScore - b.best.timeScore) || (a.best.chargeSec - b.best.chargeSec));
+      // v5.81：优先沿路/服务区（绕行时间短），同等绕行取更靠近触发点（更晚、到达电量更低）的站点
+      found.sort((a, b) => ((a.best.routeExtraMin != null ? a.best.routeExtraMin : 99) - (b.best.routeExtraMin != null ? b.best.routeExtraMin : 99)) || (b.stKm - a.stKm));
       const pick = found[0];
       const legIdx = legOfFrac(pick.stKm / Math.max(1, routeKm));
       const legEndIdx = Math.min(legIdx + 1, resolved.length - 1);
@@ -10758,6 +10803,20 @@ button, .trip-seg button { touch-action: manipulation; }
       chosen.nodeKey = 'leg' + legIdx + '-km' + Math.round(chosen.frac * routeKm / 25);
       chosen.supplemented = true;
       return chosen;
+    }
+    // v5.81：相邻 80 km 内的重复/过密站点只保留更优的一个（服务区优先 > 功率高 > 更靠后），
+    // 避免出现“11 km 后又充一次”的冗余停靠；替换也计为新增，以便下一轮按新站重算路线。
+    const autoStopScore = s => (s.inServiceArea ? 100000 : 0) + (+s.power || 0) * 10 + (+s.frac || 0) * 100;
+    function tryAddAutoStop(cand, frac, nodeKey, leg) {
+      if (!cand) return false;
+      cand.leg = leg; cand.frac = frac; cand.nodeKey = nodeKey;
+      const nearIdx = autoStops.findIndex(a => haversine({ lat: a.lat, lon: a.lon }, { lat: cand.lat, lon: cand.lon }) < 80);
+      if (nearIdx >= 0) {
+        const old = autoStops[nearIdx];
+        if (autoStopScore(cand) > autoStopScore(old)) { autoStops[nearIdx] = cand; return true; }
+        return false;
+      }
+      autoStops.push(cand); return true;
     }
     for (let iter = 0; iter < 10; iter++) {
       const ordered = orderedPlaces();
@@ -10781,7 +10840,7 @@ button, .trip-seg button { touch-action: manipulation; }
       };
       finalRouteData = routeData;
       const sp = VL.getSpecs(), st = VL.getState();
-      const sitingOpts = Object.assign({}, opts, { sitingPass: true });
+      const sitingOpts = Object.assign({}, opts, { sitingPass: true, sitingChargeTo: Math.min(opts.chargeTo, 85) });
       const trip = computeTrip(st, sp, sitingOpts);
       if (!opts.planChargers) break; // v5.58：默认仅规划路线与行驶能耗，不搜索 / 插入自动充电站
       const autoAll = trip.stops.filter(s => s.auto && s.frac > 0.01 && s.frac < 0.995);
@@ -10808,27 +10867,18 @@ button, .trip-seg button { touch-action: manipulation; }
             chosen.alternatives = Array.isArray(pinned.alternatives) ? pinned.alternatives : [];
             chosen.pinned = true;
           } else {
-            // v5.59：不要只等到 10% 才找桩。同时评估预留电量点与 20% / 30% 提前充电点，
-            // 用“进站往返 + 充电时长”选择总耗时更短的真实充电站；候选可行性由 SOC 转移判断，不做起点一次剪枝。
-            const decisions = [];
-            const tryDecision = async (pt, soc, timing) => {
-              const c = await chooseStation(pt, soc, opts, sp, autoStop.temp0, trip.avgCons, hint, timing === 'reserve' ? (chargerAltChoice[nodeKey] || null) : null);
-              if (c) { c.triggerSoc = soc; c.chargeTiming = timing; decisions.push(c); }
-            };
-            await tryDecision({ lat: autoStop.lat, lon: autoStop.lon }, autoStop.socFrom, 'reserve');
-            const usableKWh = trip.nominal * VL.tempUsableFactor(trip.btype, autoStop.temp0 || 15);
-            for (const targetSoc of [20, 30]) {
-              if (autoStop.socFrom >= targetSoc - 2) continue;
-              const backKm = Math.max(0, (targetSoc - autoStop.socFrom) / 100 * usableKWh / Math.max(10, trip.avgCons) * 100);
-              const earlyFrac = clamp(autoStop.frac - backKm / Math.max(1, route.distanceKm), 0.002, 0.995);
-              const pos = pointAtKm(route.points, cum, earlyFrac * cum[cum.length - 1]);
-              // 串行评估提前充电点，避免高德 QPS 瞬时超限
-              await tryDecision(pos, targetSoc, 'early-' + targetSoc);
-            }
-            if (decisions.length) {
-              decisions.sort((a, b) => (a.timeScore - b.timeScore) || (a.chargeSec - b.chargeSec));
-              chosen = decisions[0];
-              chosen.evaluatedTimings = decisions.length;
+            // v5.81：只在电量降到预留值（触发点）时才找站，不再提前在 20%/30% 电量找桩，
+            // 避免每段都高电量就停车充电；触发点附近无站时，再向回在可达路段找最近的沿路/服务区站。
+            chosen = await chooseStation({ lat: autoStop.lat, lon: autoStop.lon }, autoStop.socFrom, opts, sp, autoStop.temp0, trip.avgCons, hint, chargerAltChoice[nodeKey] || null);
+            if (chosen) { chosen.triggerSoc = autoStop.socFrom; chosen.chargeTiming = 'reserve'; }
+            else {
+              const legStartKm = bounds.frac[nodeLeg] * route.distanceKm;
+              const triggerKm = autoStop.frac * route.distanceKm;
+              const prevStopKm = autoStops.filter(a => (a.leg || 0) === nodeLeg).reduce((mx, a) => Math.max(mx, (a.frac || 0) * route.distanceKm), legStartKm);
+              const pseudoStart = Math.min(triggerKm - 5, Math.max(legStartKm, prevStopKm + 80));
+              const pseudo = { kmStart: pseudoStart, kmEnd: triggerKm, socStart: Math.min(opts.chargeTo, 85), energy: Math.max(0, triggerKm - pseudoStart) * Math.max(10, trip.avgCons) / 100, distKm: Math.max(1, triggerKm - pseudoStart), tempStart: autoStop.temp0 != null ? autoStop.temp0 : 15 };
+              chosen = await findStationForBadLeg(pseudo, route, cum, bounds, trip, opts, sp, st, resolved, legOfFrac);
+              if (chosen) { chosen.triggerSoc = autoStop.socFrom; chosen.chargeTiming = 'backtrack'; }
             }
           }
           if (seq !== planSeq) return;
@@ -10840,14 +10890,13 @@ button, .trip-seg button { touch-action: manipulation; }
           chosen = await enrichStationDetour(route, chosen, [resolved[nodeLeg], resolved[legEnd]]);
           if (seq !== planSeq) return;
           if (!chosen) continue;
-          if (autoStops.some(a => a.nodeKey === nodeKey || haversine({ lat: a.lat, lon: a.lon }, { lat: chosen.lat, lon: chosen.lon }) < 0.35)) continue;
-          chosen.leg = nodeLeg; chosen.frac = autoStop.frac; chosen.nodeKey = nodeKey;
-          autoStops.push(chosen); added++;
+          if (tryAddAutoStop(chosen, autoStop.frac, nodeKey, nodeLeg)) added++;
         }
       }
-      // v5.80：最终行程兜底校验——任何子行程到达电量过低（含归零）时，沿该段回溯补插真实充电站
-      if (autoStops.length < MAX_AUTO_STOPS) {
-        const finalNow = computeTrip(st, sp, opts);
+      // v5.80：最终行程兜底校验——任何子行程到达电量过低（含归零）时，沿该段回溯补插真实充电站。
+      // v5.81：仅在本轮没有新增站点时执行（否则当前 routeData 尚未包含新站点，检查结果会过期并重复插站）。
+      if (!added && autoStops.length < MAX_AUTO_STOPS) {
+        const finalNow = computeTrip(st, sp, Object.assign({}, opts, { fixedChargeTo: true }));
         const badLegs = ((finalNow && finalNow.subTrips) || []).filter(x => x.distKm > 5 && x.arriveSoc < Math.max(1.5, Math.min(opts.reserveSoc * 0.3, 3)));
         for (const bad of badLegs) {
           if (seq !== planSeq) return;
@@ -10855,8 +10904,8 @@ button, .trip-seg button { touch-action: manipulation; }
           setStatus('正在为电量偏低路段（' + Math.round(bad.kmStart) + '–' + Math.round(bad.kmEnd) + ' km）补充沿途充电站…');
           const extra = await findStationForBadLeg(bad, route, cum, bounds, finalNow, opts, sp, st, resolved, legOfFrac);
           if (seq !== planSeq) return;
-          if (extra && !autoStops.some(a => a.nodeKey === extra.nodeKey || haversine({ lat: a.lat, lon: a.lon }, { lat: extra.lat, lon: extra.lon }) < 0.35)) {
-            autoStops.push(extra); added++;
+          if (extra && tryAddAutoStop(extra, extra.frac, extra.nodeKey, extra.leg)) {
+            added++;
           } else if (!extra) {
             chargerWarnings.push('K' + Math.round(bad.kmStart) + '–' + Math.round(bad.kmEnd) + ' km 路段电量偏低且沿途未找到可用充电站，请手动添加充电站或调整预留电量。');
           }
@@ -10983,18 +11032,18 @@ button, .trip-seg button { touch-action: manipulation; }
     document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (tiModal && tiModal.classList.contains('show')) closeTripInitModal(); else if (tdModal && tdModal.classList.contains('show')) closeTripDetail(); } });
     ['tripStart', 'tripEnd'].forEach(id => { const el = $('#' + id); if (el) { attachAuto(el); el.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) requestStartPlan(); }); el.addEventListener('input', markRouteStale); } });
     ['tripSocStart', 'tripSocReserve', 'tripSocCharge'].forEach(id => { const el = $('#' + id); if (el) el.addEventListener('change', () => { if (VL.folds && VL.getState) { try { window.__evlabUpdateFolds && window.__evlabUpdateFolds(); } catch (e) {} } if (routeData) updateTripResults(); }); });
+    // v5.81：删除「规划沿途充电站」按钮，改为开关
     const syncChargerPlanUI = () => {
-      const btn = $('#tripPlanChargers');
-      // v5.80：默认显示「规划沿途充电站」，开启后显示「取消」，点击可取消规划并恢复原文案
-      if (btn) {
-        btn.setAttribute('aria-pressed', chargerPlanEnabled ? 'true' : 'false');
-        btn.textContent = chargerPlanEnabled ? '取消' : '规划沿途充电站';
-        btn.title = chargerPlanEnabled ? '点击取消沿途充电站规划' : '按时间优先规划沿途充电站';
+      const sw = $('#tripChargerSwitch');
+      if (sw) {
+        sw.classList.toggle('on', chargerPlanEnabled);
+        sw.setAttribute('aria-checked', chargerPlanEnabled ? 'true' : 'false');
+        sw.title = chargerPlanEnabled ? '已开启：按时间优先规划沿途充电站' : '开启后自动规划沿途充电站';
       }
       if (VL.folds && VL.getState) { try { window.__evlabUpdateFolds && window.__evlabUpdateFolds(); } catch (e) {} }
     };
-    const planChargerBtn = $('#tripPlanChargers');
-    if (planChargerBtn) planChargerBtn.addEventListener('click', () => { chargerPlanEnabled = !chargerPlanEnabled; syncChargerPlanUI(); plan(); });
+    const chargerSwitch = $('#tripChargerSwitch');
+    if (chargerSwitch) chargerSwitch.addEventListener('click', () => { chargerPlanEnabled = !chargerPlanEnabled; syncChargerPlanUI(); plan(); });
     syncChargerPlanUI();
     // v5.79：速度策略分段控件；v5.80 点击仅切换策略，不触发规划
     const syncStrategyUI = () => {
