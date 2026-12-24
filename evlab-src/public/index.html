@@ -2249,6 +2249,16 @@ button, .trip-seg button { touch-action: manipulation; }
   .rail-fab{width:40px;height:40px}
   .rail-fab i{width:14px}
 }
+/* v5.85：自动充电站行不超出左栏；顶部工具条与磁吸条始终固定在顶部；避免 body overflow 导致部分手机浏览器 fixed 失效 */
+html{overflow-x:clip}
+body{overflow-x:clip}
+#tripAutoStops{min-width:0;grid-template-columns:minmax(0,1fr)}
+#tripAutoStops .trip-way-row{box-sizing:border-box;width:100%;max-width:100%;min-width:0}
+#tripAutoStops .trip-way-row.auto{padding:6px 8px}
+#tripAutoStops .tw-auto-name{flex:1 1 auto;min-width:0}
+#tripAutoStops .tw-auto-kw{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.dock{position:fixed;top:0;bottom:auto;transform:none}
+.lib-dock{position:fixed;top:var(--topdock-h);transform:none!important}
 </style>
 <script src="/assets/cms-runtime.js" defer></script>
 
@@ -8531,6 +8541,8 @@ button, .trip-seg button { touch-action: manipulation; }
   let lastTrip = null, plannedStops = [], overpassDown = false;
   // v5.58：默认不自动规划充电站；用户显式开启后才搜索沿途站点。chargerAltChoice 按节点记忆备选站。
   let chargerPlanEnabled = false, chargerAltChoice = {}, chargerSelection = {};
+  // v5.85：被判定为会导致不可达长段的站点名称，本次规划内不再选入
+  let bannedStationNames = new Set();
   // v5.80：仅保留时间优先；地图高亮与自动站展开状态
   let mapHighlightPlace = null, autoStopsExpanded = false;
   // v5.79：速度策略 standard=现有高德时长校准；eco=畅通段按限速100%；fast=畅通段按限速110%
@@ -10674,6 +10686,7 @@ button, .trip-seg button { touch-action: manipulation; }
     const st = VL.getState();
     let cands = [];
     try { cands = await findStations(pt.lat, pt.lon, 30); } catch (e) { cands = []; }
+    if (bannedStationNames.size) cands = (cands || []).filter(c => !bannedStationNames.has(c.name));
     if (!cands.length) return null; // v5.59：搜不到真实充电站时不再虚构“服务区超充站”
     return pickStation(cands, soc, opts, specs, st, Tb, avgCons, preferId);
   }
@@ -10884,6 +10897,7 @@ button, .trip-seg button { touch-action: manipulation; }
     // v5.80：规划期间把「开始规划」按钮文字替换为当前状态提示（不隐藏按钮），结束后恢复「开始规划」
     planBusy = true;
     if (planBtn) { planBtn.disabled = true; setPlanBtnLabel('规划中…', true); }
+    bannedStationNames = new Set();
     // v5.83：记录点击开始规划时的速度策略与沿途充电站开关；规划期间若被切换，结束后恢复为点击前的状态
     const prePlanStrategy = speedStrategy, prePlanCharger = chargerPlanEnabled;
     planSpeedStrategy = prePlanStrategy;
@@ -10920,6 +10934,8 @@ button, .trip-seg button { touch-action: manipulation; }
     let chargerWarnings = [];
     plannedStops = []; overpassDown = false;
     let finalRouteData = null, sitingNeeded = false, curRouteKm = 1;
+    // v5.85：记录已尝试过的“用更靠后的近站替换前一站”合并，避免来回震荡
+    const mergeTried = new Set();
     // 原始地点（起点 / 用户途经点 / 终点）沿当前路线的位置索引与 frac，用于把自动充电站放回所属路段
     const placeBounds = (route, cum) => {
       const pts = route.points || [], total = cum[cum.length - 1] || 1, n = resolved.length;
@@ -10980,20 +10996,24 @@ button, .trip-seg button { touch-action: manipulation; }
         const pos = pointAtKm(route.points, cum, kmToCum(km));
         const socAt = clamp(startSoc - (km - legStart) * consPerKm / usableKWh * 100, 3, 100);
         if (socAt < 3) continue;
-        let cands = [];
-        try { cands = await findStations(pos.lat, pos.lon, 30); } catch (e) { cands = []; }
-        if (!cands.length) { try { cands = await findStations(pos.lat, pos.lon, 50); } catch (e) { cands = []; } }
-        if (!cands.length) continue;
-        const feasible = [];
-        for (const c0 of cands) {
-          if (!isFinite(+c0.lat) || !isFinite(+c0.lon)) continue;
-          const proj = projectPointOnRoute(route.points, cum, +c0.lat, +c0.lon);
-          const stKm = proj.km / totalCum * routeKm;
-          if (stKm <= legStart + 3 || stKm >= legEnd - 2) continue;
-          const needSoc = (stKm - legStart) * consPerKm / usableKWh * 100;
-          if (needSoc > startSoc - 3) continue; // 从段起点必须能开到（最低留 3% 余量）
-          if (proj.distanceKm > 30) continue;
-          feasible.push({ c0, proj, stKm });
+        // v5.85：30 km 内没有可行站时再扩到 50 km 找（避免绕行路线上明明有站却因 30 km 半径限制找不到）
+        let feasible = [];
+        for (const radius of [30, 50]) {
+          let cands = [];
+          try { cands = await findStations(pos.lat, pos.lon, radius); } catch (e) { cands = []; }
+          if (!cands.length) continue;
+          for (const c0 of cands) {
+            if (!isFinite(+c0.lat) || !isFinite(+c0.lon)) continue;
+            if (bannedStationNames.has(c0.name)) continue;
+            const proj = projectPointOnRoute(route.points, cum, +c0.lat, +c0.lon);
+            const stKm = proj.km / totalCum * routeKm;
+            if (stKm <= legStart + 3 || stKm >= legEnd - 2) continue;
+            const needSoc = (stKm - legStart) * consPerKm / usableKWh * 100;
+            if (needSoc > startSoc - 3) continue; // 从段起点必须能开到（最低留 3% 余量）
+            if (proj.distanceKm > radius) continue;
+            feasible.push({ c0, proj, stKm });
+          }
+          if (feasible.length) break;
         }
         if (!feasible.length) continue;
         // v5.83：按“离触发点最近”预选（先向前 3% 可达，再时间回溯），绕行仅作次要比较；备选列表仍按总耗时排序
@@ -11049,6 +11069,18 @@ button, .trip-seg button { touch-action: manipulation; }
       const cum = buildCum(route.points);
       curRouteKm = route.distanceKm || cum[cum.length - 1] || 1;
       const bounds = placeBounds(route, cum);
+      // v5.85：每轮按最新路线重新投影已有自动站的位置（frac），保证去重/合并/电量判断使用当前沿路里程
+      {
+        const rp0 = route.points || [], total0 = cum[cum.length - 1] || 1;
+        autoStops.forEach(s => {
+          const leg = clamp(s.leg || 0, 0, resolved.length - 2); s.leg = leg;
+          let bi = bounds.idx[leg], bd = Infinity;
+          for (let i = bounds.idx[leg]; i <= bounds.idx[leg + 1]; i++) {
+            const d = haversine(rp0[i], s); if (d < bd) { bd = d; bi = i; }
+          }
+          s.frac = cum[bi] / total0;
+        });
+      }
       routeData = {
         points: route.points, cum: cum, totalKm: cum[cum.length - 1], distanceKm: route.distanceKm, durationSec: route.durationSec,
         names: pNames, waypointTypes: types, waypointPowers: powers, places: places, env: env,
@@ -11172,6 +11204,39 @@ button, .trip-seg button { touch-action: manipulation; }
           setStatus('正在为电量偏低路段（' + Math.round(bad.kmStart) + '–' + Math.round(bad.kmEnd) + ' km）补充沿途充电站…');
           const extra = await findStationForBadLeg(bad, route, cum, bounds, finalNow, opts, sp, st, resolved, legOfFrac);
           if (seq !== planSeq) return;
+          // v5.85：若找到的站离已有站过近（会形成充满后仅跑几十公里就 90%+ 再充），先评估能否用更靠后的它替换前一站且前一段仍可到达；
+          // 只有在前一段仍能留够电量时才替换，避免把必需站删掉导致后续长段跑空。
+          let merged = false;
+          if (extra) {
+            let nearIdx = -1, nearD = Infinity;
+            autoStops.forEach((a, ai) => {
+              const dGeo = haversine({ lat: a.lat, lon: a.lon }, { lat: extra.lat, lon: extra.lon });
+              const dAlong = Math.abs((a.frac || 0) - (extra.frac || 0)) * curRouteKm;
+              if (dGeo < 80 && dAlong < 80) { const d = dAlong + dGeo; if (d < nearD) { nearD = d; nearIdx = ai; } }
+            });
+            if (nearIdx >= 0 && (extra.frac || 0) > (autoStops[nearIdx].frac || 0) + 0.001) {
+              const old = autoStops[nearIdx];
+              const subs = (finalNow && finalNow.subTrips) || [];
+              let oldSub = null;
+              subs.forEach(x => { if (x.plannedCharger && x.charge && haversine({ lat: x.charge.lat, lon: x.charge.lon }, { lat: old.lat, lon: old.lon }) < 2) oldSub = x; });
+              const oi = oldSub ? subs.indexOf(oldSub) : -1;
+              const prevSub = oi > 0 ? subs[oi - 1] : null;
+              const tempRef = extra.temp0 != null ? extra.temp0 : 15;
+              const usable = finalNow.nominal * VL.tempUsableFactor(finalNow.btype, tempRef);
+              const consPerKm = Math.max(0.1, (finalNow.avgCons || 15) / 100);
+              if (prevSub) {
+                const gapKm = Math.abs((extra.frac || 0) - (old.frac || 0)) * curRouteKm;
+                const skipArrive = prevSub.socStart - (prevSub.energy + gapKm * consPerKm) / Math.max(1, usable) * 100;
+                const key = (old.name || '') + '|' + (extra.name || '');
+                if (skipArrive >= Math.max(4, (opts.reserveSoc || 10) * 0.4) && !mergeTried.has(key)) {
+                  mergeTried.add(key);
+                  autoStops[nearIdx] = extra;
+                  merged = true; added++;
+                }
+              }
+            }
+          }
+          if (merged) continue;
           if (extra && tryAddAutoStop(extra, extra.frac, extra.nodeKey, extra.leg)) {
             added++;
           } else if (extra) {
@@ -11185,6 +11250,25 @@ button, .trip-seg button { touch-action: manipulation; }
           } else if (!extra) {
             chargerWarnings.push('K' + Math.round(bad.kmStart) + '–' + Math.round(bad.kmEnd) + ' km 路段电量偏低且沿途未找到可用充电站，请手动添加充电站或调整预留电量。');
           }
+        }
+        // v5.85：若低电量路段仍无法补站（例如某个充电站导致后续长段无站可达），移除该段起点处的自动站并在本次规划内禁用，重新规划
+        if (!added) {
+          for (const bad of badLegs) {
+            if (bad.arriveSoc >= 3) continue;
+            let si = -1, sd = 6;
+            autoStops.forEach((a, ai) => {
+              const d = Math.abs((a.frac || 0) * curRouteKm - bad.kmStart);
+              if (d < sd) { sd = d; si = ai; }
+            });
+            if (si >= 0 && sd <= 5) {
+              const old = autoStops[si];
+              bannedStationNames.add(old.name);
+              autoStops.splice(si, 1);
+              added++;
+              break;
+            }
+          }
+          if (added) continue;
         }
       }
       if (!added) break;
