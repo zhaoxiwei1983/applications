@@ -2901,7 +2901,7 @@ body{overflow-x:clip}
       <button type="button" class="charger-cancel" id="chargerCancel">取消</button>
       <button type="button" class="charger-confirm" id="chargerConfirm">确认</button>
     </div>
-    <div class="charger-foot" id="chargerFoot">仅显示可识别品牌充电站；功率优先取站名标注 kW，其次按品牌桩型估算（慢充按 7kW，普通快充按 120kW），可在已添加充电站列表手动修正。勾选站点后点击「确认」才会加入行程并重算后续到达电量；取消则不改动。「多X分钟」为相对原路线的进站往返绕行估算；确认后充电站作为途经点重新规划，绕行里程与时间已计入前后两个子行程，不重复计入充电时长。实时快慢充桩数、空桩与“30 分钟内有人充电”需充电运营商接口，高德/百度/腾讯 POI 暂不提供；价格仅在数据源返回时显示。三家地图 Key 配额用尽时自动切换 OpenStreetMap 兜底（© OpenStreetMap contributors）。</div>
+    <div class="charger-foot" id="chargerFoot">已识别品牌显示品牌标签，未识别品牌归入「其他」；功率优先取站名标注 kW，其次按品牌桩型估算（慢充按 7kW，普通快充按 120kW），可在已添加充电站列表手动修正。勾选站点后点击「确认」才会加入行程并重算后续到达电量；取消则不改动。「多X分钟」为相对原路线的进站往返绕行估算；确认后充电站作为途经点重新规划，绕行里程与时间已计入前后两个子行程，不重复计入充电时长。实时快慢充桩数、空桩与“30 分钟内有人充电”需充电运营商接口，高德/百度/腾讯 POI 暂不提供；价格仅在数据源返回时显示。三家地图 Key 配额用尽时自动切换 OpenStreetMap 兜底（© OpenStreetMap contributors）。</div>
   </div>
 </div>
 
@@ -10618,8 +10618,6 @@ body{overflow-x:clip}
     (list || []).forEach(c0 => {
       if (!c0 || !isFinite(+c0.lat) || !isFinite(+c0.lon)) return;
       const meta = stationMeta(c0);
-      // v5.97：过滤掉无法识别品牌的非品牌充电站
-      if (!meta.chargerBrand) return;
       const id = String(c0.id || (meta.name + '|' + (+c0.lat).toFixed(3) + ',' + (+c0.lon).toFixed(3)));
       if (map.has(id)) return;
       const proj = projectPointOnRoute(rd.points, rd.cum, +c0.lat, +c0.lon);
@@ -10733,8 +10731,8 @@ body{overflow-x:clip}
       if (filterBox) filterBox.innerHTML = '';
       const quota = alongQuotaDown();
       const msg = quota
-        ? '充电站数据源今日配额已用尽（高德 / 百度 / 腾讯），OpenStreetMap 兜底源也暂未找到品牌站点；预计 00:00 后自动恢复，可稍后点击「重新搜索」。'
-        : '沿途暂未找到品牌充电站，请调整路线或稍后重试。';
+        ? '充电站数据源今日配额已用尽（高德 / 百度 / 腾讯），OpenStreetMap 兜底源也暂未找到站点；预计 00:00 后自动恢复，可稍后点击「重新搜索」。'
+        : '沿途暂未找到充电站，请调整路线或稍后重试。';
       list.innerHTML = '<div class="charger-empty">' + msg + '<button type="button" class="charger-retry" id="chargerRetry">重新搜索</button></div>';
       const rb = $('#chargerRetry'); if (rb) rb.addEventListener('click', () => { reloadAlongStations(true); });
       if (confirmBtn) confirmBtn.disabled = true;
@@ -10802,6 +10800,7 @@ body{overflow-x:clip}
       const slow = s.powerBasis === 'slow' || (+s.power || 120) <= 7;
       tags.push('<span class="charger-tag ' + (slow ? 'slow' : 'ok') + '" title="按站名 kW 标注 / 品牌桩型估算">' + Math.round(s.power || 120) + 'kW' + (slow ? ' 慢充' : '') + '</span>');
       if (s.chargerBrand) tags.push('<span class="charger-tag brand">' + escHtml(s.chargerBrand) + '</span>');
+      else tags.push('<span class="charger-tag brand">其他</span>');
       if (s.fastTotal != null || s.fastFree != null) tags.push('<span class="charger-tag fast">快空 ' + (s.fastFree != null ? s.fastFree : '—') + '/' + (s.fastTotal != null ? s.fastTotal : '—') + '</span>');
       if (s.slowTotal != null) tags.push('<span class="charger-tag">慢 ' + (s.slowFree != null ? s.slowFree : '—') + '/' + s.slowTotal + '</span>');
       if (s.lastUsedMin != null) tags.push('<span class="charger-tag ok">' + (s.lastUsedMin <= 0 ? '刚刚有人充电' : s.lastUsedMin + '分钟内有人充电') + '</span>');
