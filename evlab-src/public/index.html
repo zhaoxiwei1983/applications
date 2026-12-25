@@ -2270,6 +2270,9 @@ body{overflow-x:clip}
 .charger-card{width:min(580px,100%);max-width:100%;min-width:0;max-height:min(86vh,840px);padding:0;overflow:hidden;display:flex;flex-direction:column;box-sizing:border-box}
 .charger-head{padding:15px 16px 0;border-bottom:1px solid var(--line);flex:0 0 auto;min-width:0}
 .charger-head .modal-title{font-size:19px}
+.charger-head-btns{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.charger-refresh{height:28px;padding:0 10px;border-radius:14px;border:1px solid rgba(20,26,23,.16);background:#fff;color:#2a302a;font-size:11px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.charger-refresh:disabled{opacity:.45;cursor:not-allowed}
 .charger-sum{font-size:11px;color:var(--muted);line-height:1.55;margin-top:5px;overflow-wrap:anywhere}
 .charger-sum .pending{color:#b25a18;font-weight:700}
 .charger-body{overflow-y:auto;overflow-x:hidden;padding:10px 12px 14px;display:flex;flex-direction:column;gap:8px;flex:1 1 auto;min-width:0;width:100%;-webkit-overflow-scrolling:touch}
@@ -2306,6 +2309,7 @@ body{overflow-x:clip}
 .charger-add:disabled{opacity:.45;cursor:not-allowed}
 .charger-foot{padding:9px 16px 12px;border-top:1px solid var(--line);font-size:10.5px;color:var(--muted);line-height:1.6;flex:0 0 auto}
 .charger-empty,.charger-loading{padding:34px 16px;text-align:center;color:var(--muted);font-size:12px;line-height:1.7}
+.charger-retry{display:inline-block;margin-top:12px;height:32px;padding:0 16px;border-radius:16px;border:1.5px solid #141a17;background:transparent;color:#141a17;font-size:12px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent}
 @media (max-width:820px){
   .trip-plan-row{gap:6px}
   .trip-plan-row #tripPlanBtn{flex:1 1 auto;width:auto;min-width:0}
@@ -2885,7 +2889,7 @@ body{overflow-x:clip}
     <div class="charger-head">
       <div class="modal-head">
         <div><div class="modal-title">沿途充电站</div><div class="charger-sum" id="chargerSum">选择沿途充电站并添加</div></div>
-        <button class="modal-close" id="chargerClose" aria-label="关闭">×</button>
+        <div class="charger-head-btns"><button type="button" class="charger-refresh" id="chargerRefresh" title="重新搜索沿途充电站">刷新</button><button class="modal-close" id="chargerClose" aria-label="关闭">×</button></div>
       </div>
       <div class="charger-filters" id="chargerFilters"></div>
     </div>
@@ -8624,7 +8628,26 @@ body{overflow-x:clip}
   let chargerBrandFilter = new Set(), chargerDraft = null;
   // v5.92：无充电站基准路线的累计能耗曲线（按距起点里程），用于列表显示到达电量；添加充电站后仅按“满电+区间能耗”重算后续站点
   let chargerBaseE = null;
-  let alongProvider = '';
+  let alongProvider = '', alongSources = {}, alongFromCache = false, alongCacheFallback = false;
+  // v5.98：沿途站点本地缓存（2 小时内直接复用；数据源配额用尽/失败时回退显示上次结果）
+  const ALONG_CACHE_PREFIX = 'evlab_along_cache_v1:';
+  function alongCacheKey() { return ALONG_CACHE_PREFIX + chargerRouteKey(); }
+  function alongCacheRead(maxAgeMs) {
+    try {
+      const raw = localStorage.getItem(alongCacheKey());
+      if (!raw) return null;
+      const j = JSON.parse(raw);
+      if (!j || !Array.isArray(j.items) || !j.items.length) return null;
+      if (maxAgeMs && Date.now() - (+j.t || 0) > maxAgeMs) return null;
+      return j;
+    } catch (e) { return null; }
+  }
+  function alongCacheWrite(items, provider) {
+    try {
+      const slim = items.slice(0, 200).map(s => ({ id: s.id, name: s.name, lat: s.lat, lon: s.lon, power: s.power, powerBasis: s.powerBasis, chargerBrand: s.chargerBrand, kmFromStart: s.kmFromStart, offRouteKm: s.offRouteKm, inServiceArea: s.inServiceArea, offHighway: s.offHighway, brand: s.brand, address: s.address, cost: s.cost }));
+      localStorage.setItem(alongCacheKey(), JSON.stringify({ t: Date.now(), provider: provider || '', items: slim }));
+    } catch (e) { /* ignore */ }
+  }
   // v5.85：被判定为会导致不可达长段的站点名称，本次规划内不再选入
   let bannedStationNames = new Set();
   // v5.80：仅保留时间优先；地图高亮与自动站展开状态
@@ -10552,8 +10575,13 @@ body{overflow-x:clip}
     const t = sub.distKm > 0.01 ? clamp((km - sub.kmStart) / sub.distKm, 0, 1) : 0;
     return { soc: clamp(sub.socStart + (sub.arriveSoc - sub.socStart) * t, 0, 100), sinceLast: prev ? Math.max(0, km - (+prev.kmFromStart || 0)) : null, prev: prev };
   }
-  async function loadAlongStations() {
+  async function loadAlongStations(force) {
     const rd = routeData; if (!rd || !rd.points || !rd.points.length) return [];
+    alongSources = {}; alongFromCache = false; alongCacheFallback = false;
+    if (!force) {
+      const fresh = alongCacheRead(2 * 60 * 60 * 1000);
+      if (fresh) { alongFromCache = true; alongProvider = fresh.provider || ''; return fresh.items; }
+    }
     const totalCum = rd.cum[rd.cum.length - 1] || 1, routeKm = rd.distanceKm || totalCum;
     // v5.93：参考高德沿途搜索——沿路线密集布点 + 覆盖 25~50 km 半径 + 城市段翻页，避免只取最近 25 个导致大段漏站
     const spacing = clamp(routeKm / 32, 20, 80); // 最短 20 km 一点，最长 80 km 一点
@@ -10571,7 +10599,8 @@ body{overflow-x:clip}
       const res = await fetchJSON('/api/chargers/along?points=' + encodeURIComponent(pts.join(';')) + '&radius=' + (radiusKm * 1000) + '&pages=' + pages, 30000);
       list = res && Array.isArray(res.items) ? res.items : [];
       alongProvider = res && res.provider ? String(res.provider) : '';
-    } catch (e) { list = []; alongProvider = ''; }
+      alongSources = res && res.sources && typeof res.sources === 'object' ? res.sources : {};
+    } catch (e) { list = []; alongProvider = ''; alongSources = {}; }
     const map = new Map();
     (list || []).forEach(c0 => {
       if (!c0 || !isFinite(+c0.lat) || !isFinite(+c0.lon)) return;
@@ -10594,20 +10623,27 @@ body{overflow-x:clip}
       if (!dup) out.push(s);
     });
     // v5.93：不直接截断前 N 个（否则会被起点密集城市占满、后半程没站）；按里程分桶，每桶均匀保留最多 4 个，保证全程都有覆盖
-    if (out.length <= 160) return out;
-    const bucketKm = Math.max(20, routeKm / 100);
-    const buckets = new Map();
-    out.forEach(s => { const bi = Math.floor(s.kmFromStart / bucketKm); const arr = buckets.get(bi) || []; arr.push(s); buckets.set(bi, arr); });
-    const kept = [];
-    Array.from(buckets.keys()).sort((a, b) => a - b).forEach(bi => {
-      const arr = buckets.get(bi).sort((a, b) => a.kmFromStart - b.kmFromStart);
-      if (arr.length <= 4) { kept.push.apply(kept, arr); return; }
-      const n = arr.length, idxs = [0, Math.floor((n - 1) / 3), Math.floor(2 * (n - 1) / 3), n - 1];
-      const used = new Set();
-      idxs.forEach(i => { if (!used.has(i)) { used.add(i); kept.push(arr[i]); } });
-    });
-    kept.sort((a, b) => a.kmFromStart - b.kmFromStart);
-    return kept.slice(0, 400);
+    let result = out;
+    if (out.length > 160) {
+      const bucketKm = Math.max(20, routeKm / 100);
+      const buckets = new Map();
+      out.forEach(s => { const bi = Math.floor(s.kmFromStart / bucketKm); const arr = buckets.get(bi) || []; arr.push(s); buckets.set(bi, arr); });
+      const kept = [];
+      Array.from(buckets.keys()).sort((a, b) => a - b).forEach(bi => {
+        const arr = buckets.get(bi).sort((a, b) => a.kmFromStart - b.kmFromStart);
+        if (arr.length <= 4) { kept.push.apply(kept, arr); return; }
+        const n = arr.length, idxs = [0, Math.floor((n - 1) / 3), Math.floor(2 * (n - 1) / 3), n - 1];
+        const used = new Set();
+        idxs.forEach(i => { if (!used.has(i)) { used.add(i); kept.push(arr[i]); } });
+      });
+      kept.sort((a, b) => a.kmFromStart - b.kmFromStart);
+      result = kept.slice(0, 400);
+    }
+    if (result.length) { alongCacheWrite(result, alongProvider); return result; }
+    // v5.98：数据源无结果（多为当日配额用尽）时回退本地缓存，避免直接显示“没有充电站”
+    const cached = alongCacheRead();
+    if (cached) { alongFromCache = true; alongCacheFallback = true; alongProvider = cached.provider || ''; return cached.items; }
+    return result;
   }
   function chargerModalOpenNow() { const m = $('#chargerModal'); return !!(m && m.classList.contains('show')); }
   function closeChargerModal() {
@@ -10626,10 +10662,24 @@ body{overflow-x:clip}
     return d.some(x => !chargerStops.some(c => sameCharger(c, x)));
   }
   function alongProviderLabel() {
+    if (alongCacheFallback) return '（数据源暂不可用，显示上次缓存）';
+    if (alongFromCache) return '（缓存结果）';
     if (alongProvider === 'baidu') return '（备用源：百度地图）';
     if (alongProvider === 'tencent') return '（备用源：腾讯地图）';
     if (alongProvider === 'baidu+tencent') return '（备用源：百度 + 腾讯地图）';
     return '';
+  }
+  function alongQuotaDown() {
+    const enabled = ['amap', 'baidu', 'tencent'].filter(k => alongSources[k] && alongSources[k] !== 'off');
+    return enabled.length > 0 && enabled.every(k => alongSources[k] === 'quota' || alongSources[k] === 'cooldown');
+  }
+  async function reloadAlongStations(force) {
+    if (!routeData) return;
+    alongStationsLoading = true; alongStations = []; alongFromCache = false; alongCacheFallback = false; renderChargerModal();
+    try { alongStations = await loadAlongStations(!!force); } catch (e) { alongStations = []; }
+    alongStationsLoading = false;
+    if (!alongStations.length) alongStationsKey = '';
+    if (chargerModalOpenNow()) renderChargerModal();
   }
   function renderChargerModal(keepScroll) {
     const list = $('#chargerList'), sum = $('#chargerSum'), filterBox = $('#chargerFilters'), confirmBtn = $('#chargerConfirm');
@@ -10656,7 +10706,12 @@ body{overflow-x:clip}
     }
     if (!alongStations.length) {
       if (filterBox) filterBox.innerHTML = '';
-      list.innerHTML = '<div class="charger-empty">沿途暂未找到品牌充电站，请调整路线或稍后重试。</div>';
+      const quota = alongQuotaDown();
+      const msg = quota
+        ? '充电站数据源今日配额已用尽（高德 / 百度 / 腾讯），预计 00:00 后自动恢复；可稍后点击「重新搜索」。'
+        : '沿途暂未找到品牌充电站，请调整路线或稍后重试。';
+      list.innerHTML = '<div class="charger-empty">' + msg + '<button type="button" class="charger-retry" id="chargerRetry">重新搜索</button></div>';
+      const rb = $('#chargerRetry'); if (rb) rb.addEventListener('click', () => { reloadAlongStations(true); });
       if (confirmBtn) confirmBtn.disabled = true;
       return;
     }
@@ -10742,10 +10797,8 @@ body{overflow-x:clip}
     if (alongStationsKey !== key) {
       // 首次打开列表时（尚未添加充电站）记录无充电基准能耗曲线，后续添加站点时以此按里程重算到达电量
       if (!chargerStops.length || !chargerBaseE) captureChargerBase();
-      alongStationsKey = key; alongStations = []; alongStationsLoading = true; renderChargerModal();
-      try { alongStations = await loadAlongStations(); } catch (e) { alongStations = []; }
-      alongStationsLoading = false;
-      if (!alongStations.length) alongStationsKey = '';
+      alongStationsKey = key;
+      await reloadAlongStations(false);
       if (!chargerModalOpenNow()) return;
     }
     renderChargerModal();
@@ -10795,6 +10848,7 @@ body{overflow-x:clip}
   function markRouteStale() {
     routeFresh = false;
     alongStationsKey = ''; alongStations = []; chargerBaseE = null;
+    alongSources = {}; alongFromCache = false; alongCacheFallback = false;
     chargerDraft = null; chargerBrandFilter = new Set();
     setChargerBtnState();
     const e0 = ($('#tripEnd') && $('#tripEnd').value || '').trim();
@@ -12046,6 +12100,8 @@ body{overflow-x:clip}
     const chargerConfirmBtn = $('#chargerConfirm'), chargerCancelBtn = $('#chargerCancel');
     if (chargerConfirmBtn) chargerConfirmBtn.onclick = () => confirmChargerDraft();
     if (chargerCancelBtn) chargerCancelBtn.onclick = () => closeChargerModal();
+    const chargerRefreshBtn = $('#chargerRefresh');
+    if (chargerRefreshBtn) chargerRefreshBtn.onclick = () => { if (!alongStationsLoading) reloadAlongStations(true); };
     setChargerBtnState();
     // v5.79：速度策略分段控件；v5.80 点击仅切换策略，不触发规划
     syncStrategyUI = () => {

@@ -12,8 +12,8 @@ const HOST = process.env.HOST || '0.0.0.0';
 const AMAP_KEY = process.env.AMAP_KEY || '';
 const BAIDU_KEY = process.env.BAIDU_KEY || '';
 const TENCENT_KEY = process.env.TENCENT_KEY || '';
-const VERSION = '5.97.0';
-const USER_AGENT = 'EVLAB-Server/5.97';
+const VERSION = '5.98.0';
+const USER_AGENT = 'EVLAB-Server/5.98';
 
 const KV = {
   params: 'https://mantledb.sh/v2/evlab-params-7k3m9x/params',
@@ -154,8 +154,14 @@ async function route(coords) {
 
 // ---------- 充电站搜索（单点 + 沿途批量） ----------
 const chargerCache = new Map();
-function chargerCacheGet(key) { const c = chargerCache.get(key); if (c && Date.now() - c.t < 10 * 60 * 1000) return c.items; return null; }
-function chargerCacheSet(key, items) { if (chargerCache.size > 800) chargerCache.clear(); chargerCache.set(key, { t: Date.now(), items: items }); }
+function chargerCacheGet(key) { const c = chargerCache.get(key); if (c && Date.now() - c.t < 60 * 60 * 1000) return c.items; return null; }
+function chargerCacheSet(key, items) { if (chargerCache.size > 2000) chargerCache.clear(); chargerCache.set(key, { t: Date.now(), items: items }); }
+// v5.98：向客户端返回各数据源状态（ok / cooldown / quota / off），便于区分“配额用尽”与“确实没有站”
+function chargerSourceStatus() {
+  const now = Date.now();
+  const st = (key, until) => !key ? 'off' : (until > now ? (until - now > 60000 ? 'quota' : 'cooldown') : 'ok');
+  return { amap: st(AMAP_KEY, amapBlockedUntil), baidu: st(BAIDU_KEY, baiduBlockedUntil), tencent: st(TENCENT_KEY, tencentBlockedUntil) };
+}
 function amapPoiToItem(p) {
   const ll = parseLonLat(p && p.location); if (!ll) return null;
   const distM = Math.max(0, +p.distance || 0); const be = p.biz_ext || {};
@@ -397,7 +403,8 @@ async function chargersAlong(points, radius, pages) {
   for (let i = 0; i < Math.min(4, points.length); i++) workers.push(worker());
   await Promise.all(workers);
   const provider = usedTencent ? (usedBaidu ? 'baidu+tencent' : 'tencent') : (usedBaidu ? 'baidu' : 'amap');
-  return { items: Array.from(map.values()), provider };
+  const items = Array.from(map.values());
+  return { items, provider: items.length ? provider : 'none', sources: chargerSourceStatus() };
 }
 
 async function ipLocate(req) {
@@ -456,7 +463,7 @@ const server = http.createServer(async (req, res) => {
     if (pathname === '/api/chargers/along') {
       const pts = parseCoords(u.searchParams.get('points') || '');
       const out = await chargersAlong(pts, u.searchParams.get('radius'), u.searchParams.get('pages'));
-      return sendJson(res, 200, { items: out.items, count: out.items.length, provider: out.provider });
+      return sendJson(res, 200, { items: out.items, count: out.items.length, provider: out.provider, sources: out.sources });
     }
     if (pathname === '/api/ip-locate') { const r = await ipLocate(req); return r ? sendJson(res, 200, r) : sendJson(res, 502, { error: 'ip locate unavailable' }); }
     if (pathname === '/api/params') return kvProxy(req, res, KV.params);
