@@ -9269,8 +9269,8 @@ body{overflow-x:clip}
     // v5.34：行程规划空调默认开启；座舱温度按始发地温度分冬季 26°C / 夏季 24°C
     const originTemp = (data.env.samples && data.env.samples[0] && isFinite(data.env.samples[0].temp)) ? data.env.samples[0].temp : segs[0].temp;
     const tripHvacOn = true;
-    // v5.64：行程规划默认开启座舱温控，但目标温度沿用页面设定（默认 22°C）；旧逻辑冬季强制 26°C，会把短途暖风能耗抬高。
-    const tripHvacSet = st.hvacSet != null ? st.hvacSet : 22;
+    // v5.87：行程规划空调目标温度由 22°C 调整为 26°C（页面总览的座舱设定温度默认值保持不变）。
+    const tripHvacSet = 26;
     const car = { name: (VL.PRESETS[st.preset] && VL.PRESETS[st.preset].name) || '', cd: specs.cd, area: specs.area, crr: specs.crrEff, mass: specs.curbMass + st.payload + (specs.awdMass || 0), battery: st.vehicle.battery, batteryType: btype, hvacOn: tripHvacOn, hvacSet: tripHvacSet, preheat: !!st.preheat, taperExp: specs.chargeTaper, awdEtaFactor: specs.awdEtaFactor || 1, awdDragKW: specs.awdDragKW || 0, cabinVolume: specs.cabinVolume || 3.0, cabinSizeFactor: specs.cabinSizeFactor || 1 };
     const carPeak = specs.chargePeakKW || 999, taper = specs.chargeTaper != null ? specs.chargeTaper : 1;
     let _sd = 0, _st = 0;
