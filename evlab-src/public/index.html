@@ -4480,7 +4480,8 @@ body{overflow-x:clip}
     // v5.47：座舱容积按外廓体积 × 车身形态系数估算，用于座舱热容与空调换热面积（不同车型空间差异）
     const CABIN_VOL_FACTOR = { sleek: 0.215, sedan: 0.225, sport: 0.205, shooting: 0.23, hatch: 0.245, mini: 0.255, suv: 0.245, boxy: 0.26, mpv: 0.275 };
     const cabinVolume = Math.max(1.6, L * W * H * (CABIN_VOL_FACTOR[profile.style] || 0.23));
-    const cabinSizeFactor = clamp(Math.pow(cabinVolume / 3.0, 2 / 3), 0.78, 1.35); // 相对 3m³ 中型轿车座舱的换热面积系数
+    // v5.91：放宽换热面积系数上下限（0.70~1.50），避免大型 MPV/SUV（如腾势D9、问界M9）和微型车被截断，保持空调能耗随座舱容积真实缩放
+    const cabinSizeFactor = clamp(Math.pow(cabinVolume / 3.0, 2 / 3), 0.70, 1.50); // 相对 3m³ 中型轿车座舱的换热面积系数
     return {
       L, W, H, wb, track, clearance, wheelDia, wheelR: R, tireWidth, cd, cdBase, cdAuto, cdComputed, area, areaAuto, curbMass, curbBase, curbAuto, curbComputed, cdA: cd * area,
       cabinVolume, cabinSizeFactor,
