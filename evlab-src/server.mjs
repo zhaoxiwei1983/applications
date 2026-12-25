@@ -10,8 +10,9 @@ const PUBLIC_DIR = path.join(__dirname, 'public');
 const PORT = +(process.env.PORT || 8000);
 const HOST = process.env.HOST || '0.0.0.0';
 const AMAP_KEY = process.env.AMAP_KEY || '';
-const VERSION = '5.94.0';
-const USER_AGENT = 'EVLAB-Server/5.94';
+const BAIDU_KEY = process.env.BAIDU_KEY || '';
+const VERSION = '5.95.0';
+const USER_AGENT = 'EVLAB-Server/5.95';
 
 const KV = {
   params: 'https://mantledb.sh/v2/evlab-params-7k3m9x/params',
@@ -161,13 +162,21 @@ function amapPoiToItem(p) {
   return { id: p.id || '', name: p.name || '充电站', lat: ll.lat, lon: ll.lon, address: typeof p.address === 'string' ? p.address : '', dist: +(distM / 1000).toFixed(3), tag: p.type || '', type: p.type || '', tel, rating: be.rating || null, bizExt: { cost: be.cost || [], open_time: be.open_time || '', opentime2: be.opentime2 || '', rating: be.rating || '', operator: p.business_area || '', keytag: p.keytag || '', rectag: p.rectag || '' } };
 }
 let amapNextSlot = 0;
+let amapBlockedUntil = 0;
 async function amapThrottle() {
   const now = Date.now();
   const wait = Math.max(0, amapNextSlot - now);
   amapNextSlot = Math.max(now, amapNextSlot) + 200;
   if (wait > 0) await new Promise(r => setTimeout(r, wait));
 }
+function markAmapBlocked(ic, info) {
+  const code = String(ic || ''), msg = String(info || '');
+  // 日配额用尽（10003 / 10044）后短时间不再请求高德，直接走备选源；QPS 超限（10021 / 10004）短暂冷却
+  if (code === '10003' || code === '10044' || /DAILY_QUERY|DAY_QUERY/i.test(msg)) amapBlockedUntil = Date.now() + 10 * 60 * 1000;
+  else if (code === '10021' || code === '10004' || /CUQPS|LIMIT/i.test(msg)) amapBlockedUntil = Date.now() + 5000;
+}
 async function amapAround(lat, lon, radius, page) {
+  if (!AMAP_KEY || Date.now() < amapBlockedUntil) return [];
   const rad = Math.max(500, Math.min(50000, Math.round(+radius || 30000)));
   const pg = Math.max(1, Math.min(100, Math.round(+page || 1)));
   const ck = (+lat).toFixed(4) + ',' + (+lon).toFixed(4) + ',' + rad + ',' + pg;
@@ -179,6 +188,7 @@ async function amapAround(lat, lon, radius, page) {
       j = await fetchJson(amapUrl('/v3/place/around', { location: (+lon).toFixed(6) + ',' + (+lat).toFixed(6), types: '011100', keywords: '充电站', radius: rad, offset: 25, page: pg, extensions: 'all', sortrule: 'distance' }), 9000);
       const st = String(j && j.status), ic = String(j && j.infocode);
       if (st === '1') break;
+      markAmapBlocked(ic, j && j.info);
       if (ic === '10021' || /CUQPS|LIMIT/i.test(String(j && j.info || ''))) { await new Promise(r => setTimeout(r, 350 * (attempt + 1))); j = null; continue; }
       break;
     } catch (e) { j = null; await new Promise(r => setTimeout(r, 300 * (attempt + 1))); }
@@ -189,30 +199,108 @@ async function amapAround(lat, lon, radius, page) {
   chargerCacheSet(ck, items);
   return items;
 }
-async function chargers(lat, lon, radius, page) { if (!AMAP_KEY) return []; return amapAround(lat, lon, radius, page); }
+
+// ---------- 百度地图备选充电站源（BD-09 ↔ GCJ-02） ----------
+const BD_X_PI = Math.PI * 3000 / 180;
+function gcj02ToBd09(lng, lat) {
+  const z = Math.sqrt(lng * lng + lat * lat) + 0.00002 * Math.sin(lat * BD_X_PI);
+  const th = Math.atan2(lat, lng) + 0.000003 * Math.cos(lng * BD_X_PI);
+  return { lng: z * Math.cos(th) + 0.0065, lat: z * Math.sin(th) + 0.006 };
+}
+function bd09ToGcj02(lng, lat) {
+  const x = lng - 0.0065, y = lat - 0.006;
+  const z = Math.sqrt(x * x + y * y) - 0.00002 * Math.sin(y * BD_X_PI);
+  const th = Math.atan2(y, x) - 0.000003 * Math.cos(x * BD_X_PI);
+  return { lng: z * Math.cos(th), lat: z * Math.sin(th) };
+}
+let baiduNextSlot = 0;
+async function baiduThrottle() {
+  const now = Date.now();
+  const wait = Math.max(0, baiduNextSlot - now);
+  baiduNextSlot = Math.max(now, baiduNextSlot) + 80;
+  if (wait > 0) await new Promise(r => setTimeout(r, wait));
+}
+function baiduPoiToItem(r, center) {
+  const loc = r && r.location; if (!loc || !isFinite(+loc.lat) || !isFinite(+loc.lng)) return null;
+  const g = bd09ToGcj02(+loc.lng, +loc.lat);
+  const di = r.detail_info || {};
+  const tel = r.telephone || '';
+  const distKm = center ? Math.round(haversineKm(center.lat, center.lon, g.lat, g.lng) * 1000) / 1000 : 0;
+  const priceRaw = di.price != null && di.price !== '' ? String(di.price) : '';
+  return {
+    id: 'bd_' + (r.uid || (r.name + '|' + g.lat.toFixed(4) + ',' + g.lng.toFixed(4))),
+    name: r.name || '充电站', lat: g.lat, lon: g.lng, address: typeof r.address === 'string' ? r.address : '', dist: distKm,
+    tag: di.type || '', type: di.type || '', tel, rating: di.overall_rating || null,
+    bizExt: { cost: priceRaw ? [priceRaw] : [], open_time: di.shop_hours || '', opentime2: '', rating: di.overall_rating || '', operator: di.tag || '', keytag: '', rectag: '' }
+  };
+}
+function haversineKm(lat1, lon1, lat2, lon2) {
+  const R = 6371, toR = Math.PI / 180;
+  const dLat = (lat2 - lat1) * toR, dLon = (lon2 - lon1) * toR;
+  const s = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * toR) * Math.cos(lat2 * toR) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(s)));
+}
+async function baiduAround(lat, lon, radius, page) {
+  if (!BAIDU_KEY) return [];
+  const rad = Math.max(500, Math.min(50000, Math.round(+radius || 30000)));
+  const pg = Math.max(1, Math.min(10, Math.round(+page || 1)));
+  const ck = 'bd:' + (+lat).toFixed(4) + ',' + (+lon).toFixed(4) + ',' + rad + ',' + pg;
+  const cached = chargerCacheGet(ck); if (cached) return cached;
+  const c = gcj02ToBd09(+lon, +lat);
+  let j = null;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    await baiduThrottle();
+    try {
+      const u = 'https://api.map.baidu.com/place/v2/search?query=' + encodeURIComponent('充电站') +
+        '&location=' + c.lat.toFixed(6) + ',' + c.lng.toFixed(6) + '&radius=' + rad +
+        '&output=json&scope=2&page_size=20&page_num=' + (pg - 1) + '&ak=' + encodeURIComponent(BAIDU_KEY);
+      j = await fetchJson(u, 9000);
+      if (j && String(j.status) === '0') break;
+      j = null;
+      await new Promise(r => setTimeout(r, 250 * (attempt + 1)));
+    } catch (e) { j = null; await new Promise(r => setTimeout(r, 300 * (attempt + 1))); }
+  }
+  if (!j || String(j.status) !== '0') return [];
+  const items = (Array.isArray(j.results) ? j.results : []).map(r => baiduPoiToItem(r, { lat: +lat, lon: +lon })).filter(Boolean);
+  chargerCacheSet(ck, items);
+  return items;
+}
+
+async function chargers(lat, lon, radius, page) {
+  let items = await amapAround(lat, lon, radius, page);
+  if (!items.length && BAIDU_KEY) items = await baiduAround(lat, lon, radius, page);
+  return items;
+}
 async function chargersAlong(points, radius, pages) {
-  if (!AMAP_KEY || !points.length) return [];
+  if (!points.length) return { items: [], provider: 'none' };
   const rad = Math.max(500, Math.min(50000, Math.round(+radius || 30000)));
   const maxPages = Math.max(1, Math.min(3, Math.round(+pages || 1)));
   const map = new Map();
+  let usedBaidu = false;
   function addAll(items) { items.forEach(it => { const key = it.id || (it.name + '|' + it.lat.toFixed(4) + ',' + it.lon.toFixed(4)); if (!map.has(key)) map.set(key, it); }); }
   let cursor = 0;
   async function worker() {
     while (cursor < points.length) {
       const pt = points[cursor++];
-      const first = await amapAround(pt.lat, pt.lon, rad, 1);
+      let first = await amapAround(pt.lat, pt.lon, rad, 1);
+      let pageFull = 25;
+      let useBaidu = false;
+      if (!first.length && BAIDU_KEY) {
+        first = await baiduAround(pt.lat, pt.lon, rad, 1);
+        pageFull = 20; useBaidu = true; if (first.length) usedBaidu = true;
+      }
       addAll(first);
-      for (let pg = 2; pg <= maxPages && first.length >= 25; pg++) {
-        const more = await amapAround(pt.lat, pt.lon, rad, pg);
+      for (let pg = 2; pg <= maxPages && first.length >= pageFull; pg++) {
+        const more = useBaidu ? await baiduAround(pt.lat, pt.lon, rad, pg) : await amapAround(pt.lat, pt.lon, rad, pg);
         addAll(more);
-        if (more.length < 25) break;
+        if (more.length < pageFull) break;
       }
     }
   }
   const workers = [];
   for (let i = 0; i < Math.min(4, points.length); i++) workers.push(worker());
   await Promise.all(workers);
-  return Array.from(map.values());
+  return { items: Array.from(map.values()), provider: usedBaidu ? 'baidu' : 'amap' };
 }
 
 async function ipLocate(req) {
@@ -263,15 +351,15 @@ function serveStatic(req, res, pathname) {
 const server = http.createServer(async (req, res) => {
   try {
     const u = new URL(req.url, 'http://localhost'); const pathname = u.pathname;
-    if (pathname === '/api/health') return sendJson(res, 200, { ok: true, v: VERSION, amap: !!AMAP_KEY, t: Date.now() });
+    if (pathname === '/api/health') return sendJson(res, 200, { ok: true, v: VERSION, amap: !!AMAP_KEY, baidu: !!BAIDU_KEY, t: Date.now() });
     if (pathname === '/api/geocode') { const r = await geocode(u.searchParams.get('q') || ''); return r ? sendJson(res, 200, r) : sendJson(res, 404, { error: 'not found' }); }
     if (pathname === '/api/suggest') { const items = await suggest(u.searchParams.get('q') || ''); return sendJson(res, 200, { items }); }
     if (pathname === '/api/route') { const coords = parseCoords(u.searchParams.get('coords') || ''); const r = await route(coords); if (!r) return sendJson(res, 502, { error: 'route unavailable' }); return sendJson(res, 200, { code: 0, source: '高德路线', trafficTime: new Date().toISOString(), routes: [r] }); }
     if (pathname === '/api/chargers') { const items = await chargers(u.searchParams.get('lat'), u.searchParams.get('lon'), u.searchParams.get('radius'), u.searchParams.get('page')); return sendJson(res, 200, { items }); }
     if (pathname === '/api/chargers/along') {
       const pts = parseCoords(u.searchParams.get('points') || '');
-      const items = await chargersAlong(pts, u.searchParams.get('radius'), u.searchParams.get('pages'));
-      return sendJson(res, 200, { items, count: items.length });
+      const out = await chargersAlong(pts, u.searchParams.get('radius'), u.searchParams.get('pages'));
+      return sendJson(res, 200, { items: out.items, count: out.items.length, provider: out.provider });
     }
     if (pathname === '/api/ip-locate') { const r = await ipLocate(req); return r ? sendJson(res, 200, r) : sendJson(res, 502, { error: 'ip locate unavailable' }); }
     if (pathname === '/api/params') return kvProxy(req, res, KV.params);

@@ -8599,6 +8599,7 @@ body{overflow-x:clip}
   let chargerStops = [], alongStations = [], alongStationsKey = '', alongStationsLoading = false, chargerModalBusy = false, routeFresh = false;
   // v5.92：无充电站基准路线的累计能耗曲线（按距起点里程），用于列表显示到达电量；添加充电站后仅按“满电+区间能耗”重算后续站点
   let chargerBaseE = null;
+  let alongProvider = '';
   // v5.85：被判定为会导致不可达长段的站点名称，本次规划内不再选入
   let bannedStationNames = new Set();
   // v5.80：仅保留时间优先；地图高亮与自动站展开状态
@@ -10543,7 +10544,8 @@ body{overflow-x:clip}
     try {
       const res = await fetchJSON('/api/chargers/along?points=' + encodeURIComponent(pts.join(';')) + '&radius=' + (radiusKm * 1000) + '&pages=' + pages, 30000);
       list = res && Array.isArray(res.items) ? res.items : [];
-    } catch (e) { list = []; }
+      alongProvider = res && res.provider ? String(res.provider) : '';
+    } catch (e) { list = []; alongProvider = ''; }
     const map = new Map();
     (list || []).forEach(c0 => {
       if (!c0 || !isFinite(+c0.lat) || !isFinite(+c0.lon)) return;
@@ -10592,7 +10594,7 @@ body{overflow-x:clip}
     const optsNow = optsFromUI();
     const startSoc = lastTrip && lastTrip.startSoc != null ? lastTrip.startSoc : optsNow.startSoc;
     const chargeTo = optsNow.chargeTo != null ? optsNow.chargeTo : 100;
-    if (sum) sum.innerHTML = '全程 <b>' + totalKm.toFixed(1) + ' km</b> · 起点电量 <b>' + Math.round(startSoc) + '%</b> · 每站充至 <b>' + Math.round(chargeTo) + '%</b> · 已添加 <b>' + chargerStops.length + '</b> 个' + (alongStationsLoading ? '' : ' · 沿途共 <b>' + alongStations.length + '</b> 个充电站');
+    if (sum) sum.innerHTML = '全程 <b>' + totalKm.toFixed(1) + ' km</b> · 起点电量 <b>' + Math.round(startSoc) + '%</b> · 每站充至 <b>' + Math.round(chargeTo) + '%</b> · 已添加 <b>' + chargerStops.length + '</b> 个' + (alongStationsLoading ? '' : ' · 沿途共 <b>' + alongStations.length + '</b> 个充电站' + (alongProvider === 'baidu' ? '（备用源：百度地图）' : ''));
     if (alongStationsLoading) { list.innerHTML = '<div class="charger-loading">正在沿路线搜索充电站…</div>'; return; }
     if (!alongStations.length) { list.innerHTML = '<div class="charger-empty">沿途暂未找到充电站，请调整路线或稍后重试。</div>'; return; }
     const rows = alongStations.map(s => {
