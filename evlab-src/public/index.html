@@ -8969,6 +8969,16 @@ body{overflow-x:clip}
     const seg = cum[hi] - cum[lo] || 1, t = (km - cum[lo]) / seg;
     return { lat: lerp(points[lo].lat, points[hi].lat, t), lon: lerp(points[lo].lon, points[hi].lon, t) };
   }
+  // v5.88：按沿路里程取一段弦方向作为该点车头方向，避免用相邻折点（局部小弯/出入口）导致风向误判
+  function routeBearingAtKm(points, cum, total, km, halfWin) {
+    const hw = halfWin != null ? halfWin : 0.5;
+    let aKm = km - hw, bKm = km + hw;
+    if (bKm > total) { bKm = total; aKm = Math.max(0, total - 2 * hw); }
+    if (aKm < 0) { aKm = 0; bKm = Math.min(total, 2 * hw); }
+    const a = pointAtKm(points, cum, aKm);
+    const b = pointAtKm(points, cum, bKm);
+    return bearing(a, b);
+  }
   // 把充电站投影到当前路线，返回站点自身对应的起点里程（而不是共用触发点里程）。
   function projectPointOnRoute(points, cum, lat, lon) {
     let best = 0, bd = Infinity;
@@ -9084,8 +9094,10 @@ body{overflow-x:clip}
     const km = route.distanceKm, dur = route.durationSec;
     // 采样点：均匀 + 途经点位置
     const fr = new Set([0, 1]);
-    const n = clamp(Math.round(km / 15), 5, 60);
+    // v5.88：提高采样密度（约每 4 km 一点，最少 8 点），减少城市弯道/转向路段的线性插值误差
+    const n = clamp(Math.round(km / 4), 8, 60);
     for (let i = 1; i < n; i++) fr.add(+(i / n).toFixed(4));
+    const bearingWin = clamp(km / 80, 0.25, 1.5); // 车头方向取 ±0.25~1.5 km 弦方向，平滑局部折点
     // 途经点对应 fraction
     const wpFracs = [];
     if (route.legEnds) route.legEnds.forEach((idx, k) => { const f = cum[idx] / total; fr.add(+f.toFixed(4)); wpFracs.push(+f.toFixed(4)); });
@@ -9098,9 +9110,8 @@ body{overflow-x:clip}
     }
     const fracs = Array.from(fr).sort((a, b) => a - b);
     const samples = fracs.map(f => {
-      const p = pointAtKm(points, cum, f * total), idx = Math.min(points.length - 1, Math.round(f * (points.length - 1)));
-      const prev = points[Math.max(0, idx - 1)], next = points[Math.min(points.length - 1, idx + 1)];
-      return { frac: f, lat: p.lat, lon: p.lon, bearing: bearing(prev, next), etaSec: route.speedProfile && route.speedProfile.length ? durationFromProfile(route.speedProfile, f * km) : f * dur };
+      const p = pointAtKm(points, cum, f * total);
+      return { frac: f, lat: p.lat, lon: p.lon, bearing: routeBearingAtKm(points, cum, total, f * total, bearingWin), etaSec: route.speedProfile && route.speedProfile.length ? durationFromProfile(route.speedProfile, f * km) : f * dur };
     });
     const depart = departDate || new Date();
     let elev = null, weather = null, online = false;
@@ -9138,9 +9149,10 @@ body{overflow-x:clip}
       if (exact) return exact;
       let j = 0; while (j < enriched.length - 2 && enriched[j + 1].frac < f) j++;
       const a = enriched[j], b = enriched[j + 1], t = clamp((f - a.frac) / Math.max(1e-6, b.frac - a.frac), 0, 1);
-      const p = pointAtKm(points, cum, f * total), idx = Math.min(points.length - 1, Math.round(f * (points.length - 1)));
-      const prev = points[Math.max(0, idx - 1)], next = points[Math.min(points.length - 1, idx + 1)];
-      return { frac: f, lat: p.lat, lon: p.lon, bearing: bearing(prev, next), etaSec: route.speedProfile && route.speedProfile.length ? durationFromProfile(route.speedProfile, f * km) : f * dur, temp: lerp(a.temp, b.temp, t), humidity: lerp(a.humidity, b.humidity, t), altitude: lerp(a.altitude, b.altitude, t), windMs: lerp(a.windMs, b.windMs, t), windDir: a.windDir, headwind: lerp(a.headwind, b.headwind, t), cloud: a.cloud, precip: Math.max(a.precip, b.precip) };
+      const p = pointAtKm(points, cum, f * total);
+      let wd0 = a.windDir, wd1 = b.windDir; if (wd1 - wd0 > 180) wd1 -= 360; if (wd0 - wd1 > 180) wd1 += 360;
+      const wd = ((lerp(wd0, wd1, t) % 360) + 360) % 360;
+      return { frac: f, lat: p.lat, lon: p.lon, bearing: routeBearingAtKm(points, cum, total, f * total, bearingWin), etaSec: route.speedProfile && route.speedProfile.length ? durationFromProfile(route.speedProfile, f * km) : f * dur, temp: lerp(a.temp, b.temp, t), humidity: lerp(a.humidity, b.humidity, t), altitude: lerp(a.altitude, b.altitude, t), windMs: lerp(a.windMs, b.windMs, t), windDir: wd, headwind: lerp(a.headwind, b.headwind, t), cloud: a.cloud, precip: Math.max(a.precip, b.precip) };
     });
     // v5.66：途经点边界必须按归一化后的精确里程分数匹配。旧版用 1e-5 容差，会把相邻的限速/TMC 边界
     // 误判成同一个途经点结束，连续触发多次 endsLeg，导致后续充电站序号、名称和子行程整体错位。
@@ -9173,11 +9185,16 @@ body{overflow-x:clip}
       const slopePct = clamp((b.altitude - a.altitude) / Math.max(1, dKm * 1000) * 100, -8, 8);
       // 途经点分界：只在归一化里程分数完全相等的分段结束处触发一次，避免相邻限速/TMC 边界重复切分。
       const endsLeg = wpSet.has(wpKey(b.frac));
+      // v5.88：每个细分段按中点沿路弦方向 + 插值风速/风向重算逆风分量，不再直接插值稀疏采样点的 headwind
+      const midF = (a.frac + b.frac) / 2, brMid = routeBearingAtKm(points, cum, total, midF * km, bearingWin);
+      let wdA = a.windDir, wdB = b.windDir; if (wdB - wdA > 180) wdB -= 360; if (wdA - wdB > 180) wdB += 360;
+      const wdMid = ((lerp(wdA, wdB, 0.5) % 360) + 360) % 360, wsMid = (a.windMs + b.windMs) / 2;
+      const hwMid = wsMid * Math.cos((wdMid - brMid) * Math.PI / 180);
       segments.push({
         distKm: dKm, speedKmh: speed, trafficStatus: trafficStatus, trafficRatio: trafficRatio, micro: true, seedKey: 'leg' + leg + '-seg' + i + '-' + Math.round(dKm * 1000), temp: (a.temp + b.temp) / 2, tempStart: a.temp, tempEnd: b.temp, humidity: (a.humidity + b.humidity) / 2,
-        altitude: (a.altitude + b.altitude) / 2, altStart: a.altitude, altEnd: b.altitude, windStart: a.windMs, windEnd: b.windMs, headwind: (a.headwind + b.headwind) / 2, slopePct: slopePct,
+        altitude: (a.altitude + b.altitude) / 2, altStart: a.altitude, altEnd: b.altitude, windStart: a.windMs, windEnd: b.windMs, headwind: hwMid, slopePct: slopePct,
         precip: Math.max(a.precip, b.precip), cloud: a.cloud, startFrac: a.frac, endFrac: b.frac, leg: leg, endsLeg: endsLeg,
-        bearing: a.bearing, waitSec: waitSec, lightCount: lightCount, stopCount: stopCount
+        bearing: brMid, waitSec: waitSec, lightCount: lightCount, stopCount: stopCount
       });
       if (endsLeg) leg++;
     }
@@ -9205,12 +9222,17 @@ body{overflow-x:clip}
     });
     segments.length = 0; segsOut.forEach(x => segments.push(x));
     const temps = enriched.map(s => s.temp), hums = enriched.map(s => s.humidity), alts = enriched.map(s => s.altitude), winds = enriched.map(s => s.headwind);
+    // v5.88：平均逆风与平均风速按里程加权（与能耗分解中的净逆风口径一致），避免首尾稀疏采样点被等权放大
+    const segKmSum = segments.reduce((x, y) => x + y.distKm, 0) || 1;
+    const hwKmSum = segments.reduce((x, y) => x + (+y.headwind || 0) * y.distKm, 0);
+    const wsKmSum = segments.reduce((x, y) => { const w0 = y.windStart != null ? y.windStart : 0, w1 = y.windEnd != null ? y.windEnd : w0; return x + (w0 + w1) / 2 * y.distKm; }, 0);
     return {
       segments: segments, samples: enriched, source: online ? 'online' : 'offline', departAt: depart,
       tempMin: Math.min.apply(null, temps), tempMax: Math.max.apply(null, temps),
       humAvg: hums.reduce((x, y) => x + y, 0) / hums.length,
       altMin: Math.min.apply(null, alts), altMax: Math.max.apply(null, alts),
-      headwindAvg: winds.reduce((x, y) => x + y, 0) / winds.length,
+      headwindAvg: hwKmSum / segKmSum,
+      windAvg: wsKmSum / segKmSum,
       elevOnline: !!elev, weatherOnline: !!weather, wpFracs: wpFracs, legCount: places.length - 1
     };
   }
@@ -9797,7 +9819,7 @@ body{overflow-x:clip}
       '<span>沿途气温（最低~最高） <b>' + env.tempMin.toFixed(0) + '~' + env.tempMax.toFixed(0) + '°C</b></span>' +
       '<span>平均湿度 <b>' + env.humAvg.toFixed(0) + '%</b></span>' +
       '<span>海拔 <b>' + env.altMin.toFixed(0) + '~' + env.altMax.toFixed(0) + ' m</b></span>' +
-      '<span>平均逆风 <b>' + (env.headwindAvg >= 0 ? '+' : '') + env.headwindAvg.toFixed(1) + ' m/s</b></span>' +
+      '<span>平均风速 <b>' + (env.windAvg != null ? env.windAvg.toFixed(1) : '—') + ' m/s</b> · 平均逆风 <b>' + (env.headwindAvg >= 0 ? '+' : '') + env.headwindAvg.toFixed(1) + ' m/s</b></span>' +
       '<span>出发电量 <b>' + trip.startSoc.toFixed(0) + '%</b> → 到达 <b>' + trip.arriveSoc.toFixed(1) + '%</b></span>' +
       '<span>充电 <b>' + trip.stops.length + ' 次</b>（沿途规划 <b>' + plannedStops.length + '</b>）· 首站效率 ' + Math.round(trip.chargeEff * 100) + '% · 车型峰值 <b>' + trip.carPeak + ' kW</b>' + (trip.planChargers ? '' : ' · <b>未开启沿途充电站规划</b>') + '</span>' +
       '<span>电池 <b>' + trip.TbStart.toFixed(0) + '°C → ' + trip.TbEnd.toFixed(0) + '°C</b>（起始 ' + (trip.battInitMode === 'custom' ? '自定义 ' + (+trip.battInitTemp).toFixed(0) + '°C' : '室外温度') + '）· 可用 <b>' + (trip.usablePctStart != null ? trip.usablePctStart.toFixed(0) : 100) + '% → ' + (trip.usablePctEnd != null ? trip.usablePctEnd.toFixed(0) : 100) + '%</b></span>' +
@@ -9833,7 +9855,7 @@ body{overflow-x:clip}
         ' · 温度影响 ' + sgn(f.temp) + '（座舱空调温控 ' + sgn(f.tempHvac || 0) + ' · 驱动效率损失 ' + sgn(f.tempDrive || 0) + ' · 动能回收效率损失 ' + sgn(f.tempRegen || 0) + ' · 温度风阻变化 ' + sgn(f.tempWind || 0) + ' · 低温内阻增量 ' + sgn(f.tempOhmic || 0) + '）';
       if (Math.abs(f.air || 0) >= 0.05) t += ' · 空气密度变化 ' + sgn(f.air) + '（空气密度降低，风阻减小）';
       t += ' · 海拔势能 ' + sgn(f.alt) + '（爬升 ' + Math.round(f.climbM || 0) + ' m / 下降 ' + Math.round(f.descM || 0) + ' m）';
-      t += ' · 风阻（逆/顺风）' + sgn(f.wind) + '（风速 ' + (sHead2 >= 0 ? '+' : '') + sHead2.toFixed(1) + ' m/s）';
+      t += ' · 风阻（逆/顺风）' + sgn(f.wind) + '（净逆风 ' + (sHead2 >= 0 ? '+' : '') + sHead2.toFixed(1) + ' m/s）';
       if (Math.abs(f.heater || 0) >= 0.05) t += ' · 电池预热 ' + sgn(f.heater) + '（' + VL.tuneVal('heaterPower').toFixed(1) + ' kW 加热，' + Math.round(VL.tuneVal('heaterMaxSec') / 60) + ' 分钟上限/至 ' + VL.tuneVal('heaterTarget') + '°C）';
       if (Math.abs(f.battTherm || 0) >= 0.05) t += ' · 电池温控 ' + sgn(f.battTherm) + '（加热 ' + sgn(f.battHeat || 0) + ' · 制冷 ' + sgn(f.battCool || 0) + '）';
       return t + ' kWh';
@@ -9844,7 +9866,7 @@ body{overflow-x:clip}
       '<span title="' + facTip.temp + '">温度影响 <b class="' + facClass(ft.temp) + '">' + sgn(ft.temp) + ' kWh</b><em>（座舱空调温控 ' + sgn(ft.tempHvac || 0) + ' · 驱动效率损失 ' + sgn(ft.tempDrive || 0) + ' · 动能回收效率损失 ' + sgn(ft.tempRegen || 0) + ' · 温度风阻变化 ' + sgn(ft.tempWind || 0) + ' · 低温内阻增量 ' + sgn(ft.tempOhmic || 0) + '）</em></span>' +
       (Math.abs(ft.air || 0) >= 0.05 ? '<span title="' + facTip.air + '">空气密度变化 <b class="' + facClass(ft.air) + '">' + sgn(ft.air) + ' kWh</b><em>（空气密度降低，风阻减小）</em></span>' : '') +
       '<span title="' + facTip.alt + '">海拔势能 <b class="' + facClass(ft.alt) + '">' + sgn(ft.alt) + ' kWh</b><em>（爬升 ' + Math.round(ft.climbM || 0) + ' m / 下降 ' + Math.round(ft.descM || 0) + ' m）</em></span>' +
-      '<span title="' + facTip.wind + '">风阻（逆/顺风）<b class="' + facClass(ft.wind) + '">' + sgn(ft.wind) + ' kWh</b><em>（风速 ' + (avgHead >= 0 ? '+' : '') + avgHead.toFixed(1) + ' m/s）</em></span>' +
+      '<span title="' + facTip.wind + '">风阻（逆/顺风）<b class="' + facClass(ft.wind) + '">' + sgn(ft.wind) + ' kWh</b><em>（净逆风 ' + (avgHead >= 0 ? '+' : '') + avgHead.toFixed(1) + ' m/s）</em></span>' +
       (Math.abs(ft.heater || 0) >= 0.05 ? '<span title="' + facTip.batt + '">电池预热 <b class="' + facClass(ft.heater) + '">' + sgn(ft.heater) + ' kWh</b><em>（' + VL.tuneVal('heaterPower').toFixed(1) + ' kW 加热，' + Math.round(VL.tuneVal('heaterMaxSec') / 60) + ' 分钟上限/至 ' + VL.tuneVal('heaterTarget') + '°C）</em></span>' : '') +
       (Math.abs(ft.battTherm || 0) >= 0.05 ? '<span title="' + facTip.battTherm + '">电池温控 <b class="' + facClass(ft.battTherm) + '">' + sgn(ft.battTherm) + ' kWh</b><em>（加热 ' + sgn(ft.battHeat || 0) + ' · 制冷 ' + sgn(ft.battCool || 0) + '）</em></span>' : '') +
       '</div></div>';
@@ -9872,7 +9894,7 @@ body{overflow-x:clip}
           ' · 温度影响 <b class="' + facClass(f.temp) + '" title="' + facTip.temp + '">' + sgn(f.temp) + '</b><em>（座舱空调温控 ' + sgn(f.tempHvac || 0) + ' · 驱动效率损失 ' + sgn(f.tempDrive || 0) + ' · 动能回收效率损失 ' + sgn(f.tempRegen || 0) + ' · 温度风阻变化 ' + sgn(f.tempWind || 0) + ' · 低温内阻增量 ' + sgn(f.tempOhmic || 0) + '）</em>' +
           (Math.abs(f.air || 0) >= 0.05 ? ' · 空气密度变化 <b class="' + facClass(f.air) + '" title="' + facTip.air + '">' + sgn(f.air) + '</b><em>（空气密度降低，风阻减小）</em>' : '') +
           ' · 海拔势能 <b class="' + facClass(f.alt) + '" title="' + facTip.alt + '">' + sgn(f.alt) + '</b><em>（爬升 ' + Math.round(f.climbM || 0) + ' m / 下降 ' + Math.round(f.descM || 0) + ' m）</em>' +
-          ' · 风阻（逆/顺风）<b class="' + facClass(f.wind) + '" title="' + facTip.wind + '">' + sgn(f.wind) + '</b><em>（风速 ' + (sHead >= 0 ? '+' : '') + sHead.toFixed(1) + ' m/s）</em>' +
+          ' · 风阻（逆/顺风）<b class="' + facClass(f.wind) + '" title="' + facTip.wind + '">' + sgn(f.wind) + '</b><em>（净逆风 ' + (sHead >= 0 ? '+' : '') + sHead.toFixed(1) + ' m/s）</em>' +
           (Math.abs(f.heater || 0) >= 0.05 ? ' · 电池预热 <b class="' + facClass(f.heater) + '" title="' + facTip.batt + '">' + sgn(f.heater) + '</b><em>（' + VL.tuneVal('heaterPower').toFixed(1) + ' kW 加热，' + Math.round(VL.tuneVal('heaterMaxSec') / 60) + ' 分钟上限/至 ' + VL.tuneVal('heaterTarget') + '°C）</em>' : '') +
           (Math.abs(f.battTherm || 0) >= 0.05 ? ' · 电池温控 <b class="' + facClass(f.battTherm) + '" title="' + facTip.battTherm + '">' + sgn(f.battTherm) + '</b><em>（加热 ' + sgn(f.battHeat || 0) + ' · 制冷 ' + sgn(f.battCool || 0) + '）</em>' : '') +
           ' kWh</div>' +
