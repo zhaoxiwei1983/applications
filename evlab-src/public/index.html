@@ -9150,41 +9150,67 @@ body{overflow-x:clip}
       }
     }
     const fracs = Array.from(fr).sort((a, b) => a - b);
-    const samples = fracs.map(f => {
+    const makeSample = f => {
       const p = pointAtKm(points, cum, f * total);
       return { frac: f, lat: p.lat, lon: p.lon, bearing: routeBearingAtKm(points, cum, total, f * total, bearingWin), etaSec: route.speedProfile && route.speedProfile.length ? durationFromProfile(route.speedProfile, f * km) : f * dur };
-    });
+    };
     const depart = departDate || new Date();
-    let elev = null, weather = null, online = false;
-    const latArr = samples.map(s => s.lat), lonArr = samples.map(s => s.lon);
     // v5.89：按行程时长与出发时刻动态申请预报天数，避免长途/傍晚出发时后半程 ETA 超出 2 天预报范围而取到末端时刻的错风
     const daysNeed = Math.min(16, Math.max(2, Math.ceil((depart.getHours() + dur / 3600) / 24) + 1));
-    const pElev = fetchElevationBatched(latArr, lonArr, 9000).then(es => {
-      if (es.length && es.some(isFinite)) { elev = es; online = true; }
-    }).catch(() => {});
-    const pWeather = fetchOpenMeteoBatched('https://api.open-meteo.com/v1/forecast?hourly=temperature_2m,relative_humidity_2m,surface_pressure,wind_speed_10m,wind_direction_10m,cloud_cover,precipitation&wind_speed_unit=ms&forecast_days=' + daysNeed + '&timezone=auto&', latArr, lonArr, 12000).then(arr => {
-      if (arr[0] && arr[0].hourly) { weather = arr; online = true; }
-    }).catch(() => {});
-    await Promise.all([pElev, pWeather]);
     const fb = { temp: st ? st.temp : 20, humidity: st ? st.humidity : 55, altitude: st ? st.altitude : 50, wind: st ? st.wind : 0 };
-    const enriched = samples.map((s, i) => {
-      let temp = fb.temp, hum = fb.humidity, windMs = Math.abs(fb.wind), windDir = 0, cloud = 30, precip = 0;
-      const alt = elev && isFinite(elev[i]) ? elev[i] : fb.altitude;
-      if (weather && weather[i] && weather[i].hourly) {
-        const h = weather[i].hourly, target = new Date(depart.getTime() + s.etaSec * 1000), idx = nearestHourIndex(h.time || [], target);
-        if (h.temperature_2m && isFinite(h.temperature_2m[idx])) temp = h.temperature_2m[idx];
-        if (h.relative_humidity_2m && isFinite(h.relative_humidity_2m[idx])) hum = h.relative_humidity_2m[idx];
-        if (h.wind_speed_10m && isFinite(h.wind_speed_10m[idx])) windMs = h.wind_speed_10m[idx];
-        if (h.wind_direction_10m && isFinite(h.wind_direction_10m[idx])) windDir = h.wind_direction_10m[idx];
-        if (h.cloud_cover && isFinite(h.cloud_cover[idx])) cloud = h.cloud_cover[idx];
-        if (h.precipitation && isFinite(h.precipitation[idx])) precip = h.precipitation[idx];
-      } else if (fb.wind) { windDir = s.bearing; windMs = Math.abs(fb.wind); }
-      const ang = (windDir - s.bearing) * Math.PI / 180;
-      const headwind = windMs * Math.cos(ang); // 正值 = 逆风
-      return Object.assign({}, s, { temp, humidity: hum, altitude: alt, windMs, windDir, headwind, cloud, precip });
-    });
+    let elevOnline = false, weatherOnline = false, online = false;
+    async function enrichList(list) {
+      let elev = null, weather = null;
+      const latArr = list.map(s => s.lat), lonArr = list.map(s => s.lon);
+      const pElev = fetchElevationBatched(latArr, lonArr, 9000).then(es => {
+        if (es.length && es.some(isFinite)) { elev = es; elevOnline = true; online = true; }
+      }).catch(() => {});
+      const pWeather = fetchOpenMeteoBatched('https://api.open-meteo.com/v1/forecast?hourly=temperature_2m,relative_humidity_2m,surface_pressure,wind_speed_10m,wind_direction_10m,cloud_cover,precipitation&wind_speed_unit=ms&forecast_days=' + daysNeed + '&timezone=auto&', latArr, lonArr, 12000).then(arr => {
+        if (arr[0] && arr[0].hourly) { weather = arr; weatherOnline = true; online = true; }
+      }).catch(() => {});
+      await Promise.all([pElev, pWeather]);
+      return list.map((s, i) => {
+        let temp = fb.temp, hum = fb.humidity, windMs = Math.abs(fb.wind), windDir = 0, cloud = 30, precip = 0;
+        const alt = elev && isFinite(elev[i]) ? elev[i] : fb.altitude;
+        if (weather && weather[i] && weather[i].hourly) {
+          const h = weather[i].hourly, target = new Date(depart.getTime() + s.etaSec * 1000), idx = nearestHourIndex(h.time || [], target);
+          if (h.temperature_2m && isFinite(h.temperature_2m[idx])) temp = h.temperature_2m[idx];
+          if (h.relative_humidity_2m && isFinite(h.relative_humidity_2m[idx])) hum = h.relative_humidity_2m[idx];
+          if (h.wind_speed_10m && isFinite(h.wind_speed_10m[idx])) windMs = h.wind_speed_10m[idx];
+          if (h.wind_direction_10m && isFinite(h.wind_direction_10m[idx])) windDir = h.wind_direction_10m[idx];
+          if (h.cloud_cover && isFinite(h.cloud_cover[idx])) cloud = h.cloud_cover[idx];
+          if (h.precipitation && isFinite(h.precipitation[idx])) precip = h.precipitation[idx];
+        } else if (fb.wind) { windDir = s.bearing; windMs = Math.abs(fb.wind); }
+        const ang = (windDir - s.bearing) * Math.PI / 180;
+        const headwind = windMs * Math.cos(ang); // 正值 = 逆风
+        return Object.assign({}, s, { temp, humidity: hum, altitude: alt, windMs, windDir, headwind, cloud, precip });
+      });
+    }
+    let enriched = await enrichList(fracs.map(makeSample));
+    // v5.90：自适应加密——相邻采样点风矢量突变、或出现强风/强逆风时，在区间中点补采（最多 2 轮，总采样点 <= 240）
+    // 目的：避免长路线（约 23 km 间距）漏掉窄幅强风山口，或把局地强逆风线性摊平后低估局部能耗
+    const ADAPT_MAX = 240;
+    for (let round = 0; round < 2; round++) {
+      const adds = [];
+      for (let i = 0; i < enriched.length - 1; i++) {
+        const a = enriched[i], b = enriched[i + 1];
+        const gapKm = (b.frac - a.frac) * km;
+        if (gapKm < 8 || enriched.length + adds.length >= ADAPT_MAX) continue;
+        const rad = Math.PI / 180;
+        const ua = a.windMs * Math.sin(a.windDir * rad), va = a.windMs * Math.cos(a.windDir * rad);
+        const ub = b.windMs * Math.sin(b.windDir * rad), vb = b.windMs * Math.cos(b.windDir * rad);
+        const dv = Math.hypot(ub - ua, vb - va);
+        const strong = Math.max(a.windMs, b.windMs) >= 9 || Math.max(Math.abs(a.headwind), Math.abs(b.headwind)) >= 6;
+        const sharp = dv >= 3 || Math.abs(b.headwind - a.headwind) >= 2.5;
+        if (strong || sharp) adds.push(+((a.frac + b.frac) / 2).toFixed(6));
+      }
+      const uniq = Array.from(new Set(adds)).filter(f => !enriched.some(e => Math.abs(e.frac - f) < 1e-6)).slice(0, ADAPT_MAX - enriched.length);
+      if (!uniq.length) break;
+      const extra = await enrichList(uniq.map(makeSample));
+      enriched = enriched.concat(extra).sort((a, b) => a.frac - b.frac);
+    }
     // 将限速与 tmcs 的真实里程边界加入分段，短拥堵段也独立计算，不设置 0.2 km 最小长度。
-    const ff = new Set(fracs), speedBounds = route.speedProfile && route.speedProfile.length ? route.speedProfile : (route.limits || []);
+    const ff = new Set(enriched.map(s => s.frac)), speedBounds = route.speedProfile && route.speedProfile.length ? route.speedProfile : (route.limits || []);
     speedBounds.forEach(L => { [L.d0, L.d1].forEach(d => { const f = clamp(d / Math.max(0.01, km), 0, 1); if (f > 0.000001 && f < 0.999999) ff.add(+f.toFixed(6)); }); });
     const fineFracs = Array.from(ff).sort((a, b) => a - b);
     const fine = fineFracs.map(f => {
@@ -9269,6 +9295,9 @@ body{overflow-x:clip}
     const segKmSum = segments.reduce((x, y) => x + y.distKm, 0) || 1;
     const hwKmSum = segments.reduce((x, y) => x + (+y.headwind || 0) * y.distKm, 0);
     const wsKmSum = segments.reduce((x, y) => { const w0 = y.windStart != null ? y.windStart : 0, w1 = y.windEnd != null ? y.windEnd : w0; return x + (w0 + w1) / 2 * y.distKm; }, 0);
+    // v5.90：额外记录最强逆风采样点，避免用户只看到「平均逆风」而误以为局地强风被摊平
+    let peakHw = 0, peakHwKm = 0;
+    enriched.forEach(s => { if (s.headwind > peakHw) { peakHw = s.headwind; peakHwKm = s.frac * km; } });
     return {
       segments: segments, samples: enriched, source: online ? 'online' : 'offline', departAt: depart,
       tempMin: Math.min.apply(null, temps), tempMax: Math.max.apply(null, temps),
@@ -9276,7 +9305,8 @@ body{overflow-x:clip}
       altMin: Math.min.apply(null, alts), altMax: Math.max.apply(null, alts),
       headwindAvg: hwKmSum / segKmSum,
       windAvg: wsKmSum / segKmSum,
-      elevOnline: !!elev, weatherOnline: !!weather, wpFracs: wpFracs, legCount: places.length - 1
+      peakHeadwind: peakHw, peakHeadwindKm: peakHwKm,
+      elevOnline: elevOnline, weatherOnline: weatherOnline, wpFracs: wpFracs, legCount: places.length - 1
     };
   }
 
@@ -9862,7 +9892,7 @@ body{overflow-x:clip}
       '<span>沿途气温（最低~最高） <b>' + env.tempMin.toFixed(0) + '~' + env.tempMax.toFixed(0) + '°C</b></span>' +
       '<span>平均湿度 <b>' + env.humAvg.toFixed(0) + '%</b></span>' +
       '<span>海拔 <b>' + env.altMin.toFixed(0) + '~' + env.altMax.toFixed(0) + ' m</b></span>' +
-      '<span>平均风速 <b>' + (env.windAvg != null ? env.windAvg.toFixed(1) : '—') + ' m/s</b> · 平均逆风 <b>' + (env.headwindAvg >= 0 ? '+' : '') + env.headwindAvg.toFixed(1) + ' m/s</b></span>' +
+      '<span>平均风速 <b>' + (env.windAvg != null ? env.windAvg.toFixed(1) : '—') + ' m/s</b> · 平均逆风 <b>' + (env.headwindAvg >= 0 ? '+' : '') + env.headwindAvg.toFixed(1) + ' m/s</b>' + (env.peakHeadwind > 0.5 ? ' · 最强逆风 <b>+' + env.peakHeadwind.toFixed(1) + ' m/s</b>（约 ' + env.peakHeadwindKm.toFixed(0) + ' km 处）' : '') + '</span>' +
       '<span>出发电量 <b>' + trip.startSoc.toFixed(0) + '%</b> → 到达 <b>' + trip.arriveSoc.toFixed(1) + '%</b></span>' +
       '<span>充电 <b>' + trip.stops.length + ' 次</b>（沿途规划 <b>' + plannedStops.length + '</b>）· 首站效率 ' + Math.round(trip.chargeEff * 100) + '% · 车型峰值 <b>' + trip.carPeak + ' kW</b>' + (trip.planChargers ? '' : ' · <b>未开启沿途充电站规划</b>') + '</span>' +
       '<span>电池 <b>' + trip.TbStart.toFixed(0) + '°C → ' + trip.TbEnd.toFixed(0) + '°C</b>（起始 ' + (trip.battInitMode === 'custom' ? '自定义 ' + (+trip.battInitTemp).toFixed(0) + '°C' : '室外温度') + '）· 可用 <b>' + (trip.usablePctStart != null ? trip.usablePctStart.toFixed(0) : 100) + '% → ' + (trip.usablePctEnd != null ? trip.usablePctEnd.toFixed(0) : 100) + '%</b></span>' +
@@ -9878,7 +9908,7 @@ body{overflow-x:clip}
       temp: '公式：温度影响 = E(实际气温, 含座舱空调) − E(23°C, 含座舱空调)。座舱按一阶热容模型逐秒积分：dTc/dt = clamp((Tset−Tc)/τ, 0, rmax)（制热 rmax=2.5°C/min、制冷 rmax=2.0°C/min、τ=360s，兼顾人体舒适），所需热功率 Q = C_cabin·dTc/dt + UA·(Tc−Tamb) + 基础/除霜/除湿负荷，电功率 = Q / COP（制热 COP=clamp(3.5−0.058ΔT,1.55,3.5)；制冷 COP=clamp(3.7−0.028ΔT,2.1,3.7)）；C_cabin 随车型座舱容积（L×W×H×车身形态系数）变化，UA 按座舱容积^(2/3)缩放；短途按实际行驶时间积分，只计算已发生的升温/降温能耗。其中 座舱空调温控 = [E(气温,座舱空调开)−E(23°C,座舱空调开)] − [E(气温,座舱空调关)−E(23°C,座舱空调关)]；温度影响另拆四项：驱动效率损失 = 低温下 η=η0×(1−max(0,12−Tb)×0.0035) 下降带来的额外耗电；动能回收效率损失 = 低温回收系数 clamp(1−max(0,12−Tb)×(0.026 LFP/0.018 NMC),0.35,1) 下降减少的回收；温度风阻变化 = 气温偏离 23°C 使空气密度 ρ 变化导致的风阻差；低温内阻增量 = 行驶内阻热损耗 I²R(Tb) 随温度的变化（低温内阻升高，变成热的化学能计入电耗；可逆容量下降只影响可用电量/续航，不计入电耗）',
       air: '公式：空气密度变化 = 同一温度与座舱空调状态下 E(实际海拔) − E(海平面)；ρ=p/(287.058T)+pv/(461.495T)，p=101325×(1−2.25577e−5·h)^5.25588',
       alt: '公式：海拔势能 = Σ m·g·Δh/η（上坡耗电）；下坡回收 = Σ m·g·Δh×η_reg（Δh<0；regenBase 已是最终回收效率）',
-      wind: '公式：风阻（逆/顺风） = E(实际逆风) − E(无风)，气动阻力 Fa=0.5·ρ·Cd·A·(v+v_wind)²，逆风 v_wind>0 增阻、顺风减小',
+      wind: '公式：风阻（逆/顺风） = Σ 逐段 [E(实际逆风) − E(无风)]，气动阻力 Fa=0.5·ρ·Cd·A·(v+v_wind)²，逆风 v_wind>0 增阻、顺风减小；每个细分路段按中点车头方向与当地风速/风向单独计算并逐段扣减电量，不用全程平均值摊平；强风/风矢量突变区间会自动加密采样',
       batt: '公式：电池预热 = 2.0 kW × 加热时长（最长 30 分钟或至 25°C）；低温对驱动效率、动能回收与电池内阻损耗的影响已分别计入温度影响的「驱动效率损失」「动能回收效率损失」「低温内阻增量」；低温下最大可用电量下降（可逆）只影响可用电量与续航，不计入百公里电耗，温度回升后可恢复',
       battTherm: '公式：行驶 BMS 智能温控 = 带滞回的动态恒温控制（非一次性，逐段积分）：Tb < ' + VL.tuneVal('bmsHeatFullT') + '°C 启动主动加热，以 ' + VL.tuneVal('bmsHeatMaxKw') + ' kW 电功率（COP ' + VL.tuneVal('bmsHeatCop') + '）满功率升温至 ' + VL.tuneVal('bmsHeatTargetT') + '°C 停止主动加热；Tb > ' + VL.tuneVal('bmsCoolFullT') + '°C 启动主动制冷，以 ' + VL.tuneVal('bmsCoolMaxKw') + ' kW 电功率（COP ' + VL.tuneVal('bmsCoolCop') + '）满功率降温至 ' + VL.tuneVal('bmsCoolTargetT') + '°C 停止主动制冷；电功率计入电耗，热功率与内阻产热、环境散热（UA 随车速与电池包尺寸变化）逐段积分更新电池温度'
     };

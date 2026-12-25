@@ -11,8 +11,8 @@ const PUBLIC_DIR = path.join(__dirname, 'public');
 const PORT = +(process.env.PORT || 8000);
 const HOST = process.env.HOST || '0.0.0.0';
 const AMAP_KEY = process.env.AMAP_KEY || '';
-const VERSION = '5.89.0';
-const USER_AGENT = 'EVLAB-Server/5.89';
+const VERSION = '5.90.0';
+const USER_AGENT = 'EVLAB-Server/5.90';
 
 const KV = {
   params: 'https://mantledb.sh/v2/evlab-params-7k3m9x/params',
