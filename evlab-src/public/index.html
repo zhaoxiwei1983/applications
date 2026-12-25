@@ -2286,6 +2286,8 @@ body{overflow-x:clip}
 .charger-tag{font-size:10px;padding:1px 6px;border-radius:6px;background:rgba(20,26,23,.06);color:#3b423b;line-height:1.65;white-space:nowrap}
 .charger-tag.warn{background:rgba(255,138,61,.14);color:#9a4b22}
 .charger-tag.ok{background:rgba(47,158,119,.13);color:#1e7a55}
+.charger-tag.fast{background:rgba(255,90,45,.14);color:#c43a1a;font-weight:700}
+.charger-tag.price{background:rgba(255,196,61,.18);color:#9a5b00;font-weight:700}
 .charger-add{flex:0 0 auto;height:30px;padding:0 10px;border-radius:15px;border:1.5px solid #141a17;background:#141a17;color:var(--acid);font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
 .charger-add.on{background:transparent;color:#1e8a5f;border-color:#2f9e77}
 .charger-add:disabled{opacity:.45;cursor:not-allowed}
@@ -2872,7 +2874,7 @@ body{overflow-x:clip}
       </div>
     </div>
     <div class="charger-body" id="chargerList"></div>
-    <div class="charger-foot" id="chargerFoot">每站充满到「充电上限」；添加后该站之后的充电站到达电量自动重算，距起点里程保持不变，并显示距上一次充电的里程与剩余电量。</div>
+    <div class="charger-foot" id="chargerFoot">每站充满到「充电上限」；添加后该站之后的充电站到达电量自动重算，距起点里程保持不变，并显示距上一次充电的里程与剩余电量。绕行时间/里程按站点离路线往返距离估算。实时快慢充桩数、空桩与“30 分钟内有人充电”需充电运营商接口，高德/百度 POI 暂不提供；价格仅在数据源返回时显示。</div>
   </div>
 </div>
 
@@ -8596,7 +8598,8 @@ body{overflow-x:clip}
   // v5.58：默认不自动规划充电站；用户显式开启后才搜索沿途站点。chargerAltChoice 按节点记忆备选站。
   let chargerPlanEnabled = false, chargerAltChoice = {}, chargerSelection = {};
   // v5.92：规划充电站按钮 + 手动选择的沿途充电站；routeFresh 表示当前路线已规划完成，可点击「规划充电站」
-  let chargerStops = [], alongStations = [], alongStationsKey = '', alongStationsLoading = false, chargerModalBusy = false, routeFresh = false;
+  let chargerStops = [], alongStations = [], alongStationsKey = '', alongStationsLoading = false, routeFresh = false;
+  let chargerReplanTimer = null, chargerReplanPending = false;
   // v5.92：无充电站基准路线的累计能耗曲线（按距起点里程），用于列表显示到达电量；添加充电站后仅按“满电+区间能耗”重算后续站点
   let chargerBaseE = null;
   let alongProvider = '';
@@ -10457,7 +10460,7 @@ body{overflow-x:clip}
   // ---------- v5.92 规划充电站：沿途站点列表 / 到达电量重算 ----------
   function setChargerBtnState() {
     const b = $('#tripChargerBtn'); if (!b) return;
-    const ok = !!(routeFresh && routeData && !planBusy && !chargerModalBusy);
+    const ok = !!(routeFresh && routeData && !planBusy);
     b.disabled = !ok;
     b.title = ok ? '选择并添加沿途充电站' : (planBusy ? '正在规划路线…' : '请先完成路线规划');
   }
@@ -10589,7 +10592,7 @@ body{overflow-x:clip}
   }
   function renderChargerModal() {
     const list = $('#chargerList'), sum = $('#chargerSum'); if (!list) return;
-    if (!routeData || !routeFresh) { list.innerHTML = '<div class="charger-empty">请先完成路线规划。</div>'; return; }
+    if (!routeData) { list.innerHTML = '<div class="charger-empty">请先完成路线规划。</div>'; return; }
     const totalKm = routeData.distanceKm || 0;
     const optsNow = optsFromUI();
     const startSoc = lastTrip && lastTrip.startSoc != null ? lastTrip.startSoc : optsNow.startSoc;
@@ -10597,26 +10600,42 @@ body{overflow-x:clip}
     if (sum) sum.innerHTML = '全程 <b>' + totalKm.toFixed(1) + ' km</b> · 起点电量 <b>' + Math.round(startSoc) + '%</b> · 每站充至 <b>' + Math.round(chargeTo) + '%</b> · 已添加 <b>' + chargerStops.length + '</b> 个' + (alongStationsLoading ? '' : ' · 沿途共 <b>' + alongStations.length + '</b> 个充电站' + (alongProvider === 'baidu' ? '（备用源：百度地图）' : ''));
     if (alongStationsLoading) { list.innerHTML = '<div class="charger-loading">正在沿路线搜索充电站…</div>'; return; }
     if (!alongStations.length) { list.innerHTML = '<div class="charger-empty">沿途暂未找到充电站，请调整路线或稍后重试。</div>'; return; }
+    const priceTag = s => {
+      const raw = s.cost != null && s.cost !== '' ? s.cost : (s.price != null && s.price !== '' ? s.price : '');
+      if (!raw) return '';
+      let t = String(Array.isArray(raw) ? (raw[0] || '') : raw).trim();
+      if (!t) return '';
+      const m = t.match(/[0-9]+(\.[0-9]+)?/);
+      if (!m) return '';
+      return '<span class="charger-tag price">¥' + m[0] + '/度</span>';
+    };
     const rows = alongStations.map(s => {
       const sel = chargerStops.find(c => sameCharger(c, s));
       const info = stationSocInfo(s);
       const soc = info ? info.soc : null;
       const socCls = soc != null && soc < 10 ? 'soc-warn' : 'soc-ok';
-      let meta = '距起点 <b>' + Math.round(s.kmFromStart) + ' km</b>';
+      const offKm = Math.max(0, +s.offRouteKm || 0);
+      // 绕行按往返里程估算：多X分钟 Y米/公里；服务区内约 0.1km
+      const detourKm = s.inServiceArea ? Math.max(0.1, offKm * 2) : Math.max(0.1, offKm * 2);
+      const detourMin = Math.max(1, Math.round(detourKm / 35 * 60));
+      const detourText = detourKm < 1 ? Math.round(detourKm * 1000) + '米' : (detourKm < 10 ? detourKm.toFixed(1) : Math.round(detourKm)) + '公里';
+      const locText = s.inServiceArea ? '服务区内' : (offKm > 1.5 ? '需下高速' : '沿路/市区');
+      let meta = '距起点 <b>' + Math.round(s.kmFromStart) + ' km</b> · 多' + detourMin + '分钟 ' + detourText + ' · ' + locText;
       if (info && info.sinceLast != null && info.sinceLast > 0.05) meta += ' · <span class="since-last">距上一次充电 ' + (info.sinceLast < 1 ? info.sinceLast.toFixed(1) : Math.round(info.sinceLast)) + ' 公里</span>';
       meta += ' · 到达此站剩余电量 ' + (soc != null ? '<span class="' + socCls + '">' + Math.max(0, Math.round(soc)) + '%</span>' : '—');
       if (sel) meta += ' · 已添加（充至 ' + Math.round(chargeTo) + '%）';
       const tags = [];
-      tags.push('<span class="charger-tag ok">最高 ' + Math.round(s.power || 120) + ' kW</span>');
-      tags.push(s.inServiceArea ? '<span class="charger-tag">服务区</span>' : (s.offHighway && (s.offRouteKm || 0) > 1.5 ? '<span class="charger-tag warn">需下高速</span>' : '<span class="charger-tag">沿路 / 市区</span>'));
-      if (s.cost) tags.push('<span class="charger-tag">' + escHtml(String(s.cost)) + '</span>');
-      if (s.brand) tags.push('<span class="charger-tag">' + escHtml(String(s.brand)) + '</span>');
+      tags.push('<span class="charger-tag ok">' + Math.round(s.power || 120) + 'kW</span>');
+      if (s.fastTotal != null || s.fastFree != null) tags.push('<span class="charger-tag fast">快空 ' + (s.fastFree != null ? s.fastFree : '—') + '/' + (s.fastTotal != null ? s.fastTotal : '—') + '</span>');
+      if (s.slowTotal != null) tags.push('<span class="charger-tag">慢 ' + (s.slowFree != null ? s.slowFree : '—') + '/' + s.slowTotal + '</span>');
+      if (s.lastUsedMin != null) tags.push('<span class="charger-tag ok">' + (s.lastUsedMin <= 0 ? '刚刚有人充电' : s.lastUsedMin + '分钟内有人充电') + '</span>');
+      const pt = priceTag(s); if (pt) tags.push(pt);
       return '<div class="charger-row' + (sel ? ' selected' : '') + '" data-id="' + escHtml(s.id) + '">' +
         '<div class="charger-ico"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/></svg></div>' +
         '<div class="charger-main"><div class="charger-name" title="' + escHtml(s.name) + '">' + escHtml(s.name) + '</div>' +
         '<div class="charger-meta">' + meta + '</div>' +
         '<div class="charger-tags">' + tags.join('') + '</div></div>' +
-        '<button type="button" class="charger-add' + (sel ? ' on' : '') + '" data-add="' + escHtml(s.id) + '"' + (chargerModalBusy ? ' disabled' : '') + '>' + (sel ? '移除' : '+ 添加') + '</button></div>';
+        '<button type="button" class="charger-add' + (sel ? ' on' : '') + '" data-add="' + escHtml(s.id) + '">' + (sel ? '移除' : '+ 添加') + '</button></div>';
     }).join('');
     list.innerHTML = rows;
     list.querySelectorAll('[data-add]').forEach(btn => btn.addEventListener('click', () => {
@@ -10626,7 +10645,7 @@ body{overflow-x:clip}
   }
   async function openChargerModal() {
     if (!routeFresh || !routeData) { toast('请先完成路线规划'); return; }
-    if (planBusy || chargerModalBusy) return;
+    if (planBusy) return;
     const m = $('#chargerModal'); if (!m) return;
     m.classList.add('show'); m.setAttribute('aria-hidden', 'false');
     document.body.classList.add('modal-open');
@@ -10641,29 +10660,33 @@ body{overflow-x:clip}
     }
     renderChargerModal();
   }
-  async function toggleChargerStop(s) {
-    if (chargerModalBusy || planBusy) return;
+  // v5.96：点击添加/移除后立即更新列表与电量预览，路线重算做 450ms 防抖并在后台进行，按钮始终可连续点击
+  function scheduleChargerReplan() {
+    chargerReplanPending = true;
+    clearTimeout(chargerReplanTimer);
+    chargerReplanTimer = setTimeout(async () => {
+      if (planBusy) { scheduleChargerReplan(); return; }
+      if (!chargerReplanPending) return;
+      chargerReplanPending = false;
+      try { await plan(); } finally {
+        renderWaypoints();
+        if (chargerModalOpenNow()) renderChargerModal();
+        if (chargerReplanPending) scheduleChargerReplan();
+      }
+    }, 450);
+  }
+  function toggleChargerStop(s) {
     const i = chargerStops.findIndex(c => sameCharger(c, s));
     if (i >= 0) chargerStops.splice(i, 1);
-    else chargerStops.push({ id: s.id, name: s.name, lat: +s.lat, lon: +s.lon, power: Math.round(+s.power || 180), kmFromStart: +s.kmFromStart || 0, inServiceArea: !!s.inServiceArea, offHighway: !!s.offHighway, brand: s.brand || '', address: s.address || '', cost: s.cost || '' });
-    chargerModalBusy = true;
-    setChargerBtnState(); renderWaypoints(); renderChargerModal();
-    try { await plan(); } finally {
-      chargerModalBusy = false;
-      setChargerBtnState(); renderWaypoints();
-      if (chargerModalOpenNow()) renderChargerModal();
-    }
+    else chargerStops.push({ id: s.id, name: s.name, lat: +s.lat, lon: +s.lon, power: Math.round(+s.power || 180), kmFromStart: +s.kmFromStart || 0, inServiceArea: !!s.inServiceArea, offHighway: !!s.offHighway, brand: s.brand || '', address: s.address || '', cost: s.cost || '', offRouteKm: +s.offRouteKm || 0 });
+    renderWaypoints(); renderChargerModal();
+    scheduleChargerReplan();
   }
-  async function removeChargerStopById(id) {
-    if (planBusy || chargerModalBusy) return;
+  function removeChargerStopById(id) {
     chargerStops = chargerStops.filter(c => String(c.id) !== String(id));
-    chargerModalBusy = true;
-    setChargerBtnState(); renderWaypoints();
-    try { await plan(); } finally {
-      chargerModalBusy = false;
-      setChargerBtnState(); renderWaypoints();
-      if (chargerModalOpenNow()) renderChargerModal();
-    }
+    renderWaypoints();
+    if (chargerModalOpenNow()) renderChargerModal();
+    scheduleChargerReplan();
   }
 
   // ---------- waypoints UI ----------

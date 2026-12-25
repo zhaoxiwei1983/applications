@@ -11,8 +11,8 @@ const PORT = +(process.env.PORT || 8000);
 const HOST = process.env.HOST || '0.0.0.0';
 const AMAP_KEY = process.env.AMAP_KEY || '';
 const BAIDU_KEY = process.env.BAIDU_KEY || '';
-const VERSION = '5.95.0';
-const USER_AGENT = 'EVLAB-Server/5.95';
+const VERSION = '5.96.0';
+const USER_AGENT = 'EVLAB-Server/5.96';
 
 const KV = {
   params: 'https://mantledb.sh/v2/evlab-params-7k3m9x/params',
@@ -185,7 +185,8 @@ async function amapAround(lat, lon, radius, page) {
   for (let attempt = 0; attempt < 4; attempt++) {
     await amapThrottle();
     try {
-      j = await fetchJson(amapUrl('/v3/place/around', { location: (+lon).toFixed(6) + ',' + (+lat).toFixed(6), types: '011100', keywords: '充电站', radius: rad, offset: 25, page: pg, extensions: 'all', sortrule: 'distance' }), 9000);
+      // v5.96：只按充电站 POI 类型 011100 搜索，不加“充电站”关键词过滤，避免漏掉“比亚迪闪充站/超充站”等不带“充电站”字样的站点
+      j = await fetchJson(amapUrl('/v3/place/around', { location: (+lon).toFixed(6) + ',' + (+lat).toFixed(6), types: '011100', radius: rad, offset: 25, page: pg, extensions: 'all', sortrule: 'distance' }), 9000);
       const st = String(j && j.status), ic = String(j && j.infocode);
       if (st === '1') break;
       markAmapBlocked(ic, j && j.info);
@@ -240,6 +241,20 @@ function haversineKm(lat1, lon1, lat2, lon2) {
   const s = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * toR) * Math.cos(lat2 * toR) * Math.sin(dLon / 2) ** 2;
   return 2 * R * Math.asin(Math.min(1, Math.sqrt(s)));
 }
+async function baiduSearch(query, c, rad, pageNum) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    await baiduThrottle();
+    try {
+      const u = 'https://api.map.baidu.com/place/v2/search?query=' + encodeURIComponent(query) +
+        '&location=' + c.lat.toFixed(6) + ',' + c.lng.toFixed(6) + '&radius=' + rad +
+        '&output=json&scope=2&page_size=20&page_num=' + pageNum + '&ak=' + encodeURIComponent(BAIDU_KEY);
+      const j = await fetchJson(u, 9000);
+      if (j && String(j.status) === '0') return Array.isArray(j.results) ? j.results : [];
+    } catch (e) { /* retry */ }
+    await new Promise(r => setTimeout(r, 250 * (attempt + 1)));
+  }
+  return [];
+}
 async function baiduAround(lat, lon, radius, page) {
   if (!BAIDU_KEY) return [];
   const rad = Math.max(500, Math.min(50000, Math.round(+radius || 30000)));
@@ -247,21 +262,20 @@ async function baiduAround(lat, lon, radius, page) {
   const ck = 'bd:' + (+lat).toFixed(4) + ',' + (+lon).toFixed(4) + ',' + rad + ',' + pg;
   const cached = chargerCacheGet(ck); if (cached) return cached;
   const c = gcj02ToBd09(+lon, +lat);
-  let j = null;
-  for (let attempt = 0; attempt < 3; attempt++) {
-    await baiduThrottle();
-    try {
-      const u = 'https://api.map.baidu.com/place/v2/search?query=' + encodeURIComponent('充电站') +
-        '&location=' + c.lat.toFixed(6) + ',' + c.lng.toFixed(6) + '&radius=' + rad +
-        '&output=json&scope=2&page_size=20&page_num=' + (pg - 1) + '&ak=' + encodeURIComponent(BAIDU_KEY);
-      j = await fetchJson(u, 9000);
-      if (j && String(j.status) === '0') break;
-      j = null;
-      await new Promise(r => setTimeout(r, 250 * (attempt + 1)));
-    } catch (e) { j = null; await new Promise(r => setTimeout(r, 300 * (attempt + 1))); }
+  const primary = await baiduSearch('充电站', c, rad, pg - 1);
+  const merged = primary.slice();
+  const seen = new Set(merged.map(r => r.uid || (r.name + '|' + (r.location && r.location.lat) + ',' + (r.location && r.location.lng))));
+  // v5.96：百度对“比亚迪闪充站”等品牌超充站的召回不稳定，补一条“比亚迪超充”查询（仅第一页，控制调用量）
+  if (pg === 1) {
+    const extra = await baiduSearch('比亚迪超充', c, rad, 0);
+    extra.forEach(r => {
+      const nm = String(r.name || ''), tag = String((r.detail_info && r.detail_info.tag) || '');
+      if (!/充电|超充|闪充/.test(nm) && !/充电/.test(tag)) return;
+      const k = r.uid || (r.name + '|' + (r.location && r.location.lat) + ',' + (r.location && r.location.lng));
+      if (!seen.has(k)) { seen.add(k); merged.push(r); }
+    });
   }
-  if (!j || String(j.status) !== '0') return [];
-  const items = (Array.isArray(j.results) ? j.results : []).map(r => baiduPoiToItem(r, { lat: +lat, lon: +lon })).filter(Boolean);
+  const items = merged.map(r => baiduPoiToItem(r, { lat: +lat, lon: +lon })).filter(Boolean);
   chargerCacheSet(ck, items);
   return items;
 }
