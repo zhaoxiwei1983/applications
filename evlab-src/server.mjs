@@ -12,8 +12,8 @@ const HOST = process.env.HOST || '0.0.0.0';
 const AMAP_KEY = process.env.AMAP_KEY || '';
 const BAIDU_KEY = process.env.BAIDU_KEY || '';
 const TENCENT_KEY = process.env.TENCENT_KEY || '';
-const VERSION = '5.103.0';
-const USER_AGENT = 'EVLAB-Server/5.103';
+const VERSION = '5.104.0';
+const USER_AGENT = 'EVLAB-Server/5.104';
 
 const KV = {
   params: 'https://mantledb.sh/v2/evlab-params-7k3m9x/params',
@@ -505,9 +505,39 @@ async function chargersAlong(points, radius, pages) {
 
 // ---------- v5.103：真实绕行计算（A→充电站→B 与 A→B 对比），用于沿途列表修正“对面服务区/需绕远”的估算 ----------
 const detourCache = new Map();
-async function detourCalc(from, to, via, directSec, directM) {
+// v5.104：根据真实途经路线（A→充电站→B）判断是否需要下高速：站点附近仍走高速主线/服务区→不需下高速；需经出口/匝道/普通道路→需下高速
+function analyzeViaRoute(viaR, station, onHighway) {
+  const steps = (viaR.legs || []).flatMap(l => l.steps || []);
+  if (!steps.length) return { requiresExit: null, viaServiceArea: false, viaRoad: '' };
+  let cum = 0, bestD = Infinity, bestCum = 0, bestRoad = '';
+  const ranges = [];
+  steps.forEach(st => {
+    const coords = (st.geometry && st.geometry.coordinates) || [];
+    const start = cum;
+    for (let i = 0; i < coords.length; i++) {
+      if (i > 0) cum += haversineKm(coords[i - 1][1], coords[i - 1][0], coords[i][1], coords[i][0]);
+      const d = haversineKm(station.lat, station.lon, coords[i][1], coords[i][0]);
+      if (d < bestD) { bestD = d; bestCum = cum; bestRoad = st.name || st.ref || ''; }
+    }
+    ranges.push({ st, start, end: cum });
+  });
+  const near = ranges.filter(r => r.end >= bestCum - 0.6 && r.start <= bestCum + 0.6);
+  const allText = near.map(r => [r.st.name, r.st.ref, r.st.hint].filter(Boolean).join(' ')).join(' ');
+  const viaServiceArea = /服务区|停车区/.test(allText);
+  const isHighwayStep = st => {
+    const nm = String(st.name || ''), rf = String(st.ref || ''), hn = String(st.hint || '');
+    if (/入口|出口|匝道|收费站/.test(nm + ' ' + hn)) return false;
+    return /高速|快速|高架|环线|绕城|[二三四五六]环/.test(nm + ' ' + hn) || /高速/.test(rf);
+  };
+  const nearHighway = near.some(r => isHighwayStep(r.st));
+  let requiresExit = null;
+  if (onHighway) requiresExit = viaServiceArea ? false : !nearHighway;
+  else requiresExit = false;
+  return { requiresExit, viaServiceArea, viaRoad: bestRoad };
+}
+async function detourCalc(from, to, via, directSec, directM, onHighway) {
   if (!from || !to || !via) return null;
-  const key = [from.lon, from.lat, to.lon, to.lat, via.lon, via.lat].map(x => (+x).toFixed(4)).join(';');
+  const key = [from.lon, from.lat, to.lon, to.lat, via.lon, via.lat].map(x => (+x).toFixed(4)).join(';') + '|' + (onHighway ? '1' : '0');
   const c = detourCache.get(key);
   if (c && Date.now() - c.t < 60 * 60 * 1000) return c.v;
   const viaR = await route([from, via, to]);
@@ -519,7 +549,8 @@ async function detourCalc(from, to, via, directSec, directM) {
     dSec = +directR.duration || 0; dM = +directR.distance || 0; source = 'amap-both';
   }
   const viaSec = +viaR.duration || 0, viaM = +viaR.distance || 0;
-  const out = { ok: true, viaSec, viaM, directSec: dSec, directM: dM, extraSec: Math.max(0, viaSec - dSec), extraM: Math.max(0, viaM - dM), source };
+  const an = analyzeViaRoute(viaR, via, !!onHighway);
+  const out = { ok: true, viaSec, viaM, directSec: dSec, directM: dM, extraSec: Math.max(0, viaSec - dSec), extraM: Math.max(0, viaM - dM), source, requiresExit: an.requiresExit, viaServiceArea: an.viaServiceArea, viaRoad: an.viaRoad };
   if (detourCache.size > 2000) detourCache.clear();
   detourCache.set(key, { t: Date.now(), v: out });
   return out;
@@ -585,7 +616,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (pathname === '/api/detour') {
       const f = parseLonLat(u.searchParams.get('from') || ''), t = parseLonLat(u.searchParams.get('to') || ''), v = parseLonLat(u.searchParams.get('via') || '');
-      const out = await detourCalc(f, t, v, u.searchParams.get('directSec'), u.searchParams.get('directM'));
+      const out = await detourCalc(f, t, v, u.searchParams.get('directSec'), u.searchParams.get('directM'), u.searchParams.get('onHighway') === '1');
       return out ? sendJson(res, 200, out) : sendJson(res, 502, { ok: false });
     }
     if (pathname === '/api/ip-locate') { const r = await ipLocate(req); return r ? sendJson(res, 200, r) : sendJson(res, 502, { error: 'ip locate unavailable' }); }

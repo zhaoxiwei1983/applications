@@ -2901,7 +2901,7 @@ body{overflow-x:clip}
       <button type="button" class="charger-cancel" id="chargerCancel">取消</button>
       <button type="button" class="charger-confirm" id="chargerConfirm">确认</button>
     </div>
-    <div class="charger-foot" id="chargerFoot">已识别品牌显示品牌标签，未识别品牌归入「其他」；功率优先取站名标注 kW，其次按品牌桩型估算（慢充按 7kW，普通快充按 120kW），可在已添加充电站列表手动修正。勾选站点后点击「确认」才会加入行程并重算后续到达电量；取消则不改动。「多X分钟」优先按高德实际路径计算（A→充电站→B 对比原路段，修正高速对面/需绕远站点），其余按进站往返估算；确认后充电站作为途经点重新规划，绕行里程与时间已计入前后两个子行程，不重复计入充电时长。实时快慢充桩数、空桩与“30 分钟内有人充电”需充电运营商接口，高德/百度/腾讯 POI 暂不提供；价格仅在数据源返回时显示。三家地图 Key 配额用尽时自动切换 OpenStreetMap 兜底（© OpenStreetMap contributors）。</div>
+    <div class="charger-foot" id="chargerFoot">已识别品牌显示品牌标签，未识别品牌归入「其他」；功率优先取站名标注 kW，其次按品牌桩型估算（慢充按 7kW，普通快充按 120kW），可在已添加充电站列表手动修正。勾选站点后点击「确认」才会加入行程并重算后续到达电量；取消则不改动。「多X分钟」优先按高德实际路径计算（A→充电站→B 对比原路段，修正高速对面/需绕远站点），其余按进站往返估算；是否需下高速按实际途经路线判断（站点附近仍走高速主线/服务区判为服务区内/沿路，需经出口/匝道/普通道路判为需下高速）；确认后充电站作为途经点重新规划，绕行里程与时间已计入前后两个子行程，不重复计入充电时长。实时快慢充桩数、空桩与“30 分钟内有人充电”需充电运营商接口，高德/百度/腾讯 POI 暂不提供；价格仅在数据源返回时显示。三家地图 Key 配额用尽时自动切换 OpenStreetMap 兜底（© OpenStreetMap contributors）。</div>
   </div>
 </div>
 
@@ -8648,11 +8648,16 @@ body{overflow-x:clip}
   }
   function alongCacheWrite(items, provider) {
     try {
-      const slim = items.slice(0, 200).map(s => ({ id: s.id, name: s.name, lat: s.lat, lon: s.lon, power: s.power, powerBasis: s.powerBasis, chargerBrand: s.chargerBrand, kmFromStart: s.kmFromStart, offRouteKm: s.offRouteKm, inServiceArea: s.inServiceArea, offHighway: s.offHighway, brand: s.brand, address: s.address, cost: s.cost, detourRealMin: s.detourRealMin, detourRealKm: s.detourRealKm }));
+      const slim = items.slice(0, 200).map(s => ({ id: s.id, name: s.name, lat: s.lat, lon: s.lon, power: s.power, powerBasis: s.powerBasis, chargerBrand: s.chargerBrand, kmFromStart: s.kmFromStart, offRouteKm: s.offRouteKm, inServiceArea: s.inServiceArea, offHighway: s.offHighway, brand: s.brand, address: s.address, cost: s.cost, detourRealMin: s.detourRealMin, detourRealKm: s.detourRealKm, detourRequiresExit: s.detourRequiresExit, detourInServiceArea: s.detourInServiceArea }));
       localStorage.setItem(alongCacheKey(), JSON.stringify({ t: Date.now(), provider: provider || '', items: slim }));
     } catch (e) { /* ignore */ }
   }
   // v5.103：用真实路径修正“直线 581 米但实际在高速对面/需绕很远”的绕行估算
+  function stationRouteLimit(s) {
+    if (!routeData || !Array.isArray(routeData.limits)) return 120;
+    const km = +s.kmFromStart || 0;
+    return limitForRange(routeData.limits, Math.max(0, km - 0.05), km + 0.05);
+  }
   function routeTimeBetweenKm(rd, aKm, bKm) {
     if (!rd || !Array.isArray(rd.speedProfile) || !rd.speedProfile.length) return null;
     let sec = 0;
@@ -8685,12 +8690,15 @@ body{overflow-x:clip}
         const B = pointAtKm(rd.points, rd.cum, bKm / Math.max(0.01, routeKm) * totalCum);
         const directSec = routeTimeBetweenKm(rd, aKm, bKm);
         const directM = Math.max(100, (bKm - aKm) * 1000);
-        const url = '/api/detour?from=' + A.lon.toFixed(5) + ',' + A.lat.toFixed(5) + '&to=' + B.lon.toFixed(5) + ',' + B.lat.toFixed(5) + '&via=' + (+s.lon).toFixed(5) + ',' + (+s.lat).toFixed(5) + (directSec ? '&directSec=' + Math.round(directSec) + '&directM=' + Math.round(directM) : '');
+        const onHighway = stationRouteLimit(s) >= 100;
+        const url = '/api/detour?from=' + A.lon.toFixed(5) + ',' + A.lat.toFixed(5) + '&to=' + B.lon.toFixed(5) + ',' + B.lat.toFixed(5) + '&via=' + (+s.lon).toFixed(5) + ',' + (+s.lat).toFixed(5) + '&onHighway=' + (onHighway ? '1' : '0') + (directSec ? '&directSec=' + Math.round(directSec) + '&directM=' + Math.round(directM) : '');
         try {
           const j = await fetchJSON(url, 20000);
           if (j && j.ok) {
             s.detourRealMin = Math.max(0, (+j.extraSec || 0) / 60);
             s.detourRealKm = Math.max(0, (+j.extraM || 0) / 1000);
+            s.detourRequiresExit = j.requiresExit === true ? true : (j.requiresExit === false ? false : null);
+            s.detourInServiceArea = !!j.viaServiceArea;
             scheduleDetourRender();
           }
         } catch (e) { /* keep estimate */ }
@@ -10849,7 +10857,12 @@ body{overflow-x:clip}
         detourMin = Math.max(1, Math.round(detourKm / 35 * 60));
       }
       const detourText = detourKm < 1 ? Math.max(10, Math.round(detourKm * 1000)) + '米' : (detourKm < 10 ? detourKm.toFixed(1) : Math.round(detourKm)) + '公里';
-      const locText = s.inServiceArea ? '服务区内' : ((offKm > 1.5 || (s.detourRealMin != null && s.detourRealMin > 5)) ? '需下高速' : '沿路/市区');
+      // v5.104：是否需下高速按真实途经路线判断（站点附近仍走高速主线/服务区→不需下高速；需经出口/匝道/普通道路→需下高速）
+      let locText;
+      if (s.inServiceArea || s.detourInServiceArea) locText = '服务区内';
+      else if (s.detourRequiresExit === true) locText = '需下高速';
+      else if (s.detourRequiresExit === false) locText = '沿路/市区';
+      else locText = (stationRouteLimit(s) >= 100 && offKm > 1.5) ? '需下高速' : '沿路/市区';
       let meta = '距起点 <b>' + Math.round(s.kmFromStart) + ' km</b> · 多' + detourMin + '分钟 ' + detourText + ' · ' + locText;
       if (info && info.sinceLast != null && info.sinceLast > 0.05) meta += ' · <span class="since-last">距上一次充电 ' + (info.sinceLast < 1 ? info.sinceLast.toFixed(1) : Math.round(info.sinceLast)) + ' 公里</span>';
       meta += ' · 到达此站剩余电量 ' + (soc != null ? '<span class="' + socCls + '">' + Math.max(0, Math.round(soc)) + '%</span>' : '—');
