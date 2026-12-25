@@ -12,8 +12,8 @@ const HOST = process.env.HOST || '0.0.0.0';
 const AMAP_KEY = process.env.AMAP_KEY || '';
 const BAIDU_KEY = process.env.BAIDU_KEY || '';
 const TENCENT_KEY = process.env.TENCENT_KEY || '';
-const VERSION = '5.104.0';
-const USER_AGENT = 'EVLAB-Server/5.104';
+const VERSION = '5.105.0';
+const USER_AGENT = 'EVLAB-Server/5.105';
 
 const KV = {
   params: 'https://mantledb.sh/v2/evlab-params-7k3m9x/params',

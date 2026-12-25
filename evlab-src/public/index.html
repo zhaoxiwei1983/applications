@@ -9168,9 +9168,9 @@ body{overflow-x:clip}
   const detourInfoCache = new Map();
   const directLegCache = new Map();
   function connectorExtraMin(offKm, station) {
-    // 接口失败时的统一兜底：往返接驳里程 × 城区/匝道平均速度 + 进出高速固定成本，避免不同站点使用互相矛盾的估算。
+    // 接口失败时的统一兜底：仅按往返接驳里程估算，不再叠加固定进出高速成本
     const d = Math.max(0.15, +offKm || +(station && station.distKm) || 0.2);
-    return clamp((2 * d * 1.35) / 24 * 60 + 1.0, 1, 25);
+    return clamp((2 * d * 1.35) / 24 * 60, 1, 25);
   }
   async function fetchRouteDuration(coords) {
     const key = coords.map(p => (+p.lon).toFixed(5) + ',' + (+p.lat).toFixed(5)).join(';');
@@ -9200,11 +9200,11 @@ body{overflow-x:clip}
           fetchRouteDuration([A, B]),
           fetchRouteDuration([A, { lat: +station.lat, lon: +station.lon }, B])
         ]);
-        const extraMin = (via.sec - direct.sec) / 60;
+        const extraMin = Math.max(0, (via.sec - direct.sec) / 60);
         const extraM = Math.max(0, via.m - direct.m);
         if (!(via.sec > 0) || !(direct.sec > 0)) throw new Error('detour duration empty');
-        const useReal = extraMin >= 0.25;
-        return { extraMin: useReal ? extraMin : fallbackExtra, extraM: useReal ? extraM : fallbackExtra * 1000 / 60 * 24, detourSec: via.sec, detourM: via.m, detourKm: via.m / 1000, directSec: direct.sec, source: useReal ? 'amap-leg-via' : 'estimate-noise' };
+        // v5.105：直接采用真实路况时长（A→充电站→B 减 A→B），不再因绕行时间小而回退估算
+        return { extraMin: extraMin, extraM: extraM, detourSec: via.sec, detourM: via.m, detourKm: via.m / 1000, directSec: direct.sec, source: 'amap-leg-via' };
       } catch (e) {
         return { extraMin: fallbackExtra, extraM: fallbackExtra * 1000 / 60 * 24, detourSec: fallbackExtra * 60, detourM: 0, detourKm: 0, directSec: 0, source: 'estimate-error' };
       }
@@ -11439,8 +11439,8 @@ body{overflow-x:clip}
       const ct = cr.timeSec;
       const inServiceArea = stationInServiceArea(c);
       const offHighway = !inServiceArea && distKm > 1.2;
-      // v5.81：司机舒适度——需下高速的站点额外增加 4 分钟不适成本，优先服务区/沿路站
-      const timeScore = detourSec + ct + (offHighway ? 240 : 0);
+      // v5.105：取消需下高速额外 4 分钟权重，仅按进站路程时间 + 充电时长排序（enrichStationDetour 会用真实路况时间重排）
+      const timeScore = detourSec + ct;
       const cand = Object.assign({}, c, { id: c.id || ('station-' + scored.length), detourKm: detourKm, detourKWh: detourKWh, chargeSec: ct, timeScore: timeScore, score: timeScore, effP: effP, chargeEff: eff, gridKWh: cr.gridKWh, inServiceArea: inServiceArea, offHighway: offHighway, routeExtraMin: detourSec / 60 });
       scored.push(cand);
     });
