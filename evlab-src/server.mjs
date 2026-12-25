@@ -12,8 +12,8 @@ const HOST = process.env.HOST || '0.0.0.0';
 const AMAP_KEY = process.env.AMAP_KEY || '';
 const BAIDU_KEY = process.env.BAIDU_KEY || '';
 const TENCENT_KEY = process.env.TENCENT_KEY || '';
-const VERSION = '5.100.0';
-const USER_AGENT = 'EVLAB-Server/5.100';
+const VERSION = '5.101.0';
+const USER_AGENT = 'EVLAB-Server/5.101';
 
 const KV = {
   params: 'https://mantledb.sh/v2/evlab-params-7k3m9x/params',
@@ -364,10 +364,87 @@ async function tencentAround(lat, lon, radius, page) {
   return items;
 }
 
+// ---------- OpenStreetMap Overpass 兜底充电站源（无 Key，WGS-84 → GCJ-02） ----------
+const OSM_MIRRORS = [
+  'https://overpass.openstreetmap.fr/api/interpreter',
+  'https://maps.mail.ru/osm/tools/overpass/api/interpreter'
+];
+const OSM_A = 6378245.0, OSM_EE = 0.00669342162296594323;
+function osmOutOfChina(lat, lon) { return lon < 72.004 || lon > 137.8347 || lat < 0.8293 || lat > 55.8271; }
+function osmTfLat(x, y) {
+  let r = -100.0 + 2.0 * x + 3.0 * y + 0.2 * y * y + 0.1 * x * y + 0.2 * Math.sqrt(Math.abs(x));
+  r += (20.0 * Math.sin(6.0 * x * Math.PI) + 20.0 * Math.sin(2.0 * x * Math.PI)) * 2.0 / 3.0;
+  r += (20.0 * Math.sin(y * Math.PI) + 40.0 * Math.sin(y / 3.0 * Math.PI)) * 2.0 / 3.0;
+  r += (160.0 * Math.sin(y / 12.0 * Math.PI) + 320.0 * Math.sin(y * Math.PI / 30.0)) * 2.0 / 3.0;
+  return r;
+}
+function osmTfLon(x, y) {
+  let r = 300.0 + x + 2.0 * y + 0.1 * x * x + 0.1 * x * y + 0.1 * Math.sqrt(Math.abs(x));
+  r += (20.0 * Math.sin(6.0 * x * Math.PI) + 20.0 * Math.sin(2.0 * x * Math.PI)) * 2.0 / 3.0;
+  r += (20.0 * Math.sin(x * Math.PI) + 40.0 * Math.sin(x / 3.0 * Math.PI)) * 2.0 / 3.0;
+  r += (150.0 * Math.sin(x / 12.0 * Math.PI) + 300.0 * Math.sin(x / 30.0 * Math.PI)) * 2.0 / 3.0;
+  return r;
+}
+function wgs84ToGcj02(lat, lon) {
+  if (osmOutOfChina(lat, lon)) return { lat, lon };
+  let dLat = osmTfLat(lon - 105.0, lat - 35.0), dLon = osmTfLon(lon - 105.0, lat - 35.0);
+  const radLat = lat / 180.0 * Math.PI;
+  let magic = Math.sin(radLat); magic = 1 - OSM_EE * magic * magic;
+  const sqrtMagic = Math.sqrt(magic);
+  dLat = (dLat * 180.0) / ((OSM_A * (1 - OSM_EE)) / (magic * sqrtMagic) * Math.PI);
+  dLon = (dLon * 180.0) / (OSM_A / sqrtMagic * Math.cos(radLat) * Math.PI);
+  return { lat: lat + dLat, lon: lon + dLon };
+}
+function osmPoiToItem(el, center) {
+  const t = (el && el.tags) || {};
+  const lat0 = el.lat != null ? +el.lat : (el.center && +el.center.lat), lon0 = el.lon != null ? +el.lon : (el.center && +el.center.lon);
+  if (!isFinite(lat0) || !isFinite(lon0)) return null;
+  const txt = [t.name, t.operator, t.brand, t.network, t.description].filter(Boolean).join(' ');
+  if (/换电|swap|bicycle|e-?bike|scooter|电动自行车|电瓶车|两轮|三轮|街电|充电宝|power\s*bank/i.test(txt)) return null;
+  if (t.motorcar === 'no' || (t.bicycle === 'yes' && t.motorcar !== 'yes')) return null;
+  const op = [t.operator, t.brand, t.network].filter(Boolean).join(' ');
+  const name = String(t.name || op || '').trim();
+  if (!name) return null;
+  const g = wgs84ToGcj02(lat0, lon0);
+  const tags = { operator: t.operator || '', brand: t.brand || '', network: t.network || '', name: t.name || '' };
+  Object.keys(t).forEach(k => { if (/output|maxpower|power_kw/i.test(k)) tags[k] = t[k]; });
+  const addr = [t['addr:street'], t['addr:housenumber']].filter(Boolean).join('');
+  const distKm = center ? Math.round(haversineKm(center.lat, center.lon, g.lat, g.lon) * 1000) / 1000 : 0;
+  return {
+    id: 'osm_' + (el.type || 'n') + '_' + (el.id || (name + '|' + g.lat.toFixed(4) + ',' + g.lon.toFixed(4))),
+    name, lat: g.lat, lon: g.lon, address: addr || (t['addr:full'] || ''), dist: distKm,
+    tag: [t.operator, t.brand, t.network, t.category].filter(Boolean).join(' ') || '充电站', type: '充电站',
+    tel: t.phone || '', rating: null, operator: op, tags,
+    bizExt: { cost: [], open_time: t.opening_hours || '', opentime2: '', rating: '', operator: op, keytag: '', rectag: '' }
+  };
+}
+async function osmAround(lat, lon, radius) {
+  const rad = Math.max(1000, Math.min(50000, Math.round(+radius || 30000)));
+  const ck = 'osm:' + (+lat).toFixed(3) + ',' + (+lon).toFixed(3) + ',' + rad;
+  const cached = chargerCacheGet(ck); if (cached) return cached;
+  const q = '[out:json][timeout:18];(node(around:' + rad + ',' + (+lat).toFixed(5) + ',' + (+lon).toFixed(5) + ')["amenity"="charging_station"];way(around:' + rad + ',' + (+lat).toFixed(5) + ',' + (+lon).toFixed(5) + ')["amenity"="charging_station"];relation(around:' + rad + ',' + (+lat).toFixed(5) + ',' + (+lon).toFixed(5) + ')["amenity"="charging_station"];);out center 60;';
+  let els = [];
+  for (const host of OSM_MIRRORS) {
+    const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), 9000);
+    try {
+      const r = await fetch(host + '?data=' + encodeURIComponent(q), { signal: ctrl.signal, headers: { 'User-Agent': USER_AGENT, Accept: 'application/json' } });
+      if (r.ok) {
+        const j = await r.json();
+        if (j && Array.isArray(j.elements) && j.elements.length) { els = j.elements; break; }
+      }
+    } catch (e) { /* try next mirror */ }
+    finally { clearTimeout(timer); }
+  }
+  const items = els.map(el => osmPoiToItem(el, { lat: +lat, lon: +lon })).filter(Boolean);
+  if (items.length) chargerCacheSet(ck, items);
+  return items;
+}
+
 async function chargers(lat, lon, radius, page) {
   let items = await amapAround(lat, lon, radius, page);
   if (!items.length && BAIDU_KEY) items = await baiduAround(lat, lon, radius, page);
   if (!items.length && TENCENT_KEY) items = await tencentAround(lat, lon, radius, page);
+  if (!items.length) items = await osmAround(lat, lon, radius);
   return items;
 }
 async function chargersAlong(points, radius, pages) {
@@ -375,8 +452,9 @@ async function chargersAlong(points, radius, pages) {
   const rad = Math.max(500, Math.min(50000, Math.round(+radius || 30000)));
   const maxPages = Math.max(1, Math.min(3, Math.round(+pages || 1)));
   const map = new Map();
-  let usedBaidu = false, usedTencent = false;
+  let usedBaidu = false, usedTencent = false, usedOsm = false;
   function addAll(items) { items.forEach(it => { const key = it.id || (it.name + '|' + it.lat.toFixed(4) + ',' + it.lon.toFixed(4)); if (!map.has(key)) map.set(key, it); }); }
+  const emptyPts = [];
   let cursor = 0;
   async function worker() {
     while (cursor < points.length) {
@@ -391,6 +469,7 @@ async function chargersAlong(points, radius, pages) {
         first = await tencentAround(pt.lat, pt.lon, rad, 1);
         if (first.length) { src = 'tencent'; usedTencent = true; }
       }
+      if (!first.length) emptyPts.push(pt);
       if (src !== 'amap') pageFull = 20;
       addAll(first);
       for (let pg = 2; pg <= maxPages && first.length >= pageFull; pg++) {
@@ -403,9 +482,24 @@ async function chargersAlong(points, radius, pages) {
   const workers = [];
   for (let i = 0; i < Math.min(4, points.length); i++) workers.push(worker());
   await Promise.all(workers);
-  const provider = usedTencent ? (usedBaidu ? 'baidu+tencent' : 'tencent') : (usedBaidu ? 'baidu' : 'amap');
+  // v5.101：三家地图 Key 均无结果（配额用尽/缺失）时，用 OpenStreetMap Overpass 兜底补齐空采样点（最多 8 个点，2 并发）
+  if (emptyPts.length) {
+    const step = Math.max(1, Math.ceil(emptyPts.length / 8));
+    const sub = emptyPts.filter((_, i) => i % step === 0);
+    let oi = 0;
+    async function osmWorker() {
+      while (oi < sub.length) {
+        const pt = sub[oi++];
+        const arr = await osmAround(pt.lat, pt.lon, Math.max(rad, 30000));
+        if (arr.length) { addAll(arr); usedOsm = true; }
+      }
+    }
+    await Promise.all([osmWorker(), osmWorker()]);
+  }
+  const baseProvider = usedTencent ? (usedBaidu ? 'baidu+tencent' : 'tencent') : (usedBaidu ? 'baidu' : 'amap');
+  const provider = usedOsm ? (usedTencent ? 'tencent+osm' : usedBaidu ? 'baidu+osm' : 'osm') : baseProvider;
   const items = Array.from(map.values());
-  return { items, provider: items.length ? provider : 'none', sources: chargerSourceStatus() };
+  return { items, provider: items.length ? provider : 'none', sources: Object.assign({ osm: 'ok' }, chargerSourceStatus()) };
 }
 
 async function ipLocate(req) {

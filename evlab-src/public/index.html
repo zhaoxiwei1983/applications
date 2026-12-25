@@ -2901,7 +2901,7 @@ body{overflow-x:clip}
       <button type="button" class="charger-cancel" id="chargerCancel">取消</button>
       <button type="button" class="charger-confirm" id="chargerConfirm">确认</button>
     </div>
-    <div class="charger-foot" id="chargerFoot">仅显示可识别品牌充电站；功率优先取站名标注 kW，其次按品牌桩型估算（慢充按 7kW，普通快充按 120kW），可在已添加充电站列表手动修正。勾选站点后点击「确认」才会加入行程并重算后续到达电量；取消则不改动。「多X分钟」为相对原路线的进站往返绕行估算；确认后充电站作为途经点重新规划，绕行里程与时间已计入前后两个子行程，不重复计入充电时长。实时快慢充桩数、空桩与“30 分钟内有人充电”需充电运营商接口，高德/百度/腾讯 POI 暂不提供；价格仅在数据源返回时显示。</div>
+    <div class="charger-foot" id="chargerFoot">仅显示可识别品牌充电站；功率优先取站名标注 kW，其次按品牌桩型估算（慢充按 7kW，普通快充按 120kW），可在已添加充电站列表手动修正。勾选站点后点击「确认」才会加入行程并重算后续到达电量；取消则不改动。「多X分钟」为相对原路线的进站往返绕行估算；确认后充电站作为途经点重新规划，绕行里程与时间已计入前后两个子行程，不重复计入充电时长。实时快慢充桩数、空桩与“30 分钟内有人充电”需充电运营商接口，高德/百度/腾讯 POI 暂不提供；价格仅在数据源返回时显示。三家地图 Key 配额用尽时自动切换 OpenStreetMap 兜底（© OpenStreetMap contributors）。</div>
   </div>
 </div>
 
@@ -10688,6 +10688,9 @@ body{overflow-x:clip}
     if (alongFromCache) return '（缓存结果）';
     if (alongProvider === 'baidu') return '（备用源：百度地图）';
     if (alongProvider === 'tencent') return '（备用源：腾讯地图）';
+    if (alongProvider === 'osm') return '（兜底源：OpenStreetMap）';
+    if (alongProvider === 'tencent+osm') return '（备用源：腾讯地图 + OpenStreetMap 兜底）';
+    if (alongProvider === 'baidu+osm') return '（备用源：百度地图 + OpenStreetMap 兜底）';
     if (alongProvider === 'baidu+tencent') return '（备用源：百度 + 腾讯地图）';
     return '';
   }
@@ -10730,7 +10733,7 @@ body{overflow-x:clip}
       if (filterBox) filterBox.innerHTML = '';
       const quota = alongQuotaDown();
       const msg = quota
-        ? '充电站数据源今日配额已用尽（高德 / 百度 / 腾讯），预计 00:00 后自动恢复；可稍后点击「重新搜索」。'
+        ? '充电站数据源今日配额已用尽（高德 / 百度 / 腾讯），OpenStreetMap 兜底源也暂未找到品牌站点；预计 00:00 后自动恢复，可稍后点击「重新搜索」。'
         : '沿途暂未找到品牌充电站，请调整路线或稍后重试。';
       list.innerHTML = '<div class="charger-empty">' + msg + '<button type="button" class="charger-retry" id="chargerRetry">重新搜索</button></div>';
       const rb = $('#chargerRetry'); if (rb) rb.addEventListener('click', () => { reloadAlongStations(true); });
@@ -11133,26 +11136,27 @@ body{overflow-x:clip}
   // v5.97：充电站品牌识别（运营商 / 车企 / 能源 / 高速交投）+ 品牌默认功率估算；无品牌站点在沿途列表中被过滤
   const CHARGER_BRANDS = [
     ['比亚迪闪充', ['比亚迪闪充', '比亚迪超充', '比亚迪兆瓦', '兆瓦闪充'], 1000],
-    ['华为超充', ['华为超充', '华为液冷', '全液冷超充', '鸿蒙智行超充'], 600],
+    ['华为超充', ['华为超充', '华为液冷', '全液冷超充', '鸿蒙智行超充', 'huawei supercharge'], 600],
+    ['华为', ['华为', 'huawei', '鸿蒙智行', '问界', '智界', '享界', '尊界', '尚界', 'aito'], 120],
     ['理想超充', ['理想超充', '理想5c', '理想5C'], 520],
     ['小鹏超充', ['小鹏超充', '小鹏s4', '小鹏s5', '小鹏S4', '小鹏S5'], 360],
     ['特斯拉', ['特斯拉', 'tesla'], 250],
     ['蔚来', ['蔚来', 'nio', '蔚来能源'], 120],
     ['极氪', ['极氪', 'zeekr', '极充'], 120],
     ['小米', ['小米', 'xiaomi'], 120],
-    ['国家电网', ['国家电网', '国网电动', '国网', 'e充电'], 120],
-    ['南方电网', ['南方电网', '南网电动', '南网'], 120],
+    ['国家电网', ['国家电网', '国网电动', '国网', 'e充电', 'state grid'], 120],
+    ['南方电网', ['南方电网', '南网电动', '南网', 'china southern power grid'], 120],
     ['特来电', ['特来电', 'teld'], 120],
-    ['星星充电', ['星星充电', '万帮'], 120],
+    ['星星充电', ['星星充电', '万帮', 'star charge'], 120],
     ['云快充', ['云快充'], 120],
     ['小桔充电', ['小桔充电', '滴滴充电'], 120],
-    ['中国石化', ['中国石化', '中石化', '石化易电', '易捷'], 120],
+    ['中国石化', ['中国石化', '中石化', '石化易电', '易捷', 'sinopec'], 120],
     ['昆仑网电', ['昆仑网电'], 120],
-    ['中国石油', ['中国石油', '中石油'], 120],
+    ['中国石油', ['中国石油', '中石油', 'petrochina'], 120],
     ['新电途', ['新电途'], 120],
     ['蔚景云', ['蔚景云'], 120],
     ['壳牌', ['壳牌', 'shell'], 120],
-    ['BP', ['碧辟', 'bp充电', 'bp快充'], 120],
+    ['BP', ['碧辟', 'bp充电', 'bp快充', ' bp '], 120],
     ['依威能源', ['依威能源', '依威', 'ev power'], 7],
     ['驴充充', ['驴充充'], 7],
     ['开迈斯', ['开迈斯', 'cams'], 120],
