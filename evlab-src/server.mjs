@@ -11,8 +11,9 @@ const PORT = +(process.env.PORT || 8000);
 const HOST = process.env.HOST || '0.0.0.0';
 const AMAP_KEY = process.env.AMAP_KEY || '';
 const BAIDU_KEY = process.env.BAIDU_KEY || '';
-const VERSION = '5.96.0';
-const USER_AGENT = 'EVLAB-Server/5.96';
+const TENCENT_KEY = process.env.TENCENT_KEY || '';
+const VERSION = '5.97.0';
+const USER_AGENT = 'EVLAB-Server/5.97';
 
 const KV = {
   params: 'https://mantledb.sh/v2/evlab-params-7k3m9x/params',
@@ -214,12 +215,18 @@ function bd09ToGcj02(lng, lat) {
   const th = Math.atan2(y, x) - 0.000003 * Math.cos(x * BD_X_PI);
   return { lng: z * Math.cos(th), lat: z * Math.sin(th) };
 }
-let baiduNextSlot = 0;
+let baiduNextSlot = 0, baiduBlockedUntil = 0;
 async function baiduThrottle() {
   const now = Date.now();
   const wait = Math.max(0, baiduNextSlot - now);
   baiduNextSlot = Math.max(now, baiduNextSlot) + 80;
   if (wait > 0) await new Promise(r => setTimeout(r, wait));
+}
+function markBaiduBlocked(status, msg) {
+  const st = String(status || ''), m = String(msg || '');
+  // 301/302 配额超限、101/200 服务或权限被禁用：短时间不再请求百度，直接走腾讯备选源
+  if (st === '301' || st === '302' || st === '101' || st === '200' || /配额|超限|禁用/.test(m)) baiduBlockedUntil = Date.now() + 10 * 60 * 1000;
+  else if (st === '401' || /并发/.test(m)) baiduBlockedUntil = Date.now() + 5000;
 }
 function baiduPoiToItem(r, center) {
   const loc = r && r.location; if (!loc || !isFinite(+loc.lat) || !isFinite(+loc.lng)) return null;
@@ -242,6 +249,7 @@ function haversineKm(lat1, lon1, lat2, lon2) {
   return 2 * R * Math.asin(Math.min(1, Math.sqrt(s)));
 }
 async function baiduSearch(query, c, rad, pageNum) {
+  if (!BAIDU_KEY || Date.now() < baiduBlockedUntil) return [];
   for (let attempt = 0; attempt < 3; attempt++) {
     await baiduThrottle();
     try {
@@ -250,13 +258,16 @@ async function baiduSearch(query, c, rad, pageNum) {
         '&output=json&scope=2&page_size=20&page_num=' + pageNum + '&ak=' + encodeURIComponent(BAIDU_KEY);
       const j = await fetchJson(u, 9000);
       if (j && String(j.status) === '0') return Array.isArray(j.results) ? j.results : [];
+      markBaiduBlocked(j && j.status, j && j.message);
+      if (String(j && j.status) === '401') { await new Promise(r => setTimeout(r, 250 * (attempt + 1))); continue; }
+      break;
     } catch (e) { /* retry */ }
     await new Promise(r => setTimeout(r, 250 * (attempt + 1)));
   }
   return [];
 }
 async function baiduAround(lat, lon, radius, page) {
-  if (!BAIDU_KEY) return [];
+  if (!BAIDU_KEY || Date.now() < baiduBlockedUntil) return [];
   const rad = Math.max(500, Math.min(50000, Math.round(+radius || 30000)));
   const pg = Math.max(1, Math.min(10, Math.round(+page || 1)));
   const ck = 'bd:' + (+lat).toFixed(4) + ',' + (+lon).toFixed(4) + ',' + rad + ',' + pg;
@@ -280,9 +291,76 @@ async function baiduAround(lat, lon, radius, page) {
   return items;
 }
 
+// ---------- 腾讯地图第三备用充电站源（GCJ-02，与高德一致） ----------
+let tencentNextSlot = 0, tencentBlockedUntil = 0;
+async function tencentThrottle() {
+  const now = Date.now();
+  const wait = Math.max(0, tencentNextSlot - now);
+  tencentNextSlot = Math.max(now, tencentNextSlot) + 200;
+  if (wait > 0) await new Promise(r => setTimeout(r, wait));
+}
+function markTencentBlocked(status, msg) {
+  const st = String(status || ''), m = String(msg || '');
+  if (st === '121' || /每日调用量|每日配额|日配额|配额|超限/.test(m)) tencentBlockedUntil = Date.now() + 10 * 60 * 1000;
+  else if (st === '120' || /QPS|每秒|频率|并发/i.test(m)) tencentBlockedUntil = Date.now() + 5000;
+  else if (st === '110' || st === '111' || st === '190') tencentBlockedUntil = Date.now() + 10 * 60 * 1000;
+}
+function tencentPoiToItem(r, center) {
+  const loc = r && r.location; if (!loc || !isFinite(+loc.lat) || !isFinite(+loc.lng)) return null;
+  const distKm = center ? Math.round(haversineKm(center.lat, center.lon, +loc.lat, +loc.lng) * 1000) / 1000 : (isFinite(+r._distance) ? Math.round(+r._distance) / 1000 : 0);
+  return {
+    id: 'tx_' + (r.id || (r.title + '|' + (+loc.lat).toFixed(4) + ',' + (+loc.lng).toFixed(4))),
+    name: r.title || '充电站', lat: +loc.lat, lon: +loc.lng, address: typeof r.address === 'string' ? r.address : '', dist: distKm,
+    tag: r.category || '', type: r.category || '', tel: r.tel || '', rating: null,
+    bizExt: { cost: [], open_time: '', opentime2: '', rating: '', operator: '', keytag: '', rectag: '' }
+  };
+}
+async function tencentSearch(keyword, lat, lon, rad, pageIndex) {
+  if (!TENCENT_KEY || Date.now() < tencentBlockedUntil) return [];
+  for (let attempt = 0; attempt < 3; attempt++) {
+    await tencentThrottle();
+    try {
+      const u = 'https://apis.map.qq.com/ws/place/v1/search?keyword=' + encodeURIComponent(keyword) +
+        '&boundary=' + encodeURIComponent('nearby(' + (+lat).toFixed(6) + ',' + (+lon).toFixed(6) + ',' + rad + ',1)') +
+        '&page_size=20&page_index=' + pageIndex + '&key=' + encodeURIComponent(TENCENT_KEY);
+      const j = await fetchJson(u, 9000);
+      const st = String(j && j.status);
+      if (st === '0') return Array.isArray(j.data) ? j.data : [];
+      markTencentBlocked(st, j && j.message);
+      if (st === '120') { await new Promise(r => setTimeout(r, 300 * (attempt + 1))); continue; }
+      break;
+    } catch (e) { await new Promise(r => setTimeout(r, 250 * (attempt + 1))); }
+  }
+  return [];
+}
+async function tencentAround(lat, lon, radius, page) {
+  if (!TENCENT_KEY || Date.now() < tencentBlockedUntil) return [];
+  const rad = Math.max(500, Math.min(50000, Math.round(+radius || 30000)));
+  const pg = Math.max(1, Math.min(10, Math.round(+page || 1)));
+  const ck = 'tx:' + (+lat).toFixed(4) + ',' + (+lon).toFixed(4) + ',' + rad + ',' + pg;
+  const cached = chargerCacheGet(ck); if (cached) return cached;
+  const isCharger = r => /充电|超充|闪充/.test(String(r && r.title || '')) || /充电/.test(String(r && r.category || ''));
+  const primary = (await tencentSearch('充电站', +lat, +lon, rad, pg)).filter(isCharger);
+  const merged = primary.slice();
+  const seen = new Set(merged.map(r => r.id || (r.title + '|' + (r.location && r.location.lat) + ',' + (r.location && r.location.lng))));
+  // v5.97：与百度一致，第一页补查“比亚迪超充”，避免漏掉不带“充电站”字样的闪充站
+  if (pg === 1) {
+    const extra = await tencentSearch('比亚迪超充', +lat, +lon, rad, 1);
+    extra.forEach(r => {
+      if (!isCharger(r)) return;
+      const k = r.id || (r.title + '|' + (r.location && r.location.lat) + ',' + (r.location && r.location.lng));
+      if (!seen.has(k)) { seen.add(k); merged.push(r); }
+    });
+  }
+  const items = merged.map(r => tencentPoiToItem(r, { lat: +lat, lon: +lon })).filter(Boolean);
+  chargerCacheSet(ck, items);
+  return items;
+}
+
 async function chargers(lat, lon, radius, page) {
   let items = await amapAround(lat, lon, radius, page);
   if (!items.length && BAIDU_KEY) items = await baiduAround(lat, lon, radius, page);
+  if (!items.length && TENCENT_KEY) items = await tencentAround(lat, lon, radius, page);
   return items;
 }
 async function chargersAlong(points, radius, pages) {
@@ -290,22 +368,26 @@ async function chargersAlong(points, radius, pages) {
   const rad = Math.max(500, Math.min(50000, Math.round(+radius || 30000)));
   const maxPages = Math.max(1, Math.min(3, Math.round(+pages || 1)));
   const map = new Map();
-  let usedBaidu = false;
+  let usedBaidu = false, usedTencent = false;
   function addAll(items) { items.forEach(it => { const key = it.id || (it.name + '|' + it.lat.toFixed(4) + ',' + it.lon.toFixed(4)); if (!map.has(key)) map.set(key, it); }); }
   let cursor = 0;
   async function worker() {
     while (cursor < points.length) {
       const pt = points[cursor++];
       let first = await amapAround(pt.lat, pt.lon, rad, 1);
-      let pageFull = 25;
-      let useBaidu = false;
+      let pageFull = 25, src = 'amap';
       if (!first.length && BAIDU_KEY) {
         first = await baiduAround(pt.lat, pt.lon, rad, 1);
-        pageFull = 20; useBaidu = true; if (first.length) usedBaidu = true;
+        if (first.length) { src = 'baidu'; usedBaidu = true; }
       }
+      if (!first.length && TENCENT_KEY) {
+        first = await tencentAround(pt.lat, pt.lon, rad, 1);
+        if (first.length) { src = 'tencent'; usedTencent = true; }
+      }
+      if (src !== 'amap') pageFull = 20;
       addAll(first);
       for (let pg = 2; pg <= maxPages && first.length >= pageFull; pg++) {
-        const more = useBaidu ? await baiduAround(pt.lat, pt.lon, rad, pg) : await amapAround(pt.lat, pt.lon, rad, pg);
+        const more = src === 'tencent' ? await tencentAround(pt.lat, pt.lon, rad, pg) : (src === 'baidu' ? await baiduAround(pt.lat, pt.lon, rad, pg) : await amapAround(pt.lat, pt.lon, rad, pg));
         addAll(more);
         if (more.length < pageFull) break;
       }
@@ -314,7 +396,8 @@ async function chargersAlong(points, radius, pages) {
   const workers = [];
   for (let i = 0; i < Math.min(4, points.length); i++) workers.push(worker());
   await Promise.all(workers);
-  return { items: Array.from(map.values()), provider: usedBaidu ? 'baidu' : 'amap' };
+  const provider = usedTencent ? (usedBaidu ? 'baidu+tencent' : 'tencent') : (usedBaidu ? 'baidu' : 'amap');
+  return { items: Array.from(map.values()), provider };
 }
 
 async function ipLocate(req) {
@@ -365,7 +448,7 @@ function serveStatic(req, res, pathname) {
 const server = http.createServer(async (req, res) => {
   try {
     const u = new URL(req.url, 'http://localhost'); const pathname = u.pathname;
-    if (pathname === '/api/health') return sendJson(res, 200, { ok: true, v: VERSION, amap: !!AMAP_KEY, baidu: !!BAIDU_KEY, t: Date.now() });
+    if (pathname === '/api/health') return sendJson(res, 200, { ok: true, v: VERSION, amap: !!AMAP_KEY, baidu: !!BAIDU_KEY, tencent: !!TENCENT_KEY, t: Date.now() });
     if (pathname === '/api/geocode') { const r = await geocode(u.searchParams.get('q') || ''); return r ? sendJson(res, 200, r) : sendJson(res, 404, { error: 'not found' }); }
     if (pathname === '/api/suggest') { const items = await suggest(u.searchParams.get('q') || ''); return sendJson(res, 200, { items }); }
     if (pathname === '/api/route') { const coords = parseCoords(u.searchParams.get('coords') || ''); const r = await route(coords); if (!r) return sendJson(res, 502, { error: 'route unavailable' }); return sendJson(res, 200, { code: 0, source: '高德路线', trafficTime: new Date().toISOString(), routes: [r] }); }

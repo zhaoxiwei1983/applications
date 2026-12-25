@@ -2268,9 +2268,10 @@ body{overflow-x:clip}
 .tw-chg-name{flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:600;color:#151815;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tw-chg-meta{flex:0 0 auto;font-size:10px;color:var(--muted);white-space:nowrap}
 .charger-card{width:min(580px,100%);max-width:100%;min-width:0;max-height:min(86vh,840px);padding:0;overflow:hidden;display:flex;flex-direction:column;box-sizing:border-box}
-.charger-head{padding:15px 16px 9px;border-bottom:1px solid var(--line);flex:0 0 auto;min-width:0}
+.charger-head{padding:15px 16px 0;border-bottom:1px solid var(--line);flex:0 0 auto;min-width:0}
 .charger-head .modal-title{font-size:19px}
 .charger-sum{font-size:11px;color:var(--muted);line-height:1.55;margin-top:5px;overflow-wrap:anywhere}
+.charger-sum .pending{color:#b25a18;font-weight:700}
 .charger-body{overflow-y:auto;overflow-x:hidden;padding:10px 12px 14px;display:flex;flex-direction:column;gap:8px;flex:1 1 auto;min-width:0;width:100%;-webkit-overflow-scrolling:touch}
 .charger-row{display:flex;gap:9px;align-items:flex-start;padding:10px 9px;border:1px solid var(--line);border-radius:14px;background:var(--card2);transition:border-color .15s,background .15s;min-width:0;width:100%;max-width:100%;box-sizing:border-box;overflow:hidden;flex:0 0 auto;height:auto}
 .charger-row.selected{border-color:#2f9e77;background:rgba(47,158,119,.08)}
@@ -2288,6 +2289,18 @@ body{overflow-x:clip}
 .charger-tag.ok{background:rgba(47,158,119,.13);color:#1e7a55}
 .charger-tag.fast{background:rgba(255,90,45,.14);color:#c43a1a;font-weight:700}
 .charger-tag.price{background:rgba(255,196,61,.18);color:#9a5b00;font-weight:700}
+.charger-tag.brand{background:rgba(20,26,23,.08);color:#151815;font-weight:700}
+.charger-tag.slow{background:rgba(70,120,180,.14);color:#2a5c8a;font-weight:700}
+.charger-filters{display:flex;flex-wrap:wrap;gap:6px;margin:8px -16px 0;padding:8px 16px 10px;flex:0 0 auto;max-height:104px;overflow-y:auto;min-width:0}
+.charger-filter{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 9px;border-radius:13px;border:1px solid rgba(20,26,23,.16);background:#fff;color:#2a302a;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.charger-filter em{font-style:normal;font-size:10px;color:#6a716a;font-weight:700}
+.charger-filter.on{background:#141a17;border-color:#141a17;color:#d6ff4f}
+.charger-filter.on em{color:#d6ff4f;opacity:.85}
+.charger-actions{display:flex;gap:8px;padding:9px 16px 11px;border-top:1px solid var(--line);flex:0 0 auto;background:var(--card)}
+.charger-actions button{flex:1 1 0;height:38px;border-radius:19px;font-size:13px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.charger-cancel{border:1.5px solid rgba(20,26,23,.2);background:#fff;color:#2a302a}
+.charger-confirm{border:1.5px solid #141a17;background:#141a17;color:#d6ff4f}
+.charger-confirm:disabled{opacity:.4;cursor:not-allowed}
 .charger-add{flex:0 0 auto;height:30px;padding:0 10px;border-radius:15px;border:1.5px solid #141a17;background:#141a17;color:var(--acid);font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
 .charger-add.on{background:transparent;color:#1e8a5f;border-color:#2f9e77}
 .charger-add:disabled{opacity:.45;cursor:not-allowed}
@@ -2303,6 +2316,8 @@ body{overflow-x:clip}
   .charger-row{padding:9px 8px;gap:8px}
   .charger-ico{width:30px;height:30px}
   .charger-add{padding:0 9px;font-size:11px;height:28px}
+  .charger-filters{margin:7px -16px 0;padding:7px 16px 8px;max-height:92px}
+  .charger-actions{padding:8px 10px 10px}
   .charger-foot{padding:8px 12px 10px}
 }
 </style>
@@ -2872,9 +2887,14 @@ body{overflow-x:clip}
         <div><div class="modal-title">沿途充电站</div><div class="charger-sum" id="chargerSum">选择沿途充电站并添加</div></div>
         <button class="modal-close" id="chargerClose" aria-label="关闭">×</button>
       </div>
+      <div class="charger-filters" id="chargerFilters"></div>
     </div>
     <div class="charger-body" id="chargerList"></div>
-    <div class="charger-foot" id="chargerFoot">每站充满到「充电上限」；添加后该站之后的充电站到达电量自动重算，距起点里程保持不变，并显示距上一次充电的里程与剩余电量。绕行时间/里程按站点离路线往返距离估算。实时快慢充桩数、空桩与“30 分钟内有人充电”需充电运营商接口，高德/百度 POI 暂不提供；价格仅在数据源返回时显示。</div>
+    <div class="charger-actions">
+      <button type="button" class="charger-cancel" id="chargerCancel">取消</button>
+      <button type="button" class="charger-confirm" id="chargerConfirm">确认</button>
+    </div>
+    <div class="charger-foot" id="chargerFoot">仅显示可识别品牌充电站；功率按站名标注 kW / 品牌桩型估算（慢充按 7kW）。勾选站点后点击「确认」才会加入行程并重算后续到达电量；取消则不改动。实时快慢充桩数、空桩与“30 分钟内有人充电”需充电运营商接口，高德/百度/腾讯 POI 暂不提供；价格仅在数据源返回时显示。</div>
   </div>
 </div>
 
@@ -8600,6 +8620,8 @@ body{overflow-x:clip}
   // v5.92：规划充电站按钮 + 手动选择的沿途充电站；routeFresh 表示当前路线已规划完成，可点击「规划充电站」
   let chargerStops = [], alongStations = [], alongStationsKey = '', alongStationsLoading = false, routeFresh = false;
   let chargerReplanTimer = null, chargerReplanPending = false;
+  // v5.97：沿途充电站弹窗——顶部品牌多选筛选（Set）、草稿选择（确认后才写入 chargerStops 并重算）
+  let chargerBrandFilter = new Set(), chargerDraft = null;
   // v5.92：无充电站基准路线的累计能耗曲线（按距起点里程），用于列表显示到达电量；添加充电站后仅按“满电+区间能耗”重算后续站点
   let chargerBaseE = null;
   let alongProvider = '';
@@ -10503,14 +10525,15 @@ body{overflow-x:clip}
     }
     return pts[pts.length - 1].e;
   }
-  function stationSocInfo(st) {
+  function stationSocInfo(st, stopsOverride) {
     if (!st) return null;
     const km = +st.kmFromStart || 0;
     const optsNow = optsFromUI();
     const startSoc = lastTrip && lastTrip.startSoc != null ? lastTrip.startSoc : optsNow.startSoc;
     const chargeTo = optsNow.chargeTo != null ? optsNow.chargeTo : 100;
+    const stops = Array.isArray(stopsOverride) ? stopsOverride : chargerStops;
     // 上一次充电站：严格位于本站之前（本站自身不参与，否则会把到达本站的电量误显示为充满后的 100%）
-    const prevs = chargerStops.filter(c => (+c.kmFromStart || 0) < km - 0.05).sort((a, b) => (+b.kmFromStart || 0) - (+a.kmFromStart || 0));
+    const prevs = stops.filter(c => (+c.kmFromStart || 0) < km - 0.05).sort((a, b) => (+b.kmFromStart || 0) - (+a.kmFromStart || 0));
     const prev = prevs[0];
     if (chargerBaseE) {
       const eNow = chargerBaseEnergyAt(km), usable = chargerBaseE.usableKWh || 80;
@@ -10553,6 +10576,8 @@ body{overflow-x:clip}
     (list || []).forEach(c0 => {
       if (!c0 || !isFinite(+c0.lat) || !isFinite(+c0.lon)) return;
       const meta = stationMeta(c0);
+      // v5.97：过滤掉无法识别品牌的非品牌充电站
+      if (!meta.chargerBrand) return;
       const id = String(c0.id || (meta.name + '|' + (+c0.lat).toFixed(3) + ',' + (+c0.lon).toFixed(3)));
       if (map.has(id)) return;
       const proj = projectPointOnRoute(rd.points, rd.cum, +c0.lat, +c0.lon);
@@ -10589,17 +10614,76 @@ body{overflow-x:clip}
     const m = $('#chargerModal'); if (!m) return;
     m.classList.remove('show'); m.setAttribute('aria-hidden', 'true');
     if (!document.querySelector('.modal.show')) document.body.classList.remove('modal-open');
+    chargerDraft = null; chargerBrandFilter = new Set();
   }
-  function renderChargerModal() {
-    const list = $('#chargerList'), sum = $('#chargerSum'); if (!list) return;
-    if (!routeData) { list.innerHTML = '<div class="charger-empty">请先完成路线规划。</div>'; return; }
+  function chargerDraftList() {
+    if (!Array.isArray(chargerDraft)) chargerDraft = chargerStops.map(c => Object.assign({}, c));
+    return chargerDraft;
+  }
+  function chargerDraftChanged() {
+    const d = chargerDraftList();
+    if (d.length !== chargerStops.length) return true;
+    return d.some(x => !chargerStops.some(c => sameCharger(c, x)));
+  }
+  function alongProviderLabel() {
+    if (alongProvider === 'baidu') return '（备用源：百度地图）';
+    if (alongProvider === 'tencent') return '（备用源：腾讯地图）';
+    if (alongProvider === 'baidu+tencent') return '（备用源：百度 + 腾讯地图）';
+    return '';
+  }
+  function renderChargerModal(keepScroll) {
+    const list = $('#chargerList'), sum = $('#chargerSum'), filterBox = $('#chargerFilters'), confirmBtn = $('#chargerConfirm');
+    if (!list) return;
+    const prevScroll = keepScroll ? list.scrollTop : 0;
+    if (!routeData) {
+      if (filterBox) filterBox.innerHTML = '';
+      list.innerHTML = '<div class="charger-empty">请先完成路线规划。</div>';
+      if (confirmBtn) confirmBtn.disabled = true;
+      return;
+    }
+    const draft = chargerDraftList();
     const totalKm = routeData.distanceKm || 0;
     const optsNow = optsFromUI();
     const startSoc = lastTrip && lastTrip.startSoc != null ? lastTrip.startSoc : optsNow.startSoc;
     const chargeTo = optsNow.chargeTo != null ? optsNow.chargeTo : 100;
-    if (sum) sum.innerHTML = '全程 <b>' + totalKm.toFixed(1) + ' km</b> · 起点电量 <b>' + Math.round(startSoc) + '%</b> · 每站充至 <b>' + Math.round(chargeTo) + '%</b> · 已添加 <b>' + chargerStops.length + '</b> 个' + (alongStationsLoading ? '' : ' · 沿途共 <b>' + alongStations.length + '</b> 个充电站' + (alongProvider === 'baidu' ? '（备用源：百度地图）' : ''));
-    if (alongStationsLoading) { list.innerHTML = '<div class="charger-loading">正在沿路线搜索充电站…</div>'; return; }
-    if (!alongStations.length) { list.innerHTML = '<div class="charger-empty">沿途暂未找到充电站，请调整路线或稍后重试。</div>'; return; }
+    const changed = chargerDraftChanged();
+    if (sum) sum.innerHTML = '全程 <b>' + totalKm.toFixed(1) + ' km</b> · 起点电量 <b>' + Math.round(startSoc) + '%</b> · 每站充至 <b>' + Math.round(chargeTo) + '%</b> · 已选 <b>' + draft.length + '</b> 个' + (changed ? ' <span class="pending">待确认</span>' : '') + (alongStationsLoading ? '' : ' · 沿途共 <b>' + alongStations.length + '</b> 个充电站' + alongProviderLabel());
+    if (alongStationsLoading) {
+      if (filterBox) filterBox.innerHTML = '';
+      list.innerHTML = '<div class="charger-loading">正在沿路线搜索充电站…</div>';
+      if (confirmBtn) confirmBtn.disabled = true;
+      return;
+    }
+    if (!alongStations.length) {
+      if (filterBox) filterBox.innerHTML = '';
+      list.innerHTML = '<div class="charger-empty">沿途暂未找到品牌充电站，请调整路线或稍后重试。</div>';
+      if (confirmBtn) confirmBtn.disabled = true;
+      return;
+    }
+    // v5.97：顶部品牌多选筛选，每个筛选框带该品牌站点总数
+    const counts = new Map();
+    alongStations.forEach(s => { const b = s.chargerBrand || '其他'; counts.set(b, (counts.get(b) || 0) + 1); });
+    const brands = Array.from(counts.keys()).sort((a, b) => (counts.get(b) - counts.get(a)) || a.localeCompare(b, 'zh'));
+    if (filterBox) {
+      const chips = ['<button type="button" class="charger-filter' + (chargerBrandFilter.size === 0 ? ' on' : '') + '" data-brand="">全部 <em>' + alongStations.length + '</em></button>'];
+      brands.forEach(b => {
+        chips.push('<button type="button" class="charger-filter' + (chargerBrandFilter.has(b) ? ' on' : '') + '" data-brand="' + escHtml(b) + '">' + escHtml(b) + ' <em>' + counts.get(b) + '</em></button>');
+      });
+      filterBox.innerHTML = chips.join('');
+      filterBox.querySelectorAll('[data-brand]').forEach(btn => btn.addEventListener('click', () => {
+        const b = btn.getAttribute('data-brand');
+        if (!b) chargerBrandFilter = new Set();
+        else if (chargerBrandFilter.has(b)) chargerBrandFilter.delete(b);
+        else chargerBrandFilter.add(b);
+        renderChargerModal(true);
+      }));
+    }
+    const visible = alongStations.filter(s => !chargerBrandFilter.size || chargerBrandFilter.has(s.chargerBrand || '其他'));
+    if (confirmBtn) confirmBtn.disabled = false;
+    if (!visible.length) {
+      list.innerHTML = '<div class="charger-empty">当前品牌筛选下没有充电站。</div>';
+      return;
+    }
     const priceTag = s => {
       const raw = s.cost != null && s.cost !== '' ? s.cost : (s.price != null && s.price !== '' ? s.price : '');
       if (!raw) return '';
@@ -10609,9 +10693,9 @@ body{overflow-x:clip}
       if (!m) return '';
       return '<span class="charger-tag price">¥' + m[0] + '/度</span>';
     };
-    const rows = alongStations.map(s => {
-      const sel = chargerStops.find(c => sameCharger(c, s));
-      const info = stationSocInfo(s);
+    const rows = visible.map(s => {
+      const sel = draft.some(c => sameCharger(c, s));
+      const info = stationSocInfo(s, draft);
       const soc = info ? info.soc : null;
       const socCls = soc != null && soc < 10 ? 'soc-warn' : 'soc-ok';
       const offKm = Math.max(0, +s.offRouteKm || 0);
@@ -10623,9 +10707,11 @@ body{overflow-x:clip}
       let meta = '距起点 <b>' + Math.round(s.kmFromStart) + ' km</b> · 多' + detourMin + '分钟 ' + detourText + ' · ' + locText;
       if (info && info.sinceLast != null && info.sinceLast > 0.05) meta += ' · <span class="since-last">距上一次充电 ' + (info.sinceLast < 1 ? info.sinceLast.toFixed(1) : Math.round(info.sinceLast)) + ' 公里</span>';
       meta += ' · 到达此站剩余电量 ' + (soc != null ? '<span class="' + socCls + '">' + Math.max(0, Math.round(soc)) + '%</span>' : '—');
-      if (sel) meta += ' · 已添加（充至 ' + Math.round(chargeTo) + '%）';
+      if (sel) meta += ' · 已选（充至 ' + Math.round(chargeTo) + '%）';
       const tags = [];
-      tags.push('<span class="charger-tag ok">' + Math.round(s.power || 120) + 'kW</span>');
+      const slow = s.powerBasis === 'slow' || (+s.power || 120) <= 7;
+      tags.push('<span class="charger-tag ' + (slow ? 'slow' : 'ok') + '" title="按站名 kW 标注 / 品牌桩型估算">' + Math.round(s.power || 120) + 'kW' + (slow ? ' 慢充' : '') + '</span>');
+      if (s.chargerBrand) tags.push('<span class="charger-tag brand">' + escHtml(s.chargerBrand) + '</span>');
       if (s.fastTotal != null || s.fastFree != null) tags.push('<span class="charger-tag fast">快空 ' + (s.fastFree != null ? s.fastFree : '—') + '/' + (s.fastTotal != null ? s.fastTotal : '—') + '</span>');
       if (s.slowTotal != null) tags.push('<span class="charger-tag">慢 ' + (s.slowFree != null ? s.slowFree : '—') + '/' + s.slowTotal + '</span>');
       if (s.lastUsedMin != null) tags.push('<span class="charger-tag ok">' + (s.lastUsedMin <= 0 ? '刚刚有人充电' : s.lastUsedMin + '分钟内有人充电') + '</span>');
@@ -10640,13 +10726,16 @@ body{overflow-x:clip}
     list.innerHTML = rows;
     list.querySelectorAll('[data-add]').forEach(btn => btn.addEventListener('click', () => {
       const s = alongStations.find(x => String(x.id) === String(btn.getAttribute('data-add')));
-      if (s) toggleChargerStop(s);
+      if (s) toggleChargerDraft(s);
     }));
+    if (keepScroll) list.scrollTop = prevScroll;
   }
   async function openChargerModal() {
     if (!routeFresh || !routeData) { toast('请先完成路线规划'); return; }
     if (planBusy) return;
     const m = $('#chargerModal'); if (!m) return;
+    chargerDraft = chargerStops.map(c => Object.assign({}, c));
+    chargerBrandFilter = new Set();
     m.classList.add('show'); m.setAttribute('aria-hidden', 'false');
     document.body.classList.add('modal-open');
     const key = chargerRouteKey();
@@ -10657,10 +10746,30 @@ body{overflow-x:clip}
       try { alongStations = await loadAlongStations(); } catch (e) { alongStations = []; }
       alongStationsLoading = false;
       if (!alongStations.length) alongStationsKey = '';
+      if (!chargerModalOpenNow()) return;
     }
     renderChargerModal();
   }
-  // v5.96：点击添加/移除后立即更新列表与电量预览，路线重算做 450ms 防抖并在后台进行，按钮始终可连续点击
+  // v5.97：勾选只改草稿，点击「确认」才写入 chargerStops 并触发一次重算；取消不改动
+  function toggleChargerDraft(s) {
+    const draft = chargerDraftList();
+    const i = draft.findIndex(c => sameCharger(c, s));
+    if (i >= 0) draft.splice(i, 1);
+    else draft.push({ id: s.id, name: s.name, lat: +s.lat, lon: +s.lon, power: Math.round(+s.power || 180), powerBasis: s.powerBasis || '', chargerBrand: s.chargerBrand || '', kmFromStart: +s.kmFromStart || 0, inServiceArea: !!s.inServiceArea, offHighway: !!s.offHighway, brand: s.brand || '', address: s.address || '', cost: s.cost || '', offRouteKm: +s.offRouteKm || 0 });
+    renderChargerModal(true);
+  }
+  function confirmChargerDraft() {
+    if (alongStationsLoading) return;
+    const draft = chargerDraftList();
+    const changed = chargerDraftChanged();
+    if (changed) {
+      chargerStops = draft.map(c => Object.assign({}, c)).sort((a, b) => (+a.kmFromStart || 0) - (+b.kmFromStart || 0));
+      renderWaypoints();
+    }
+    closeChargerModal();
+    if (changed) scheduleChargerReplan();
+  }
+  // v5.96：路线重算做 450ms 防抖并在后台进行；v5.97 仅在确认充电站选择或移除充电站后触发
   function scheduleChargerReplan() {
     chargerReplanPending = true;
     clearTimeout(chargerReplanTimer);
@@ -10675,17 +10784,10 @@ body{overflow-x:clip}
       }
     }, 450);
   }
-  function toggleChargerStop(s) {
-    const i = chargerStops.findIndex(c => sameCharger(c, s));
-    if (i >= 0) chargerStops.splice(i, 1);
-    else chargerStops.push({ id: s.id, name: s.name, lat: +s.lat, lon: +s.lon, power: Math.round(+s.power || 180), kmFromStart: +s.kmFromStart || 0, inServiceArea: !!s.inServiceArea, offHighway: !!s.offHighway, brand: s.brand || '', address: s.address || '', cost: s.cost || '', offRouteKm: +s.offRouteKm || 0 });
-    renderWaypoints(); renderChargerModal();
-    scheduleChargerReplan();
-  }
   function removeChargerStopById(id) {
     chargerStops = chargerStops.filter(c => String(c.id) !== String(id));
     renderWaypoints();
-    if (chargerModalOpenNow()) renderChargerModal();
+    if (chargerModalOpenNow()) { chargerDraft = chargerStops.map(c => Object.assign({}, c)); renderChargerModal(); }
     scheduleChargerReplan();
   }
 
@@ -10693,6 +10795,7 @@ body{overflow-x:clip}
   function markRouteStale() {
     routeFresh = false;
     alongStationsKey = ''; alongStations = []; chargerBaseE = null;
+    chargerDraft = null; chargerBrandFilter = new Set();
     setChargerBtnState();
     const e0 = ($('#tripEnd') && $('#tripEnd').value || '').trim();
     // v5.80：重新编辑地址时恢复「开始规划」按钮文字（不隐藏按钮）
@@ -10716,7 +10819,7 @@ body{overflow-x:clip}
       const row = document.createElement('div'); row.className = 'trip-way-row'; row.dataset.id = wp.id;
       row.innerHTML = '<span class="tl-dot ' + (wp.type === 'charger' ? 'chg' : 'mid') + '"></span>' +
         '<input placeholder="' + (wp.type === 'charger' ? '充电站名称 / 城市' : '途经点（城市 / 地址）') + '" value="' + escHtml(wp.name || '') + '" autocomplete="off">' +
-        (wp.type === 'charger' ? '<select title="该充电站最高充电功率">' + [60, 120, 180, 250, 350, 480, 1000].map(p => '<option value="' + p + '"' + (p === wp.power ? ' selected' : '') + '>' + p + ' kW' + (p === 1000 ? '（闪充）' : '') + '</option>').join('') + '</select>' : '') +
+        (wp.type === 'charger' ? '<select title="该充电站充电功率">' + [60, 120, 180, 250, 350, 480, 1000].map(p => '<option value="' + p + '"' + (p === wp.power ? ' selected' : '') + '>' + p + ' kW' + (p === 1000 ? '（闪充）' : '') + '</option>').join('') + '</select>' : '') +
         '<button class="tw-del" title="删除" aria-label="删除">×</button>';
       const inp = row.querySelector('input');
       inp.addEventListener('input', e => { wp.name = e.target.value; markRouteStale(); });
@@ -10729,7 +10832,7 @@ body{overflow-x:clip}
     // v5.92：用户通过「规划充电站」添加的充电站（随路线重新规划，充满后重算后续到达电量）
     chargerStops.slice().sort((a, b) => (a.kmFromStart || 0) - (b.kmFromStart || 0)).forEach(cs => {
       const row = document.createElement('div'); row.className = 'trip-way-row chg'; row.dataset.id = cs.id;
-      row.innerHTML = '<span class="tl-dot chg"></span><span class="tw-chg-name" title="' + escHtml(cs.name) + '">' + escHtml(cs.name) + '</span><span class="tw-chg-meta">最高 ' + Math.round(cs.power || 180) + ' kW</span><button class="tw-del" title="移除该充电站" aria-label="移除">×</button>';
+      row.innerHTML = '<span class="tl-dot chg"></span><span class="tw-chg-name" title="' + escHtml(cs.name) + '">' + escHtml(cs.name) + '</span><span class="tw-chg-meta">' + Math.round(cs.power || 180) + ' kW' + ((cs.powerBasis === 'slow' || Math.round(cs.power || 180) <= 7) ? ' · 慢充' : '') + '</span><button class="tw-del" title="移除该充电站" aria-label="移除">×</button>';
       row.querySelector('.tw-del').onclick = () => removeChargerStopById(cs.id);
       box.appendChild(row);
     });
@@ -10740,7 +10843,7 @@ body{overflow-x:clip}
         const no = idx + 1;
         const active = mapHighlightPlace && Math.abs(mapHighlightPlace.lat - sp.lat) < 1e-6 && Math.abs(mapHighlightPlace.lon - sp.lon) < 1e-6;
         const row = document.createElement('div'); row.className = 'trip-way-row auto' + (active ? ' tw-auto-active' : '');
-        row.innerHTML = '<span class="tw-auto-no">' + no + '</span><span class="tw-auto-badge">自动</span><span class="tw-auto-name" title="' + escHtml(sp.name) + '">' + escHtml(sp.name) + '</span><span class="tw-auto-kw" title="该充电站真实最高充电功率">最高 ' + sp.power + ' kW</span>' +
+        row.innerHTML = '<span class="tw-auto-no">' + no + '</span><span class="tw-auto-badge">自动</span><span class="tw-auto-name" title="' + escHtml(sp.name) + '">' + escHtml(sp.name) + '</span><span class="tw-auto-kw" title="该充电站充电功率">' + sp.power + ' kW</span>' +
           '<button type="button" class="tw-auto-alt-btn">备选</button>' +
           '<a class="tw-auto-nav" href="#" title="高德地图从当前位置导航到该充电站">高德导航 ↗</a>';
         row.addEventListener('click', e => {
@@ -10789,8 +10892,10 @@ body{overflow-x:clip}
     if (!node || !id || !alt || !isFinite(+alt.lat) || !isFinite(+alt.lon)) return;
     chargerAltChoice[node] = id;
     chargerSelection[node] = { stationId: id, selected: alt, alternatives: Array.isArray(list) ? list : [] };
-    toast('已选择「' + (alt.name || '备选充电站') + '」，正在按该站重新规划…');
-    plan();
+    // v5.97：选择备选充电站不再自动触发规划，需用户点击「开始规划」
+    markRouteStale();
+    setStatus('已选择「' + (alt.name || '备选充电站') + '」，请点击「开始规划」');
+    toast('已选择「' + (alt.name || '备选充电站') + '」，请点击「开始规划」');
   }
 
   // ---------- 地址自动补全 + 搜索历史 ----------
@@ -10933,6 +11038,100 @@ body{overflow-x:clip}
     ['五菱', ['五菱', 'wuling']],
     ['红旗', ['红旗', 'hongqi']]
   ];
+  // v5.97：充电站品牌识别（运营商 / 车企 / 能源 / 高速交投）+ 品牌默认功率估算；无品牌站点在沿途列表中被过滤
+  const CHARGER_BRANDS = [
+    ['比亚迪闪充', ['比亚迪闪充', '比亚迪超充', '比亚迪兆瓦', '兆瓦闪充'], 1000],
+    ['华为超充', ['华为超充', '华为液冷', '全液冷超充', '鸿蒙智行超充'], 600],
+    ['理想超充', ['理想超充', '理想5c', '理想5C'], 520],
+    ['小鹏超充', ['小鹏超充', '小鹏s4', '小鹏s5', '小鹏S4', '小鹏S5'], 360],
+    ['特斯拉', ['特斯拉', 'tesla', '超级充电', '目的地充电'], 250],
+    ['蔚来', ['蔚来', 'nio', '蔚来能源'], 200],
+    ['极氪', ['极氪', 'zeekr', '极充'], 360],
+    ['小米', ['小米', 'xiaomi'], 600],
+    ['国家电网', ['国家电网', '国网电动', '国网', 'e充电'], 120],
+    ['南方电网', ['南方电网', '南网电动', '南网'], 120],
+    ['特来电', ['特来电', 'teld'], 120],
+    ['星星充电', ['星星充电', '万帮'], 120],
+    ['云快充', ['云快充'], 120],
+    ['小桔充电', ['小桔充电', '滴滴充电'], 120],
+    ['中国石化', ['中国石化', '中石化', '石化易电', '易捷'], 120],
+    ['中国石油', ['中国石油', '中石油', '昆仑网电'], 120],
+    ['壳牌', ['壳牌', 'shell'], 120],
+    ['BP', ['碧辟', 'bp充电', 'bp快充'], 120],
+    ['依威能源', ['依威能源', '依威', 'ev power'], 7],
+    ['驴充充', ['驴充充'], 7],
+    ['开迈斯', ['开迈斯', 'cams'], 120],
+    ['万马', ['万马爱充', '万马'], 120],
+    ['普天', ['普天新能源', '普天'], 120],
+    ['万城万充', ['万城万充'], 120],
+    ['能链', ['能链', '快电'], 120],
+    ['挚达', ['挚达'], 7],
+    ['公牛', ['公牛充电'], 7],
+    ['辽宁交投', ['辽宁交投'], 120],
+    ['山东高速', ['山东高速'], 120],
+    ['江苏交控', ['江苏交控', '江苏交通控股'], 120],
+    ['浙江交投', ['浙江交投'], 120],
+    ['广东交通', ['广东交通', '广东交投'], 120],
+    ['河南交投', ['河南交投'], 120],
+    ['四川交投', ['四川交投', '蜀道'], 120],
+    ['陕西交控', ['陕西交控'], 120],
+    ['湖北交投', ['湖北交投'], 120],
+    ['湖南高速', ['湖南高速'], 120],
+    ['安徽交控', ['安徽交控'], 120],
+    ['河北交投', ['河北交投'], 120],
+    ['山西交控', ['山西交控'], 120],
+    ['福建高速', ['福建高速'], 120],
+    ['江西交投', ['江西交投'], 120],
+    ['广西交投', ['广西交投'], 120],
+    ['云南交投', ['云南交投'], 120],
+    ['贵州高速', ['贵州高速'], 120],
+    ['新疆交投', ['新疆交投'], 120],
+    ['内蒙古交投', ['内蒙古交投'], 120],
+    ['吉林交投', ['吉林交投'], 120],
+    ['黑龙江交投', ['黑龙江交投'], 120],
+    ['北京首发', ['首发集团', '首发工贸'], 120],
+    ['天津高速', ['天津高速'], 120],
+    ['上海城投', ['上海城投'], 120],
+    ['重庆高速', ['重庆高速'], 120],
+    ['交投/高速', ['交投', '交控', '高速能源', '高速充电', '高速集团', '交通集团'], 120],
+    ['斯巴鲁', ['斯巴鲁', 'subaru'], 120],
+    ['保时捷', ['保时捷', 'porsche'], 120],
+    ['起亚', ['起亚', 'kia'], 120],
+    ['沃尔沃', ['沃尔沃', 'volvo'], 120],
+    ['极星', ['极星', 'polestar'], 120],
+    ['福特', ['福特', 'ford'], 120],
+    ['别克', ['别克', 'buick'], 120],
+    ['凯迪拉克', ['凯迪拉克', 'cadillac'], 120],
+    ['雪佛兰', ['雪佛兰', 'chevrolet'], 120],
+    ['雷克萨斯', ['雷克萨斯', 'lexus'], 120],
+    ['路虎', ['路虎', 'land rover'], 120],
+    ['捷豹', ['捷豹', 'jaguar'], 120],
+    ['马自达', ['马自达', 'mazda'], 120],
+    ['哪吒', ['哪吒', 'netz'], 120],
+    ['岚图', ['岚图', 'voyah'], 120],
+    ['阿维塔', ['阿维塔', 'avatr'], 120],
+    ['智己', ['智己'], 120],
+    ['飞凡', ['飞凡'], 120],
+    ['荣威', ['荣威', 'roewe'], 120],
+    ['名爵', ['名爵'], 120],
+    ['长安', ['长安汽车', '长安启源', '长安欧尚'], 120],
+    ['东风', ['东风汽车', '东风风神', '东风纳米'], 120],
+    ['一汽', ['一汽', '奔腾'], 120],
+    ['上汽', ['上汽'], 120],
+    ['广汽', ['广汽'], 120],
+    ['北汽', ['北汽', '北京汽车'], 120],
+    ['江淮', ['江淮'], 120],
+    ['福田', ['福田'], 120],
+    ['宇通', ['宇通'], 120]
+  ];
+  CHARGER_BRANDS.forEach(([b, al, p]) => { if (!STATION_BRANDS.some(x => x[0] === b)) STATION_BRANDS.push([b, al]); });
+  const CHARGER_BRAND_POWER = {};
+  CHARGER_BRANDS.forEach(([b, , p]) => { if (!(b in CHARGER_BRAND_POWER)) CHARGER_BRAND_POWER[b] = p; });
+  function chargerBrandOf(name, address, tags, operator) {
+    const text = [name, address, operator, tags && (tags.operator || tags.brand || tags.network || tags.name)].filter(Boolean).join(' ').toLowerCase();
+    for (const [brand, al] of CHARGER_BRANDS) if (al.some(k => text.includes(String(k).toLowerCase()))) return brand;
+    return '';
+  }
   function carBrandOf(name) {
     const s = String(name || ''), low = s.toLowerCase();
     for (const [brand, al] of STATION_BRANDS) if (al.some(k => low.includes(k.toLowerCase()))) return brand;
@@ -10949,19 +11148,23 @@ body{overflow-x:clip}
     const text = [name, address, operator, tags && (tags.brand || tags.network || tags.operator || tags.name)].filter(Boolean).join(' ');
     let maxP = 0;
     const kwRe = /(\d+(?:\.\d+)?)\s*(?:kW|千瓦)/gi; let m;
-    while ((m = kwRe.exec(text))) { const v = parseFloat(m[1]); if (isFinite(v) && v >= 10 && v <= 2000) maxP = Math.max(maxP, v); }
+    while ((m = kwRe.exec(text))) { const v = parseFloat(m[1]); if (isFinite(v) && v >= 3 && v <= 2000) maxP = Math.max(maxP, v); }
     if (/兆瓦|(?:\d+(?:\.\d+)?)\s*MW\b/i.test(text)) maxP = Math.max(maxP, 1000);
     if (tags) Object.keys(tags).forEach(k => {
       if (/output|maxpower|power_kw|charging_station:output|socket:.*output/i.test(k)) {
         const m2 = String(tags[k]).match(/(\d+(?:\.\d+)?)\s*(kW|千瓦|MW)?/i);
-        if (m2) { let v = parseFloat(m2[1]); if (/^mw$/i.test(m2[2] || '')) v *= 1000; if (v >= 10 && v <= 2000) maxP = Math.max(maxP, v); }
+        if (m2) { let v = parseFloat(m2[1]); if (/^mw$/i.test(m2[2] || '')) v *= 1000; if (v >= 3 && v <= 2000) maxP = Math.max(maxP, v); }
       }
     });
-    if (maxP >= 30) return { power: Math.round(clamp(maxP, 30, 1500)), powerBasis: 'explicit' };
+    if (maxP >= 3) return { power: Math.round(clamp(maxP, 3, 1500)), powerBasis: 'explicit' };
     const low = text.toLowerCase();
+    // v5.97：先识别慢充（交流 / 目的地 / 便携 / 两轮等），避免慢充桩被默认标成 120kW
+    const hasFastWord = /快充|超充|闪充|直流|超级充电|液冷/.test(low);
+    if (!hasFastWord && /慢充|交流桩|交流充电|交流电|目的地充电|随车充|便携充|家用充电|插座|两轮|电瓶车|电动自行车|电动摩托|电单车|三轮|充电柜|换电柜/.test(low)) return { power: 7, powerBasis: 'slow' };
     const known = [
       [/比亚迪[\s\S]{0,16}闪充|闪充[\s\S]{0,16}比亚迪|比亚迪.*兆瓦|兆瓦闪充|byd[\s\S]{0,16}闪充/i, 1000],
       [/华为.*液冷|华为.*超充|液冷超充|全液冷/, 600],
+      [/小米.*超充|小米.*超级充电/, 600],
       [/理想.*5c|理想.*超充|li auto.*5c/, 520],
       [/小鹏.*s5/, 800],
       [/小鹏.*s4|小鹏.*超充/, 360],
@@ -10973,6 +11176,9 @@ body{overflow-x:clip}
       [/快充|直流/, 120]
     ];
     for (const [re, p] of known) if (re.test(low)) return { power: p, powerBasis: 'brand' };
+    const brand = chargerBrandOf(name, address, tags, operator);
+    const bp = brand && CHARGER_BRAND_POWER[brand];
+    if (bp) return { power: bp, powerBasis: bp <= 7 ? 'slow' : 'brand' };
     return { power: 120, powerBasis: 'default' };
   }
   // v5.64：服务区/停车区内的充电站即使 POI 投影偏离主线超过 1 km，也不是“下高速”。
@@ -10994,10 +11200,11 @@ body{overflow-x:clip}
     const name = c.name || '充电站', address = c.address || '', tags = c.tags || {};
     const inf = c.power != null && c.powerBasis ? { power: +c.power, powerBasis: c.powerBasis } : stationPowerInfo(name, address, tags, c.operator || '');
     const brand = c.brand || stationBrandOf(name, address, tags);
-    const pw = Math.round(clamp(+inf.power || 120, 30, 1500));
+    const chargerBrand = c.chargerBrand || chargerBrandOf(name, address, tags, c.operator || '');
+    const pw = Math.round(clamp(+inf.power || 120, 3, 1500));
     const gun = c.gun || stationGunInfo(name, address, c.tag, tags, c.bizExt);
     const inServiceArea = stationInServiceArea(c);
-    return Object.assign({}, c, { name: name, address: address, power: pw, powerBasis: inf.powerBasis, brand: brand, gun: gun, inServiceArea: inServiceArea, offHighway: c.offHighway != null ? !!c.offHighway : !inServiceArea });
+    return Object.assign({}, c, { name: name, address: address, power: pw, powerBasis: inf.powerBasis, brand: brand, chargerBrand: chargerBrand, gun: gun, inServiceArea: inServiceArea, offHighway: c.offHighway != null ? !!c.offHighway : !inServiceArea });
   }
   async function findStationsAmap(lat, lon, radiusKm) {
     try {
@@ -11092,6 +11299,7 @@ body{overflow-x:clip}
   VL.pickStation = pickStation;
   VL.stationPowerInfo = stationPowerInfo;
   VL.stationBrandOf = stationBrandOf;
+  VL.chargerBrandOf = chargerBrandOf;
   VL.carBrandOf = carBrandOf;
 
   function departDate() {
@@ -11835,6 +12043,9 @@ body{overflow-x:clip}
     const chargerClose = $('#chargerClose'), chargerModal = $('#chargerModal');
     if (chargerClose) chargerClose.onclick = () => closeChargerModal();
     if (chargerModal) chargerModal.addEventListener('click', e => { if (e.target === chargerModal) closeChargerModal(); });
+    const chargerConfirmBtn = $('#chargerConfirm'), chargerCancelBtn = $('#chargerCancel');
+    if (chargerConfirmBtn) chargerConfirmBtn.onclick = () => confirmChargerDraft();
+    if (chargerCancelBtn) chargerCancelBtn.onclick = () => closeChargerModal();
     setChargerBtnState();
     // v5.79：速度策略分段控件；v5.80 点击仅切换策略，不触发规划
     syncStrategyUI = () => {
@@ -11848,7 +12059,8 @@ body{overflow-x:clip}
       syncStrategyUI();
     }));
     syncStrategyUI();
-    const depEl = $('#tripDepart'); if (depEl) depEl.addEventListener('change', () => { if (routeData) plan(); });
+    // v5.97：修改出发时间不再自动规划，仅标记路线过期，需用户点击「开始规划」
+    const depEl = $('#tripDepart'); if (depEl) depEl.addEventListener('change', () => { if (routeData) markRouteStale(); });
     const scrub = $('#dockScrub');
     if (scrub) {
       scrub.addEventListener('pointerdown', () => { scrub.dataset.pointer = '1'; });
@@ -11902,11 +12114,8 @@ body{overflow-x:clip}
     renderMap();
     // v5.79：打开网页时不再写入“请输入终点…”提示，也不自动聚焦终点输入框（避免自动弹出历史搜索记录）；
     // 提示仅在终点为空却点击「开始规划」时出现，见 requestStartPlan()。
+    // v5.97：页面加载后不再自动规划，只有用户点击「开始规划」或确认充电站选择才触发规划。
     try { window.scrollTo(0, 0); } catch (e) { /* ignore */ }
-    setTimeout(() => {
-      const s0 = ($('#tripStart') && $('#tripStart').value || '').trim(), e0 = ($('#tripEnd') && $('#tripEnd').value || '').trim();
-      if ($('#tripPlanBtn') && s0 && e0) plan();
-    }, 350);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
