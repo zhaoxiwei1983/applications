@@ -8797,13 +8797,21 @@ body{overflow-x:clip}
   }
 
   // ---------- 路段限速推断与限速分段（v5.34：速度设定方式恢复 v5.31） ----------
-  function inferLimit(nm, distM, durS) {
-    const s = nm || '';
-    if (/快速|高架|环路|环线|绕城/.test(s)) return 100;
-    if (/高速/.test(s)) return 120;
-    if (/(^|\s)G\d{3}(\s|$)/.test(s) || /国道/.test(s)) return 80;
-    if (/(^|\s)S\d{3}(\s|$)/.test(s) || /省道/.test(s)) return 70;
+  // v5.99：高速/快速路限速识别增强——高德长路段的 road 常是“施园桥/明字屯互通”等立交名，
+  // 需结合 toll_road（如 G1京哈高速）、导航指令与长路段平均速度，避免把 120 高速段误判成 80。
+  function inferLimit(nm, distM, durS, hint) {
+    const s = nm || '', h = hint || '';
+    // 短匝道/出入口/互通按 60；长路段（如 3 km 以上“XX入口”实为主线）继续按高速判断
+    if (distM < 2500 && /入口|出口|匝道|互通|立交/.test(s)) return 60;
+    if (/快速|高架|环路|环线|绕城|[二三四五六]环/.test(s)) return 100;
+    if (/高速/.test(s) || /高速/.test(h)) return 120;
+    if (/(^|\s)G(?:[1-9]|[1-9]\d)(?:\s|$)/.test(s)) return 120;
+    if (/(^|\s)G\d{3,4}(\s|$)/.test(s) || /国道/.test(s)) return 80;
+    if (/(^|\s)S(?:[1-9]|[1-9]\d)(?:\s|$)/.test(s)) return 100;
+    if (/(^|\s)S\d{3,4}(\s|$)/.test(s) || /省道/.test(s)) return 70;
     const v = durS > 0 ? distM / durS * 3.6 : 50;
+    if (distM >= 3000 && v >= 90) return 120;
+    if (distM >= 3000 && v >= 75) return 100;
     return v >= 62 ? 80 : v >= 42 ? 70 : 60;
   }
   function mergeLimits(stepList, totalKm) {
@@ -8891,7 +8899,7 @@ body{overflow-x:clip}
     let rawDistM = 0, rawDurS = 0, trafficRawCount = 0, hasTraffic = false;
     (r.legs || []).forEach(lg => (lg.steps || []).forEach(st => {
       const distM = Math.max(0, +st.distance || 0), durS = Math.max(0, +st.duration || 0), nm = ((st.ref || '') + ' ' + (st.name || '')).trim(), cs = (st.geometry && st.geometry.coordinates) || [];
-      const limit = inferLimit(nm, distM, durS);
+      const limit = inferLimit(nm, distM, durS, st.hint || '');
       stepList.push({ name: nm, distM: distM, limit: limit });
       rawSteps.push({ distM: distM, durS: durS, limit: limit, tmcs: Array.isArray(st.tmcs) ? st.tmcs : null });
       if (nm && cs.length) steps.push({ name: st.ref || st.name, pts: cs.map(c => ({ lat: c[1], lon: c[0] })) });

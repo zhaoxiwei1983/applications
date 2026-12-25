@@ -12,8 +12,8 @@ const HOST = process.env.HOST || '0.0.0.0';
 const AMAP_KEY = process.env.AMAP_KEY || '';
 const BAIDU_KEY = process.env.BAIDU_KEY || '';
 const TENCENT_KEY = process.env.TENCENT_KEY || '';
-const VERSION = '5.98.0';
-const USER_AGENT = 'EVLAB-Server/5.98';
+const VERSION = '5.99.0';
+const USER_AGENT = 'EVLAB-Server/5.99';
 
 const KV = {
   params: 'https://mantledb.sh/v2/evlab-params-7k3m9x/params',
@@ -107,7 +107,8 @@ async function suggest(q) {
 function amapStepToOsrm(step) {
   const coords = String(step.polyline || '').split(';').map(s => s.trim()).filter(Boolean).map(s => { const p = s.split(','); return [+p[0], +p[1]]; }).filter(c => isFinite(c[0]) && isFinite(c[1]));
   const tmcs = Array.isArray(step.tmcs) ? step.tmcs.map(t => ({ distance: Math.max(0, +t.distance || 0), status: t.status || '未知' })) : null;
-  return { distance: Math.max(0, +step.distance || 0), duration: Math.max(0, +step.duration || 0), name: step.road || '', ref: '', geometry: { type: 'LineString', coordinates: coords }, tmcs };
+  // v5.99：保留 toll_road 与导航指令，用于高速/绕城限速识别（高德长路段 road 常是“施园桥/明字屯互通”等立交名）
+  return { distance: Math.max(0, +step.distance || 0), duration: Math.max(0, +step.duration || 0), name: step.road || '', ref: step.toll_road || '', hint: step.instruction || '', geometry: { type: 'LineString', coordinates: coords }, tmcs };
 }
 function amapPathToRoute(p) {
   const steps = (p.steps || []).map(amapStepToOsrm); const coords = [];
