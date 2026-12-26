@@ -4,8 +4,8 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
-const VERSION = '5.108.0';
-const USER_AGENT = 'EVLAB-Server/5.108';
+const VERSION = '5.109.0';
+const USER_AGENT = 'EVLAB-Server/5.109';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = +(process.env.PORT || 8000);
 const AMAP_KEY = process.env.AMAP_KEY || '';
@@ -167,36 +167,48 @@ function amapCat(pathname) {
 let amapLast = 0, amapChain = Promise.resolve();
 function amapThrottle() {
   const p = amapChain.then(async () => {
-    const wait = 220 - (Date.now() - amapLast);
+    const wait = 350 - (Date.now() - amapLast);
     if (wait > 0) await sleep(wait);
     amapLast = Date.now();
   });
   amapChain = p.catch(() => {});
   return p;
 }
+// 高德错误码区分：10044 = 当日配额用尽（冷却 10 分钟）；10003/10004/10019/10020/10021 = QPS 限流（退避重试，仍失败只短冷却 25 秒）
+const AMAP_RATE_CODES = ['10003', '10004', '10019', '10020', '10021'];
 async function amapGet(pathname, params) {
   if (!AMAP_KEY) throw new Error('no amap key');
   const cat = amapCat(pathname);
-  if (cat === 'place') {
-    if (Date.now() < providers.amap.coolUntil) throw quotaError('amap', providers.amap.code || 'cooldown');
-  } else if (cat === 'other') {
-    if (Date.now() < providers.amap.coolUntil) throw quotaError('amap', providers.amap.code || 'cooldown');
-  } else if (Date.now() < amapCool[cat].until) {
-    throw quotaError('amap', amapCool[cat].code || 'cooldown');
-  }
-  await amapThrottle();
+  const isPlaceLike = cat === 'place' || cat === 'other';
+  const isCooling = () => isPlaceLike ? (Date.now() < providers.amap.coolUntil) : (Date.now() < amapCool[cat].until);
+  const coolCode = () => isPlaceLike ? providers.amap.code : amapCool[cat].code;
+  if (isCooling()) throw quotaError('amap', coolCode() || 'cooldown');
   const q = new URLSearchParams(Object.assign({ key: AMAP_KEY }, params || {}));
-  const j = await fetchJson('https://restapi.amap.com' + pathname + '?' + q.toString(), {}, 9000);
-  if (String(j.status) !== '1') {
+  const url = 'https://restapi.amap.com' + pathname + '?' + q.toString();
+  let lastRateCode = '';
+  for (let attempt = 0; attempt < 4; attempt++) {
+    await amapThrottle();
+    const j = await fetchJson(url, {}, 9000);
+    if (String(j.status) === '1') return j;
     const info = String(j.infocode || '');
-    if (info === '10044' || info === '10003' || info === '10004' || info === '10021' || info === '10019' || info === '10020') {
-      if (cat === 'place' || cat === 'other') markQuota('amap', info);
+    console.error('[amap]', cat, 'attempt', attempt, 'info', info, j.info || '');
+    if (info === '10044') {
+      if (isPlaceLike) markQuota('amap', info);
       else { amapCool[cat].until = Date.now() + COOLDOWN_MS; amapCool[cat].code = info; }
       throw quotaError('amap', info);
     }
+    if (AMAP_RATE_CODES.includes(info)) {
+      lastRateCode = info;
+      if (attempt < 3) { await sleep(400 * (attempt + 1)); continue; }
+      break;
+    }
     throw new Error('amap ' + info + ' ' + (j.info || ''));
   }
-  return j;
+  // 重试后仍被限流：短冷却 25 秒，尽快恢复高德路线（不长时间退回无路况的 OSRM）
+  const until = Date.now() + 25 * 1000;
+  if (isPlaceLike) { providers.amap.coolUntil = until; providers.amap.lastStatus = 'cooldown'; providers.amap.code = lastRateCode; }
+  else { amapCool[cat].until = until; amapCool[cat].code = lastRateCode; }
+  throw quotaError('amap', lastRateCode || 'rate');
 }
 
 // ---------------- 百度 ----------------
@@ -546,7 +558,9 @@ async function route(points) {
     try {
       const r = await amapDriving(points);
       if (r) return r;
-    } catch (e) { firstErr = e; }
+    } catch (e) { firstErr = e; console.error('[route] amap failed:', e && e.message); }
+  } else {
+    console.error('[route] amap direction cooling until', new Date(amapCool.direction.until).toISOString(), amapCool.direction.code);
   }
   try {
     return await osrmRoute(points);
@@ -633,7 +647,7 @@ async function detourCalc(q) {
     viaServiceArea: analysis.viaServiceArea,
     viaRoad: analysis.viaRoad
   };
-  if (viaSec > 0 && viaM > 0) cacheSet(key, res, 60 * 60 * 1000);
+  if (viaSec > 0 && viaM > 0) cacheSet(key, res, res.source === 'amap-via' ? 60 * 60 * 1000 : 2 * 60 * 1000);
   return res;
 }
 
@@ -1082,7 +1096,7 @@ const server = http.createServer(async (req, res) => {
           trafficTime: new Date().toISOString(),
           routes: [{ geometry: r.geometry, distance: r.distance, duration: r.duration, trafficLights: r.trafficLights || 0, legs: r.legs }]
         };
-        cacheSet(ck, out, 5 * 60 * 1000);
+        cacheSet(ck, out, r.source === '高德路线' ? 5 * 60 * 1000 : 30 * 1000);
         sendJson(res, 200, out);
       } catch (e) { sendJson(res, 502, { code: 1, error: String(e.message || e) }); }
       return;

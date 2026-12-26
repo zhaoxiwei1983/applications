@@ -8748,7 +8748,7 @@ body{overflow-x:clip}
         } catch (e) { /* keep estimate */ }
       }
     }
-    try { await Promise.all([worker(), worker(), worker()]); } finally {
+    try { await Promise.all([worker(), worker()]); } finally {
       alongDetourRunning = false;
       if (alongStations.length) alongCacheWrite(alongStations, alongProvider);
       if (chargerModalOpenNow()) renderChargerModal(true);
@@ -9017,6 +9017,10 @@ body{overflow-x:clip}
     const fallbackSec = routeDistM / (90 / 3.6);
     const targetTotalSec = Math.max(60, +r.duration || rawDurS || fallbackSec);
     const durScale = rawDurS > 0 ? targetTotalSec / rawDurS : 1;
+    // v5.109：无实时路况数据（OSRM 兜底，所有 step 都没有 tmcs）时，OSRM 默认按 90 km/h 自由流估时，
+    // 直接按它校准会把 120 限速高速压到 90 左右、且三个速度策略完全一样；
+    // 改为按道路限速自由流计算：标准/效率 = 限速 100%，极速 = 限速 110%。
+    const noTrafficData = !rawSteps.some(rs => rs.tmcs && rs.tmcs.length);
     // v5.63：高德 path.traffic_lights 只给全程灯数、不给实时灯时；按城市道路里程权重把灯数分配到 step，
     // 再用可调的“停车概率 × 平均等待秒数”估算红灯等待。该等待是模型估算，不是高德实时信号数据。
     const routeLightCount = Math.max(0, +r.trafficLights || 0);
@@ -9103,7 +9107,10 @@ body{overflow-x:clip}
         let finalSpeed = clamp(it.baseSpeed / calibrateK, 5, modelMaxSpeed);
         // v5.79 效率 / 极速策略：仅当高德明确标记“畅通”时，分别按道路限速 100% / 110% 行驶；
         // 缓行、拥堵、严重拥堵、事故或无路况数据的区间仍沿用高德时长校准，避免拥堵段被强行拉高。
-        if (it.status === '畅通' && (planSpeedStrategy || speedStrategy) === 'eco') finalSpeed = roadLimit;
+        if (noTrafficData) {
+          // v5.109：OSRM 兜底无路况数据，按道路限速自由流：标准/效率 100% 限速，极速 110% 限速
+          finalSpeed = (planSpeedStrategy || speedStrategy) === 'fast' ? modelMaxSpeed : roadLimit;
+        } else if (it.status === '畅通' && (planSpeedStrategy || speedStrategy) === 'eco') finalSpeed = roadLimit;
         else if (it.status === '畅通' && (planSpeedStrategy || speedStrategy) === 'fast') finalSpeed = modelMaxSpeed;
         it.speed = finalSpeed;
         it.waitSec = stepWaitSec * share;
@@ -9135,7 +9142,9 @@ body{overflow-x:clip}
     }
     const lightWaitSec = speedProfile.reduce((s, p) => s + (+p.waitSec || 0), 0);
     const lightStopCount = speedProfile.reduce((s, p) => s + (+p.stopCount || 0), 0);
-    return { points: points, distanceKm: distanceKm, durationSec: targetTotalSec, movingDurationSec: durationFromProfile(speedProfile), online: true, source: sourceLabel || 'OSRM', steps: steps, limits: limits, limitSteps: stepList.length, traffic: traffic, speedProfile: speedProfile, amapDurationSec: targetTotalSec, trafficLights: routeLightCount, lightWaitSec: lightWaitSec, lightStopCount: lightStopCount, trafficStats: makeTrafficStats(traffic, distanceKm, trafficRawCount, j.trafficTime) };
+    // v5.109：无路况兜底时按限速自由流重新汇总总时长，保持与速度曲线一致
+    const finalDurationSec = noTrafficData ? Math.max(60, durationFromProfile(speedProfile) + lightWaitSec) : targetTotalSec;
+    return { points: points, distanceKm: distanceKm, durationSec: finalDurationSec, movingDurationSec: durationFromProfile(speedProfile), online: true, source: sourceLabel || 'OSRM', steps: steps, limits: limits, limitSteps: stepList.length, traffic: traffic, speedProfile: speedProfile, amapDurationSec: finalDurationSec, trafficLights: routeLightCount, lightWaitSec: lightWaitSec, lightStopCount: lightStopCount, trafficStats: makeTrafficStats(traffic, distanceKm, trafficRawCount, j.trafficTime) };
   }
   async function getRoute(places) {
     const coordStr = places.map(p => p.lon.toFixed(5) + ',' + p.lat.toFixed(5)).join(';');
