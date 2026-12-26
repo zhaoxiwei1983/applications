@@ -2295,7 +2295,18 @@ body{overflow-x:clip}
 .charger-tag.price{background:rgba(255,196,61,.18);color:#9a5b00;font-weight:700}
 .charger-tag.brand{background:rgba(20,26,23,.08);color:#151815;font-weight:700}
 .charger-tag.slow{background:rgba(70,120,180,.14);color:#2a5c8a;font-weight:700}
-.charger-filters{display:flex;flex-direction:column;gap:6px;margin:8px -16px 0;padding:8px 16px 10px;flex:0 0 auto;max-height:150px;overflow-y:auto;min-width:0}
+.charger-filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px -16px 0;padding:8px 16px 10px;flex:0 0 auto;min-width:0;position:relative;overflow:visible}
+.charger-fbtn{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 11px;border-radius:14px;border:1px solid rgba(20,26,23,.16);background:#fff;color:#2a302a;font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.charger-fbtn em{font-style:normal;font-size:10px;font-weight:700;color:#6a716a}
+.charger-fbtn.on{background:#141a17;border-color:#141a17;color:#d6ff4f}
+.charger-fbtn.on em{color:#d6ff4f;opacity:.85}
+.charger-fbtn .fchev{font-size:9px;opacity:.7;transition:transform .15s}
+.charger-fbtn.open .fchev{transform:rotate(180deg)}
+.charger-fbtn.fclear{border-style:dashed;color:#6a716a;font-weight:600}
+.charger-filter-pop{position:absolute;top:calc(100% + 2px);left:12px;right:12px;z-index:60;background:#fff;border:1px solid rgba(20,26,23,.14);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.16);padding:9px 12px 11px;max-height:min(46vh,300px);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.charger-filter-pop-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.charger-filter-pop-head span{font-size:11px;font-weight:700;color:#3b423b}
+.charger-filter-done{height:24px;padding:0 10px;border-radius:12px;border:1px solid rgba(20,26,23,.16);background:#fff;color:#2a302a;font-size:11px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .charger-filter-line{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%}
 .charger-filter-cap{font-size:10px;color:var(--muted);font-weight:700;flex:0 0 auto;margin-right:2px}
 .charger-filter{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 9px;border-radius:13px;border:1px solid rgba(20,26,23,.16);background:#fff;color:#2a302a;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
@@ -2323,7 +2334,9 @@ body{overflow-x:clip}
   .charger-row{padding:9px 8px;gap:8px}
   .charger-ico{width:30px;height:30px}
   .charger-add{padding:0 9px;font-size:11px;height:28px}
-  .charger-filters{margin:7px -16px 0;padding:7px 16px 8px;max-height:104px}
+  .charger-filters{margin:7px -16px 0;padding:7px 16px 8px;gap:6px}
+  .charger-fbtn{height:26px;padding:0 10px;font-size:11px}
+  .charger-filter-pop{left:8px;right:8px;max-height:min(44vh,260px);padding:8px 10px 10px}
   .charger-filter{height:24px;padding:0 8px;font-size:10.5px}
   .charger-actions{padding:8px 10px 10px}
   .charger-body{min-height:150px}
@@ -8632,6 +8645,8 @@ body{overflow-x:clip}
   let chargerReplanTimer = null, chargerReplanPending = false;
   // v5.97：沿途充电站弹窗——顶部品牌多选筛选（Set）、草稿选择（确认后才写入 chargerStops 并重算）
   let chargerBrandFilter = new Set(), chargerTypeFilter = new Set(), chargerDraft = null;
+  // v5.107：充电站筛选改为分类按钮 + 点击浮窗（null / 'brand' / 'type'）
+  let chargerFilterPop = null;
   // v5.92：无充电站基准路线的累计能耗曲线（按距起点里程），用于列表显示到达电量；添加充电站后仅按“满电+区间能耗”重算后续站点
   let chargerBaseE = null;
   let alongProvider = '', alongSources = {}, alongFromCache = false, alongCacheFallback = false;
@@ -10723,7 +10738,7 @@ body{overflow-x:clip}
     const m = $('#chargerModal'); if (!m) return;
     m.classList.remove('show'); m.setAttribute('aria-hidden', 'true');
     if (!document.querySelector('.modal.show')) document.body.classList.remove('modal-open');
-    chargerDraft = null; chargerBrandFilter = new Set(); chargerTypeFilter = new Set();
+    chargerDraft = null; chargerBrandFilter = new Set(); chargerTypeFilter = new Set(); chargerFilterPop = null;
   }
   function chargerTypeOf(s) {
     if (!s) return '快充';
@@ -10801,20 +10816,42 @@ body{overflow-x:clip}
       if (confirmBtn) confirmBtn.disabled = true;
       return;
     }
-    // v5.97：顶部品牌多选筛选；v5.99 新增充电类型（慢充/快充/超充/闪充）多选筛选，均带站点总数
+    // v5.97：品牌多选筛选；v5.99 新增充电类型多选；v5.107 改为分类按钮 + 点击浮窗，不再把全部选项平铺在弹窗里
     const counts = new Map();
     alongStations.forEach(s => { const b = s.chargerBrand || '其他'; counts.set(b, (counts.get(b) || 0) + 1); });
     const brands = Array.from(counts.keys()).sort((a, b) => (counts.get(b) - counts.get(a)) || a.localeCompare(b, 'zh'));
     const typeCounts = { '慢充': 0, '快充': 0, '超充': 0, '闪充': 0 };
     alongStations.forEach(s => { const t = chargerTypeOf(s); typeCounts[t] = (typeCounts[t] || 0) + 1; });
     if (filterBox) {
-      const brandChips = ['<button type="button" class="charger-filter' + (chargerBrandFilter.size === 0 ? ' on' : '') + '" data-brand="">全部 <em>' + alongStations.length + '</em></button>'];
-      brands.forEach(b => {
-        brandChips.push('<button type="button" class="charger-filter' + (chargerBrandFilter.has(b) ? ' on' : '') + '" data-brand="' + escHtml(b) + '">' + escHtml(b) + ' <em>' + counts.get(b) + '</em></button>');
-      });
-      const typeChips = ['慢充', '快充', '超充', '闪充'].map(t => '<button type="button" class="charger-filter' + (chargerTypeFilter.has(t) ? ' on' : '') + '" data-type="' + t + '">' + t + ' <em>' + (typeCounts[t] || 0) + '</em></button>');
-      filterBox.innerHTML = '<div class="charger-filter-line"><span class="charger-filter-cap">品牌</span>' + brandChips.join('') + '</div>' +
-        '<div class="charger-filter-line"><span class="charger-filter-cap">类型</span>' + typeChips.join('') + '</div>';
+      const brandOn = chargerBrandFilter.size > 0, typeOn = chargerTypeFilter.size > 0;
+      let popHtml = '';
+      if (chargerFilterPop === 'brand') {
+        const chips = ['<button type="button" class="charger-filter' + (!brandOn ? ' on' : '') + '" data-brand="">全部 <em>' + alongStations.length + '</em></button>'];
+        brands.forEach(b => {
+          chips.push('<button type="button" class="charger-filter' + (chargerBrandFilter.has(b) ? ' on' : '') + '" data-brand="' + escHtml(b) + '">' + escHtml(b) + ' <em>' + counts.get(b) + '</em></button>');
+        });
+        popHtml = '<div class="charger-filter-pop" data-pop="brand"><div class="charger-filter-pop-head"><span>品牌筛选 · 可多选</span><button type="button" class="charger-filter-done" data-pop-close>完成</button></div><div class="charger-filter-line">' + chips.join('') + '</div></div>';
+      } else if (chargerFilterPop === 'type') {
+        const chips = ['<button type="button" class="charger-filter' + (!typeOn ? ' on' : '') + '" data-type="">全部 <em>' + alongStations.length + '</em></button>'];
+        ['慢充', '快充', '超充', '闪充'].forEach(t => {
+          chips.push('<button type="button" class="charger-filter' + (chargerTypeFilter.has(t) ? ' on' : '') + '" data-type="' + t + '">' + t + ' <em>' + (typeCounts[t] || 0) + '</em></button>');
+        });
+        popHtml = '<div class="charger-filter-pop" data-pop="type"><div class="charger-filter-pop-head"><span>充电类型 · 可多选</span><button type="button" class="charger-filter-done" data-pop-close>完成</button></div><div class="charger-filter-line">' + chips.join('') + '</div></div>';
+      }
+      filterBox.innerHTML =
+        '<button type="button" class="charger-fbtn' + (brandOn ? ' on' : '') + (chargerFilterPop === 'brand' ? ' open' : '') + '" data-fopen="brand">品牌 <em>' + (brandOn ? '已选 ' + chargerBrandFilter.size : '全部') + '</em><span class="fchev">▾</span></button>' +
+        '<button type="button" class="charger-fbtn' + (typeOn ? ' on' : '') + (chargerFilterPop === 'type' ? ' open' : '') + '" data-fopen="type">类型 <em>' + (typeOn ? '已选 ' + chargerTypeFilter.size : '全部') + '</em><span class="fchev">▾</span></button>' +
+        (brandOn || typeOn ? '<button type="button" class="charger-fbtn fclear" data-fclear>清空筛选</button>' : '') +
+        popHtml;
+      filterBox.querySelectorAll('[data-fopen]').forEach(btn => btn.addEventListener('click', () => {
+        const k = btn.getAttribute('data-fopen');
+        chargerFilterPop = chargerFilterPop === k ? null : k;
+        renderChargerModal(true);
+      }));
+      const clearBtn = filterBox.querySelector('[data-fclear]');
+      if (clearBtn) clearBtn.addEventListener('click', () => { chargerBrandFilter = new Set(); chargerTypeFilter = new Set(); chargerFilterPop = null; renderChargerModal(true); });
+      const doneBtn = filterBox.querySelector('[data-pop-close]');
+      if (doneBtn) doneBtn.addEventListener('click', () => { chargerFilterPop = null; renderChargerModal(true); });
       filterBox.querySelectorAll('[data-brand]').forEach(btn => btn.addEventListener('click', () => {
         const b = btn.getAttribute('data-brand');
         if (!b) chargerBrandFilter = new Set();
@@ -10824,7 +10861,8 @@ body{overflow-x:clip}
       }));
       filterBox.querySelectorAll('[data-type]').forEach(btn => btn.addEventListener('click', () => {
         const t = btn.getAttribute('data-type');
-        if (chargerTypeFilter.has(t)) chargerTypeFilter.delete(t);
+        if (!t) chargerTypeFilter = new Set();
+        else if (chargerTypeFilter.has(t)) chargerTypeFilter.delete(t);
         else chargerTypeFilter.add(t);
         renderChargerModal(true);
       }));
@@ -10898,7 +10936,7 @@ body{overflow-x:clip}
     if (planBusy) return;
     const m = $('#chargerModal'); if (!m) return;
     chargerDraft = chargerStops.map(c => Object.assign({}, c));
-    chargerBrandFilter = new Set(); chargerTypeFilter = new Set();
+    chargerBrandFilter = new Set(); chargerTypeFilter = new Set(); chargerFilterPop = null;
     m.classList.add('show'); m.setAttribute('aria-hidden', 'false');
     document.body.classList.add('modal-open');
     const key = chargerRouteKey();
@@ -10958,7 +10996,7 @@ body{overflow-x:clip}
     routeFresh = false;
     alongStationsKey = ''; alongStations = []; chargerBaseE = null;
     alongSources = {}; alongFromCache = false; alongCacheFallback = false;
-    chargerDraft = null; chargerBrandFilter = new Set(); chargerTypeFilter = new Set();
+    chargerDraft = null; chargerBrandFilter = new Set(); chargerTypeFilter = new Set(); chargerFilterPop = null;
     setChargerBtnState();
     const e0 = ($('#tripEnd') && $('#tripEnd').value || '').trim();
     // v5.80：重新编辑地址时恢复「开始规划」按钮文字（不隐藏按钮）
@@ -12226,6 +12264,15 @@ body{overflow-x:clip}
     if (chargerCancelBtn) chargerCancelBtn.onclick = () => closeChargerModal();
     const chargerRefreshBtn = $('#chargerRefresh');
     if (chargerRefreshBtn) chargerRefreshBtn.onclick = () => { if (!alongStationsLoading) reloadAlongStations(true); };
+    // v5.107：点击筛选浮窗与分类按钮以外的区域时关闭浮窗
+    document.addEventListener('click', e => {
+      if (!chargerFilterPop) return;
+      const t = e.target;
+      if (!t || !t.closest) return;
+      if (t.closest('.charger-filter-pop') || t.closest('.charger-fbtn')) return;
+      chargerFilterPop = null;
+      if (chargerModalOpenNow()) renderChargerModal(true);
+    });
     setChargerBtnState();
     // v5.79：速度策略分段控件；v5.80 点击仅切换策略，不触发规划
     syncStrategyUI = () => {

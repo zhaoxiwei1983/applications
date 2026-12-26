@@ -4,8 +4,8 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
-const VERSION = '5.106.0';
-const USER_AGENT = 'EVLAB-Server/5.106';
+const VERSION = '5.107.0';
+const USER_AGENT = 'EVLAB-Server/5.107';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = +(process.env.PORT || 8000);
 const AMAP_KEY = process.env.AMAP_KEY || '';
